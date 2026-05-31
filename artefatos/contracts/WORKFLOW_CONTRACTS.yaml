@@ -1,0 +1,28 @@
+# WORKFLOW_CONTRACTS.yaml
+#
+# Define contratos formais de input/output entre fases de workflow da Elpis.
+# Padrão AgentSpec: as interfaces entre fases são declaradas aqui,
+# separadas da implementação (que vive em .aiox-core/development/workflows/).
+#
+# Estrutura de um contrato:
+#
+# contracts:
+#   - id: CONTRACT-001
+#     workflow: nome-do-workflow
+#     from_phase: nome-da-fase-de-origem
+#     to_phase: nome-da-fase-de-destino
+#     input:
+#       required:
+#         - campo: tipo  # campos obrigatórios que a fase de origem deve entregar
+#       optional:
+#         - campo: tipo  # campos opcionais
+#     output:
+#       required:
+#         - campo: tipo  # campos obrigatórios que a fase de destino deve produzir
+#     gate:
+#       condition: expressão de condição para o GO/NO-GO
+#       on_fail: ação em caso de falha (ex: return_to_origin, escalate)
+#
+# Nenhum contrato real definido ainda. O conteúdo virá do mapeamento de processos.
+
+contracts: []

@@ -1,0 +1,48 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Dependencies
+node_modules/
+node_modules
+
+# Build & Logs
+dist/
+build/
+*.log
+logs/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# AIOX Local (framework config excluído do versionamento)
+.aiox-core/local/
+.aiox/install-log.txt
+
+# Claude Code (settings locais — contém hooks com paths absolutos de máquina)
+.claude/settings.local.json
+
+# Codex (não versionado — decisão Nobel Fase 1)
+.codex/
+
+# Runtime — decision logs e memória de sessão
+.ai/
+
+# Runtime — estado de projeto e handoffs do AIOX
+.aiox/handoffs/
+.aiox/project-status.yaml
+
+# Banco de dados SQLite (runtime local)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Outputs de runtime (gerados, não versionados)
+outputs/minds/
+squads/
