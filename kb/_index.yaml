@@ -1,0 +1,107 @@
+# KB Index — Registry centralizado de domínios da Elpis
+#
+# PROPÓSITO: Este arquivo é machine-readable. Permite que um agente saiba
+# quais domínios existem, quais arquivos existem em cada um, e qual o nível
+# de confiança de cada artefato — sem abrir nenhum arquivo de KB.
+#
+# REGRA DE USO: Agentes consultam este index PRIMEIRO para decidir SE e QUAL
+# arquivo de KB carregar. Só então abrem o arquivo específico (on-demand,
+# nunca upfront).
+#
+# MANUTENÇÃO: Atualizar este arquivo toda vez que um domínio for criado,
+# modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
+
+version: "1.0"
+last_updated: "2026-06-02"
+description: "Registry de domínios de Knowledge Base da Elpis / Orison"
+
+# ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
+# Estes limites são lei. Arquivos que ultrapassam o limite serão rejeitados
+# na revisão. O objetivo é manter contexto mínimo por call de agente.
+
+limits:
+  quick_reference: 100   # linhas máximas — cheat sheet denso
+  concept: 150           # linhas máximas — modelo mental, não receita
+  pattern: 200           # linhas máximas — receita de execução
+  index: null            # sem limite — é o mapa de navegação
+  reference: null        # sem limite — documentação de referência completa
+
+# ─── Escala de Confidence (FONTE ÚNICA DE VERDADE) ────────────────────────────
+# Define o significado de cada faixa. Todo artefato de KB (concept, pattern) e,
+# futuramente, todo agente referencia esta escala. Confidence não é decorativo —
+# é sinal acionável: determina se o conteúdo pode ser usado para decisão.
+
+confidence_scale:
+  - range: "0.95–1.00"
+    label: "Validado e testado"
+    meaning: "Validado contra fonte primária (Notion/MCP) E confirmado na prática"
+  - range: "0.85–0.94"
+    label: "Validado"
+    meaning: "Validado contra fonte primária, ainda não testado na prática"
+  - range: "0.70–0.84"
+    label: "Derivado"
+    meaning: "Derivado de princípio sólido, sem validação de fonte ainda"
+  - range: "< 0.70"
+    label: "Rascunho"
+    meaning: "Hipótese ou rascunho — não confiar para decisão"
+
+# ─── Templates ───────────────────────────────────────────────────────────────
+
+templates:
+  - name: index
+    path: _template/index.md
+  - name: quick-reference
+    path: _template/quick-reference.md
+  - name: concept
+    path: _template/concepts/_concept-template.md
+  - name: pattern
+    path: _template/patterns/_pattern-template.md
+
+# ─── Registry de domínios ────────────────────────────────────────────────────
+# Formato por domínio:
+#
+#   {domain-key}:
+#     name: Nome legível por humano
+#     description: Uma frase — o que este domínio cobre
+#     path: caminho relativo a kb/
+#     primary_agent: agente que consome este domínio com mais frequência
+#     validated: YYYY-MM-DD — data da última revisão de conteúdo
+#     entry_points:
+#       index: index.md
+#       quick_reference: quick-reference.md
+#     concepts:
+#       - name: nome-do-conceito
+#         path: concepts/nome-do-conceito.md
+#         confidence: 0.00  # 0.70–1.00 — quão validado está este artefato
+#     patterns:
+#       - name: nome-do-padrao
+#         path: patterns/nome-do-padrao.md
+#         confidence: 0.00
+
+domains:
+
+  # ─── Exemplo (comentado) — use como referência ao criar um domínio real ──
+  #
+  # aquisicao:
+  #   name: Aquisição
+  #   description: "Geração e conversão de leads — outbound, inbound, qualificação, ICP"
+  #   path: aquisicao/
+  #   primary_agent: analyst
+  #   validated: "2026-06-01"
+  #   entry_points:
+  #     index: index.md
+  #     quick_reference: quick-reference.md
+  #   concepts:
+  #     - name: icp-definition
+  #       path: concepts/icp-definition.md
+  #       confidence: 0.90
+  #     - name: lead-qualification
+  #       path: concepts/lead-qualification.md
+  #       confidence: 0.85
+  #   patterns:
+  #     - name: cold-outbound-sequence
+  #       path: patterns/cold-outbound-sequence.md
+  #       confidence: 0.90
+  #     - name: lead-reactivation
+  #       path: patterns/lead-reactivation.md
+  #       confidence: 0.80

@@ -1,31 +1,57 @@
-# [Nome do Domínio] — Referência Rápida
+# {{DOMAIN_NAME}} — Referência Rápida
 
-<!-- INSTRUÇÃO: Este arquivo é o cheat sheet do domínio. Um agente deve conseguir
-     resolver 80% das dúvidas frequentes lendo apenas este arquivo.
-     Mantenha-o denso, direto, sem narrativa — listas e tabelas, não parágrafos. -->
+<!-- ============================================================
+     INSTRUÇÃO: Este arquivo é o cheat sheet do domínio.
+     Um agente deve resolver 80% das consultas lendo apenas aqui.
+     Regra: denso, direto — tabelas e listas, sem parágrafos.
+     Limite: 100 linhas. Se ultrapassar, mova conteúdo para
+     concepts/ ou patterns/.
+     ============================================================ -->
+
+> **Atualizado**: {{YYYY-MM-DD}}
+
+---
 
 ## Decisões frequentes
 
-<!-- Tabela de decisões recorrentes neste domínio.
-     Formato: Situação | Decisão padrão | Exceções
-     Exemplo:
-     | Lead frio sem resposta | Reativar após 14 dias | Se deal > R$50k, reativar em 7 dias |
+<!-- Tabela de decisões recorrentes. Formato:
+     Situação | Decisão padrão | Exceção / condição
+
+     Exemplo de domínio aquisição:
+     | Lead frio sem resposta em 7 dias | Reativar com nova abordagem | Se deal > R$50k, escalar para Nobel |
 -->
 
-| Situação | Decisão padrão | Exceções |
-|---|---|---|
-| <!-- adicionar --> | <!-- adicionar --> | <!-- adicionar --> |
+| Situação | Decisão padrão | Exceção |
+|----------|----------------|---------|
+| {{situação 1}} | {{o que fazer}} | {{quando não se aplica}} |
+| {{situação 2}} | {{o que fazer}} | {{quando não se aplica}} |
+
+---
 
 ## Padrões-chave
 
-<!-- Liste os padrões de execução mais usados neste domínio.
-     Cada item deve ter um link para o arquivo em patterns/ quando existir. -->
+<!-- Lista dos padrões de execução mais usados. Cada item com link
+     para o arquivo em patterns/ quando existir. -->
 
-## Restrições e não-faça
+- **[{{Pattern 1}}](patterns/{{pattern-1}}.md)** — {{Uma frase do que resolve}}
+- **[{{Pattern 2}}](patterns/{{pattern-2}}.md)** — {{Uma frase do que resolve}}
 
-<!-- Liste o que NÃO deve ser feito neste domínio. Erros comuns, antipadrões,
-     decisões que já foram testadas e rejeitadas. -->
+---
+
+## Não faça
+
+<!-- Antipadrões explícitos — decisões já testadas e rejeitadas,
+     erros comuns, restrições não óbvias.
+     Formato: ❌ O que não fazer — por que não. -->
+
+- ❌ {{Antipadrão 1}} — {{motivo}}
+- ❌ {{Antipadrão 2}} — {{motivo}}
+
+---
 
 ## Links rápidos
 
-<!-- Links para conceitos, ferramentas externas, templates, ou outros recursos. -->
+<!-- Links para recursos externos relevantes ao domínio:
+     Notion, templates, ferramentas, documentação externa. -->
+
+- [{{Recurso}}]({{url ou caminho relativo}}) — {{Para que serve}}
