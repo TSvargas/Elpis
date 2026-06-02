@@ -1,356 +1,272 @@
-# Synkra AIOX Development Rules for Claude Code
+# AgentSpec Development
 
-You are working with Synkra AIOX, an AI-Orchestrated System for Full Stack Development.
-
-<!-- AIOX-MANAGED-START: core-framework -->
-## Core Framework Understanding
-
-Synkra AIOX is a meta-framework that orchestrates AI agents to handle complex development workflows. Always recognize and work within this architecture.
-<!-- AIOX-MANAGED-END: core-framework -->
-
-<!-- AIOX-MANAGED-START: constitution -->
-## Constitution
-
-O AIOX possui uma **Constitution formal** com princípios inegociáveis e gates automáticos.
-
-**Documento completo:** `.aiox-core/constitution.md`
-
-**Princípios fundamentais:**
-
-| Artigo | Princípio | Severidade |
-|--------|-----------|------------|
-| I | CLI First | NON-NEGOTIABLE |
-| II | Agent Authority | NON-NEGOTIABLE |
-| III | Story-Driven Development | MUST |
-| IV | No Invention | MUST |
-| V | Quality First | MUST |
-| VI | Absolute Imports | SHOULD |
-
-**Gates automáticos bloqueiam violações.** Consulte a Constitution para detalhes completos.
-<!-- AIOX-MANAGED-END: constitution -->
-
-<!-- AIOX-MANAGED-START: sistema-de-agentes -->
-## Sistema de Agentes
-
-### Ativação de Agentes
-Use `@agent-name` ou `/AIOX:agents:agent-name`:
-
-| Agente | Persona | Escopo Principal |
-|--------|---------|------------------|
-| `@dev` | Dex | Implementação de código |
-| `@qa` | Quinn | Testes e qualidade |
-| `@architect` | Aria | Arquitetura e design técnico |
-| `@pm` | Morgan | Product Management |
-| `@po` | Pax | Product Owner, stories/epics |
-| `@sm` | River | Scrum Master |
-| `@analyst` | Alex | Pesquisa e análise |
-| `@data-engineer` | Dara | Database design |
-| `@ux-design-expert` | Uma | UX/UI design |
-| `@devops` | Gage | CI/CD, git push (EXCLUSIVO) |
-
-### Comandos de Agentes
-Use prefixo `*` para comandos:
-- `*help` - Mostrar comandos disponíveis
-- `*create-story` - Criar story de desenvolvimento
-- `*task {name}` - Executar task específica
-- `*exit` - Sair do modo agente
-<!-- AIOX-MANAGED-END: sistema-de-agentes -->
-
-<!-- AIOX-MANAGED-START: agent-system -->
-## Agent System
-
-### Agent Activation
-- Agents are activated with @agent-name syntax: @dev, @qa, @architect, @pm, @po, @sm, @analyst
-- The master agent is activated with @aiox-master
-- Agent commands use the * prefix: *help, *create-story, *task, *exit
-
-### Agent Context
-When an agent is active:
-- Follow that agent's specific persona and expertise
-- Use the agent's designated workflow patterns
-- Maintain the agent's perspective throughout the interaction
-<!-- AIOX-MANAGED-END: agent-system -->
-
-## Development Methodology
-
-### Story-Driven Development
-1. **Work from stories** - All development starts with a story in `docs/stories/`
-2. **Update progress** - Mark checkboxes as tasks complete: [ ] → [x]
-3. **Track changes** - Maintain the File List section in the story
-4. **Follow criteria** - Implement exactly what the acceptance criteria specify
-
-### Code Standards
-- Write clean, self-documenting code
-- Follow existing patterns in the codebase
-- Include comprehensive error handling
-- Add unit tests for all new functionality
-- Use TypeScript/JavaScript best practices
-
-### Testing Requirements
-- Run all tests before marking tasks complete
-- Ensure linting passes: `npm run lint`
-- Verify type checking: `npm run typecheck`
-- Add tests for new features
-- Test edge cases and error scenarios
-
-<!-- AIOX-MANAGED-START: framework-structure -->
-## AIOX Framework Structure
-
-```
-aiox-core/
-├── agents/         # Agent persona definitions (YAML/Markdown)
-├── tasks/          # Executable task workflows
-├── workflows/      # Multi-step workflow definitions
-├── templates/      # Document and code templates
-├── checklists/     # Validation and review checklists
-└── rules/          # Framework rules and patterns
-
-docs/
-├── stories/        # Development stories (numbered)
-├── prd/            # Product requirement documents
-├── architecture/   # System architecture documentation
-└── guides/         # User and developer guides
-```
-<!-- AIOX-MANAGED-END: framework-structure -->
-
-<!-- AIOX-MANAGED-START: framework-boundary -->
-## Framework vs Project Boundary
-
-O AIOX usa um modelo de 4 camadas (L1-L4) para separar artefatos do framework e do projeto. Deny rules em `.claude/settings.json` reforçam isso deterministicamente.
-
-| Camada | Mutabilidade | Paths | Notas |
-|--------|-------------|-------|-------|
-| **L1** Framework Core | NEVER modify | `.aiox-core/core/`, `.aiox-core/constitution.md`, `bin/aiox.js`, `bin/aiox-init.js` | Protegido por deny rules |
-| **L2** Framework Templates | NEVER modify | `.aiox-core/development/tasks/`, `.aiox-core/development/templates/`, `.aiox-core/development/checklists/`, `.aiox-core/development/workflows/`, `.aiox-core/infrastructure/` | Extend-only |
-| **L3** Project Config | Mutable (exceptions) | `.aiox-core/data/`, `agents/*/MEMORY.md`, `core-config.yaml` | Allow rules permitem |
-| **L4** Project Runtime | ALWAYS modify | `docs/stories/`, `packages/`, `squads/`, `tests/` | Trabalho do projeto |
-
-**Toggle:** `core-config.yaml` → `boundary.frameworkProtection: true/false` controla se deny rules são ativas (default: true para projetos, false para contribuidores do framework).
-
-> **Referência formal:** `.claude/settings.json` (deny/allow rules), `.claude/rules/agent-authority.md`
-<!-- AIOX-MANAGED-END: framework-boundary -->
-
-<!-- AIOX-MANAGED-START: rules-system -->
-## Rules System
-
-O AIOX carrega regras contextuais de `.claude/rules/` automaticamente. Regras com frontmatter `paths:` só carregam quando arquivos correspondentes são editados.
-
-| Rule File | Description |
-|-----------|-------------|
-| `agent-authority.md` | Agent delegation matrix and exclusive operations |
-| `agent-handoff.md` | Agent switch compaction protocol for context optimization |
-| `agent-memory-imports.md` | Agent memory lifecycle and CLAUDE.md ownership |
-| `coderabbit-integration.md` | Automated code review integration rules |
-| `ids-principles.md` | Incremental Development System principles |
-| `mcp-usage.md` | MCP server usage rules and tool selection priority |
-| `story-lifecycle.md` | Story status transitions and quality gates |
-| `workflow-execution.md` | 4 primary workflows (SDC, QA Loop, Spec Pipeline, Brownfield) |
-
-> **Diretório:** `.claude/rules/` — rules são carregadas automaticamente pelo Claude Code quando relevantes.
-<!-- AIOX-MANAGED-END: rules-system -->
-
-<!-- AIOX-MANAGED-START: code-intelligence -->
-## Code Intelligence
-
-O AIOX possui um sistema de code intelligence opcional que enriquece operações com dados de análise de código.
-
-| Status | Descrição | Comportamento |
-|--------|-----------|---------------|
-| **Configured** | Provider ativo e funcional | Enrichment completo disponível |
-| **Fallback** | Provider indisponível | Sistema opera normalmente sem enrichment — graceful degradation |
-| **Disabled** | Nenhum provider configurado | Funcionalidade de code-intel ignorada silenciosamente |
-
-**Graceful Fallback:** Code intelligence é sempre opcional. `isCodeIntelAvailable()` verifica disponibilidade antes de qualquer operação. Se indisponível, o sistema retorna o resultado base sem modificação — nunca falha.
-
-**Diagnóstico:** `aiox doctor` inclui check de code-intel provider status.
-
-> **Referência:** `.aiox-core/core/code-intel/` — provider interface, enricher, client
-<!-- AIOX-MANAGED-END: code-intelligence -->
-
-<!-- AIOX-MANAGED-START: graph-dashboard -->
-## Graph Dashboard
-
-O CLI `aiox graph` visualiza dependências, estatísticas de entidades e status de providers.
-
-### Comandos
-
-```bash
-aiox graph --deps                        # Dependency tree (ASCII)
-aiox graph --deps --format=json          # Output como JSON
-aiox graph --deps --format=html          # Interactive HTML (abre browser)
-aiox graph --deps --format=mermaid       # Mermaid diagram
-aiox graph --deps --format=dot           # DOT format (Graphviz)
-aiox graph --deps --watch                # Live mode com auto-refresh
-aiox graph --deps --watch --interval=10  # Refresh a cada 10 segundos
-aiox graph --stats                       # Entity stats e cache metrics
-```
-
-**Formatos de saída:** ascii (default), json, dot, mermaid, html
-
-> **Referência:** `.aiox-core/core/graph-dashboard/` — CLI, renderers, data sources
-<!-- AIOX-MANAGED-END: graph-dashboard -->
-
-## Workflow Execution
-
-### Task Execution Pattern
-1. Read the complete task/workflow definition
-2. Understand all elicitation points
-3. Execute steps sequentially
-4. Handle errors gracefully
-5. Provide clear feedback
-
-### Interactive Workflows
-- Workflows with `elicit: true` require user input
-- Present options clearly
-- Validate user responses
-- Provide helpful defaults
-
-## Best Practices
-
-### When implementing features:
-- Check existing patterns first
-- Reuse components and utilities
-- Follow naming conventions
-- Keep functions focused and testable
-- Document complex logic
-
-### When working with agents:
-- Respect agent boundaries
-- Use appropriate agent for each task
-- Follow agent communication patterns
-- Maintain agent context
-
-### When handling errors:
-```javascript
-try {
-  // Operation
-} catch (error) {
-  console.error(`Error in ${operation}:`, error);
-  // Provide helpful error message
-  throw new Error(`Failed to ${operation}: ${error.message}`);
-}
-```
-
-## Git & GitHub Integration
-
-### Commit Conventions
-- Use conventional commits: `feat:`, `fix:`, `docs:`, `chore:`, etc.
-- Reference story ID: `feat: implement IDE detection [Story 2.1]`
-- Keep commits atomic and focused
-
-### GitHub CLI Usage
-- Ensure authenticated: `gh auth status`
-- Use for PR creation: `gh pr create`
-- Check org access: `gh api user/memberships`
-
-<!-- AIOX-MANAGED-START: aiox-patterns -->
-## AIOX-Specific Patterns
-
-### Working with Templates
-```javascript
-const template = await loadTemplate('template-name');
-const rendered = await renderTemplate(template, context);
-```
-
-### Agent Command Handling
-```javascript
-if (command.startsWith('*')) {
-  const agentCommand = command.substring(1);
-  await executeAgentCommand(agentCommand, args);
-}
-```
-
-### Story Updates
-```javascript
-// Update story progress
-const story = await loadStory(storyId);
-story.updateTask(taskId, { status: 'completed' });
-await story.save();
-```
-<!-- AIOX-MANAGED-END: aiox-patterns -->
-
-## Environment Setup
-
-### Required Tools
-- Node.js 18+
-- GitHub CLI
-- Git
-- Your preferred package manager (npm/yarn/pnpm)
-
-### Configuration Files
-- `.aiox/config.yaml` - Framework configuration
-- `.env` - Environment variables
-- `aiox.config.js` - Project-specific settings
-
-<!-- AIOX-MANAGED-START: common-commands -->
-## Common Commands
-
-### AIOX Master Commands
-- `*help` - Show available commands
-- `*create-story` - Create new story
-- `*task {name}` - Execute specific task
-- `*workflow {name}` - Run workflow
-
-### Development Commands
-- `npm run dev` - Start development
-- `npm test` - Run tests
-- `npm run lint` - Check code style
-- `npm run build` - Build project
-<!-- AIOX-MANAGED-END: common-commands -->
-
-## Debugging
-
-### Enable Debug Mode
-```bash
-export AIOX_DEBUG=true
-```
-
-### View Agent Logs
-```bash
-tail -f .aiox/logs/agent.log
-```
-
-### Trace Workflow Execution
-```bash
-npm run trace -- workflow-name
-```
-
-## Claude Code Specific Configuration
-
-### Performance Optimization
-- Prefer batched tool calls when possible for better performance
-- Use parallel execution for independent operations
-- Cache frequently accessed data in memory during sessions
-
-### Tool Usage Guidelines
-- Always use the Grep tool for searching, never `grep` or `rg` in bash
-- Use the Task tool for complex multi-step operations
-- Batch file reads/writes when processing multiple files
-- Prefer editing existing files over creating new ones
-
-### Session Management
-- Track story progress throughout the session
-- Update checkboxes immediately after completing tasks
-- Maintain context of the current story being worked on
-- Save important state before long-running operations
-
-### Error Recovery
-- Always provide recovery suggestions for failures
-- Include error context in messages to user
-- Suggest rollback procedures when appropriate
-- Document any manual fixes required
-
-### Testing Strategy
-- Run tests incrementally during development
-- Always verify lint and typecheck before marking complete
-- Test edge cases for each new feature
-- Document test scenarios in story files
-
-### Documentation
-- Update relevant docs when changing functionality
-- Include code examples in documentation
-- Keep README synchronized with actual behavior
-- Document breaking changes prominently
+> Spec-Driven Development framework for Data Engineering on Claude Code
 
 ---
-*Synkra AIOX Claude Code Configuration v2.0*
+
+## Project Context
+
+**What is AgentSpec?** A Claude Code plugin that provides structured AI-assisted development through a 5-phase SDD workflow, specialized for data engineering with 58 agents, 31 commands, 24 KB domains, and 5 skills (3 source skills + 2 plugin-only).
+
+**Current Status:** v3.2.0 shipped (Agent Router v2 Phase 1, Judge V0, `--judge` flag, local-first agent overrides). Linear is the project tracker (source of truth).
+
+---
+
+## Repository Structure
+
+```text
+agentspec/
+├── .claude/                 # Claude Code integration
+│   ├── agents/              # 58 specialized agents
+│   │   ├── architect/       # 8 system-level design agents
+│   │   ├── cloud/           # 10 AWS, GCP, cloud services, CI/CD
+│   │   ├── platform/        # 6 Microsoft Fabric specialists
+│   │   ├── python/          # 6 Python dev, code quality, prompts
+│   │   ├── test/            # 3 testing, data quality, contracts
+│   │   ├── data-engineering/ # 15 DE implementation specialists
+│   │   ├── dev/             # 4 developer tools & productivity
+│   │   └── workflow/        # 6 SDD phase agents
+│   │
+│   ├── commands/            # 31 slash commands
+│   │   ├── workflow/        # SDD commands (7)
+│   │   ├── data-engineering/ # DE commands (8)
+│   │   ├── core/            # Utility commands (5)
+│   │   ├── knowledge/       # KB commands (1)
+│   │   ├── review/          # Review commands (2)
+│   │   └── visual-explainer/ # Visual documentation commands (8)
+│   │
+│   ├── skills/              # Reusable capability packs
+│   │   ├── visual-explainer/ # HTML page generation (templates, references, scripts)
+│   │   ├── excalidraw-diagram/ # Excalidraw JSON generation
+│   │   └── agent-router/    # Auto-generated agent routing rules (built from agent frontmatter)
+│   │
+│   ├── sdd/                 # SDD framework
+│   │   ├── architecture/    # WORKFLOW_CONTRACTS.yaml, ARCHITECTURE.md
+│   │   ├── templates/       # 5 document templates (DE-aware)
+│   │   ├── features/        # Active development
+│   │   ├── reports/         # Build reports
+│   │   └── archive/         # Shipped features
+│   │
+│   └── kb/                  # Knowledge Base (24 domains)
+│       ├── _templates/      # 7 KB domain templates
+│       ├── _index.yaml      # Domain registry
+│       ├── shared/          # Cross-domain anti-patterns and conventions
+│       ├── dbt/             # dbt patterns and concepts
+│       ├── spark/           # PySpark, Spark SQL
+│       ├── sql-patterns/    # SQL best practices
+│       ├── airflow/         # DAG patterns
+│       ├── streaming/       # Flink, Kafka, CDC
+│       ├── data-modeling/   # Star schema, Data Vault, SCD
+│       ├── data-quality/    # GE, Soda, observability
+│       ├── lakehouse/       # Iceberg, Delta, catalogs
+│       ├── cloud-platforms/ # Snowflake, Databricks, BigQuery
+│       ├── ai-data-engineering/ # RAG, vector DBs, features
+│       ├── modern-stack/    # DuckDB, Polars, SQLMesh
+│       ├── aws/             # Lambda, S3, Glue, SAM
+│       ├── gcp/             # Cloud Run, Pub/Sub, BigQuery
+│       ├── microsoft-fabric/ # Lakehouse, Warehouse, Pipelines
+│       ├── lakeflow/        # Databricks Lakeflow (DLT)
+│       ├── medallion/       # Bronze/Silver/Gold architecture
+│       ├── supabase/        # pgvector, RLS, Edge Functions, Auth
+│       ├── prompt-engineering/ # Chain-of-thought, extraction
+│       ├── genai/           # Multi-agent systems, guardrails
+│       ├── pydantic/        # Validation, LLM output schemas
+│       ├── python/          # Python patterns and idioms
+│       ├── testing/         # pytest, fixtures, CI testing
+│       └── terraform/       # IaC modules, state, workspaces
+│
+├── docs/                    # Documentation
+│   ├── getting-started/     # Installation and first pipeline
+│   ├── concepts/            # SDD pillars through DE lens
+│   ├── tutorials/           # dbt, star schema, Spark, streaming tutorials
+│   └── reference/           # Full catalog: agents, commands, KB domains
+│
+├── plugin/                  # Generated plugin (built by build-plugin.sh)
+│   ├── .claude-plugin/      # Plugin manifest + marketplace config
+│   ├── agents/              # Copied + path-rewritten agents
+│   ├── commands/            # Copied + path-rewritten commands
+│   ├── skills/              # 5 skills (3 from .claude/ + 2 plugin-only)
+│   ├── kb/                  # Copied KB domains
+│   ├── sdd/                 # Templates + architecture (no features/reports/archive)
+│   ├── hooks/               # SessionStart workspace init
+│   └── scripts/             # init-workspace.sh
+│
+├── plugin-extras/           # Plugin-only content (merged into plugin/ by build)
+│   ├── skills/              # sdd-workflow, data-engineering-guide
+│   ├── hooks/               # hooks.json
+│   └── scripts/             # init-workspace.sh
+│
+├── Makefile                 # Developer entry point — `make help` lists all targets
+├── build-plugin.sh          # Builds plugin/ from .claude/ (invokes scripts/generate-agent-router.py)
+├── scripts/                 # Build tooling (not shipped in plugin)
+│   ├── generate-agent-router.py  # Regenerates agent-router SKILL.md + routing.json from agent frontmatter
+│   └── judge.py             # Judge V0: OpenRouter second opinion (backend for /judge command)
+├── tests/                   # pytest suite (27 tests) — `make test`
+├── .shellcheckrc            # Lint config for shell scripts
+├── CHANGELOG.md             # Version history
+├── CONTRIBUTING.md          # Contribution guide
+├── SECURITY.md              # Security policy
+└── README.md                # Project overview
+```
+
+---
+
+## Development Workflow
+
+Use AgentSpec's own SDD workflow to develop AgentSpec:
+
+```bash
+# Explore an enhancement idea
+/brainstorm "Add Judge layer for spec validation"
+
+# Capture requirements
+/define JUDGE_LAYER
+
+# Design the architecture
+/design JUDGE_LAYER
+
+# Build it
+/build JUDGE_LAYER
+
+# Ship when complete
+/ship JUDGE_LAYER
+```
+
+Data engineering example:
+
+```bash
+# Design a star schema
+/schema "Star schema for e-commerce analytics"
+
+# Scaffold a pipeline
+/pipeline "Daily orders ETL from Postgres to Snowflake"
+
+# Generate quality checks
+/data-quality models/staging/stg_orders.sql
+```
+
+---
+
+## Active Development Tasks
+
+| Task | Status | Description |
+|------|--------|-------------|
+| Data engineering pivot | Done | 24 KB domains, 58 agents (8 categories), 31 commands |
+| Adapt existing agents for DE | Done | code-reviewer, code-cleaner, test-generator, design, define, build |
+| Adapt SDD templates for DE | Done | BRAINSTORM, DEFINE, DESIGN, BUILD_REPORT templates |
+| Documentation overhaul | Done | Getting started, concepts, tutorials, reference, README |
+| Create CLAUDE.md.template | Pending | Template for user projects |
+| Judge Layer V0 (`/judge`) | Done | OpenRouter cross-model second opinion with budget ledger |
+| `--judge` flag on phase commands | Done | Inline cross-model verification on `/define`, `/design`, `/build`, `/iterate` |
+| Judge Layer V1+ | Planned | Multi-model ensemble, PostToolUse hook, automated escalation |
+| Flag System (progressive enhancement) | Planned | Unified flag vocabulary across phase commands |
+| Add telemetry | Planned | Local usage tracking |
+
+---
+
+## Coding Standards
+
+### Markdown Files
+
+- ATX-style headers (`#`, `##`, `###`)
+- Fenced code blocks with language identifiers
+- Tables properly aligned
+
+### Agent Prompts
+
+- Specific trigger conditions
+- Clear capabilities list
+- Concrete examples
+- Defined output format
+- `kb_domains` field for DE agents
+
+### KB Domains
+
+- `index.md` - Domain overview
+- `quick-reference.md` - Cheat sheet
+- `concepts/` - 3-6 concept files
+- `patterns/` - 3-6 pattern files with code examples
+
+---
+
+## Commands Available
+
+### SDD Workflow (7)
+
+| Command | Purpose |
+|---------|---------|
+| `/brainstorm` | Explore ideas (Phase 0) |
+| `/define` | Capture requirements (Phase 1) |
+| `/design` | Create architecture (Phase 2) |
+| `/build` | Execute implementation (Phase 3) |
+| `/ship` | Archive completed work (Phase 4) |
+| `/iterate` | Update existing docs (Cross-phase) |
+| `/create-pr` | Create pull request |
+
+### Data Engineering (8)
+
+| Command | Purpose |
+|---------|---------|
+| `/pipeline` | DAG/pipeline scaffolding |
+| `/schema` | Interactive schema design |
+| `/data-quality` | Quality rules generation |
+| `/lakehouse` | Table format + catalog guidance |
+| `/sql-review` | SQL-specific code review |
+| `/ai-pipeline` | RAG/embedding scaffolding |
+| `/data-contract` | Contract authoring (ODCS) |
+| `/migrate` | Legacy ETL migration |
+
+### Core & Utilities (8)
+
+| Command | Purpose |
+|---------|---------|
+| `/status` | Project status report |
+| `/create-kb` | Create KB domain |
+| `/review` | Dual-AI code review (CodeRabbit + Claude) |
+| `/judge` | Cross-model second opinion via OpenRouter (V0) |
+| `/meeting` | Meeting transcript analysis |
+| `/memory` | Save session insights |
+| `/sync-context` | Update CLAUDE.md |
+| `/readme-maker` | Generate README |
+
+### Visual Explainer (8)
+
+| Command | Purpose |
+|---------|---------|
+| `/generate-web-diagram` | Standalone HTML diagram |
+| `/generate-slides` | Magazine-quality slide deck as HTML |
+| `/generate-visual-plan` | Visual implementation plan |
+| `/diff-review` | Before/after architecture comparison |
+| `/plan-review` | Current codebase vs. proposed plan |
+| `/project-recap` | Project state and cognitive debt |
+| `/fact-check` | Verify document accuracy against codebase |
+| `/share` | Share HTML page via Vercel |
+
+---
+
+## Key Files to Know
+
+| File | Purpose |
+|------|---------|
+| `.claude/sdd/architecture/WORKFLOW_CONTRACTS.yaml` | Phase transition rules |
+| `.claude/sdd/templates/*.md` | Document templates (DE-aware) |
+| `.claude/kb/_templates/*.template` | KB domain templates |
+| `.claude/kb/_index.yaml` | KB domain registry (24 domains) |
+| `.claude/agents/README.md` | Agent routing + escalation map |
+| `.claude/agents/architect/` | System-level design agents (schema, pipeline, lakehouse) |
+| `.claude/agents/cloud/` | AWS, GCP, CI/CD, deployment agents |
+| `.claude/agents/platform/` | Microsoft Fabric specialists |
+| `.claude/agents/python/` | Python dev, code quality, prompt engineering |
+| `.claude/agents/test/` | Testing, data quality, data contracts |
+| `.claude/agents/dev/` | Prompt crafter, codebase explorer, shell scripts, meeting analyst |
+| `.claude/skills/visual-explainer/` | HTML generation skill (templates, CSS patterns, scripts) |
+| `.claude/skills/excalidraw-diagram/` | Excalidraw JSON generation skill |
+| `.claude/skills/agent-router/` | Auto-generated routing rules (regenerated by `scripts/generate-agent-router.py`) |
+
+---
+
+## Version
+
+- **Version:** 3.2.0
+- **Status:** Release
+- **Last Updated:** 2026-05-19
