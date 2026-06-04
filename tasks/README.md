@@ -1,0 +1,96 @@
+# tasks/ — Tasks Executáveis Orison
+
+Tasks são workflows executáveis que os agentes invocam para realizar trabalho
+estruturado. Cada task define inputs, outputs, pre/post-conditions e passos
+de implementação.
+
+---
+
+## Convenção de Nome
+
+```
+{departamento}-{verbo-objeto}.md
+```
+
+**Exemplos:**
+- `aquisicao-qualificar-lead.md`
+- `projetos-mapear-requisitos.md`
+- `tatico-auditar-pipeline.md`
+- `controladoria-reconciliar-receita.md`
+- `cross-cutting-gerar-relatorio.md`
+
+**Departamentos válidos:** `tatico` | `aquisicao` | `projetos` | `controladoria` | `cross-cutting`
+
+O prefixo é **organizacional**, não uma barreira de acesso. Qualquer agente pode
+executar qualquer task — o prefixo comunica intenção e responsabilidade primária,
+não permissão.
+
+---
+
+## Como um Agente Referencia uma Task
+
+Tasks Orison vivem **fora da engine** (`.aiox-core/development/tasks/`). Por isso,
+o agente declara o **path completo relativo à raiz** no campo `dependencies.tasks`:
+
+```yaml
+# No frontmatter do agente (exemplo)
+dependencies:
+  tasks:
+    # Tasks Orison — path relativo da raiz (vivem em tasks/)
+    - tasks/aquisicao-qualificar-lead.md
+    - tasks/aquisicao-mapear-icp.md
+
+    # Tasks da engine — só o nome (vivem em .aiox-core/development/tasks/)
+    - dev-develop-story.md
+    - execute-checklist.md
+```
+
+O runtime (`agent-invoker.js`) resolve assim:
+1. Tenta `.aiox-core/development/tasks/{nome}.md` — para tasks da engine
+2. Se não encontrar, tenta `{project-root}/{path}` — para paths relativos explícitos
+
+Tasks Orison **sempre** precisam do path completo. Tasks da engine podem usar só o nome.
+
+---
+
+## Onde Fica o Molde
+
+```
+tasks/
+├── README.md               ← este arquivo
+└── _template/
+    └── _TEMPLATE-task.md   ← molde base para novas tasks
+```
+
+O prefixo `_` e o subdiretório `_template/` garantem que o molde não seja
+confundido com uma task real.
+
+---
+
+## Regra de Diluição — DEFINE em Tasks
+
+Tasks **não carregam** o DEFINE completo. Apenas os **Acceptance Criteria** da
+task (seção `## Critérios de Aceite`) representam a referência leve ao DEFINE.
+
+| Artefato | Papel do DEFINE |
+|----------|----------------|
+| Task | Apenas Acceptance Criteria (checklist de conclusão) |
+| Workflow | DEFINE completo (contexto, NFRs, critérios de negócio) |
+
+Não coloque Clarity Score, NFRs nem contexto estratégico em tasks.
+
+---
+
+## Anatomia Rápida
+
+Seções obrigatórias em toda task:
+
+| Seção | Propósito |
+|-------|-----------|
+| Task Definition | Nome, responsável, departamento, elicit, inputs/outputs |
+| Pre-Conditions | O que deve ser verdade ANTES de executar |
+| Post-Conditions | O que deve ser verdade DEPOIS de executar |
+| Critérios de Aceite | Checklist pass/fail de conclusão (referência leve ao DEFINE) |
+| Passos de Implementação | Workflow numerado, com elicitação se `elicit: true` |
+| Error Handling | Estratégia + erros comuns com resolução |
+| Metadata | Versão, agentes, tags, data |

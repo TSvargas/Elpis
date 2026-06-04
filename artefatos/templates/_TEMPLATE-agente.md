@@ -15,9 +15,26 @@
 
   REFERÊNCIA RUNTIME
   Em execução, o agente pode CITAR (não precisa registrar em):
-  - tasks    → .aiox-core/development/tasks/{nome}.md     (engine L2 — extend-only)
+  - tasks    → duas origens com resolução diferente:
+               tasks/{dept}-{verbo-objeto}.md             (tasks Orison — path completo obrigatório)
+               .aiox-core/development/tasks/{nome}.md     (engine L2 — só o nome)
   - kb       → kb/{domínio}/{artefato}.md                 (conteúdo Orison)
   - regras   → .claude/rules/{regra}.md                   (carregadas automaticamente)
+
+  TASKS — COMO REFERENCIAR NO FRONTMATTER
+  O runtime busca tasks primeiro em .aiox-core/development/tasks/, depois no path
+  relativo da raiz. Tasks Orison vivem em tasks/ (fora da engine), então exigem
+  path completo. Tasks da engine usam só o nome.
+
+  Exemplo de dependencies.tasks no frontmatter do agente:
+    dependencies:
+      tasks:
+        # Tasks Orison (path relativo da raiz — obrigatório)
+        - tasks/aquisicao-qualificar-lead.md
+        - tasks/tatico-auditar-pipeline.md
+        # Tasks da engine (só o nome — resolvido automaticamente)
+        - dev-develop-story.md
+        - execute-checklist.md
 
   CONVENÇÃO DE NOME
   {departamento}-{papel}.md
