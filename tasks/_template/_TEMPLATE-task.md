@@ -230,6 +230,7 @@ ferramentas a usar e output do passo.}
   - Passos devem ser sequenciais e sem ambiguidade
   - Indicar se o passo é condicional (depende de resultado anterior)
   - Mínimo: 3 passos. Sem limite máximo — tasks complexas têm mais.
+  - Um passo pode referenciar uma ferramenta MCP (`mcp__{servidor}__{tool}`) como qualquer outra — desde que o servidor esteja registrado no `~/.claude.json` da instância.
 -->
 
 ---

@@ -229,6 +229,30 @@ Confidence scale: ver kb/_index.yaml → confidence_scale
 
 ---
 
+<!-- Seção 2b — FERRAMENTAS MCP [OPCIONAL] Incluir APENAS se este agente consome MCP -->
+<!--
+  A ATIVAÇÃO do MCP vive no ~/.claude.json (config de instância registrada pelo Claude Code).
+  NÃO está neste arquivo. O campo `mcp_servers` no frontmatter é IGNORADO pelo runtime.
+  Esta seção DOCUMENTA o consumo — qual ferramenta, para quê — sem ativar nada.
+
+  Formato de referência: mcp__{servidor}__{nome-da-tool}
+  Exemplo: mcp__asaas__criar-cobranca, mcp__calcom__criar-agendamento
+
+  A resposta de um MCP é tratada como FONTE EXTERNA na Knowledge Resolution (seção 2):
+  aplica confidence, validação e fallback como qualquer outra fonte.
+  Confidence sugerido para dados live de MCP: 0.85 (validado, sem prática confirmada).
+
+  ## Ferramentas MCP
+
+  | Ferramenta | Servidor | Para quê (capacidade dependente) |
+  |------------|----------|----------------------------------|
+  | mcp__{servidor}__{tool-1} | {nome-do-servidor} | {qual capacidade do agente depende desta tool} |
+  | mcp__{servidor}__{tool-2} | {nome-do-servidor} | {qual capacidade} |
+
+  **Servidor registrado em:** `~/.claude.json` → projeto `05-elpis` → `mcpServers.{servidor}`
+  **Tratamento de resposta:** fonte externa — confidence 0.85, aplicar seção 2 (Knowledge Resolution)
+-->
+
 <!-- Seção 3 — CAPABILITIES [T1+] Obrigatório em todos os tiers -->
 <!-- T1: 1–2 capabilities | T2: 3–5 | T3: 5+ -->
 
