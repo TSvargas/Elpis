@@ -1,159 +1,356 @@
-# Arquitetura — Elpis
+# ARCHITECTURE.md — Elpis
 
-## Identidade
-
-**Elpis** é o módulo único AIOX customizado para a Orison.
-Não são 4 instâncias separadas por departamento — é um único módulo onde o departamento
-é uma **dimensão de organização**, não uma fronteira física.
-
-**Equação:**
-```
-AIOX (engine) + Padrões AgentSpec (refinamento) + Assimilação Orison (domínio) = Elpis
-```
-
-- **AIOX**: engine agêntica fornecida pela SynkraAI. Intocável.
-- **AgentSpec**: padrões de organização de conteúdo (KB de primeira classe, contratos de workflow, separação engine/conteúdo).
-- **Assimilação Orison**: agentes, KBs, templates e contratos específicos da Orison, construídos sobre a engine.
+> Mapa de topo da Elpis. Leia este documento para entender o que a Elpis é, como está organizada, e onde cada peça vive. Quem quer detalhe vai à página do Notion ou ao molde. Este documento aponta — não duplica.
 
 ---
 
-## Separação ENGINE vs CONTEÚDO
+## 1. Visão Geral
 
-### ENGINE — `.aiox-core/` (intocável)
+A **Elpis** é o sistema operacional agêntico da Orison. Um único módulo AIOX — não quatro instâncias separadas por departamento — onde o departamento é uma **dimensão de organização**, não uma fronteira física.
 
-Tudo dentro de `.aiox-core/` é engine. **Nunca mover, renomear ou modificar** sem decisão explícita.
+**A equação:**
 
-O runtime resolve dependências por path fixo:
 ```
-process.cwd() + '/.aiox-core/development/{type}/{name}'
+AIOX (engine) + Padrões AgentSpec (refinamento cognitivo) + Conteúdo Notion (domínio Orison) = Elpis
 ```
 
-Onde `type` é `tasks`, `templates`, `checklists`, `data`, `workflows`, etc.
-Quebrar esses paths destrói o framework.
+| Camada | Origem | Papel |
+|---|---|---|
+| Engine | AIOX (SynkraAI) | Runtime de ativação, resolução de paths, orquestração de sessão |
+| Inteligência | Padrões AgentSpec | Anatomia cognitiva dos agentes, KB estruturada, contratos de workflow |
+| Conteúdo | Notion da Orison (Source of Truth) | Domínio real — metodologia, papéis, processos, bases de conhecimento |
 
-**Componentes da engine:**
+**Propósito:** transformar o Notion da Orison em agentes, KBs, tasks, workflows e comandos operacionais — com a mecânica da engine AIOX e a qualidade cognitiva do AgentSpec. A Elpis é a oficina. Os entregáveis para clientes são o produto.
 
-| Path | Classificação |
+**Path do módulo único:** `C:\Users\nobel\orison\05-elpis\`
+
+---
+
+## 2. Princípio Arquitetural — Inteligência vs Engine
+
+Esta separação governa toda decisão de construção e operação da Elpis.
+
+| Camada | Fonte | Componentes | Natureza |
+|---|---|---|---|
+| **Inteligência** | Padrões AgentSpec | KBs, Agentes, Tasks, Skills, Workflows, Commands | Moldável, definível do zero por Nobel |
+| **Engine** | AIOX (full) | Scripts, Hooks, MCPs, CLIs | Intocável — entrega como está, superior na sua função |
+
+**Por que a engine fica obscura:** os paths do runtime são hardcoded (ex: `process.cwd() + '/.aiox-core/development/{type}/{name}'`). Mover, renomear ou modificar qualquer arquivo da engine quebra o framework silenciosamente. O nome "aiox" permanece na camada que não se abre; o nome "elpis" aparece naturalmente nos agentes, KBs e workflows definíveis.
+
+**Local-first override:** a mecânica que sela as duas camadas. Um agente em `.claude/agents/` com `name:` idêntico ao canônico AIOX sobrescreve a versão da engine sem tocar nela. É assim que se adapta qualquer agente AIOX para o contexto Orison.
+
+**Regra de Ouro:** tudo que começa com `.aiox-core/` ou vive em `.claude/{commands,skills,hooks}/AIOX/` é Engine — obedece, não mexe. Tudo em `kb/`, `tasks/`, `workflows/`, `artefatos/`, e o *conteúdo* dos agentes em `.claude/agents/` é Inteligência — definível com padrão AgentSpec.
+
+---
+
+## 3. O Fluxo Agêntico
+
+A cadeia completa de inteligência Orison:
+
+```
+KB → Agentes → Tasks → Skills → Workflows → Commands
+```
+
+Cada elo:
+
+| Elo | O que é | Conexão com o próximo |
+|---|---|---|
+| **KB** | Memória operacional por domínio. Carregada on-demand pelo agente antes de executar. | Agente declara `kb_domains: [...]` e consulta `_index.yaml` antes de abrir arquivos |
+| **Agentes** | Executor especializado com cognição embutida (KB-first, confidence-scored, escalation-aware, quality-gated). | Agente declara `dependencies.tasks: [path]` e carrega skills via matching semântico |
+| **Tasks** | O que fazer — passo a passo executável com critérios de aceite e gate de qualidade. | Tasks compõem as fases de um Workflow |
+| **Skills** | Como pensar/agir — capacidade reutilizável que persiste na sessão e modifica comportamento. | Qualquer agente pode carregar; Workflows documentam no campo `skill_context` (informativo) |
+| **Workflows** | Sequência declarativa de tasks com handoffs formais entre agentes. Conduzido pelo agente orquestrador. | Commands disparam ou orquestram Workflows |
+| **Commands** | Interface pública estável (`/departamento:verbo`). Invoca agente, task ou workflow via prosa no Process. | Gate de saída (Quality Gate embutido) valida o output |
+
+**A diluição da metodologia AgentSpec:** o AgentSpec organiza trabalho em 5 fases (BRAINSTORM→DEFINE→DESIGN→BUILD→SHIP). A Elpis não adota essas fases como estágios formais — dilui cada função dentro do fluxo agêntico:
+
+| Fase AgentSpec | Onde foi diluída |
 |---|---|
-| `.aiox-core/core/` | Engine — sistemas internos (elicitation, execution, quality-gates, etc.) |
-| `.aiox-core/scripts/` | Engine — scripts de diagnóstico e utilitários |
-| `.aiox-core/schemas/` | Engine — schemas de validação |
-| `.aiox-core/workflow-intelligence/` | Engine — motor de workflows |
-| `.aiox-core/cli/` | Engine — interface de linha de comando |
-| `.aiox-core/infrastructure/` | Engine — contratos, integrações, ferramentas |
-| `.aiox-core/manifests/` | Engine — manifests do framework |
-| `.aiox-core/monitor/` | Engine — hooks de monitoramento |
-| `.aiox-core/elicitation/` | Engine — sistema de elicitação interativa |
-| `.aiox-core/development/scripts/` | Engine — scripts de ativação de agentes |
-| `.aiox-core/development/tasks/` | Engine L2 — workflows de tarefas (extend-only) |
-| `.aiox-core/development/templates/` | Engine L2 — templates base (extend-only) |
-| `.aiox-core/development/checklists/` | Engine L2 — checklists de qualidade (extend-only) |
-| `.aiox-core/development/workflows/` | Engine L2 — definições de workflow (extend-only) |
-| `.aiox-core/development/agents/` | Base canônica dos agentes AIOX |
-| `.aiox-core/data/` | L3 Mutável — dados de configuração (exception permitida) |
-| `.aiox-core/core-config.yaml` | Configuração crítica — alterar só com decisão explícita |
-| `.aiox-core/constitution.md` | L1 — princípios inegociáveis do framework |
+| BRAINSTORM | KB + Agentes (elicitação determinística, Camadas 1 e 2) |
+| DEFINE | Tasks (referência leve: critérios de aceite) + Workflows (referência total: Clarity Score ≥ 12/15, Given/When/Then) |
+| DESIGN | Workflows (o desenho da sequência é o próprio workflow) |
+| BUILD | Tasks + Agentes (execução real) |
+| SHIP | Commands + Quality Gates (dispara, entrega, valida) |
 
-### CONTEÚDO — Camada Orison (customizável)
+---
 
-Tudo fora de `.aiox-core/` é conteúdo. Pode ser criado, editado e versionado livremente.
+## 4. Camada de Inteligência — Os 6 Moldes
 
-| Path | Responsabilidade |
+O kit de inteligência está completo. Todo componente Orison nasce via preenchimento de molde — não construção do zero.
+
+### Molde 1 — KB Domain Template ✅
+
+**Path:** `kb/_template/` + `kb/_index.yaml`
+
+Cada domínio KB tem: `index.md` (porta de entrada com Quick Navigation), `quick-reference.md` (cheat sheet ≤100 linhas), `concepts/` (arquivos ≤150 linhas), `patterns/` (arquivos ≤200 linhas). Limits são lei — força economia cognitiva. O `_index.yaml` centraliza o registry e a `confidence_scale` (rubrica de 4 faixas de 0.95 a <0.70) — source único; agentes consultam antes de abrir qualquer arquivo.
+
+**Decisão-chave:** carregamento on-demand, nunca upfront. "Validação de fonte" generalizada: Notion ou MCP, não banco de dados (adaptação B2B).
+
+### Molde 2 — Agent Template ✅
+
+**Path:** `artefatos/templates/_TEMPLATE-agente.md`
+
+Agente Orison = um único arquivo `.md` em `.claude/agents/{depto}-{papel}.md`, persona completa inline, sem shim ou skill separada. 12 seções com tier mínimo marcado. Tier System T1 (utilitário, ~80-150 linhas) / T2 (especialista, ~150-350) / T3 (especialista de plataforma, ~350-600).
+
+**Decisão-chave — Elicitação determinística:** duas camadas. Camada 1 (T1+): perguntas numeradas guiadas por mini-rubrica (forma/necessidade/impacto) + par contrastante. Camada 2 (T2+): reflexiva pós-output. O pré-flight check inclui "elicitação concluída" como pré-condição mecânica. O motor JS de elicitação do AIOX é scaffolding CLI, não acionável em runtime — elicitação é conteúdo escrito no prompt, não conexão com engine.
+
+MCP: declarado no *corpo* do agente (seção "Ferramentas MCP" opcional), não no frontmatter — `mcp_servers` no frontmatter é ignorado pelo runtime.
+
+### Molde 3 — Task Template ✅
+
+**Path:** `tasks/_template/_TEMPLATE-task.md` (folder `tasks/` na raiz)
+
+Anatomia simplificada do AIOX: Task Definition (camelCase, responsável, departamento, atomic_layer, `elicit: true/false`, inputs, outputs) + Pre/Post-Conditions + Critérios de Aceite + Passos + Error Handling + Metadata. Seções removidas deliberadamente: Scripts/Tools com paths Node.js, Constitutional Gates, Performance com token_usage, Handoff (fica no Workflow).
+
+**Decisão-chave:** tasks Orison vivem em `tasks/` (fora da engine). O agente referencia o path completo `tasks/{depto}-{verbo-objeto}.md` em `dependencies.tasks` — sem override automático, sem ACL. O prefixo departamental é organizacional, não fronteira de acesso.
+
+A diluição do DEFINE na task: `Critérios de Aceite` = referência leve (checklist pass/fail). Clarity Score, Given/When/Then e Technical Context ficam no Workflow.
+
+### Molde 4 — Workflow Template ✅
+
+**Path:** `workflows/_template/_TEMPLATE-workflow.yaml` (folder `workflows/` na raiz)
+
+YAML com: workflow metadata + `define_ref` (referência ao DEFINE, nunca inline) + execution_modes (yolo/interactive/preflight) + `sequence[]` (step com id, phase, agent, task path, `skill_context` informativo, inputs, outputs, gate, next, on_failure) + `cross_department` (seção opcional) + completion + error_handling + resume.
+
+**Três decisões travadas:** DEFINE por referência (não inline); `skill_context` informativo, não executivo (skills entram via agente); `cross_department` como seção opcional no mesmo molde (workflow cross-dept = workflow normal + seção preenchida). Modelo agente-guiado: o agente conduz o YAML passo a passo — não depende do motor JS do AIOX para executar.
+
+O `WORKFLOW_CONTRACTS.yaml` em `artefatos/contracts/` é documento constitucional com 6 seções: phases, agent_resolution, status_transitions, quality_gates.global (Clarity Score ≥ 12), anti_patterns, cross_department (incluindo o handoff-exemplo x-closing-faturamento Aquisição→Controladoria).
+
+### Molde 5 — DEFINE Template ✅
+
+**Path:** `workflows/_template/_TEMPLATE-define.md` (DEFINEs reais em `workflows/define/DEFINE_{processo}.md`)
+
+Par com o Workflow — ciclos de vida acoplados. 15 seções: Metadata (com Clarity Score + workflow associado), Problem Statement, Target Users, Goals (MUST/SHOULD/COULD), Success Criteria, Acceptance Tests (Given/When/Then), Out of Scope, Constraints, Technical Context, **Integrações e Dependências** (renomeação Orison do "Data Contract", B2B), Assumptions, Clarity Score Breakdown, Open Questions, Revision History, Next Step.
+
+**Decisão-chave:** Clarity Score Breakdown = gate quantificado. 5 elementos pontuados 0-3 (Problem, Users, Goals, Success, Scope). Mínimo 12/15 para avançar; abaixo, bloqueia e abre elicitação de clarificação. Alinha com I/O/C/R.
+
+### Molde 6 — Command Template ✅
+
+**Path:** `artefatos/templates/_TEMPLATE-command.md`
+
+Commands vivem em `.claude/commands/{departamento}/{verbo}.md` — qualquer `.md` ali vira slash command; subpasta gera namespace `{departamento}:{verbo}`. Frontmatter é opcional. O molde fica em `artefatos/templates/` para não virar command-fantasma.
+
+Duas variantes: **Operacional** (frontmatter + Usage + Examples + Process com 4 padrões de invocação: delegar agente / executar task / executar workflow / inline + Output + Quality Gate + Referências) e **Shim de Ativação** (4 linhas: lê o `.claude/agents/{nome}.md` e segue as activation-instructions — expõe um agente via `/`).
+
+**Três gates ortogonais sem sobreposição:** Clarity Score (gate de entrada — "problema bem definido?") · Pre-flight (gate de ativação — "agente tem contexto?") · Quality Gate (gate de saída — "output correto?").
+
+`/` é interface pública; `*` é sub-operação interna de agente complexo já ativo (convenção do agente, não tipo de arquivo).
+
+### Skills — Spec Canônica, Sem Molde
+
+**Path:** `.claude/skills/{nome-da-skill}/SKILL.md`
+
+Skills seguem a spec canônica do agentskills.io (frontmatter YAML com `name` + `description` obrigatórios, corpo Markdown, subdiretórios opcionais). Não há molde Orison — criar molde sobre algo tão minimalista seria over-engineering. Uniformidade garantida pelo padrão aberto: funciona em Claude Web, Claude Code e Codex (portabilidade nativa).
+
+Skills Orison ficam em `.claude/skills/` no nível raiz, fora do subfolder `AIOX/` (sem prefixo departamental — skills são transversais). Sem `skills/` na raiz porque a descoberta do Claude Code já espera `.claude/skills/`.
+
+**Distinção skill vs task:** Task = o que fazer (executa e termina, acoplada ao agente via `dependencies`). Skill = como pensar/agir (persiste na sessão, modifica comportamento, carregada por matching semântico). São elos distintos no fluxo — não compartilham item.
+
+**Desambiguação no AIOX:** `.claude/skills/{nome}/SKILL.md` são skills-capacidade genuínas. `.claude/skills/AIOX/agents/{id}/SKILL.md` são personas-de-agente empacotadas (o mecanismo que permite `/AIOX:agents:dev`) — não são capacidades.
+
+---
+
+## 5. Camada de Engine
+
+A engine fica como o AIOX entrega. Não se reinventa o que já é superior.
+
+### Scripts 🔒
+
+Scripts ativos distribuídos em quatro locais (`.aiox-core/scripts/` é legacy — só shims e migração):
+
+| Local | O que contém |
 |---|---|
-| `.claude/agents/` | Agentes ativos (descoberta flat pelo Claude Code) |
-| `.claude/commands/` | Slash commands e shims de compatibilidade |
-| `.claude/hooks/` | Hooks de pre/post-tool |
-| `.claude/rules/` | Regras contextuais carregadas automaticamente |
-| `.claude/skills/` | Skills compiladas ativadas via `/AIOX:agents:*` |
-| `.claude/CLAUDE.md` | Instruções de instância da Elpis |
-| `kb/` | Knowledge bases por domínio (carregamento on-demand) |
-| `artefatos/` | Templates, contratos de workflow, ativos e arquivo |
+| `.aiox-core/development/scripts/` | Greeting, workflow nav, story ops, squad tools |
+| `.aiox-core/infrastructure/scripts/` | Git, QA loop, codebase analysis, validators |
+| `.aiox-core/core/orchestration/` | Agent invoker, workflow executor, session state |
+| `.aiox-core/core/session/` | Context loader, context detector |
+| `.aiox-core/core/config/` | Config cache, loader, resolver |
 
----
+**Pontos de contato com a Inteligência:**
 
-## Convenção de Agentes
+- **Boot de agente** (`@agente` invocado): `activation-runtime.js` → `unified-activation-pipeline.js` em 4 fases tiered (crítica 80ms / high / best-effort / sequencial). Fase crítica carrega `agent-config-loader.js` ← lê `.aiox-core/data/agent-config-requirements.yaml`. Produz: greeting string + context object.
+- **Sessão/estado:** persistido em `.aiox/session-state.yaml` (workflow-executor) e `.aiox-core/.session/current-session.json` (command-execution-hook). Base do "resume where you left off".
+- **Workflow runtime:** `workflow-executor.js` lê o YAML → `executor-assignment.js` (resolve agente por fase) → `terminal-spawner.js` (spawna terminal isolado por fase) → `agent-invoker.js` (invoca o agente via task path). **Nota:** o `terminal-spawner` não funciona em sandbox restrito — mas os workflows Orison são declarativos agente-guiados, que continuam intactos. Resiliência por design.
+- **Task→Story:** `story-manager.js` + `story-update-hook.js` detectam mudança de status no `.md` e sincronizam com ClickUp via MCP global. *(Maquinaria AIOX — não acionada na Elpis. ClickUp é resíduo do AIOX; Notion centraliza.)*
+- **Dados que a Inteligência alimenta indiretamente:** `workflow-patterns.yaml` e `.aiox/handoffs/`.
 
-### Descoberta pelo Claude Code
+Fica obscuro: estrutura interna do `greeting-builder.js`, squad tools (só `@aiox-master` modo framework), `approval-workflow.js`, `diagnostics/health-dashboard/`, scripts de migração one-time já executados.
 
-O Claude Code escaneia **apenas o nível raiz** de `.claude/agents/` — sem recursividade.
-Subpastas **não são descobertas** automaticamente (validado empiricamente na Fase 1.A).
-Todo agente ativável via `@nome` deve ser um arquivo `.md` diretamente em `.claude/agents/`.
+### Hooks 🔒
 
-### Agentes Orison — prefixo departamental
+Hooks interceptam o fluxo automaticamente em eventos, sem invocação explícita. Dos 9 documentados no README do AIOX, apenas 2 foram materializados nesta instalação:
 
-Agentes criados para a Orison usam a convenção:
-```
-{departamento}-{nome}.md
-```
+| Hook | Evento | Função | Bloqueante? | Status |
+|---|---|---|---|---|
+| `enforce-git-push-authority.cjs` | PreToolUse:Bash | Detecta `git push` / `gh pr create` / `gh pr merge`; bloqueia se agente ativo não for @devops (via env var `AIOX_ACTIVE_AGENT`) | SIM (deny) | **Inativo** — bug de path no `settings.local.json` (espaço fantasma em `05- elpis`). Decisão: manter assim conscientemente. |
+| `synapse-engine.cjs` | UserPromptSubmit | Lê o prompt, processa pelo SynapseEngine, injeta `<synapse-rules>` como contexto adicional | NÃO (silent exit em erro) | **Neutro hoje** — `.synapse/` não existe; sai silenciosamente. Será útil quando domínios `.synapse/` forem criados. |
 
-Departamentos válidos: `tatico`, `aquisicao`, `projetos`, `controladoria`, `cross-cutting`.
+**Decisão sobre o hook de push (08/06/2026):** deixar inativo conscientemente. Corrigir o path sozinho transformaria um hook quebrado (que não protege nada) em um hook que bloqueia tudo (exige `AIOX_ACTIVE_AGENT=devops`, que não é setado no fluxo atual). Autoridade de push opera via julgamento humano (Nobel é o único operador). Revisitar quando o elpisArk e agentes de Projetos estiverem operando com autoridade diferenciada.
 
-### Cadeia de ativação (agentes AIOX legados)
+**Versionamento:** o código dos hooks viaja com o repo (`.claude/hooks/*.cjs` e `README.md` versionados). O registro que os ativa (`.claude/settings.local.json`) **não viaja** — `.gitignore`. Ao replicar a Elpis, os hooks precisam ser re-registrados manualmente.
 
-```
-[1] .claude/agents/{nome}.md
-      Wrapper descoberto pelo Claude Code. Define frontmatter (model, tools, permissionMode).
-      Instrui a carregar o próximo nível.
-         ↓
-[2] .claude/commands/AIOX/agents/{nome}.md
-      Legacy shim. Aponta para a skill canônica.
-      Fallback direto para .aiox-core/development/agents/{nome}.md
-         ↓
-[3] .claude/skills/AIOX/agents/{nome}/SKILL.md
-      Persona canônica compilada. Contém o YAML block completo do agente.
-         ↓
-[4] Runtime — IDE-FILE-RESOLUTION
-      tasks      → .aiox-core/development/tasks/{nome}.md
-      checklists → .aiox-core/development/checklists/{nome}.md
-      templates  → .aiox-core/development/templates/{nome}.md
-```
+### MCPs e CLIs 🔒
 
-Agentes Orison novos podem ser arquivos flat simples (sem shim+skill separados).
+**Hierarquia de configuração (3 níveis + 4ª camada implícita):**
 
----
+| Nível | Arquivo | Estado |
+|---|---|---|
+| Global | `~/.claude.json` → `mcpServers` | Vazio (`{}`) |
+| Instância | `.claude/settings.json` do path `05-elpis` | Asaas (24 tools) + Cal.com (9 tools) |
+| Bridge | `~/.claude.json` → `claudeAiMcpEverConnected` (UI web) | 11 conectados (Notion, tldraw, Miro, Gmail, Drive, etc.) |
+| Docker Gateway (4ª) | `mcpServers["docker-gateway"]` | **Não configurado** (`mcp.enabled: false`) |
 
-## Knowledge Base
+Precedência: Bridge > Instância > Global. Aditivo por escopo; conflito no mesmo nível → local sobrepõe global.
 
-`kb/` é uma estrutura de primeira classe — não é documentação técnica, é memória operacional
-carregada por agentes durante execução.
+**CLIs:**
 
-**Princípios:**
-- Carregamento **on-demand**, não upfront. Agentes referenciam o domínio quando necessário.
-- Um diretório por domínio.
-- Estrutura padronizada por domínio (molde em `kb/_template/`):
+| CLI | Papel | MCP |
+|---|---|---|
+| Claude Code | Motor primário — sessões interativas, agentes, hooks, workflows | MCP nativo (lê mcpServers + bridge) |
+| Codex | Fallback — quando usage Claude Code esgota | **Sem suporte MCP nativo** |
 
-```
-kb/{dominio}/
-├── index.md           # porta de entrada: escopo, quando carregar, navegação
-├── quick-reference.md # cheat sheet: decisões frequentes, padrões, restrições
-├── concepts/          # conceitos fundamentais (um arquivo por conceito)
-└── patterns/          # padrões de execução recorrentes (um arquivo por padrão)
-```
+**Como a Inteligência consome MCP:** depende do mundo:
 
-Domínios mapeiam para departamentos (`tatico`, `aquisicao`, `projetos`, `controladoria`)
-ou cruzamentos (`cross-cutting`). Domínios só são criados quando há conteúdo real.
+- **Mundo AIOX (Docker Gateway):** binding agente→MCP via `tool-registry.yaml` (campo `mcp_server:` por ferramenta). Tool Mesh de 3 tiers (Tier 1 nativo, Tier 2 deferred, Tier 3 via tool_search). ADR-3: MCPs fora de blocos PTC/batch.
+- **Mundo real da operação (Asaas, Cal.com, Notion — bridge):** consumo documentado no *corpo* do agente (seção "Ferramentas MCP" opcional). Ativação via `~/.claude.json`. `tool-registry.yaml` não é envolvido — decisão (10/06/2026) confirmada empiricamente: `mcp_servers` no frontmatter é ignorado pelo runtime.
 
----
+Tasks não chamam MCP direto no YAML — acessam via prefixo `mcp__*` como qualquer tool, em ambos os mundos.
 
-## Artefatos
+**As 6 tasks de gestão de MCP (exclusivas @devops):**
 
-`artefatos/` é o repositório de artefatos vivos do processo operacional.
-
-| Subpasta | Conteúdo |
+| Task | O que faz |
 |---|---|
-| `templates/` | Modelos reutilizáveis (propostas, briefings, relatórios) |
-| `contracts/` | Contratos formais input/output entre fases de workflow (padrão AgentSpec) |
-| `ativos/` | Trabalho em andamento |
-| `arquivo/` | Trabalho concluído ou encerrado |
+| `*setup-mcp-docker` | Setup inicial: Docker Desktop 4.50+, gateway HTTP, presets |
+| `*search-mcp` | Busca no catálogo Docker com elicitação interativa |
+| `*add-mcp` | Adiciona servidor: busca → credentials → habilita → documenta → notifica restart |
+| `*list-mcps` | Lista servidores e ferramentas habilitadas |
+| `*remove-mcp` | Remove servidor com confirmação |
+| `*mcp-workflow` | Cria Code Mode workflows JS no sandbox Docker (~98.7% economia de tokens) |
 
-`artefatos/contracts/WORKFLOW_CONTRACTS.yaml` define as interfaces entre fases de processo,
-separado da implementação (que vive em `.aiox-core/development/workflows/`).
+**Os dois mundos de MCP (lacuna estratégica registrada):**
+
+- **Mundo AIOX** (Docker Gateway + 6 tasks): programático, poderoso, mas desligado. Voltado a MCPs de desenvolvimento (context7, exa, playwright, postgres). É o que o elpisArk herdaria.
+- **Mundo real da operação** (bridge Claude.ai: Notion, tldraw, Asaas, Cal.com): onde o trabalho acontece de fato, mas gerenciado pela UI web, fora do controle de qualquer agente. Nenhuma task AIOX cria/configura bridge MCPs. Questão para o elpisArk: qual mundo ele gerencia?
+
+**Segurança:** Asaas e Cal.com usam Windows User Environment Variable + `${VAR}` no `~/.claude.json`. Chave nunca em texto plano no arquivo. Convenção documentada em `.claude/rules/mcp-secrets.md`.
 
 ---
 
-## Regras Invioláveis
+## 6. Mapa de Paths
 
-1. **Nada em `.aiox-core/` se move ou renomeia.** Os paths são resolvidos em runtime — quebrar um path quebra o framework silenciosamente.
-2. **`core-config.yaml` não se altera sem decisão explícita.** Contém todos os paths de runtime e as boundary rules de proteção.
-3. **Customização via local-first override, não fork.** Agentes Orison coexistem com os agentes AIOX sem sobrescrever arquivos da engine.
-4. **Agentes AIOX existentes em `.claude/agents/` são intocáveis.** Não renomear, não mover, não modificar sem entender a cadeia de dependência.
+Tabela consolidada. Para cada elemento: onde vive, status, e nota.
+
+| Elemento | Path | Status | Nota |
+|---|---|---|---|
+| Knowledge Bases | `kb/{dominio}/` | 🟢 DEFINÍVEL | Criado do zero, padrão AgentSpec. Não existe no AIOX. |
+| `_index.yaml` KB | `kb/_index.yaml` | 🟢 DEFINÍVEL | Registry + limits + confidence_scale. |
+| Agentes (descoberta) | `.claude/agents/{depto}-{papel}.md` | 🟡 HÍBRIDO | Conteúdo definível; mecânica de ativação é engine. Flat apenas. |
+| Agentes AIOX canônicos | `.aiox-core/development/agents/` | 🔒 INTOCÁVEL | Fonte canônica. Override via local-first. |
+| Cadeia de ativação AIOX | `.claude/commands/AIOX/agents/` · `.claude/skills/AIOX/agents/` | 🔒 INTOCÁVEL | Shims e skills compiladas. |
+| Tasks Orison | `tasks/{depto}-{verbo-objeto}.md` | 🟢 DEFINÍVEL | Fora da engine. Referenciadas por path completo. |
+| Tasks canônicas AIOX | `.aiox-core/development/tasks/` | 🔒 INTOCÁVEL | Referenciadas por nome simples (resolução automática). |
+| Workflows Orison | `workflows/{depto}-{processo}.yaml` · `x-{processo}.yaml` | 🟡 HÍBRIDO | YAML declarativo; agente conduz. Engine não executa automaticamente. |
+| Workflows canônicos AIOX | `.aiox-core/development/workflows/` | 🔒 INTOCÁVEL | Hardcoded no motor. |
+| DEFINE | `workflows/define/DEFINE_{processo}.md` | 🟢 DEFINÍVEL | Par com Workflow. Referenciado via `define_ref`. |
+| WORKFLOW_CONTRACTS | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | 🟢 DEFINÍVEL | Documento constitucional de fases e handoffs. |
+| Skills Orison | `.claude/skills/{nome}/SKILL.md` | 🟢 DEFINÍVEL | Spec canônica agentskills.io. Sem prefixo departamental. |
+| Skills AIOX (personas) | `.claude/skills/AIOX/agents/{id}/SKILL.md` | 🔒 INTOCÁVEL | Personas compiladas para `/AIOX:agents:*`. |
+| Commands Orison | `.claude/commands/{depto}/{verbo}.md` | 🟡 HÍBRIDO | Conteúdo definível; mecânica de comando é engine. |
+| Commands AIOX | `.claude/commands/AIOX/` | 🔒 INTOCÁVEL | Shims e scripts da engine. |
+| Templates Orison | `artefatos/templates/` | 🟢 DEFINÍVEL | Moldes de agente, command, e ativos de processo. |
+| Templates canônicos AIOX | `.aiox-core/development/templates/` | 🔒 INTOCÁVEL | Extend-only. |
+| Scripts (engine) | `.aiox-core/core/orchestration/` · `.aiox-core/development/scripts/` · `.aiox-core/infrastructure/scripts/` | 🔒 INTOCÁVEL | Runtime. Não se toca. |
+| Hooks (código) | `.claude/hooks/*.cjs` | 🔒 INTOCÁVEL | Código engine versionado. |
+| Hooks (registro) | `.claude/settings.local.json` | 🔒 INTOCÁVEL | Não versionado — precisa re-registro ao replicar. |
+| Config MCP local | `~/.claude.json` (seção path `05-elpis`) | 🔒 INTOCÁVEL | Não viaja com o repo. Keys via `${VAR}`. |
+| Quality Gates (mecânica) | `.aiox-core/core/quality-gates/` · `.aiox-core/development/checklists/` | 🔒 INTOCÁVEL | Engine. |
+| Quality Gates (critério) | Embutidos em commands e agentes Orison | 🟢 DEFINÍVEL | Critério quantificado Orison (Clarity Score, confidence threshold). |
+| Artefatos | `artefatos/` (templates/, contracts/, ativos/, arquivo/) | 🟢 DEFINÍVEL | Camada de artefatos vivos do processo operacional. |
+| Engine core | `.aiox-core/` (inteiro) | 🔒 INTOCÁVEL | Nunca mover, renomear ou modificar. |
+
+---
+
+## 7. Pontos de Contato Engine ↔ Inteligência
+
+Como as duas camadas se tocam — a "solda":
+
+**Boot de agente**
+Quando `@agente` é invocado, o `unified-activation-pipeline.js` percorre 4 fases tiered. A fase crítica lê `agent-config-requirements.yaml` e produz o contexto. O arquivo `.md` do agente (Inteligência) é lido pelo Claude Code; a engine processa a ativação.
+
+**Resolução de task/workflow**
+O `agent-invoker.js` busca tasks por nome em `.aiox-core/development/tasks/` primeiro, depois pelo path relativo. Tasks Orison em `tasks/` são encontradas pelo path explícito declarado no agente. Workflows Orison são lidos pelo agente orquestrador diretamente do YAML — sem dependência do motor de workflow da engine.
+
+**Consumo de MCP**
+A ativação do MCP vive em `~/.claude.json` (Engine). O consumo — quais tools usar, como tratar a resposta — é documentado no corpo do agente (Inteligência). O binding via `tool-registry.yaml` conecta os dois lados.
+
+**Persistência de sessão**
+`.aiox/session-state.yaml` persiste o estado do workflow executor entre sessões. `.aiox/handoffs/` persiste os handoffs entre agentes. Ambos são escritos pela engine, lidos potencialmente pelo agente orquestrador (Inteligência).
+
+**Local-first override**
+Um agente Orison em `.claude/agents/{nome}.md` com `name:` idêntico ao canônico AIOX sobrescreve o canônico em runtime. A engine resolve o agente local primeiro — sem tocar `.aiox-core/`. É o ponto de solda mais limpo: a Inteligência Orison entra na engine sem modificá-la.
+
+---
+
+## 8. Convenção de Nomenclatura
+
+**Princípio único:** o nome do arquivo deve dizer O QUE é, de QUAL domínio, e que TIPO — sem precisar abrir.
+
+**Departamentos (tags):** `tatico` · `aquisicao` · `projetos` · `controladoria` · `connections`
+
+`connections` substitui o antigo `cross-cutting` — agentes e workflows que servem múltiplos departamentos.
+
+| Artefato | Convenção | Exemplo |
+|---|---|---|
+| Agente | `{depto}-{papel}.md` | `aquisicao-prospector.md` · `connections-router.md` |
+| Domínio KB | `kb/{dominio-kebab}/` | `kb/prospeccao/` · `kb/metodologia-orison/` |
+| Concept | `{conceito-kebab}.md` (sem prefixo) | `concepts/icp-definition.md` |
+| Pattern | `{padrao-kebab}.md` (sem prefixo) | `patterns/cold-outbound-sequence.md` |
+| Task | `{depto}-{verbo-objeto}.md` | `aquisicao-qualificar-lead.md` |
+| Command | namespace `{depto}:{verbo}` | `aquisicao:prospectar` |
+| Workflow intra-dept | `{depto}-{processo}.yaml` | `aquisicao-pipeline-outbound.yaml` |
+| Workflow cross-dept | `x-{processo}.yaml` | `x-closing.yaml` · `x-catalogo-verticais.yaml` |
+| Contract | `{workflow}.contract.yaml` | `x-closing.contract.yaml` |
+
+**Decisões de design:**
+
+- Concepts e patterns sem prefixo de domínio: o folder `kb/{dominio}/concepts/` já dá contexto. Prefixo seria redundante. Funciona porque são lidos por path (folder dá contexto), diferente de agentes que são descobertos flat (precisam do prefixo no nome). A assimetria é proposital.
+- Prefixo `x-` para cross-dept: torna os cruzamentos críticos visíveis na listagem. Os workflows mais importantes da arquitetura saltam aos olhos.
+- Skills sem prefixo departamental: skills são transversais — qualquer agente carrega. Distinção intencional vs tasks e agentes.
+
+---
+
+## 9. Decisões Arquiteturais Registradas
+
+Decisões firmes que não se revisitam sem motivo explícito:
+
+| Decisão | Rationale |
+|---|---|
+| Engine intocável (`.aiox-core/` e paths AIOX em `.claude/`) | Paths hardcoded no runtime. Mover quebra silenciosamente. |
+| Módulo único (não 4 instâncias) | Orison é organismo único. Workflows cross-dept são primeira classe. Memória compartilhada > silos. |
+| Workflows declarativos agente-guiados | Motor JS do AIOX não funciona em sandbox restrito. Declarativo é mais resiliente e legível. |
+| Elicitação determinística como conteúdo do prompt | Motor JS de elicitação do AIOX é CLI scaffolding, não acionável em runtime. Elicitação rica = texto no prompt. |
+| MCP via `~/.claude.json` + `${VAR}` (não frontmatter) | `mcp_servers` no frontmatter é ignorado pelo runtime (provado). Ativação só via config file. Chave nunca em texto plano. |
+| Hook de push inativo por escolha (08/06/2026) | Corrigir sem setar env var bloquearia todos os pushes. Operador solo; risco inexistente no fluxo atual. Revisitar com multi-agente. |
+| Skills sem molde Orison | Spec canônica do agentskills.io é minimalista e suficiente. Molde seria over-engineering. |
+| Command shim simples para expor agentes via `/` | Investigação confirmou que o mecanismo nativo do Claude Code é mais direto que persona-como-skill do AIOX. |
+| Harness nunca sai do ambiente Orison | Regra uniforme. Cliente recebe a solução (produto), não a oficina. Elimina decisão caso a caso. |
+| Licença AIOX: MIT | Uso, modificação, distribuição, comercialização — todos permitidos. Manter aviso de copyright nos arquivos AIOX distribuídos. |
+
+---
+
+## 10. Próximas Fases
+
+**Imediato — elpisArk (meta-agente orquestrador)**
+
+O `ARCHITECTURE.md` é o último documento da fase de fundação. O próximo passo é o **elpisArk**: meta-agente orquestrador da Elpis, análogo ao `aiox-master` do AIOX, mas recriado com persona e contexto Orison via molde de Agente (provavelmente T3).
+
+O elpisArk é o **teste de integração dos 6 moldes**: é um agente (molde 2), declara kb_domains (molde 1), referencia tasks (molde 3), orquestra workflows (molde 4), carrega DEFINEs (molde 5), é invocável via command (molde 6), carrega skills (spec canônica). Qualquer falha de integração entre moldes se revela aqui. É também a peça arquitetural que conduz os workflows declarativos.
+
+**Depois — conteúdo real**
+
+Com o elpisArk validando a cadeia, popula-se o conteúdo real: `metodologia-orison` (primeiro domínio KB, extraído do DNA-Orison no Notion), agentes do Tático, demais KBs e workflows por departamento.
+
+---
+
+*Fase de fundação concluída em 10/06/2026*
+*Fontes: Molde de Criação · Ativos de Engine · Convenção de Nomenclatura · Paths da Elpis · Changelog (Notion)*
