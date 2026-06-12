@@ -58,7 +58,7 @@ workflow:
 # DEFINE DE REFERÊNCIA
 # =============================================================================
 
-define_ref: "{tasks/define/{processo}-DEFINE.md}"
+define_ref: "{workflows/define/DEFINE_{processo}.md}"
 # Caminho para o documento DEFINE que alimenta este workflow.
 # O agente orquestrador CARREGA o DEFINE completo antes de executar
 # qualquer step — garantindo que Clarity Score, Acceptance Tests
@@ -120,7 +120,7 @@ sequence:
 
     agent: "{agente}"
     # Nome do agente executor deste step.
-    # Referência: .claude/agents/{categoria}/{agente}.md
+    # Referência: .claude/agents/{depto}-{papel}.md (flat — subpastas não são escaneadas)
     # Valores comuns: pm | architect | analyst | dev | qa | devops | po | sm
     # Para agentes Orison customizados, use o nome conforme definido no arquivo .md do agente.
 
@@ -144,8 +144,8 @@ sequence:
       # Seções do DEFINE que este step consome ativamente.
       # Guia o agente sobre quais partes do DEFINE carregar em contexto de trabalho.
       # Valores possíveis: problem_statement | target_users | goals | success_criteria |
-      #                    acceptance_tests | constraints | integracoes_e_dependencias |
-      #                    assumptions | clarity_score
+      #                    acceptance_tests | out_of_scope | constraints | technical_context |
+      #                    integracoes_e_dependencias | assumptions | clarity_score
 
     inputs:
       "{campo_1}": "{valor ou referência}"
@@ -226,7 +226,7 @@ sequence:
 #   # Agente que assume no departamento de destino ao receber o handoff.
 #   # Exemplo: @pm (para Projetos), @analyst (para Controladoria)
 #
-#   handoff_artifact: "{workflows/handoffs/{processo}-handoff.yaml}"
+#   handoff_artifact: "{workflows/handoffs/x-{processo}-{cliente_id}.yaml}"
 #   # Path onde o artefato de handoff será gravado pelo departamento de origem
 #   # antes de transferir. O departamento de destino lê este arquivo como
 #   # ponto de entrada do seu próprio workflow subsequente.

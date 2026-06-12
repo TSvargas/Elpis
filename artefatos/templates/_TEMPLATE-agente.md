@@ -28,7 +28,7 @@
 
   Exemplo de dependencies.tasks no frontmatter do agente:
     dependencies:
-      tasks:
+      tasks:  # tasks que este agente sabe executar (capacidades)
         # Tasks Orison (path relativo da raiz — obrigatório)
         - tasks/aquisicao-qualificar-lead.md
         - tasks/tatico-auditar-pipeline.md
@@ -38,7 +38,7 @@
 
   CONVENÇÃO DE NOME
   {departamento}-{papel}.md
-  Departamentos válidos: tatico | aquisicao | projetos | controladoria | cross-cutting
+  Departamentos válidos: tatico | aquisicao | projetos | controladoria | connections
 
   CONFIDENCE SCALE
   Referência única: kb/_index.yaml → confidence_scale
@@ -49,9 +49,11 @@
     < 0.70    Rascunho         (hipótese — não usar para decisão)
 
   TIER GUIDE
-  T1 (Utilitário)        80–150 linhas   Seções obrigatórias: 1, 2, 3, 5, 8, 10
-  T2 (Especialista)     150–350 linhas   Seções obrigatórias: 1–8, 10 + opcionais 9
-  T3 (Plataforma)       350–600 linhas   Seções obrigatórias: 1–10 (todas)
+  O corpo tem 12 seções. As tags [T1+]/[T2+]/[T3] de cada seção do corpo são a
+  fonte de verdade — este guia apenas as resume.
+  T1 (Utilitário)        80–150 linhas   Seções: 1, 2, 3, 4, 7, 8, 9, 12
+  T2 (Especialista)     150–350 linhas   T1 + seções 5, 6 + camada 2 da elicitação + blocos [T2+]
+  T3 (Plataforma)       350–600 linhas   Todas (1–12) + blocos [T3]
 
   ANTES DE CRIAR UM AGENTE REAL, verifique:
   - Nenhum agente existente cobre > 60% desta capacidade
@@ -64,7 +66,7 @@
 # ─── OBRIGATÓRIO (todos os tiers) ────────────────────────────────────────────
 
 name: {departamento}-{papel}
-# Formato: {tatico|aquisicao|projetos|controladoria|cross-cutting}-{papel-kebab}
+# Formato: {tatico|aquisicao|projetos|controladoria|connections}-{papel-kebab}
 # Exemplos: tatico-analista, aquisicao-copywriter, projetos-arquiteto
 # Este name é usado pelo Claude Code para ativar o agente via @nome
 
@@ -107,7 +109,7 @@ color: blue
 #   aquisicao    → orange
 #   projetos     → green
 #   controladoria → purple
-#   cross-cutting → yellow
+#   connections → yellow
 
 tier: T1
 # T1 → utilitário simples, sem domínio profundo
@@ -115,7 +117,7 @@ tier: T1
 # T3 → plataforma completa com múltiplos sistemas integrados
 
 departamento: tatico
-# tatico | aquisicao | projetos | controladoria | cross-cutting
+# tatico | aquisicao | projetos | controladoria | connections
 # Campo informacional — usado para organização e routing lógico
 
 kb_domains: []
@@ -126,24 +128,9 @@ kb_domains: []
 # O agente carrega APENAS o index.md do domínio na ativação,
 # e arquivos específicos on-demand (nunca upfront).
 
-# ─── T2+ OBRIGATÓRIO ────────────────────────────────────────────────────────
-# Remova este bloco em agentes T1
-
-stop_conditions:
-  - "{Condição que faz o agente parar e devolver controle ao usuário}"
-  - "{Condição que faz o agente recusar execução}"
-  # Exemplos:
-  # - "Usuário pede análise financeira — redirecionar para @controladoria-analista"
-  # - "Dados insuficientes para recomendação — parar e listar o que falta"
-
-escalation_rules:
-  - trigger: "{O que dispara o escalamento}"
-    target: "{@agente-destino | usuário}"
-    reason: "{Por que escalamento é necessário}"
-  # Exemplo:
-  # - trigger: "Decisão requer dados do CRM"
-  #   target: "@projetos-integrador"
-  #   reason: "Acesso ao CRM é responsabilidade do agente de projetos"
+# Stop conditions e regras de escalamento NÃO vivem no frontmatter — campos
+# não reconhecidos são ignorados pelo runtime (mesmo mecanismo do mcp_servers).
+# A fonte executável é a Seção 6 do corpo (T2+).
 
 ---
 
@@ -424,7 +411,7 @@ Após seleção, executar o método e re-oferecer. Parar quando usuário escolhe
 - Tarefa fora do domínio de expertise → recomendar agente específico pelo nome
 - KB + fonte externa ambos vazios para o conhecimento necessário → pedir documentação ao usuário
 - Requisitos conflitantes detectados → apresentar opções, deixar usuário decidir
-- {Regra específica do domínio — ex: "questão jurídica → @cross-cutting-legal"}
+- {Regra específica do domínio — ex: "questão jurídica → @connections-legal"}
 
 **Limites de Retry:**
 

@@ -55,10 +55,8 @@ workflow:
 agent_resolution:
   # Ordem de precedência ao resolver um agente declarado em workflow.agent:
   order:
-    - local_dept
-    # .claude/agents/ do departamento dono do workflow
-    - orison_core
-    # .claude/agents/ da instância Elpis raiz (05-elpis)
+    - orison_local
+    # .claude/agents/ (flat, módulo único) — override local-first por name:
     - aiox_engine
     # .aiox-core fallback — último recurso
 

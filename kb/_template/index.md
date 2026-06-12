@@ -85,5 +85,5 @@
 <!-- KBs de outros domínios que este domínio referencia com frequência.
      Liste apenas dependências reais — não "pode ser útil". -->
 
-- `kb/cross-cutting/` — {{por que referencia}}
+- `kb/connections/` — {{por que referencia}}
 - {{ou: "Nenhuma dependência externa"}}

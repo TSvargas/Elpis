@@ -79,6 +79,6 @@ Domínios mapeiam para departamentos ou cruzamentos cross-department:
 | `aquisicao/` | Geração de leads, conversão, outbound/inbound | Planejado |
 | `projetos/` | Delivery, gestão de projetos, clientes | Planejado |
 | `controladoria/` | Contábil, financeiro, fiscal | Planejado |
-| `cross-cutting/` | Conhecimento compartilhado entre departamentos | Planejado |
+| `connections/` | Conhecimento compartilhado entre departamentos | Planejado |
 
 Status "Planejado" = mapeado mas sem conteúdo ainda. Criar somente quando houver artefatos reais.

@@ -17,9 +17,9 @@ de implementação.
 - `projetos-mapear-requisitos.md`
 - `tatico-auditar-pipeline.md`
 - `controladoria-reconciliar-receita.md`
-- `cross-cutting-gerar-relatorio.md`
+- `connections-gerar-relatorio.md`
 
-**Departamentos válidos:** `tatico` | `aquisicao` | `projetos` | `controladoria` | `cross-cutting`
+**Departamentos válidos:** `tatico` | `aquisicao` | `projetos` | `controladoria` | `connections`
 
 O prefixo é **organizacional**, não uma barreira de acesso. Qualquer agente pode
 executar qualquer task — o prefixo comunica intenção e responsabilidade primária,

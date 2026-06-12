@@ -18,7 +18,7 @@ Todo workflow referencia um documento DEFINE via o campo `define_ref`. Antes de 
 
 ```yaml
 # No workflow YAML:
-define_ref: "workflows/define/DEFINE_{PROCESSO}.md"
+define_ref: "workflows/define/DEFINE_{processo}.md"
 ```
 
 O agente orquestrador **carrega o DEFINE completo** antes do primeiro step — colocando em contexto o Problem Statement, Acceptance Tests (Given/When/Then), Constraints e Integrações. Steps individuais declaram `define_sections:` para indicar quais seções do DEFINE consomem ativamente.
@@ -36,7 +36,7 @@ O agente não executa o workflow até que o DEFINE atinja 12/15. Se o score for 
 ```
 workflows/
 └── define/
-    └── DEFINE_{PROCESSO}.md    ← DEFINEs reais ficam aqui
+    └── DEFINE_{processo}.md    ← DEFINEs reais ficam aqui
 ```
 
 O molde para criar novos DEFINEs está em `_template/_TEMPLATE-define.md`.
@@ -114,7 +114,7 @@ workflows/
 │   ├── _TEMPLATE-workflow.yaml      # molde de workflow — copie para criar novo workflow
 │   └── _TEMPLATE-define.md          # molde de DEFINE — copie para criar novo DEFINE
 ├── define/
-│   └── DEFINE_{PROCESSO}.md         # DEFINEs reais ficam aqui
+│   └── DEFINE_{processo}.md         # DEFINEs reais ficam aqui
 └── {workflows reais aqui}
 ```
 
@@ -122,7 +122,7 @@ workflows/
 
 ## Como criar um novo workflow
 
-1. Crie o DEFINE: copie `_template/_TEMPLATE-define.md` para `workflows/define/DEFINE_{PROCESSO}.md`
+1. Crie o DEFINE: copie `_template/_TEMPLATE-define.md` para `workflows/define/DEFINE_{processo}.md`
 2. Preencha o DEFINE até Clarity Score ≥ 12/15 e Status = "Pronto para Execução"
 3. Copie `_template/_TEMPLATE-workflow.yaml` para `workflows/{nome}.yaml`
 4. No workflow, aponte `define_ref:` para o DEFINE criado

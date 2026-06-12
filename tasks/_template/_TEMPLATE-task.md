@@ -26,7 +26,7 @@
 
   NAMING CONVENTION
   {departamento}-{verbo-objeto}.md
-  Departamentos válidos: tatico | aquisicao | projetos | controladoria | cross-cutting
+  Departamentos válidos: tatico | aquisicao | projetos | controladoria | connections
   Verbo no infinitivo: qualificar, mapear, auditar, gerar, validar
   Objeto específico: lead, pipeline, relatorio, proposta, contrato
 
@@ -51,12 +51,13 @@
 ```yaml
 task: {camelCaseNomeDaTask}()
 # Exemplo: qualificarLead(), mapearRequisitos(), auditarPipeline()
+# assinatura invocável — a forma de arquivo é {depto}-{verbo-objeto} (kebab) no Metadata
 
 responsavel: {nome-do-agente}
 # Agente principal responsável. Campo informacional — não restringe acesso.
 # Qualquer agente que listar esta task em dependencies pode executá-la.
 
-departamento: {tatico|aquisicao|projetos|controladoria|cross-cutting}
+departamento: {tatico|aquisicao|projetos|controladoria|connections}
 
 atomic_layer: {Organism|Infrastructure|Config}
 # Organism     → tarefa de negócio completa (maioria das tasks Orison)
@@ -264,7 +265,8 @@ agents:
 
 dependencies:
   tasks: []
-  # Tasks que devem ser executadas antes desta, se houver
+  # tasks que devem rodar ANTES desta (pré-requisitos) — semântica distinta do
+  # dependencies.tasks do agente, que lista capacidades
   kb: []
   # Domínios KB que esta task consulta, se houver
 
