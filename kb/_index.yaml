@@ -80,6 +80,27 @@ templates:
 
 domains:
 
+  roteamento:
+    name: Roteamento
+    description: "Como a raiz decide quem executa cada demanda — delegar, hold, ou executor temporário"
+    path: roteamento/
+    primary_agent: elpisArk
+    validated: "2026-06-14"
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: decisao-de-delegacao
+        path: concepts/decisao-de-delegacao.md
+        confidence: 0.80
+      - name: regra-de-autoridade
+        path: concepts/regra-de-autoridade.md
+        confidence: 0.85
+    patterns:
+      - name: tabela-de-roteamento
+        path: patterns/tabela-de-roteamento.md
+        confidence: 0.80
+
   # ─── Exemplo (comentado) — use como referência ao criar um domínio real ──
   #
   # aquisicao:

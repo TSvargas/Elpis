@@ -32,7 +32,7 @@
 | **Autor** | {nome ou @agente} |
 | **Status** | `{Rascunho \| Em Progresso \| Precisa Clarificação \| Pronto para Execução}` |
 | **Clarity Score** | {X}/15 |
-| **Departamento** | `{tatico \| aquisicao \| projetos \| controladoria}` |
+| **Departamento** | `{tatico \| aquisicao \| projetos \| controladoria \| connections}` |
 | **Workflow associado** | `workflows/{departamento}-{processo}.yaml` |
 
 <!-- para cross-dept: workflows/x-{processo}.yaml -->

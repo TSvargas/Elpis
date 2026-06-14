@@ -47,9 +47,10 @@ workflow:
   #   conditional      — branching baseado em output de step anterior
   #   cross-department — orquestra handoff formal entre departamentos (requer seção cross_department)
 
-  departamento: "{tatico|aquisicao|projetos|controladoria}"
+  departamento: "{tatico|aquisicao|projetos|controladoria|connections}"
   # Departamento dono do workflow.
   # Em x-workflows, preencher com o departamento de ORIGEM.
+  # connections = workflows de orquestração que servem múltiplos departamentos.
 
   description: >-
     {1-2 frases: o que este workflow orquestra e quando deve ser usado.}
