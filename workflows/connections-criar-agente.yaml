@@ -1,0 +1,320 @@
+# connections-criar-agente.yaml
+#
+# Workflow de criação de agente — a metade DEVELOPER do elpisArk.
+# Conduz elicitação + consulta ao Notion (ground truth) + validação contra o molde,
+# e gera o par {agente + command} invocável, com débito de KB rastreado.
+# Documento declarativo conduzido pelo elpisArk (agente-guiado), não por motor JS.
+
+# =============================================================================
+# CABEÇALHO
+# =============================================================================
+
+workflow:
+  id: "connections-criar-agente"
+  # Intra-connections: orquestração da metade developer da raiz.
+
+  name: "Criação de Agente"
+
+  version: "1.0"
+
+  type: sequential
+
+  departamento: "connections"
+  # connections = workflows de orquestração que servem múltiplos departamentos.
+
+  description: >-
+    Cria um agente Orison invocável: elicita requisitos, destila a Voz/contexto
+    da fonte de verdade no Notion (ID dirigido), valida contra o molde de Agente,
+    detecta KBs declaradas ausentes e gera o par agente + command. Usar quando um
+    novo agente operacional precisa nascer.
+
+# =============================================================================
+# DEFINE DE REFERÊNCIA
+# =============================================================================
+
+define_ref: "workflows/define/DEFINE_criar-agente.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUÇÃO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Criação autônoma quando todos os requisitos vêm completos e a fonte Notion responde."
+
+  - mode: interactive
+    description: "Elicitação e checkpoint antes de gerar os arquivos — default para criação de agente novo."
+    default: true
+
+  - mode: preflight
+    description: "Levanta todos os requisitos e ambiguidades antes de tocar a fonte ou gerar arquivos."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Especificação"        # elicitar + consultar fonte + validar
+  - phase_2: "Geração"              # gerar agente + command
+  - phase_3: "Registro"            # débito de KB + registro no Notion
+
+# =============================================================================
+# SEQUÊNCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  # ---------------------------------------------------------------------------
+  - step: "elicitar-requisitos"
+    id: "elicitar"
+    phase: 1
+    agent: "elpisArk"
+    # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
+    task: ""
+    # Sem task Orison dedicada nesta v1 — a elicitação é conduzida inline pelo
+    # agente via sua Seção 4 (Elicitação de Contexto). Lacuna registrada no checkpoint.
+    define_sections:
+      - "problem_statement"
+      - "target_users"
+    inputs:
+      departamento: "{User Input}"
+      papel: "{User Input — kebab}"
+      tier: "{User Input — T1|T2|T3}"
+      kb_domains: "{User Input — lista, pode conter KB inexistente}"
+      persona_desejada: "{User Input — direção de persona}"
+    outputs:
+      - requisitos_agente
+    gate:
+      condition: "requisitos_agente.departamento != null AND requisitos_agente.papel != null AND requisitos_agente.tier != null"
+      on_fail: return_to
+    next: "consultar-notion"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "consultar-notion-ground-truth"
+    id: "consultar-notion"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      notion_source_id: "33e78d0d-0859-807e-96cc-c1049e935ffc"
+      # DNA-Orison — ID DIRIGIDO, hardcoded até a KB backlog-notion existir.
+      # Tool call: mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+    outputs:
+      - voz_orison_destilada
+      # Destilação SEMÂNTICA da Voz/posicionamento — não cópia verbatim.
+    gate:
+      condition: "voz_orison_destilada != null"
+      on_fail: escalate
+      # Se a fonte não responde, escala (AT-003) — não inventar a Voz.
+    next: "validar-molde"
+    on_failure: "consultar-notion"
+
+  # ---------------------------------------------------------------------------
+  - step: "validar-contra-molde"
+    id: "validar-molde"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      requisitos: "{steps.elicitar.outputs.requisitos_agente}"
+      molde: "artefatos/templates/_TEMPLATE-agente.md"
+    outputs:
+      - requisitos_validados
+    gate:
+      condition: "requisitos_validados.tier in ['T1','T2','T3'] AND requisitos_validados.name matches '{depto}-{papel}'"
+      on_fail: return_to
+    next: "detectar-kb-ausente"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "detectar-kb-declarada-ausente"
+    id: "detectar-kb-ausente"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+    inputs:
+      kb_domains: "{steps.elicitar.outputs.requisitos_agente.kb_domains}"
+      index: "kb/_index.yaml"
+    outputs:
+      - kb_ausentes
+      # Lista de domínios declarados que NÃO existem em kb/_index.yaml.
+      # NÃO bloqueia — alimenta o registro de débito (step registrar-debito).
+    gate:
+      condition: "kb_ausentes != null"
+      # Sempre passa (lista pode ser vazia). O diferencial é detectar, não barrar.
+      on_fail: halt
+    next: "gerar-agente"
+    on_failure: "detectar-kb-ausente"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-arquivo-agente"
+    id: "gerar-agente"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+      - "constraints"
+    inputs:
+      requisitos: "{steps.validar-molde.outputs.requisitos_validados}"
+      voz: "{steps.consultar-notion.outputs.voz_orison_destilada}"
+      molde: "artefatos/templates/_TEMPLATE-agente.md"
+    outputs:
+      - arquivo_agente
+      # .claude/agents/{depto}-{papel}.md — persona destilada (fidelidade semântica),
+      # referenciando o ID da fonte Notion. Nunca verbatim.
+    gate:
+      condition: "arquivo_agente.path == '.claude/agents/{depto}-{papel}.md' AND arquivo_agente.referencia_fonte != null"
+      on_fail: return_to
+    next: "gerar-command"
+    on_failure: "gerar-agente"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-command-shim"
+    id: "gerar-command"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      depto: "{steps.elicitar.outputs.requisitos_agente.departamento}"
+      papel: "{steps.elicitar.outputs.requisitos_agente.papel}"
+      molde: "artefatos/templates/_TEMPLATE-command.md"
+      variante: "B"
+    outputs:
+      - arquivo_command
+      # .claude/commands/{depto}/{papel}.md — shim Variante B, flat → agente.
+    gate:
+      condition: "arquivo_command.path == '.claude/commands/{depto}/{papel}.md' AND arquivo_command.aponta_flat == true"
+      on_fail: return_to
+    next: "registrar-debito"
+    on_failure: "gerar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "registrar-debito-kb"
+    id: "registrar-debito"
+    phase: 3
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+    inputs:
+      kb_ausentes: "{steps.detectar-kb-ausente.outputs.kb_ausentes}"
+      agente: "{steps.gerar-agente.outputs.arquivo_agente.name}"
+      index: "kb/_index.yaml"
+    outputs:
+      - debito_registrado
+      # Adiciona pending_domains: ao _index.yaml — {domínio pendente + agente que declarou}.
+      # Condicional: só se kb_ausentes não vazio.
+    gate:
+      condition: "kb_ausentes is empty OR debito_registrado == true"
+      on_fail: return_to
+    next: "registrar-notion"
+    on_failure: "registrar-debito"
+
+  # ---------------------------------------------------------------------------
+  - step: "registrar-ativo-no-notion"
+    id: "registrar-notion"
+    phase: 3
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      agente: "{steps.gerar-agente.outputs.arquivo_agente.name}"
+      pagina_elpis: "{Notion — página da Elpis}"
+      # Escrita DELIBERADA (assimetria leitura/escrita): só aqui o workflow escreve no Notion.
+      # Tool call: mcp__claude_ai_Notion__notion-create-pages ou notion-update-page.
+    outputs:
+      - registro_notion
+    gate:
+      condition: "registro_notion != null"
+      on_fail: escalate
+      # Falha de escrita não invalida o agente já criado — escala para Nobel decidir.
+    next: "complete"
+    on_failure: "registrar-notion"
+
+  # ---------------------------------------------------------------------------
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Agente criado e invocável.
+        Par {agente + command} gerado; persona destilada da fonte Notion (semântica, não verbatim).
+        Se houve KB declarada-ausente, o débito está em pending_domains: no _index.yaml.
+        Ativo registrado na página da Elpis no Notion.
+
+# =============================================================================
+# CONCLUSÃO
+# =============================================================================
+
+completion:
+  artifacts:
+    - arquivo_agente        # .claude/agents/{depto}-{papel}.md
+    - arquivo_command       # .claude/commands/{depto}/{papel}.md
+    - debito_registrado     # pending_domains: em kb/_index.yaml (se houver KB ausente)
+    - registro_notion       # registro do ativo na página da Elpis
+  next_steps:
+    - "Criar a(s) KB pendente(s) declarada(s) — resolve o débito de pending_domains"
+    - "Criar as tasks do agente (workflow separado)"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE não atingiu Clarity Score mínimo (12/15). Workflow bloqueado."
+    action: halt
+
+  fonte_notion_indisponivel:
+    message: "A fonte de verdade (DNA-Orison, ID dirigido) não respondeu. Não inventar a Voz."
+    action: escalate
+
+  requisitos_incompletos:
+    message: "Requisitos do agente incompletos após elicitação."
+    action: escalate
+
+  escrita_notion_falhou:
+    message: "Agente criado, mas o registro no Notion falhou. Agente permanece válido."
+    action: escalate
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-criar-agente.json"
+
+  checkpoints:
+    - after: consultar-notion
+      state: fonte_destilada
+    - after: gerar-command
+      state: agente_invocavel
+    - after: registrar-notion
+      state: ativo_registrado
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-06-15"
+  owner: "@elpisArk"
+  tags:
+    - connections
+    - criar-agente
+    - developer
+    - orquestracao
