@@ -126,3 +126,16 @@ domains:
   #     - name: lead-reactivation
   #       path: patterns/lead-reactivation.md
   #       confidence: 0.80
+
+# ─── Débito de KB (pending_domains) ───────────────────────────────────────────
+# Domínios declarados por um agente em kb_domains que AINDA NÃO existem como
+# domínio real acima. Registrados pelo workflow connections-criar-agente quando
+# um agente nasce antes da sua KB. Cada entrada é uma dívida a resolver criando
+# a KB (workflow futuro). NÃO fingir que o domínio existe enquanto estiver aqui.
+
+pending_domains:
+  - domain: metodologia-orison
+    declared_by: tatico-estrategista
+    status: pending
+    since: "2026-06-15"
+    note: "Voz/metodologia Orison destilada do DNA-Orison (Notion 33e78d0d-0859-807e-96cc-c1049e935ffc). KB a ser criada em workflow separado."
