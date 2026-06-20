@@ -236,7 +236,7 @@ Confidence scale: ver kb/_index.yaml → confidence_scale
   | mcp__{servidor}__{tool-1} | {nome-do-servidor} | {qual capacidade do agente depende desta tool} |
   | mcp__{servidor}__{tool-2} | {nome-do-servidor} | {qual capacidade} |
 
-  **Servidor registrado em:** `~/.claude.json` → projeto `05-elpis` → `mcpServers.{servidor}`
+  **Servidor registrado em:** `~/.claude.json` → projeto `Elpis` → `mcpServers.{servidor}`
   **Tratamento de resposta:** fonte externa — confidence 0.85, aplicar seção 2 (Knowledge Resolution)
 -->
 

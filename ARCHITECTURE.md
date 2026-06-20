@@ -22,7 +22,7 @@ AIOX (engine) + Padrões AgentSpec (refinamento cognitivo) + Conteúdo Notion (d
 
 **Propósito:** transformar o Notion da Orison em agentes, KBs, tasks, workflows e comandos operacionais — com a mecânica da engine AIOX e a qualidade cognitiva do AgentSpec. A Elpis é a oficina. Os entregáveis para clientes são o produto.
 
-**Path do módulo único:** `C:\Users\nobel\orison\05-elpis\`
+**Path do módulo único:** `/home/nobelhenrique/Orison/Elpis/`
 
 ---
 
@@ -196,7 +196,7 @@ Hooks interceptam o fluxo automaticamente em eventos, sem invocação explícita
 | Nível | Arquivo | Estado |
 |---|---|---|
 | Global | `~/.claude.json` → `mcpServers` | Vazio (`{}`) |
-| Instância | `.claude/settings.json` do path `05-elpis` | Asaas (24 tools) + Cal.com (9 tools) |
+| Instância | `.claude/settings.json` do path `Elpis` | Asaas (24 tools) + Cal.com (9 tools) |
 | Bridge | `~/.claude.json` → `claudeAiMcpEverConnected` (UI web) | 11 conectados (Notion, tldraw, Miro, Gmail, Drive, etc.) |
 | Docker Gateway (4ª) | `mcpServers["docker-gateway"]` | **Não configurado** (`mcp.enabled: false`) |
 
@@ -262,7 +262,7 @@ Tabela consolidada. Para cada elemento: onde vive, status, e nota.
 | Scripts (engine) | `.aiox-core/core/orchestration/` · `.aiox-core/development/scripts/` · `.aiox-core/infrastructure/scripts/` | 🔒 INTOCÁVEL | Runtime. Não se toca. |
 | Hooks (código) | `.claude/hooks/*.cjs` | 🔒 INTOCÁVEL | Código engine versionado. |
 | Hooks (registro) | `.claude/settings.local.json` | 🔒 INTOCÁVEL | Não versionado — precisa re-registro ao replicar. |
-| Config MCP local | `~/.claude.json` (seção path `05-elpis`) | 🔒 INTOCÁVEL | Não viaja com o repo. Keys via `${VAR}`. |
+| Config MCP local | `~/.claude.json` (seção path `Elpis`) | 🔒 INTOCÁVEL | Não viaja com o repo. Keys via `${VAR}`. |
 | Quality Gates (mecânica) | `.aiox-core/core/quality-gates/` · `.aiox-core/development/checklists/` | 🔒 INTOCÁVEL | Engine. |
 | Quality Gates (critério) | Embutidos em commands e agentes Orison | 🟢 DEFINÍVEL | Critério quantificado Orison (Clarity Score, confidence threshold). |
 | Artefatos | `artefatos/` (templates/, contracts/, ativos/, arquivo/) | 🟢 DEFINÍVEL | Camada de artefatos vivos do processo operacional. |

@@ -1,7 +1,7 @@
 ---
 ---
 
-# MCP Secrets — Convenção de Segurança (05-elpis)
+# MCP Secrets — Convenção de Segurança (Elpis)
 
 ## Mecanismo adotado
 
@@ -10,7 +10,7 @@ MCPs não-bridge da Elpis usam **Windows User Environment Variable + `${VAR}` no
 O Claude Code expande `${NOME_VAR}` lendo do ambiente do processo que iniciou o Claude Code.
 A chave nunca fica em texto plano no `~/.claude.json`.
 
-## Servidores configurados (path: C:/Users/nobel/orison/05-elpis)
+## Servidores configurados (path: /home/nobelhenrique/Orison/Elpis)
 
 | Servidor | Pacote | Env Var |
 |----------|--------|---------|
