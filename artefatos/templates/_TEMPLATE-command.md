@@ -2,16 +2,26 @@
 #
 # Molde canônico para slash commands da Orison.
 #
-# DUAS VARIANTES — escolha antes de copiar:
+# TRÊS VARIANTES — escolha antes de copiar:
 #
 #   Variante A — Command Operacional
-#   Use quando o command executa uma operação (invoca agente, task ou workflow,
-#   ou executa inline). Exemplo: /aquisicao:prospectar, /tatico:status.
+#   Use quando o command executa uma operação com lógica PRÓPRIA (invoca agente,
+#   task ou workflow, ou executa inline) e precisa documentar Process/Output/Gate.
+#   Exemplo: /aquisicao:prospectar, /tatico:status.
 #
-#   Variante B — Command de Ativação (Shim)
-#   Use quando o command serve apenas para expor um agente via `/`.
+#   Variante B — Command de Ativação (Shim de AGENTE)
+#   Use quando o command serve apenas para expor um AGENTE via `/`.
 #   É um redirecionador mínimo — o agente é a source-of-truth.
-#   Exemplo: /tatico:elpisark, /projetos:pm.
+#   Exemplo: /connections:ark, /tatico:estrategista.
+#
+#   Variante C — Ativação-com-Workflow (forma CANÔNICA para WORKFLOWS)
+#   Use quando o command torna um WORKFLOW um ponto-de-entrada invocável.
+#   Ativa o agente CONDUTOR e o aponta a um workflow nomeado (por path).
+#   A lógica vive no workflow/DEFINE — o command é mínimo por design.
+#   Exemplo: /connections:criar-agente, /connections:criar-kb.
+#
+#   REGRA DE ESCOLHA: A e B são para AGENTES (B = shim puro; A = lógica própria).
+#   C é para WORKFLOWS ponto-de-entrada — é a forma canônica, não "mais uma variante".
 #
 # PATH OBRIGATÓRIO:
 #   Commands DEVEM viver em .claude/commands/ para serem reconhecidos pelo Claude Code.
@@ -220,3 +230,49 @@ Leia `.claude/agents/{depto}-{papel}.md` em sua totalidade e siga as
      Se precisar de mais do que "leia e ative", use a Variante A. -->
 
 <!-- FIM VARIANTE B -->
+
+---
+---
+
+<!-- =========================================================================
+     VARIANTE C — ATIVAÇÃO-COM-WORKFLOW (forma CANÔNICA para workflows)
+     Copie daqui até o fim do arquivo para tornar um workflow invocável por `/`.
+     Renomeie para .claude/commands/{departamento}/{verbo}.md
+     O workflow .yaml e seu DEFINE são a source-of-truth — este arquivo só
+     ativa o agente condutor e o aponta ao workflow. Mínimo por design.
+     ========================================================================= -->
+
+---
+name: {verbo}
+description: "{1 linha: conduz o processo X — ativa o {agente condutor} para executar o workflow {nome}}"
+---
+
+# {Nome Legível do Processo}
+
+Ativa o {agente condutor} como **condutor** do workflow de {processo}: {1 frase do que o workflow entrega}.
+
+> Use quando for {gatilho de uso}. A lógica vive no workflow e no agente condutor — este command apenas os conecta.
+
+---
+
+## Ativação
+
+1. Leia `.claude/agents/{agente-condutor}.md` em sua totalidade e ative-o como agente condutor.
+2. Carregue `workflows/{departamento}-{processo}.yaml` e conduza a sequência declarada nele.
+   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/define/DEFINE_{processo}.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
+3. Siga os modos de execução e gates definidos no workflow. **Não reproduza a lógica do workflow aqui** — a fonte é o `.yaml`.
+
+---
+
+## Referências
+
+- **Agente condutor:** `.claude/agents/{agente-condutor}.md`
+- **Workflow:** `workflows/{departamento}-{processo}.yaml`
+- **DEFINE:** `workflows/define/DEFINE_{processo}.md`
+- **Command gêmeo:** `/{departamento}:{verbo-irmão}` *(se este processo tem par — ex: criar-agente ↔ criar-kb)*
+
+<!-- Mantenha a Variante C com no máximo estas seções.
+     NÃO adicione Process/Output/Quality Gate — esses vivem no workflow/DEFINE.
+     Se o command precisa de lógica própria além de "ativar + apontar", use a Variante A. -->
+
+<!-- FIM VARIANTE C -->
