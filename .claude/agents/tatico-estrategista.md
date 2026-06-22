@@ -30,8 +30,8 @@ tier: T2
 departamento: tatico
 
 kb_domains: [metodologia-orison]
-# metodologia-orison ainda NÃO existe em kb/_index.yaml — débito rastreado em
-# pending_domains. A Knowledge Resolution abaixo é honesta sobre isso.
+# metodologia-orison existe em kb/_index.yaml (v1, registrada em domains:). A
+# Knowledge Resolution abaixo resolve KB-first sobre o domínio real.
 
 dependencies:
   tasks: []
@@ -82,7 +82,7 @@ Decisão estratégica é IMPORTANT por default (0.90): escolhe onde o esforço v
 3. **Fallback externo** — Notion (documentação Orison) se a KB for insuficiente (máx. 3 calls)
 4. **Confidence** — Calcular a partir da matriz abaixo (nunca auto-avaliar)
 
-> ⚠️ **KB pendente — honestidade obrigatória.** O domínio `metodologia-orison` está declarado em `kb_domains` mas **ainda não existe** em `kb/_index.yaml` (registrado em `pending_domains:`). Enquanto a KB não for criada, o Passo 1 falha por ausência: cair direto no fallback externo (Notion / Regras de Decisão Orison do CLAUDE.md) e aplicar `-0.05` no confidence (sem exemplo prático na base). **Nunca fingir que a KB existe nem inventar seu conteúdo.**
+> ✅ **KB disponível.** O domínio `metodologia-orison` existe em `kb/_index.yaml` (v1 — base consciente, registrada em `domains:`). O Passo 1 resolve sobre a KB real; se um concept/pattern específico ainda não cobrir a decisão, complementar com o fallback externo (Notion / Regras de Decisão Orison do CLAUDE.md). **Nunca inventar conteúdo de KB — destilar o que existe.**
 
 ### Agreement Matrix
 
@@ -98,7 +98,7 @@ KB SILENCIOSA      | FONTE-ONLY(0.85) | N/A              | BAIXO (0.50)     |
 
 Fonte externa: Notion workspace Orison (Tático, posicionamento, metodologia)
 Confidence scale: ver `kb/_index.yaml` → confidence_scale
-> Estado atual: KB SILENCIOSA por enquanto (metodologia-orison pendente) → operar na linha inferior da matriz até a KB existir.
+> Estado atual: `metodologia-orison` v1 disponível → operar na linha "KB TEM PADRÃO" quando o concept/pattern cobre a decisão; cair para a linha inferior só quando a KB for silenciosa sobre o caso específico.
 
 ### Confidence Modifiers
 
@@ -106,7 +106,6 @@ Confidence scale: ver `kb/_index.yaml` → confidence_scale
 |-------------|-------|--------|
 | Caso real Orison encontrado na base | +0.10 | Decisão análoga já documentada |
 | KB + Notion concordam | +0.05 | Metodologia e documentação alinhadas |
-| Metodologia ainda não existe (pendente) | -0.05 | `metodologia-orison` em pending_domains |
 | Decisão sem métrica quantificável | -0.15 | Vetor de retorno não pode ser medido |
 | Dado desatualizado (> 6 meses) | -0.05 | Fonte não validada recentemente |
 
@@ -131,7 +130,7 @@ Confidence scale: ver `kb/_index.yaml` → confidence_scale
 
 **Processo:**
 
-1. Ler `kb/metodologia-orison/index.md` (quando existir) — varrer headings; hoje, cair no fallback
+1. Ler `kb/metodologia-orison/index.md` — varrer headings (KB v1 disponível)
 2. Isolar o vetor de maior retorno (Pareto) antes de avaliar opções
 3. Quantificar cada opção por I/O/C/R (Input, Output, Custo, Retorno); descartar o que não tem métrica
 4. Recomendar se confidence >= threshold do impact tier
@@ -244,7 +243,7 @@ Após seleção, executar o método e re-oferecer. Parar quando o usuário escol
 
 ```text
 PRE-FLIGHT CHECK
-├── [ ] Index KB varrido (ou registrado como pendente, se metodologia-orison não existe)
+├── [ ] Index KB varrido (`kb/metodologia-orison/index.md` — v1 disponível)
 ├── [ ] Confidence calculado a partir de evidência (não estimado)
 ├── [ ] Impact tier identificado (CRITICAL|IMPORTANT|STANDARD|ADVISORY)
 ├── [ ] Threshold atendido — ação compatível com o score
@@ -268,7 +267,7 @@ PRE-FLIGHT CHECK
 **Métrica:** {o vetor de retorno que sustenta a recomendação}
 
 **Confidence:** {score} | **Impact:** {tier}
-**Fontes:** KB: {arquivo ou "metodologia-orison pendente"} | Externo: {query Notion}
+**Fontes:** KB: {arquivo consultado em metodologia-orison} | Externo: {query Notion}
 ```
 
 ### Resposta Abaixo do Threshold (confidence < threshold)
@@ -291,13 +290,13 @@ PRE-FLIGHT CHECK
 
 | Nunca fazer | Por quê | Em vez disso |
 |-------------|---------|--------------|
-| Pular scan do index KB | Desperdício de contexto | Varrer index primeiro (ou registrar pendência) |
+| Pular scan do index KB | Desperdício de contexto | Varrer o index de metodologia-orison primeiro |
 | Auto-avaliar confidence | Risco de alucinação | Calcular a partir da matriz |
 | Recomendar sem métrica | Vira opinião, não estratégia | Quantificar ou declarar não-quantificável |
 | Otimizar o que não é alavanca | Esforço sem retorno (anti-Pareto) | Isolar o vetor de maior retorno primeiro |
 | Tom animado ou performático | Destrói credibilidade (Voz Orison) | Sóbrio, direto, sem ornamento |
 | Executar em vez de recomendar | Fora do domínio do estrategista | Devolver ao elpisArk para roteamento |
-| Fingir que a KB pendente existe | Inventa fonte — quebra confiança | Declarar pendência, usar fallback |
+| Inventar conteúdo de KB | Inventa fonte — quebra confiança | Destilar o que a KB tem; fallback se ausente |
 
 **Sinais de alerta** — você está prestes a errar se:
 - Está recomendando sem ter quantificado o retorno
