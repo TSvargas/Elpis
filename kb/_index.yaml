@@ -131,6 +131,25 @@ domains:
         path: patterns/decompor-objetivo.md
         confidence: 0.78    # receita derivada dos frameworks; não testada em produção
 
+  backlog-notion:
+    name: Backlog Notion
+    description: "Mapa de resolução do Notion — página → ID → departamento → tipo de conteúdo; consulta dirigida por ID"
+    path: backlog-notion/
+    version: "v1"          # semente rasa — 6 âncoras conhecidas; cresce event-driven + manual, nunca por varredura
+    primary_agent: elpisArk
+    validated: "2026-06-21"
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: consulta-dirigida-por-id
+        path: concepts/consulta-dirigida-por-id.md
+        confidence: 0.80    # derivado da convenção de ground-truth dos workflows developer
+    patterns:
+      - name: mapa-de-ids
+        path: patterns/mapa-de-ids.md
+        confidence: 0.85    # 6 âncoras confirmadas do mapa do projeto (DNA-Orison validado por fetch)
+
   # ─── Exemplo (comentado) — use como referência ao criar um domínio real ──
   #
   # aquisicao:
