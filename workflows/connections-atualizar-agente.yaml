@@ -1,0 +1,358 @@
+# connections-atualizar-agente.yaml
+#
+# Workflow de ATUALIZAÇÃO de agente — segundo workflow do eixo de atualização.
+# Gêmeo do connections-atualizar-kb (operação cirúrgica, substituição versionada,
+# git como histórico), com DOIS MODOS:
+#   - CONTEÚDO:      mudança de persona/capacidades. Fonte de verdade = Notion (ID dirigido).
+#   - RECONCILIAÇÃO: o estado de uma dependência mudou e a narrativa do agente ficou
+#                    obsoleta. Fonte de verdade = kb/_index.yaml (NÃO o Notion).
+# Atualizar NÃO é recriar: parte do agente que JÁ EXISTE e corrige só o delta/drift.
+# Documento declarativo conduzido pelo elpisArk, não por motor JS.
+
+# =============================================================================
+# CABEÇALHO
+# =============================================================================
+
+workflow:
+  id: "connections-atualizar-agente"
+  # Intra-connections: orquestração da metade developer da raiz (eixo de atualização).
+
+  name: "Atualização de Agente"
+
+  version: "1.0"
+
+  type: conditional
+  # conditional: o modo (conteúdo|reconciliação) ramifica a fonte de verdade e a
+  # natureza do delta. Sequência linear dentro de cada modo.
+
+  departamento: "connections"
+  # connections = workflows de orquestração que servem múltiplos departamentos.
+
+  description: >-
+    Atualiza um agente Orison que JÁ EXISTE, em um de dois modos: CONTEÚDO (muda
+    persona/capacidades, fonte = Notion dirigido) ou RECONCILIAÇÃO (alinha a narrativa
+    do agente ao estado real de uma dependência, fonte = kb/_index.yaml). Lê o estado
+    atual ANTES de agir, determina o delta/drift, corrige só o obsoleto preservando o
+    resto, e aplica a v2 no mesmo path (substituição versionada — git é o histórico).
+    Usar quando a persona evoluiu OU quando o estado de uma dependência tornou a
+    narrativa do agente desatualizada. NÃO recria do zero.
+
+# =============================================================================
+# DEFINE DE REFERÊNCIA
+# =============================================================================
+
+define_ref: "workflows/define/DEFINE_atualizar-agente.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUÇÃO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Atualização autônoma quando o drift é mecânico (reconciliação simples) e bem-delimitado."
+
+  - mode: interactive
+    description: "Elicitação + checkpoint do delta/drift antes de aplicar a v2 — default (atualização é cirúrgica)."
+    default: true
+
+  - mode: preflight
+    description: "Levanta agente, modo e motivação, e apresenta o delta/drift para aprovação antes de tocar arquivos."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Diagnóstico"    # elicitar + ler estado atual + determinar fonte + delta/drift
+  - phase_2: "Aplicação"     # aplicar a v2 + verificar command + incrementar versão
+  - phase_3: "Registro"     # registrar a mudança
+
+# =============================================================================
+# SEQUÊNCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  # ---------------------------------------------------------------------------
+  - step: "elicitar-requisitos-atualizacao"
+    id: "elicitar"
+    phase: 1
+    agent: "elpisArk"
+    # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
+    task: ""
+    # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
+    # 6º caso do padrão inline (Lacuna E) — correção agendada para a revisão de moldes.
+    define_sections:
+      - "problem_statement"
+      - "target_users"
+    inputs:
+      agente: "{User Input — nome do agente existente, ex: tatico-estrategista}"
+      modo: "{User Input — conteudo|reconciliacao}"
+      # CONTEÚDO      → muda persona/capacidades; fonte de verdade = Notion.
+      # RECONCILIAÇÃO → alinha narrativa ao estado real de dependência; fonte = _index.yaml.
+      motivacao: "{User Input — o que mudou / por que atualizar agora}"
+      notion_source_id: "{User Input — UUID dirigido; obrigatório só no modo conteudo}"
+    outputs:
+      - requisitos_atualizacao
+    gate:
+      condition: "requisitos_atualizacao.agente EXISTS in .claude/agents/ AND requisitos_atualizacao.modo in ['conteudo','reconciliacao'] AND (modo == 'reconciliacao' OR notion_source_id != null)"
+      on_fail: return_to
+      # O agente DEVE existir — atualizar pressupõe um ativo em uso. Se não existe,
+      # é criação (connections-criar-agente), não atualização.
+    next: "ler-estado-atual"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "ler-estado-atual"
+    id: "ler-estado-atual"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      agente: "{steps.elicitar.outputs.requisitos_atualizacao.agente}"
+      # Lê .claude/agents/{agente}.md inteiro: frontmatter (kb_domains, tier,
+      # dependencies, version se houver), persona, seções (Knowledge Resolution,
+      # Capacidades, Anti-Patterns, etc.).
+    outputs:
+      - estado_atual
+      # Snapshot do agente: frontmatter, narrativa, kb_domains declarados, version corrente (ou ausente).
+    gate:
+      condition: "estado_atual != null AND estado_atual.frontmatter != null AND estado_atual.kb_domains != null"
+      on_fail: halt
+      # ORDEM OBRIGATÓRIA: ler o estado atual PRECEDE consultar a fonte. Sem este
+      # snapshot, a atualização vira 'reescrever a persona inteira' e destrói o que é bom.
+    next: "determinar-fonte"
+    on_failure: "ler-estado-atual"
+
+  # ---------------------------------------------------------------------------
+  - step: "determinar-fonte-por-modo"
+    id: "determinar-fonte"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+      - "constraints"
+    inputs:
+      modo: "{steps.elicitar.outputs.requisitos_atualizacao.modo}"
+      notion_source_id: "{steps.elicitar.outputs.requisitos_atualizacao.notion_source_id}"
+      kb_domains: "{steps.ler-estado-atual.outputs.estado_atual.kb_domains}"
+      index: "kb/_index.yaml"
+    outputs:
+      - fonte_de_verdade
+      # RAMIFICAÇÃO POR MODO:
+      #   modo conteudo      → fonte = destilação do Notion (mcp__claude_ai_Notion__notion-fetch
+      #                        por ID dirigido, NUNCA busca aberta). Destilação SEMÂNTICA.
+      #   modo reconciliacao → fonte = estado real de cada kb_domain em kb/_index.yaml:
+      #                        existe como domínio? está em pending_domains? qual a version?
+      #                        O Notion NÃO é consultado neste modo.
+    gate:
+      condition: "fonte_de_verdade != null AND ((modo == 'conteudo' AND fonte_de_verdade.origem == 'notion') OR (modo == 'reconciliacao' AND fonte_de_verdade.origem == 'index'))"
+      on_fail: escalate
+      # No modo conteudo, se o Notion não responde → escala (não inventa a persona).
+    next: "determinar-delta"
+    on_failure: "determinar-fonte"
+
+  # ---------------------------------------------------------------------------
+  - step: "determinar-delta-ou-drift"
+    id: "determinar-delta"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      fonte_de_verdade: "{steps.determinar-fonte.outputs.fonte_de_verdade}"
+    outputs:
+      - delta
+      # ESTE step distingue ATUALIZAÇÃO de CRIAÇÃO. Conteúdo conforme o modo:
+      #
+      #   modo CONTEÚDO (delta, igual ao atualizar-kb):
+      #     NOVO      → na fonte, ausente da persona     → ENTRA
+      #     OBSOLETO  → na persona, contradito pela fonte → SAI
+      #     PERMANECE → confirmado pela fonte             → PRESERVA
+      #     (fonte silencia sobre item da persona → PERMANECE; não apaga por omissão)
+      #
+      #   modo RECONCILIAÇÃO (drift):
+      #     Para cada kb_domain declarado, comparar o que a NARRATIVA do agente AFIRMA
+      #     (ex: "KB pendente", "KB SILENCIOSA", modificador -0.05, anti-pattern
+      #     "fingir que a KB existe") vs o ESTADO REAL no _index.yaml (existe? pending? versão?).
+      #     Listar cada PONTO DE DRIFT: trecho da persona × fato do registro × correção mínima.
+      #     Só entra na lista o que está OBSOLETO em relação ao registro — o resto preserva.
+    gate:
+      condition: "delta != null AND (modo == 'conteudo' AND delta.novo != null AND delta.obsoleto != null AND delta.permanece != null) OR (modo == 'reconciliacao' AND delta.pontos_de_drift != null)"
+      on_fail: return_to
+      # Em modo interactive: apresentar o delta/drift para aprovação ANTES de aplicar.
+    next: "aplicar-v2"
+    on_failure: "determinar-delta"
+
+  # ---------------------------------------------------------------------------
+  - step: "aplicar-v2"
+    id: "aplicar-v2"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "constraints"
+      - "technical_context"
+    inputs:
+      delta: "{steps.determinar-delta.outputs.delta}"
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      molde: "artefatos/templates/_TEMPLATE-agente.md"
+    outputs:
+      - arquivo_agente_v2
+      # Aplica o delta/drift no MESMO path .claude/agents/{agente}.md (substituição
+      # versionada — sem coexistência; git preserva o histórico):
+      #   modo conteudo      → entra o novo, sai o obsoleto, permanece o válido (fidelidade semântica)
+      #   modo reconciliacao → corrige SÓ os pontos de drift (alinha a narrativa ao registro);
+      #                        a persona destilada, capacidades e elicitação PERMANECEM intactas
+      # CIRÚRGICO: nada fora do delta/drift é tocado.
+    gate:
+      condition: "arquivo_agente_v2 != null AND apenas_delta_ou_drift_tocado == true AND persona_preservada == true"
+      on_fail: return_to
+    next: "verificar-command"
+    on_failure: "aplicar-v2"
+
+  # ---------------------------------------------------------------------------
+  - step: "verificar-coerencia-command"
+    id: "verificar-command"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      agente: "{steps.elicitar.outputs.requisitos_atualizacao.agente}"
+      arquivo_agente_v2: "{steps.aplicar-v2.outputs.arquivo_agente_v2}"
+      # Se existe um command shim (.claude/commands/{depto}/{papel}.md, Variante B),
+      # confirmar que ainda aponta flat (.claude/agents/{agente}.md) e está coerente
+      # com o frontmatter da v2 (name/description). No modo reconciliação, o shim
+      # normalmente NÃO muda (drift é no corpo da persona, não na ativação).
+    outputs:
+      - command_coerente
+      # true se o shim está consistente OU se não há command. Ajustar só se incoerente.
+    gate:
+      condition: "command_coerente == true"
+      on_fail: return_to
+    next: "incrementar-versao"
+    on_failure: "verificar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "incrementar-versao-e-registrar"
+    id: "incrementar-versao"
+    phase: 3
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "constraints"
+      - "acceptance_tests"
+    inputs:
+      agente: "{steps.elicitar.outputs.requisitos_atualizacao.agente}"
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      arquivo_agente_v2: "{steps.aplicar-v2.outputs.arquivo_agente_v2}"
+    outputs:
+      - versao_registrada
+      # Incrementa a versão do agente SE o campo de versão existir no frontmatter.
+      # CONDICIONAL: agentes legados (ex: tatico-estrategista) ainda NÃO têm campo de
+      # versão — a decisão de versão universal de agente está pendente para a revisão
+      # de moldes. Se o campo NÃO existe: NÃO inventar; registrar a mudança só pelo
+      # histórico do git (o commit é o registro). Se existe: incrementar (v_n → v_{n+1}).
+      # Não há _index de agentes (agentes são auto-descritos pelo frontmatter), então
+      # o registro central é o próprio arquivo + o git.
+    gate:
+      condition: "versao_registrada == true"
+      on_fail: return_to
+    next: "complete"
+    on_failure: "incrementar-versao"
+
+  # ---------------------------------------------------------------------------
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Agente atualizado por delta/drift (não recriado). A v2 ocupa o lugar da v1 no
+        mesmo path (substituição versionada — git preserva o histórico). No modo conteúdo:
+        novo entrou, obsoleto saiu, válido preservado. No modo reconciliação: a narrativa
+        foi alinhada ao estado real do registro, e só os pontos de drift foram tocados —
+        persona, capacidades e elicitação intactas. Command shim verificado. Versão
+        incrementada se o campo existir; caso contrário, o git é o registro.
+
+# =============================================================================
+# CONCLUSÃO
+# =============================================================================
+
+completion:
+  artifacts:
+    - arquivo_agente_v2     # .claude/agents/{agente}.md atualizado (v2 no lugar da v1)
+    - command_coerente       # confirmação de que o shim (se houver) segue coerente
+    - versao_registrada      # versão incrementada (se o campo existir) ou registro via git
+  next_steps:
+    - "Se modo conteúdo alterou kb_domains, avaliar se há novo débito (pending_domains) ou KB a atualizar"
+    - "Validar o agente reconciliado em uma consulta real (KB-first sobre o estado correto)"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE não atingiu Clarity Score mínimo (12/15). Workflow bloqueado."
+    action: halt
+
+  agente_inexistente:
+    message: "O agente informado não existe em .claude/agents/. Atualizar pressupõe um ativo em uso — talvez seja caso de criação (connections-criar-agente)."
+    action: escalate
+
+  estado_atual_nao_lido:
+    message: "Falha ao ler o estado atual do agente. NÃO determinar a fonte antes — sem o snapshot, a atualização vira reescrita total."
+    action: halt
+
+  fonte_notion_indisponivel:
+    message: "Modo conteúdo: a fonte (ID dirigido) não respondeu. Não inventar a persona atualizada."
+    action: escalate
+
+  modo_invalido:
+    message: "Modo não reconhecido. Deve ser 'conteudo' (fonte Notion) ou 'reconciliacao' (fonte _index.yaml)."
+    action: escalate
+
+  persona_sobrescrita:
+    message: "A v2 tocou conteúdo fora do delta/drift. Atualização não é recriação — reverter e corrigir só o obsoleto."
+    action: retry
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-atualizar-agente.json"
+
+  checkpoints:
+    - after: ler-estado-atual
+      state: estado_atual_carregado
+    - after: determinar-delta
+      state: delta_determinado
+    - after: aplicar-v2
+      state: v2_aplicada
+    - after: incrementar-versao
+      state: versao_registrada
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-06-22"
+  owner: "@elpisArk"
+  tags:
+    - connections
+    - atualizar-agente
+    - developer
+    - atualizacao
+    - ciclo-de-vida
