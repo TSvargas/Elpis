@@ -1,0 +1,297 @@
+# connections-criar-task.yaml
+#
+# Workflow de criação de task — terceiro gêmeo da metade DEVELOPER do elpisArk.
+# Conduz elicitação (incluindo a pergunta de DISTRITO) + consulta opcional ao Notion
+# + validação contra o molde de Task + geração da task, ramificando para command
+# Variante C quando a task é ponto de entrada. Documento declarativo conduzido pelo
+# elpisArk (agente-guiado), não por motor JS.
+
+# =============================================================================
+# CABEÇALHO
+# =============================================================================
+
+workflow:
+  id: "connections-criar-task"
+  # Intra-connections: orquestração da metade developer da raiz.
+
+  name: "Criação de Task"
+
+  version: "1.0"
+
+  type: conditional
+  # conditional: dois branches ramificam por output de step —
+  #   (1) consulta Notion só se a task precisa de contexto de domínio;
+  #   (2) gera command só se a task é ponto de entrada (distrito).
+
+  departamento: "connections"
+  # connections = workflows de orquestração que servem múltiplos departamentos.
+
+  description: >-
+    Cria uma task Orison no formato do molde: elicita requisitos (incluindo se a
+    task é ponto de entrada ou interna), destila contexto de domínio do Notion só
+    quando necessário, valida contra o molde de Task (Critérios de Aceite leves,
+    dependencies.tasks como pré-requisitos) e gera tasks/{depto}-{verbo-objeto}.md.
+    Se a task é ponto de entrada, embute o command na Variante C. Usar quando um
+    agente precisa de uma capacidade repetível e auditável.
+
+# =============================================================================
+# DEFINE DE REFERÊNCIA
+# =============================================================================
+
+define_ref: "workflows/define/DEFINE_criar-task.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 13/15 (≥ 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUÇÃO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Criação autônoma quando requisitos vêm completos e o distrito é explícito."
+
+  - mode: interactive
+    description: "Elicitação e checkpoint antes de gerar a task — default para task nova."
+    default: true
+
+  - mode: preflight
+    description: "Levanta requisitos, distrito e necessidade de contexto antes de gerar."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Especificação"   # elicitar (com distrito) + consultar fonte (cond.) + validar
+  - phase_2: "Geração"        # gerar task + command (cond. distrito)
+  - phase_3: "Registro"      # registrar a task e seu ponto de entrada
+
+# =============================================================================
+# SEQUÊNCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  # ---------------------------------------------------------------------------
+  - step: "elicitar-requisitos-task"
+    id: "elicitar"
+    phase: 1
+    agent: "elpisArk"
+    # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
+    task: ""
+    # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
+    # 3º caso do padrão inline (Lacuna E) — correção agendada para a revisão de moldes.
+    define_sections:
+      - "problem_statement"
+      - "target_users"
+    inputs:
+      departamento: "{User Input}"
+      verbo_objeto: "{User Input — kebab, ex: qualificar-lead}"
+      responsavel: "{User Input — agente que executa}"
+      atomic_layer: "{User Input — Organism|Infrastructure|Config}"
+      elicit: "{User Input — true|false: a task exige interação?}"
+      dependencies_tasks: "{User Input — lista de tasks pré-requisito (M4), opcional}"
+      distrito: "{User Input — ponto-de-entrada|interno}"
+      # PERGUNTA DE DISTRITO (obrigatória, diferencial deste workflow):
+      #   ponto-de-entrada → a task ganha command (Variante C).
+      #   interno          → sem command; conduzida pelo elpisArk/sistema.
+      precisa_contexto_dominio: "{User Input — true|false}"
+      notion_source_id: "{User Input — UUID dirigido, só se precisa_contexto_dominio}"
+    outputs:
+      - requisitos_task
+    gate:
+      condition: "requisitos_task.departamento != null AND requisitos_task.verbo_objeto != null AND requisitos_task.responsavel != null AND requisitos_task.distrito in ['ponto-de-entrada','interno']"
+      on_fail: return_to
+    next: "consultar-notion"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "consultar-notion-ground-truth"
+    id: "consultar-notion"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      precisa_contexto_dominio: "{steps.elicitar.outputs.requisitos_task.precisa_contexto_dominio}"
+      notion_source_id: "{steps.elicitar.outputs.requisitos_task.notion_source_id}"
+      # CONDICIONAL: nem toda task precisa de contexto de domínio. Se
+      # precisa_contexto_dominio == false, este step é no-op (passa direto).
+      # Quando consulta: tool call mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+    outputs:
+      - conteudo_destilado
+      # Destilação SEMÂNTICA da fonte — não cópia verbatim. null se não consultou.
+    gate:
+      condition: "requisitos_task.precisa_contexto_dominio == false OR conteudo_destilado != null"
+      on_fail: escalate
+      # Se a task DECLAROU precisar de contexto e a fonte não respondeu, escala — não inventa.
+    next: "validar-molde"
+    on_failure: "consultar-notion"
+
+  # ---------------------------------------------------------------------------
+  - step: "validar-contra-molde-task"
+    id: "validar-molde"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      requisitos: "{steps.elicitar.outputs.requisitos_task}"
+      molde: "tasks/_template/_TEMPLATE-task.md"
+    outputs:
+      - requisitos_validados
+      # Confere: naming {depto}-{verbo-objeto}; atomic_layer válido; elicit coerente;
+      # dependencies.tasks tratado como PRÉ-REQUISITOS (M4), não como capacidades do agente.
+    gate:
+      condition: "requisitos_validados.name matches '{depto}-{verbo-objeto}' AND requisitos_validados.atomic_layer in ['Organism','Infrastructure','Config']"
+      on_fail: return_to
+    next: "gerar-task"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-arquivo-task"
+    id: "gerar-task"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+      - "constraints"
+    inputs:
+      requisitos: "{steps.validar-molde.outputs.requisitos_validados}"
+      contexto: "{steps.consultar-notion.outputs.conteudo_destilado}"
+      molde: "tasks/_template/_TEMPLATE-task.md"
+    outputs:
+      - arquivo_task
+      # tasks/{depto}-{verbo-objeto}.md no formato do molde. Critérios de Aceite LEVES
+      # (checklist pass/fail de conclusão) — sem NFR, Clarity ou contexto estratégico
+      # (esses pertencem ao Workflow, não à Task — regra de diluição do molde).
+    gate:
+      condition: "arquivo_task.path == 'tasks/{depto}-{verbo-objeto}.md' AND arquivo_task.criterios_aceite_leves == true"
+      on_fail: return_to
+    next: "gerar-command"
+    on_failure: "gerar-task"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-command-ponto-de-entrada"
+    id: "gerar-command"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      distrito: "{steps.elicitar.outputs.requisitos_task.distrito}"
+      task_path: "{steps.gerar-task.outputs.arquivo_task.path}"
+      molde: "artefatos/templates/_TEMPLATE-command.md"
+      variante: "C"
+      # CONDICIONAL: só gera command se distrito == ponto-de-entrada.
+      # Se distrito == interno → no-op (task interna não é invocável por /).
+      # Variante C aponta o agente condutor ao ATIVO nomeado (a task). NOTA: a
+      # Variante C foi canonizada apontando a um WORKFLOW; para task-ponto-de-entrada
+      # aponta-se à task — generalização menor registrada como lacuna no checkpoint.
+    outputs:
+      - arquivo_command
+      # .claude/commands/{depto}/{verbo}.md (Variante C) — ou ausente se interno.
+    gate:
+      condition: "distrito == 'interno' OR (arquivo_command.variante == 'C' AND arquivo_command.aponta_ativo == task_path)"
+      on_fail: return_to
+    next: "registrar"
+    on_failure: "gerar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "registrar-task"
+    id: "registrar"
+    phase: 3
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+    inputs:
+      task: "{steps.gerar-task.outputs.arquivo_task}"
+      command: "{steps.gerar-command.outputs.arquivo_command}"
+      responsavel: "{steps.elicitar.outputs.requisitos_task.responsavel}"
+      # Registro LOCAL: a task existe e é referenciável via path em dependencies.tasks
+      # do agente responsável. NÃO escreve no Notion (assimetria — escrita é rodada deliberada).
+    outputs:
+      - task_registrada
+    gate:
+      condition: "task_registrada == true"
+      on_fail: return_to
+    next: "complete"
+    on_failure: "registrar"
+
+  # ---------------------------------------------------------------------------
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Task criada no formato do molde (Critérios de Aceite leves, dependencies.tasks
+        como pré-requisitos). Se ponto de entrada, command Variante C gerado; se interna,
+        sem command. O agente responsável referencia a task por path em dependencies.tasks.
+
+# =============================================================================
+# CONCLUSÃO
+# =============================================================================
+
+completion:
+  artifacts:
+    - arquivo_task          # tasks/{depto}-{verbo-objeto}.md
+    - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
+    - task_registrada       # confirmação local de referenciabilidade
+  next_steps:
+    - "Referenciar a task em dependencies.tasks do agente responsável (path completo)"
+    - "Se a task compõe um processo maior, encadeá-la em um workflow (connections-criar-workflow)"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE não atingiu Clarity Score mínimo (12/15). Workflow bloqueado."
+    action: halt
+
+  distrito_ausente:
+    message: "A pergunta de distrito (ponto-de-entrada|interno) não foi respondida. Não dá para decidir o command."
+    action: escalate
+
+  fonte_notion_indisponivel:
+    message: "A task declarou precisar de contexto de domínio mas a fonte (ID dirigido) não respondeu. Não inventar."
+    action: escalate
+
+  molde_violado:
+    message: "A task gerada fugiu do molde (naming, atomic_layer ou Critérios de Aceite com peso de Workflow)."
+    action: retry
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-criar-task.json"
+
+  checkpoints:
+    - after: validar-molde
+      state: requisitos_validados
+    - after: gerar-task
+      state: task_gerada
+    - after: registrar
+      state: task_registrada
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-06-22"
+  owner: "@elpisArk"
+  tags:
+    - connections
+    - criar-task
+    - developer
+    - orquestracao

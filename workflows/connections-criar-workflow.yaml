@@ -1,0 +1,303 @@
+# connections-criar-workflow.yaml
+#
+# Workflow de criação de workflow — quarto gêmeo da metade DEVELOPER do elpisArk.
+# Meta-workflow: conduz elicitação (incluindo DISTRITO) + consulta opcional ao Notion
+# + geração do DEFINE par (Clarity ≥ 12) + geração do workflow no molde (respeitando
+# as costuras C1 define_ref, C2 agent flat, M5 define_sections válidos) + command
+# Variante C quando o workflow é ponto de entrada. Conduzido pelo elpisArk.
+
+# =============================================================================
+# CABEÇALHO
+# =============================================================================
+
+workflow:
+  id: "connections-criar-workflow"
+  # Intra-connections: orquestração da metade developer da raiz.
+
+  name: "Criação de Workflow"
+
+  version: "1.0"
+
+  type: conditional
+  # conditional: ramifica por output —
+  #   (1) consulta Notion só se o processo precisa de contexto de domínio;
+  #   (2) gera command só se o workflow é ponto de entrada (distrito).
+
+  departamento: "connections"
+  # connections = workflows de orquestração que servem múltiplos departamentos.
+
+  description: >-
+    Cria um workflow Orison + seu DEFINE par: elicita o processo e o distrito
+    (ponto de entrada vs interno), destila contexto do Notion só quando necessário,
+    GERA O DEFINE primeiro (Clarity ≥ 12 — gate de entrada do workflow gerado), então
+    gera o workflow no formato do molde respeitando as costuras (define_ref correto,
+    agente flat, define_sections do vocabulário válido). Se ponto de entrada, embute
+    o command Variante C. Usar quando um processo multi-step precisa ser orquestrado.
+
+# =============================================================================
+# DEFINE DE REFERÊNCIA
+# =============================================================================
+
+define_ref: "workflows/define/DEFINE_criar-workflow.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUÇÃO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Criação autônoma quando o processo é bem-definido e o distrito é explícito."
+
+  - mode: interactive
+    description: "Elicitação e checkpoint antes de gerar DEFINE e workflow — default."
+    default: true
+
+  - mode: preflight
+    description: "Levanta processo, distrito e estrutura antes de gerar qualquer arquivo."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Especificação"   # elicitar (com distrito) + consultar fonte (cond.)
+  - phase_2: "Geração"        # gerar DEFINE par (Clarity ≥12) + workflow + command (cond.)
+  - phase_3: "Registro"      # registrar o par e seu ponto de entrada
+
+# =============================================================================
+# SEQUÊNCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  # ---------------------------------------------------------------------------
+  - step: "elicitar-requisitos-workflow"
+    id: "elicitar"
+    phase: 1
+    agent: "elpisArk"
+    # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas). [C2]
+    task: ""
+    # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
+    # 4º caso do padrão inline (Lacuna E) — correção agendada para a revisão de moldes.
+    define_sections:
+      - "problem_statement"
+      - "target_users"
+    inputs:
+      escopo_departamental: "{User Input — intra (depto) | cross (x-)}"
+      processo: "{User Input — kebab, ex: pipeline-outbound}"
+      tipo: "{User Input — sequential|loop|conditional|cross-department}"
+      agente_condutor: "{User Input — quem conduz; default elpisArk}"
+      executores: "{User Input — agentes executores dos steps, lista}"
+      distrito: "{User Input — ponto-de-entrada|interno}"
+      # PERGUNTA DE DISTRITO (obrigatória, diferencial deste workflow):
+      #   ponto-de-entrada → o workflow ganha command (Variante C, forma canônica).
+      #   interno          → sem command; conduzido pelo elpisArk/sistema.
+      precisa_contexto_dominio: "{User Input — true|false}"
+      notion_source_id: "{User Input — UUID dirigido, só se precisa_contexto_dominio}"
+    outputs:
+      - requisitos_workflow
+    gate:
+      condition: "requisitos_workflow.processo != null AND requisitos_workflow.tipo in ['sequential','loop','conditional','cross-department'] AND requisitos_workflow.distrito in ['ponto-de-entrada','interno']"
+      on_fail: return_to
+    next: "consultar-notion"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "consultar-notion-ground-truth"
+    id: "consultar-notion"
+    phase: 1
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      precisa_contexto_dominio: "{steps.elicitar.outputs.requisitos_workflow.precisa_contexto_dominio}"
+      notion_source_id: "{steps.elicitar.outputs.requisitos_workflow.notion_source_id}"
+      # CONDICIONAL: nem todo processo precisa de contexto de domínio. No-op se false.
+      # Quando consulta: mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+    outputs:
+      - conteudo_destilado
+      # Destilação SEMÂNTICA — não verbatim. null se não consultou.
+    gate:
+      condition: "requisitos_workflow.precisa_contexto_dominio == false OR conteudo_destilado != null"
+      on_fail: escalate
+    next: "gerar-define"
+    on_failure: "consultar-notion"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-define-par"
+    id: "gerar-define"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+      - "clarity_score"
+    inputs:
+      requisitos: "{steps.elicitar.outputs.requisitos_workflow}"
+      contexto: "{steps.consultar-notion.outputs.conteudo_destilado}"
+      molde: "workflows/_template/_TEMPLATE-define.md"
+    outputs:
+      - arquivo_define
+      # workflows/define/DEFINE_{processo}.md no formato do molde de DEFINE.
+      # PRIMEIRO o DEFINE (o workflow o referencia via define_ref [C1]).
+      # Clarity Score DEVE atingir ≥ 12/15 — é o gate de entrada do workflow gerado.
+    gate:
+      condition: "arquivo_define.path == 'workflows/define/DEFINE_{processo}.md' AND arquivo_define.clarity_score >= 12"
+      on_fail: return_to
+      # Clarity < 12 → voltar e refinar o DEFINE. Não gerar workflow sobre DEFINE fraco.
+    next: "gerar-workflow"
+    on_failure: "gerar-define"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-arquivo-workflow"
+    id: "gerar-workflow"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+      - "constraints"
+    inputs:
+      requisitos: "{steps.elicitar.outputs.requisitos_workflow}"
+      define: "{steps.gerar-define.outputs.arquivo_define}"
+      molde: "workflows/_template/_TEMPLATE-workflow.yaml"
+    outputs:
+      - arquivo_workflow
+      # workflows/{depto|x}-{processo}.yaml no molde, respeitando as COSTURAS:
+      #   [C1] define_ref aponta ao DEFINE gerado no step anterior (path exato).
+      #   [C2] todo step usa agent referenciável flat em .claude/agents/.
+      #   [M5] define_sections de cada step ∈ vocabulário válido do DEFINE
+      #        (problem_statement|target_users|goals|success_criteria|acceptance_tests|
+      #         out_of_scope|constraints|technical_context|integracoes_e_dependencias|
+      #         assumptions|clarity_score).
+    gate:
+      condition: "arquivo_workflow.define_ref == arquivo_define.path AND arquivo_workflow.todos_agentes_flat == true AND arquivo_workflow.define_sections_validos == true"
+      on_fail: return_to
+    next: "gerar-command"
+    on_failure: "gerar-workflow"
+
+  # ---------------------------------------------------------------------------
+  - step: "gerar-command-ponto-de-entrada"
+    id: "gerar-command"
+    phase: 2
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "technical_context"
+    inputs:
+      distrito: "{steps.elicitar.outputs.requisitos_workflow.distrito}"
+      workflow_path: "{steps.gerar-workflow.outputs.arquivo_workflow.path}"
+      agente_condutor: "{steps.elicitar.outputs.requisitos_workflow.agente_condutor}"
+      molde: "artefatos/templates/_TEMPLATE-command.md"
+      variante: "C"
+      # CONDICIONAL: só gera command se distrito == ponto-de-entrada.
+      # Variante C é a forma CANÔNICA para workflow ponto-de-entrada: ativa o agente
+      # condutor e o aponta ao workflow nomeado, confirmando o gate Clarity ≥ 12.
+    outputs:
+      - arquivo_command
+      # .claude/commands/{depto}/{verbo}.md (Variante C) — ou ausente se interno.
+    gate:
+      condition: "distrito == 'interno' OR (arquivo_command.variante == 'C' AND arquivo_command.aponta_workflow == workflow_path)"
+      on_fail: return_to
+    next: "registrar"
+    on_failure: "gerar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "registrar-workflow"
+    id: "registrar"
+    phase: 3
+    agent: "elpisArk"
+    task: ""
+    define_sections:
+      - "acceptance_tests"
+    inputs:
+      workflow: "{steps.gerar-workflow.outputs.arquivo_workflow}"
+      define: "{steps.gerar-define.outputs.arquivo_define}"
+      command: "{steps.gerar-command.outputs.arquivo_command}"
+      # Registro LOCAL: o par workflow+DEFINE existe e é coerente (define_ref resolve).
+      # NÃO escreve no Notion (assimetria — escrita é rodada deliberada).
+    outputs:
+      - workflow_registrado
+    gate:
+      condition: "workflow_registrado == true"
+      on_fail: return_to
+    next: "complete"
+    on_failure: "registrar"
+
+  # ---------------------------------------------------------------------------
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Workflow criado com seu DEFINE par (Clarity ≥ 12). Costuras respeitadas:
+        define_ref aponta ao DEFINE (C1), agentes referenciáveis flat (C2),
+        define_sections do vocabulário válido (M5). Se ponto de entrada, command
+        Variante C gerado; se interno, sem command.
+
+# =============================================================================
+# CONCLUSÃO
+# =============================================================================
+
+completion:
+  artifacts:
+    - arquivo_define        # workflows/define/DEFINE_{processo}.md (Clarity ≥ 12)
+    - arquivo_workflow      # workflows/{depto|x}-{processo}.yaml
+    - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
+    - workflow_registrado   # confirmação local de coerência do par
+  next_steps:
+    - "Criar as tasks que os steps referenciam (connections-criar-task), se ainda não existem"
+    - "Se cross-department, validar o handoff_schema contra o contrato em artefatos/contracts/"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "O DEFINE gerado não atingiu Clarity ≥ 12/15. Não gerar o workflow sobre DEFINE fraco — refinar primeiro."
+    action: retry
+
+  distrito_ausente:
+    message: "A pergunta de distrito (ponto-de-entrada|interno) não foi respondida. Não dá para decidir o command."
+    action: escalate
+
+  fonte_notion_indisponivel:
+    message: "O processo declarou precisar de contexto de domínio mas a fonte (ID dirigido) não respondeu. Não inventar."
+    action: escalate
+
+  costura_violada:
+    message: "O workflow gerado violou uma costura (define_ref errado, agente não-flat, ou define_section fora do vocabulário)."
+    action: retry
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-criar-workflow.json"
+
+  checkpoints:
+    - after: gerar-define
+      state: define_aprovado
+    - after: gerar-workflow
+      state: workflow_gerado
+    - after: registrar
+      state: workflow_registrado
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-06-22"
+  owner: "@elpisArk"
+  tags:
+    - connections
+    - criar-workflow
+    - developer
+    - orquestracao
