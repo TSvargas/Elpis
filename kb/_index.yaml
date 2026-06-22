@@ -64,6 +64,8 @@ templates:
 #     name: Nome legível por humano
 #     description: Uma frase — o que este domínio cobre
 #     path: caminho relativo a kb/
+#     version: vN — maturidade da KB (v1 = base consciente, expandível). É
+#              propriedade da KB, NÃO é débito: uma KB v1 EXISTE.
 #     primary_agent: agente que consome este domínio com mais frequência
 #     validated: YYYY-MM-DD — data da última revisão de conteúdo
 #     entry_points:
@@ -101,6 +103,34 @@ domains:
         path: patterns/tabela-de-roteamento.md
         confidence: 0.80
 
+  metodologia-orison:
+    name: Metodologia Orison
+    description: "Voz, posicionamento e frameworks de decisão da Orison — a régua institucional e cognitiva"
+    path: metodologia-orison/
+    version: "v1"          # base consciente — destilada do DNA-Orison + frameworks estabelecidos; expandível
+    primary_agent: tatico-estrategista
+    validated: "2026-06-21"
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: voz-orison
+        path: concepts/voz-orison.md
+        confidence: 0.90    # destilado do DNA-Orison (fonte primária Notion)
+      - name: posicionamento
+        path: concepts/posicionamento.md
+        confidence: 0.90    # destilado do DNA-Orison (fonte primária Notion)
+      - name: frameworks-decisao
+        path: concepts/frameworks-decisao.md
+        confidence: 0.80    # derivado — conhecimento estabelecido, sem fonte primária nesta rodada
+    patterns:
+      - name: aplicar-voz
+        path: patterns/aplicar-voz.md
+        confidence: 0.82    # receita derivada do conceito voz-orison; não testada em produção
+      - name: decompor-objetivo
+        path: patterns/decompor-objetivo.md
+        confidence: 0.78    # receita derivada dos frameworks; não testada em produção
+
   # ─── Exemplo (comentado) — use como referência ao criar um domínio real ──
   #
   # aquisicao:
@@ -133,9 +163,8 @@ domains:
 # um agente nasce antes da sua KB. Cada entrada é uma dívida a resolver criando
 # a KB (workflow futuro). NÃO fingir que o domínio existe enquanto estiver aqui.
 
-pending_domains:
-  - domain: metodologia-orison
-    declared_by: tatico-estrategista
-    status: pending
-    since: "2026-06-15"
-    note: "Voz/metodologia Orison destilada do DNA-Orison (Notion 33e78d0d-0859-807e-96cc-c1049e935ffc). KB a ser criada em workflow separado."
+pending_domains: []
+# Débito de metodologia-orison RESOLVIDO em 2026-06-21 pelo workflow
+# connections-criar-kb: a KB foi criada (v1, ver domains: acima) e o
+# tatico-estrategista (declarante) agora aponta para um domínio que EXISTE.
+# Sem débitos abertos no momento. Uma KB v1 existe — versão é maturidade, não débito.
