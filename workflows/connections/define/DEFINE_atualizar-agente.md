@@ -14,7 +14,7 @@
 | **Status** | `Pronto para Execução` |
 | **Clarity Score** | 14/15 |
 | **Departamento** | `connections` |
-| **Workflow associado** | `workflows/connections-atualizar-agente.yaml` |
+| **Workflow associado** | `workflows/connections/atualizar-agente.yaml` |
 
 ---
 
@@ -198,6 +198,6 @@ A Elpis sabe atualizar KBs, mas não agentes. Dois cenários ficam descobertos. 
 
 ## Next Step
 
-**Pronto para:** executar `workflows/connections-atualizar-agente.yaml` — modo reconciliação no `tatico-estrategista` (Fase B desta rodada)
+**Pronto para:** executar `workflows/connections/atualizar-agente.yaml` — modo reconciliação no `tatico-estrategista` (Fase B desta rodada)
 
 > Pré-condição: Clarity Score ≥ 12/15 e Open Questions não-bloqueantes. ✅ Ambas atendidas.

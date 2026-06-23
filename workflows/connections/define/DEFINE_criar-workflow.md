@@ -14,7 +14,7 @@
 | **Status** | `Pronto para Execução` |
 | **Clarity Score** | 14/15 |
 | **Departamento** | `connections` |
-| **Workflow associado** | `workflows/connections-criar-workflow.yaml` |
+| **Workflow associado** | `workflows/connections/criar-workflow.yaml` |
 
 ---
 
@@ -38,7 +38,7 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 
 | Prioridade | Objetivo |
 |------------|----------|
-| **MUST** | Gerar o par `workflows/{depto\|x}-{processo}.yaml` + `workflows/define/DEFINE_{processo}.md`, o DEFINE PRIMEIRO |
+| **MUST** | Gerar o par `workflows/{depto\|x}/{processo}.yaml` + `workflows/{depto}/define/DEFINE_{processo}.md`, o DEFINE PRIMEIRO |
 | **MUST** | O DEFINE gerado atinge Clarity ≥ 12/15 antes de gerar o workflow (gate de entrada do ativo gerado) |
 | **MUST** | O workflow respeita as costuras: `define_ref` aponta ao DEFINE (C1), todo agente é flat (C2), `define_sections` ∈ vocabulário válido (M5) |
 | **MUST** | Elicitar o DISTRITO e ramificar: ponto de entrada gera command Variante C (forma canônica); interno não gera |
@@ -100,8 +100,8 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 
 | Aspecto | Valor | Notas |
 |---------|-------|-------|
-| **Localização dos artefatos** | `workflows/{depto\|x}-{processo}.yaml` + `workflows/define/DEFINE_{processo}.md` (+ command se ponto de entrada) | Par workflow+DEFINE; command em subpasta de namespace |
-| **KB Domains relevantes** | `workflows/_template/_TEMPLATE-workflow.yaml` + `workflows/_template/_TEMPLATE-define.md` | Moldes-fonte da estrutura e do vocabulário de `define_sections` |
+| **Localização dos artefatos** | `workflows/{depto\|x}/{processo}.yaml` + `workflows/{depto}/define/DEFINE_{processo}.md` (+ command se ponto de entrada) | Par workflow+DEFINE; command em subpasta de namespace |
+| **KB Domains relevantes** | `workflows/template/_TEMPLATE-workflow.yaml` + `workflows/template/define/_TEMPLATE-define.md` | Moldes-fonte da estrutura e do vocabulário de `define_sections` |
 | **Fonte de verdade (Notion)** | ID dirigido — CONDICIONAL (só se o processo precisa de contexto) | Resolução via `kb/backlog-notion`; sem varredura |
 | **Impacto em sistemas externos** | Leitura condicional | Lê o Notion só quando necessário; NÃO escreve |
 
@@ -193,6 +193,6 @@ Nenhuma — pronto para execução.
 
 ## Next Step
 
-**Pronto para:** executar `workflows/connections-criar-workflow.yaml`
+**Pronto para:** executar `workflows/connections/criar-workflow.yaml`
 
 > Pré-condição: Clarity Score ≥ 12/15 e Open Questions = "Nenhuma". ✅ Ambas atendidas.

@@ -102,13 +102,13 @@ MCP: declarado no *corpo* do agente (seção "Ferramentas MCP" opcional), não n
 
 Anatomia simplificada do AIOX: Task Definition (camelCase, responsável, departamento, atomic_layer, `elicit: true/false`, inputs, outputs) + Pre/Post-Conditions + Critérios de Aceite + Passos + Error Handling + Metadata. Seções removidas deliberadamente: Scripts/Tools com paths Node.js, Constitutional Gates, Performance com token_usage, Handoff (fica no Workflow).
 
-**Decisão-chave:** tasks Orison vivem em `tasks/` (fora da engine). O agente referencia o path completo `tasks/{depto}-{verbo-objeto}.md` em `dependencies.tasks` — sem override automático, sem ACL. O prefixo departamental é organizacional, não fronteira de acesso.
+**Decisão-chave:** tasks Orison vivem em `tasks/` (fora da engine). O agente referencia o path completo `tasks/{depto}/{verbo-objeto}.md` em `dependencies.tasks` — sem override automático, sem ACL. O folder departamental é organizacional, não fronteira de acesso.
 
 A diluição do DEFINE na task: `Critérios de Aceite` = referência leve (checklist pass/fail). Clarity Score, Given/When/Then e Technical Context ficam no Workflow.
 
 ### Molde 4 — Workflow Template ✅
 
-**Path:** `workflows/_template/_TEMPLATE-workflow.yaml` (folder `workflows/` na raiz)
+**Path:** `workflows/template/_TEMPLATE-workflow.yaml` (folder `workflows/` na raiz)
 
 YAML com: workflow metadata + `define_ref` (referência ao DEFINE, nunca inline) + execution_modes (yolo/interactive/preflight) + `sequence[]` (step com id, phase, agent, task path, `skill_context` informativo, inputs, outputs, gate, next, on_failure) + `cross_department` (seção opcional) + completion + error_handling + resume.
 
@@ -118,7 +118,7 @@ O `WORKFLOW_CONTRACTS.yaml` em `artefatos/contracts/` é documento constituciona
 
 ### Molde 5 — DEFINE Template ✅
 
-**Path:** `workflows/_template/_TEMPLATE-define.md` (DEFINEs reais em `workflows/define/DEFINE_{processo}.md`)
+**Path:** `workflows/template/define/_TEMPLATE-define.md` (DEFINEs reais em `workflows/{depto}/define/DEFINE_{processo}.md`)
 
 Par com o Workflow — ciclos de vida acoplados. 15 seções: Metadata (com Clarity Score + workflow associado), Problem Statement, Target Users, Goals (MUST/SHOULD/COULD), Success Criteria, Acceptance Tests (Given/When/Then), Out of Scope, Constraints, Technical Context, **Integrações e Dependências** (renomeação Orison do "Data Contract", B2B), Assumptions, Clarity Score Breakdown, Open Questions, Revision History, Next Step.
 
@@ -247,11 +247,11 @@ Tabela consolidada. Para cada elemento: onde vive, status, e nota.
 | Agentes (descoberta) | `.claude/agents/{depto}-{papel}.md` | 🟡 HÍBRIDO | Conteúdo definível; mecânica de ativação é engine. Flat apenas. |
 | Agentes AIOX canônicos | `.aiox-core/development/agents/` | 🔒 INTOCÁVEL | Fonte canônica. Override via local-first. |
 | Cadeia de ativação AIOX | `.claude/commands/AIOX/agents/` · `.claude/skills/AIOX/agents/` | 🔒 INTOCÁVEL | Shims e skills compiladas. |
-| Tasks Orison | `tasks/{depto}-{verbo-objeto}.md` | 🟢 DEFINÍVEL | Fora da engine. Referenciadas por path completo. |
+| Tasks Orison | `tasks/{depto}/{verbo-objeto}.md` | 🟢 DEFINÍVEL | Fora da engine. Referenciadas por path completo. |
 | Tasks canônicas AIOX | `.aiox-core/development/tasks/` | 🔒 INTOCÁVEL | Referenciadas por nome simples (resolução automática). |
-| Workflows Orison | `workflows/{depto}-{processo}.yaml` · `x-{processo}.yaml` | 🟡 HÍBRIDO | YAML declarativo; agente conduz. Engine não executa automaticamente. |
+| Workflows Orison | `workflows/{depto}/{processo}.yaml` · `workflows/x/{processo}.yaml` | 🟡 HÍBRIDO | YAML declarativo; agente conduz. Engine não executa automaticamente. |
 | Workflows canônicos AIOX | `.aiox-core/development/workflows/` | 🔒 INTOCÁVEL | Hardcoded no motor. |
-| DEFINE | `workflows/define/DEFINE_{processo}.md` | 🟢 DEFINÍVEL | Par com Workflow. Referenciado via `define_ref`. |
+| DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | 🟢 DEFINÍVEL | Par com Workflow, lado a lado em `define/`. Referenciado via `define_ref`. |
 | WORKFLOW_CONTRACTS | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | 🟢 DEFINÍVEL | Documento constitucional de fases e handoffs. |
 | Skills Orison | `.claude/skills/{nome}/SKILL.md` | 🟢 DEFINÍVEL | Spec canônica agentskills.io. Sem prefixo departamental. |
 | Skills AIOX (personas) | `.claude/skills/AIOX/agents/{id}/SKILL.md` | 🔒 INTOCÁVEL | Personas compiladas para `/AIOX:agents:*`. |
@@ -305,10 +305,10 @@ Um agente Orison em `.claude/agents/{nome}.md` com `name:` idêntico ao canônic
 | Domínio KB | `kb/{dominio-kebab}/` | `kb/prospeccao/` · `kb/metodologia-orison/` |
 | Concept | `{conceito-kebab}.md` (sem prefixo) | `concepts/icp-definition.md` |
 | Pattern | `{padrao-kebab}.md` (sem prefixo) | `patterns/cold-outbound-sequence.md` |
-| Task | `{depto}-{verbo-objeto}.md` | `aquisicao-qualificar-lead.md` |
+| Task | `tasks/{depto}/{verbo-objeto}.md` | `tasks/aquisicao/qualificar-lead.md` |
 | Command | namespace `{depto}:{verbo}` | `aquisicao:prospectar` |
-| Workflow intra-dept | `{depto}-{processo}.yaml` | `aquisicao-pipeline-outbound.yaml` |
-| Workflow cross-dept | `x-{processo}.yaml` | `x-closing.yaml` · `x-catalogo-verticais.yaml` |
+| Workflow intra-dept | `workflows/{depto}/{processo}.yaml` | `workflows/aquisicao/pipeline-outbound.yaml` |
+| Workflow cross-dept | `workflows/x/{processo}.yaml` | `workflows/x/closing.yaml` · `workflows/x/catalogo-verticais.yaml` |
 | Contract | `{workflow}.contract.yaml` | `x-closing.contract.yaml` |
 
 **Decisões de design:**

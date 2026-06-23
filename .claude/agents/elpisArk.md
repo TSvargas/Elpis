@@ -36,7 +36,7 @@ kb_domains: [roteamento]
 dependencies:
   tasks:  # tasks que este agente sabe executar (capacidades)
     # Tasks Orison (path relativo da raiz — obrigatório)
-    - tasks/connections-rotear-demanda.md
+    - tasks/connections/rotear-demanda.md
 
 # Stop conditions e regras de escalamento NÃO vivem no frontmatter — campos
 # não reconhecidos são ignorados pelo runtime (mesmo mecanismo do mcp_servers).

@@ -82,14 +82,14 @@ description: "{1 linha descrevendo o que este command faz — aparece no discove
 /{departamento}:{verbo} "{argumento típico}"
 
 # Com argumento de arquivo
-/{departamento}:{verbo} workflows/define/DEFINE_{processo}.md
+/{departamento}:{verbo} workflows/{departamento}/define/DEFINE_{processo}.md
 
 # Com flag opcional
 /{departamento}:{verbo} "{argumento}" --{flag}
 ```
 
 > Exemplos B2B Orison: `/aquisicao:prospectar "empresa XYZ, 200 funcionários, setor financeiro"`,
-> `/projetos:onboarding workflows/define/DEFINE_onboarding-cliente.md`,
+> `/projetos:onboarding workflows/projetos/define/DEFINE_onboarding-cliente.md`,
 > `/tatico:status --resumido`
 
 ---
@@ -117,7 +117,7 @@ description: "{1 linha descrevendo o que este command faz — aparece no discove
         Leia e siga tasks/{nome-da-task}.md com os seguintes inputs: {inputs}.
 
      → Executar workflow:
-        Carregue workflows/{nome}.yaml.
+        Carregue workflows/{departamento}/{processo}.yaml.
         Verifique que o DEFINE em define_ref existe e tem Clarity Score ≥ 12/15.
         Execute a sequência declarada no workflow.
 
@@ -134,8 +134,8 @@ description: "{1 linha descrevendo o que este command faz — aparece no discove
 # Exemplos de referência a outros moldes:
 Leia .claude/agents/{depto}-{papel}.md e ative o agente.
 Leia e siga tasks/{nome}.md com input: {argumento}.
-Carregue workflows/{departamento}-{processo}.yaml e execute.
-Read(workflows/define/DEFINE_{processo}.md)  # para commands que consomem DEFINE
+Carregue workflows/{departamento}/{processo}.yaml e execute.
+Read(workflows/{departamento}/define/DEFINE_{processo}.md)  # para commands que consomem DEFINE
 ```
 
 ### Step 2: {Nome do Step}
@@ -187,8 +187,8 @@ Antes de marcar este command como concluído, verifique:
 
 - **Agente:** `.claude/agents/{depto}-{papel}.md` *(se este command delega para agente)*
 - **Task:** `tasks/{nome}.md` *(se este command executa task)*
-- **Workflow:** `workflows/{departamento}-{processo}.yaml` *(se este command dispara workflow)*
-- **DEFINE:** `workflows/define/DEFINE_{processo}.md` *(se este command requer DEFINE como entrada)*
+- **Workflow:** `workflows/{departamento}/{processo}.yaml` *(se este command dispara workflow)*
+- **DEFINE:** `workflows/{departamento}/define/DEFINE_{processo}.md` *(se este command requer DEFINE como entrada)*
 - **Command anterior:** `/{departamento}:{verbo-anterior}` *(se faz parte de uma cadeia)*
 - **Command seguinte:** `/{departamento}:{verbo-seguinte}` *(se faz parte de uma cadeia)*
 
@@ -258,8 +258,8 @@ Ativa o {agente condutor} como **condutor** do workflow de {processo}: {1 frase 
 ## Ativação
 
 1. Leia `.claude/agents/{agente-condutor}.md` em sua totalidade e ative-o como agente condutor.
-2. Carregue `workflows/{departamento}-{processo}.yaml` e conduza a sequência declarada nele.
-   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/define/DEFINE_{processo}.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
+2. Carregue `workflows/{departamento}/{processo}.yaml` e conduza a sequência declarada nele.
+   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/{departamento}/define/DEFINE_{processo}.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
 3. Siga os modos de execução e gates definidos no workflow. **Não reproduza a lógica do workflow aqui** — a fonte é o `.yaml`.
 
 ---
@@ -267,8 +267,8 @@ Ativa o {agente condutor} como **condutor** do workflow de {processo}: {1 frase 
 ## Referências
 
 - **Agente condutor:** `.claude/agents/{agente-condutor}.md`
-- **Workflow:** `workflows/{departamento}-{processo}.yaml`
-- **DEFINE:** `workflows/define/DEFINE_{processo}.md`
+- **Workflow:** `workflows/{departamento}/{processo}.yaml`
+- **DEFINE:** `workflows/{departamento}/define/DEFINE_{processo}.md`
 - **Command gêmeo:** `/{departamento}:{verbo-irmão}` *(se este processo tem par — ex: criar-agente ↔ criar-kb)*
 
 <!-- Mantenha a Variante C com no máximo estas seções.

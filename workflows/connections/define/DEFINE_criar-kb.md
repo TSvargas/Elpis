@@ -14,7 +14,7 @@
 | **Status** | `Pronto para Execução` |
 | **Clarity Score** | 14/15 |
 | **Departamento** | `connections` |
-| **Workflow associado** | `workflows/connections-criar-kb.yaml` |
+| **Workflow associado** | `workflows/connections/criar-kb.yaml` |
 
 ---
 
@@ -186,6 +186,6 @@ Nenhuma — pronto para execução.
 
 ## Next Step
 
-**Pronto para:** executar `workflows/connections-criar-kb.yaml`
+**Pronto para:** executar `workflows/connections/criar-kb.yaml`
 
 > Pré-condição: Clarity Score ≥ 12/15 e Open Questions = "Nenhuma". ✅ Ambas atendidas.

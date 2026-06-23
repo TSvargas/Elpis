@@ -3,7 +3,7 @@
 
 ```yaml
 task: rotearDemanda()
-# assinatura invocável — a forma de arquivo é connections-rotear-demanda (kebab) no Metadata
+# assinatura invocável — id no Metadata: connections-rotear-demanda (kebab); arquivo em tasks/connections/rotear-demanda.md
 
 responsavel: elpisArk
 # Orquestrador-raiz. Campo informacional — não restringe acesso.

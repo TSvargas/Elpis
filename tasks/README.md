@@ -9,21 +9,22 @@ de implementação.
 ## Convenção de Nome
 
 ```
-{departamento}-{verbo-objeto}.md
+tasks/{departamento}/{verbo-objeto}.md
 ```
 
 **Exemplos:**
-- `aquisicao-qualificar-lead.md`
-- `projetos-mapear-requisitos.md`
-- `tatico-auditar-pipeline.md`
-- `controladoria-reconciliar-receita.md`
-- `connections-gerar-relatorio.md`
+- `tasks/aquisicao/qualificar-lead.md`
+- `tasks/projetos/mapear-requisitos.md`
+- `tasks/tatico/auditar-pipeline.md`
+- `tasks/controladoria/reconciliar-receita.md`
+- `tasks/connections/gerar-relatorio.md`
 
 **Departamentos válidos:** `tatico` | `aquisicao` | `projetos` | `controladoria` | `connections`
 
-O prefixo é **organizacional**, não uma barreira de acesso. Qualquer agente pode
-executar qualquer task — o prefixo comunica intenção e responsabilidade primária,
-não permissão.
+O departamento é o **folder**; o nome do arquivo não repete o prefixo. É
+**organizacional**, não uma barreira de acesso — qualquer agente pode executar
+qualquer task. O `task:` lógico no Metadata mantém a forma `{departamento}-{verbo-objeto}`
+(identidade ≠ path).
 
 ---
 
@@ -36,9 +37,9 @@ o agente declara o **path completo relativo à raiz** no campo `dependencies.tas
 # No frontmatter do agente (exemplo)
 dependencies:
   tasks:
-    # Tasks Orison — path relativo da raiz (vivem em tasks/)
-    - tasks/aquisicao-qualificar-lead.md
-    - tasks/aquisicao-mapear-icp.md
+    # Tasks Orison — path relativo da raiz (vivem em tasks/{departamento}/)
+    - tasks/aquisicao/qualificar-lead.md
+    - tasks/aquisicao/mapear-icp.md
 
     # Tasks da engine — só o nome (vivem em .aiox-core/development/tasks/)
     - dev-develop-story.md
@@ -57,9 +58,11 @@ Tasks Orison **sempre** precisam do path completo. Tasks da engine podem usar s�
 
 ```
 tasks/
-├── README.md               ← este arquivo
-└── _template/
-    └── _TEMPLATE-task.md   ← molde base para novas tasks
+├── README.md                  ← este arquivo
+├── _template/
+│   └── _TEMPLATE-task.md      ← molde base para novas tasks
+└── {departamento}/            ← ex: connections/, aquisicao/
+    └── {verbo-objeto}.md      ← tasks reais (sem prefixo no nome)
 ```
 
 O prefixo `_` e o subdiretório `_template/` garantem que o molde não seja

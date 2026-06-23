@@ -14,8 +14,8 @@ Ativa o elpisArk como **condutor** do workflow de criação de KB: elicitação 
 ## Ativação
 
 1. Leia `.claude/agents/elpisArk.md` em sua totalidade e ative o elpisArk como agente condutor.
-2. Carregue `workflows/connections-criar-kb.yaml` e conduza a sequência declarada nele.
-   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/define/DEFINE_criar-kb.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
+2. Carregue `workflows/connections/criar-kb.yaml` e conduza a sequência declarada nele.
+   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/connections/define/DEFINE_criar-kb.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
 3. Siga os modos de execução e gates definidos no workflow (default: `interactive`). **Não reproduza a lógica do workflow aqui** — a fonte é o `.yaml`.
 
 ---
@@ -23,6 +23,6 @@ Ativa o elpisArk como **condutor** do workflow de criação de KB: elicitação 
 ## Referências
 
 - **Agente condutor:** `.claude/agents/elpisArk.md`
-- **Workflow:** `workflows/connections-criar-kb.yaml`
-- **DEFINE:** `workflows/define/DEFINE_criar-kb.md`
+- **Workflow:** `workflows/connections/criar-kb.yaml`
+- **DEFINE:** `workflows/connections/define/DEFINE_criar-kb.md`
 - **Command gêmeo:** `/connections:criar-agente` — abre o débito de KB que este resolve

@@ -14,7 +14,7 @@
 | **Status** | `Pronto para Execução` |
 | **Clarity Score** | 14/15 |
 | **Departamento** | `connections` |
-| **Workflow associado** | `workflows/connections-atualizar-kb.yaml` |
+| **Workflow associado** | `workflows/connections/atualizar-kb.yaml` |
 
 ---
 
@@ -192,6 +192,6 @@ Nenhuma — pronto para execução.
 
 ## Next Step
 
-**Pronto para:** executar `workflows/connections-atualizar-kb.yaml` (Fase B — quando a fonte tiver material novo)
+**Pronto para:** executar `workflows/connections/atualizar-kb.yaml` (Fase B — quando a fonte tiver material novo)
 
 > Pré-condição: Clarity Score ≥ 12/15 e Open Questions = "Nenhuma". ✅ Ambas atendidas. Execução adiada deliberadamente para o fim da semana.

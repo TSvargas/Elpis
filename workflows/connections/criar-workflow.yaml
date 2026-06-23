@@ -38,7 +38,7 @@ workflow:
 # DEFINE DE REFERÊNCIA
 # =============================================================================
 
-define_ref: "workflows/define/DEFINE_criar-workflow.md"
+define_ref: "workflows/connections/define/DEFINE_criar-workflow.md"
 # O elpisArk CARREGA o DEFINE completo antes do primeiro step.
 # Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
 
@@ -139,14 +139,14 @@ sequence:
     inputs:
       requisitos: "{steps.elicitar.outputs.requisitos_workflow}"
       contexto: "{steps.consultar-notion.outputs.conteudo_destilado}"
-      molde: "workflows/_template/_TEMPLATE-define.md"
+      molde: "workflows/template/define/_TEMPLATE-define.md"
     outputs:
       - arquivo_define
-      # workflows/define/DEFINE_{processo}.md no formato do molde de DEFINE.
+      # workflows/{depto}/define/DEFINE_{processo}.md no formato do molde de DEFINE.
       # PRIMEIRO o DEFINE (o workflow o referencia via define_ref [C1]).
       # Clarity Score DEVE atingir ≥ 12/15 — é o gate de entrada do workflow gerado.
     gate:
-      condition: "arquivo_define.path == 'workflows/define/DEFINE_{processo}.md' AND arquivo_define.clarity_score >= 12"
+      condition: "arquivo_define.path == 'workflows/{depto}/define/DEFINE_{processo}.md' AND arquivo_define.clarity_score >= 12"
       on_fail: return_to
       # Clarity < 12 → voltar e refinar o DEFINE. Não gerar workflow sobre DEFINE fraco.
     next: "gerar-workflow"
@@ -164,10 +164,10 @@ sequence:
     inputs:
       requisitos: "{steps.elicitar.outputs.requisitos_workflow}"
       define: "{steps.gerar-define.outputs.arquivo_define}"
-      molde: "workflows/_template/_TEMPLATE-workflow.yaml"
+      molde: "workflows/template/_TEMPLATE-workflow.yaml"
     outputs:
       - arquivo_workflow
-      # workflows/{depto|x}-{processo}.yaml no molde, respeitando as COSTURAS:
+      # workflows/{depto|x}/{processo}.yaml no molde, respeitando as COSTURAS:
       #   [C1] define_ref aponta ao DEFINE gerado no step anterior (path exato).
       #   [C2] todo step usa agent referenciável flat em .claude/agents/.
       #   [M5] define_sections de cada step ∈ vocabulário válido do DEFINE
@@ -244,8 +244,8 @@ sequence:
 
 completion:
   artifacts:
-    - arquivo_define        # workflows/define/DEFINE_{processo}.md (Clarity ≥ 12)
-    - arquivo_workflow      # workflows/{depto|x}-{processo}.yaml
+    - arquivo_define        # workflows/{depto}/define/DEFINE_{processo}.md (Clarity ≥ 12)
+    - arquivo_workflow      # workflows/{depto|x}/{processo}.yaml
     - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
     - workflow_registrado   # confirmação local de coerência do par
   next_steps:

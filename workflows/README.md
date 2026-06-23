@@ -18,7 +18,7 @@ Todo workflow referencia um documento DEFINE via o campo `define_ref`. Antes de 
 
 ```yaml
 # No workflow YAML:
-define_ref: "workflows/define/DEFINE_{processo}.md"
+define_ref: "workflows/{departamento}/define/DEFINE_{processo}.md"
 ```
 
 O agente orquestrador **carrega o DEFINE completo** antes do primeiro step — colocando em contexto o Problem Statement, Acceptance Tests (Given/When/Then), Constraints e Integrações. Steps individuais declaram `define_sections:` para indicar quais seções do DEFINE consomem ativamente.
@@ -35,11 +35,13 @@ O agente não executa o workflow até que o DEFINE atinja 12/15. Se o score for 
 
 ```
 workflows/
-└── define/
-    └── DEFINE_{processo}.md    ← DEFINEs reais ficam aqui
+└── {departamento}/
+    ├── {processo}.yaml          ← workflows reais (sem prefixo no nome)
+    └── define/
+        └── DEFINE_{processo}.md ← DEFINEs reais, lado a lado
 ```
 
-O molde para criar novos DEFINEs está em `_template/_TEMPLATE-define.md`.
+O molde para criar novos DEFINEs está em `template/define/_TEMPLATE-define.md`.
 
 ---
 
@@ -47,33 +49,35 @@ O molde para criar novos DEFINEs está em `_template/_TEMPLATE-define.md`.
 
 | Tipo | Padrão | Exemplo |
 |------|--------|---------|
-| Intra-departamento | `{departamento}-{processo}.yaml` | `aquisicao-pipeline-outbound.yaml` |
-| Cross-department | `x-{processo}.yaml` | `x-closing-faturamento.yaml` |
+| Intra-departamento | `workflows/{departamento}/{processo}.yaml` | `workflows/aquisicao/pipeline-outbound.yaml` |
+| Cross-department | `workflows/x/{processo}.yaml` | `workflows/x/closing-faturamento.yaml` |
 
-Departamentos: `tatico` · `aquisicao` · `projetos` · `controladoria`
+Departamentos: `tatico` · `aquisicao` · `projetos` · `controladoria` · `connections`
+
+O departamento é o **folder**; o nome do arquivo não repete o prefixo. O `id:` lógico dentro do YAML mantém a forma `{departamento}-{processo}` (identidade ≠ path).
 
 ---
 
 ## Tipos de workflow
 
-### Intra-departamento (`{dept}-{processo}.yaml`)
+### Intra-departamento (`workflows/{dept}/{processo}.yaml`)
 
 Orquestra steps dentro de um único departamento. A seção `cross_department` é **omitida**.
 
 Exemplos:
-- `tatico-desenvolvimento-produto.yaml` — ciclo de desenvolvimento interno
-- `aquisicao-qualificacao-leads.yaml` — pipeline de qualificação
-- `projetos-onboarding-cliente.yaml` — onboarding de novo cliente
-- `controladoria-fechamento-mensal.yaml` — processo de fechamento
+- `workflows/tatico/desenvolvimento-produto.yaml` — ciclo de desenvolvimento interno
+- `workflows/aquisicao/qualificacao-leads.yaml` — pipeline de qualificação
+- `workflows/projetos/onboarding-cliente.yaml` — onboarding de novo cliente
+- `workflows/controladoria/fechamento-mensal.yaml` — processo de fechamento
 
-### Cross-department (`x-{processo}.yaml`)
+### Cross-department (`workflows/x/{processo}.yaml`)
 
 Orquestra uma transferência formal de contexto e responsabilidade entre departamentos. Requer a seção `cross_department` com o `handoff_schema` preenchido.
 
 Exemplos:
-- `x-closing-faturamento.yaml` — Aquisição entrega dados financeiros do cliente fechado para Controladoria
-- `x-entrega-milestone.yaml` — Projetos entrega resultado de etapa para Controladoria faturar
-- `x-requisicao-tatico.yaml` — qualquer departamento solicita recurso ao Tático
+- `workflows/x/closing-faturamento.yaml` — Aquisição entrega dados financeiros do cliente fechado para Controladoria
+- `workflows/x/entrega-milestone.yaml` — Projetos entrega resultado de etapa para Controladoria faturar
+- `workflows/x/requisicao-tatico.yaml` — qualquer departamento solicita recurso ao Tático
 
 ---
 
@@ -109,22 +113,24 @@ KB → Agente → Task → Skill → [Workflow] → Command
 
 ```
 workflows/
-├── README.md                        # este arquivo
-├── _template/
-│   ├── _TEMPLATE-workflow.yaml      # molde de workflow — copie para criar novo workflow
-│   └── _TEMPLATE-define.md          # molde de DEFINE — copie para criar novo DEFINE
-├── define/
-│   └── DEFINE_{processo}.md         # DEFINEs reais ficam aqui
-└── {workflows reais aqui}
+├── README.md                            # este arquivo
+├── template/
+│   ├── _TEMPLATE-workflow.yaml          # molde de workflow — copie para criar novo workflow
+│   └── define/
+│       └── _TEMPLATE-define.md          # molde de DEFINE — copie para criar novo DEFINE
+└── {departamento}/                      # ex: connections/, aquisicao/, x/
+    ├── {processo}.yaml                  # workflows reais (sem prefixo no nome)
+    └── define/
+        └── DEFINE_{processo}.md         # DEFINEs reais, lado a lado
 ```
 
 ---
 
 ## Como criar um novo workflow
 
-1. Crie o DEFINE: copie `_template/_TEMPLATE-define.md` para `workflows/define/DEFINE_{processo}.md`
+1. Crie o DEFINE: copie `template/define/_TEMPLATE-define.md` para `workflows/{departamento}/define/DEFINE_{processo}.md`
 2. Preencha o DEFINE até Clarity Score ≥ 12/15 e Status = "Pronto para Execução"
-3. Copie `_template/_TEMPLATE-workflow.yaml` para `workflows/{nome}.yaml`
+3. Copie `template/_TEMPLATE-workflow.yaml` para `workflows/{departamento}/{processo}.yaml`
 4. No workflow, aponte `define_ref:` para o DEFINE criado
 5. Preencha (ou remova) cada seção do workflow conforme o processo
 6. Valide que todas as tasks referenciadas existem em `tasks/`

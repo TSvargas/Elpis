@@ -8,13 +8,13 @@
 
   LOCALIZAÇÃO DA TASK REAL
   Uma task criada a partir deste molde vai para:
-    tasks/{departamento}-{verbo-objeto}.md
+    tasks/{departamento}/{verbo-objeto}.md
 
   REFERÊNCIA PELO AGENTE
   No frontmatter do agente, referenciar com path completo:
     dependencies:
       tasks:
-        - tasks/{departamento}-{verbo-objeto}.md
+        - tasks/{departamento}/{verbo-objeto}.md
   Diferente de tasks da engine (que usam só o nome), tasks Orison exigem
   o path relativo da raiz porque vivem fora de .aiox-core/development/tasks/.
 
@@ -25,7 +25,7 @@
   Não crie task para ação única ou exploratória — use conversa direta.
 
   NAMING CONVENTION
-  {departamento}-{verbo-objeto}.md
+  {departamento}/{verbo-objeto}.md
   Departamentos válidos: tatico | aquisicao | projetos | controladoria | connections
   Verbo no infinitivo: qualificar, mapear, auditar, gerar, validar
   Objeto específico: lead, pipeline, relatorio, proposta, contrato

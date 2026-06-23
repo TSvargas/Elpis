@@ -1,14 +1,14 @@
 # _TEMPLATE-workflow.yaml
 #
 # Molde canônico para workflows da Orison.
-# Crie novos workflows copiando este arquivo para workflows/{nome}.yaml
+# Crie novos workflows copiando este arquivo para workflows/{departamento}/{processo}.yaml
 # e preenchendo ou removendo as seções conforme aplicável.
 #
-# CONVENÇÃO DE NOME:
-#   Intra-departamento : {departamento}-{processo}.yaml
-#                        ex: aquisicao-pipeline-outbound.yaml
-#   Cross-department   : x-{processo}.yaml
-#                        ex: x-closing-repasse.yaml
+# CONVENÇÃO DE NOME (departamento = FOLDER; prefixo removido do nome do arquivo):
+#   Intra-departamento : workflows/{departamento}/{processo}.yaml
+#                        ex: workflows/aquisicao/pipeline-outbound.yaml
+#   Cross-department   : workflows/x/{processo}.yaml
+#                        ex: workflows/x/closing-repasse.yaml
 #
 # MODELO DE EXECUÇÃO:
 #   Workflows Orison são documentos declarativos. Não há motor automático
@@ -59,7 +59,7 @@ workflow:
 # DEFINE DE REFERÊNCIA
 # =============================================================================
 
-define_ref: "{workflows/define/DEFINE_{processo}.md}"
+define_ref: "{workflows/{departamento}/define/DEFINE_{processo}.md}"
 # Caminho para o documento DEFINE que alimenta este workflow.
 # O agente orquestrador CARREGA o DEFINE completo antes de executar
 # qualquer step — garantindo que Clarity Score, Acceptance Tests
@@ -198,7 +198,7 @@ sequence:
 # =============================================================================
 #
 # ATENÇÃO: omita esta seção inteiramente em workflows intra-departamento.
-# Preencha APENAS em workflows do tipo cross-department (arquivo x-{processo}.yaml).
+# Preencha APENAS em workflows do tipo cross-department (arquivo workflows/x/{processo}.yaml).
 # Um workflow x- representa uma transferência formal de contexto e responsabilidade
 # entre departamentos Orison — o handoff_schema define o contrato desse repasse.
 

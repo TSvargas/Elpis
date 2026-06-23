@@ -14,8 +14,8 @@ Ativa o elpisArk como **condutor** do workflow de criação de agente: elicitaç
 ## Ativação
 
 1. Leia `.claude/agents/elpisArk.md` em sua totalidade e ative o elpisArk como agente condutor.
-2. Carregue `workflows/connections-criar-agente.yaml` e conduza a sequência declarada nele.
-   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/define/DEFINE_criar-agente.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
+2. Carregue `workflows/connections/criar-agente.yaml` e conduza a sequência declarada nele.
+   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/connections/define/DEFINE_criar-agente.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
 3. Siga os modos de execução e gates definidos no workflow (default: `interactive`). **Não reproduza a lógica do workflow aqui** — a fonte é o `.yaml`.
 
 ---
@@ -23,6 +23,6 @@ Ativa o elpisArk como **condutor** do workflow de criação de agente: elicitaç
 ## Referências
 
 - **Agente condutor:** `.claude/agents/elpisArk.md`
-- **Workflow:** `workflows/connections-criar-agente.yaml`
-- **DEFINE:** `workflows/define/DEFINE_criar-agente.md`
+- **Workflow:** `workflows/connections/criar-agente.yaml`
+- **DEFINE:** `workflows/connections/define/DEFINE_criar-agente.md`
 - **Command gêmeo:** `/connections:criar-kb` — fecha o ciclo agente↔KB

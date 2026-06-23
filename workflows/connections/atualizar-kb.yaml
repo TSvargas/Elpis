@@ -36,7 +36,7 @@ workflow:
 # DEFINE DE REFERÊNCIA
 # =============================================================================
 
-define_ref: "workflows/define/DEFINE_atualizar-kb.md"
+define_ref: "workflows/connections/define/DEFINE_atualizar-kb.md"
 # O elpisArk CARREGA o DEFINE completo antes do primeiro step.
 # Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
 

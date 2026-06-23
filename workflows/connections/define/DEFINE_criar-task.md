@@ -14,7 +14,7 @@
 | **Status** | `Pronto para Execução` |
 | **Clarity Score** | 13/15 |
 | **Departamento** | `connections` |
-| **Workflow associado** | `workflows/connections-criar-task.yaml` |
+| **Workflow associado** | `workflows/connections/criar-task.yaml` |
 
 ---
 
@@ -38,7 +38,7 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 
 | Prioridade | Objetivo |
 |------------|----------|
-| **MUST** | Gerar `tasks/{depto}-{verbo-objeto}.md` no formato do molde, com Critérios de Aceite leves (pass/fail de conclusão) |
+| **MUST** | Gerar `tasks/{depto}/{verbo-objeto}.md` no formato do molde, com Critérios de Aceite leves (pass/fail de conclusão) |
 | **MUST** | Elicitar o DISTRITO (ponto-de-entrada vs interno) e ramificar: ponto de entrada gera command Variante C; interno não gera command |
 | **MUST** | Tratar `dependencies.tasks` como PRÉ-REQUISITOS (M4), distinto do `dependencies.tasks` do agente (capacidades) |
 | **SHOULD** | Consultar o Notion (ID dirigido) apenas quando a task precisa de contexto de domínio — não por padrão |
@@ -98,7 +98,7 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 
 | Aspecto | Valor | Notas |
 |---------|-------|-------|
-| **Localização dos artefatos** | `tasks/{depto}-{verbo-objeto}.md` (+ `.claude/commands/{depto}/{verbo}.md` se ponto de entrada) | Task flat em `tasks/`; command em subpasta de namespace |
+| **Localização dos artefatos** | `tasks/{depto}/{verbo-objeto}.md` (+ `.claude/commands/{depto}/{verbo}.md` se ponto de entrada) | Task flat em `tasks/`; command em subpasta de namespace |
 | **KB Domains relevantes** | `tasks/_template/_TEMPLATE-task.md` (molde de validação) | O molde é a fonte da estrutura e da regra de diluição |
 | **Fonte de verdade (Notion)** | ID dirigido — CONDICIONAL (só se a task precisa de contexto de domínio) | Resolução de ID via `kb/backlog-notion`; sem varredura |
 | **Impacto em sistemas externos** | Leitura condicional | Lê o Notion só quando necessário; NÃO escreve |
@@ -190,6 +190,6 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 
 ## Next Step
 
-**Pronto para:** executar `workflows/connections-criar-task.yaml`
+**Pronto para:** executar `workflows/connections/criar-task.yaml`
 
 > Pré-condição: Clarity Score ≥ 12/15 e Open Questions não-bloqueantes. ✅ Ambas atendidas.

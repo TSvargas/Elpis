@@ -31,7 +31,7 @@ workflow:
 # DEFINE DE REFERÊNCIA
 # =============================================================================
 
-define_ref: "workflows/define/DEFINE_roteamento.md"
+define_ref: "workflows/connections/define/DEFINE_roteamento.md"
 # O elpisArk CARREGA o DEFINE completo antes do primeiro step.
 # Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
 
@@ -72,7 +72,7 @@ sequence:
     # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
     # Orquestrador é classe à parte: nome conforme o frontmatter do agente.
 
-    task: "tasks/connections-rotear-demanda.md"
+    task: "tasks/connections/rotear-demanda.md"
     # Instrução atômica: classifica a demanda, decide o executor, registra.
 
     define_sections:

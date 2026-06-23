@@ -31,13 +31,13 @@ Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `
 |---|---|---|
 | Knowledge Base | `kb/{dominio}/` | On-demand. `kb/_index.yaml` é o registry. |
 | Agentes | `.claude/agents/{depto}-{papel}.md` | Flat apenas — subpastas não escaneadas. |
-| Tasks | `tasks/{depto}-{verbo-objeto}.md` | Path completo em `dependencies.tasks`. |
+| Tasks | `tasks/{depto}/{verbo-objeto}.md` | Path completo em `dependencies.tasks`. Departamento é folder. |
 | Skills | `.claude/skills/{nome}/SKILL.md` | Spec canônica agentskills.io. Sem prefixo departamental. |
-| Workflows | `workflows/{depto}-{processo}.yaml` ou `x-{processo}.yaml` | Declarativos, agente-guiados. |
-| DEFINE | `workflows/define/DEFINE_{processo}.md` | Par com workflow, referenciado via `define_ref`. |
+| Workflows | `workflows/{depto}/{processo}.yaml` ou `workflows/x/{processo}.yaml` | Declarativos, agente-guiados. Departamento é folder. |
+| DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | Par com workflow, lado a lado em `define/`. Referenciado via `define_ref`. |
 | Commands | `.claude/commands/{depto}/{verbo}.md` | Qualquer `.md` ali vira slash command. |
 | Contratos | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | Documento constitucional de fases e handoffs. |
-| Moldes | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/_template/` | Templates de construção — não artefatos ativos. |
+| Moldes | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção — não artefatos ativos. |
 
 ---
 
@@ -50,10 +50,10 @@ Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `
 | Artefato | Padrão | Exemplo |
 |---|---|---|
 | Agente | `{depto}-{papel}.md` | `aquisicao-prospector.md` |
-| Task | `{depto}-{verbo-objeto}.md` | `aquisicao-qualificar-lead.md` |
+| Task | `tasks/{depto}/{verbo-objeto}.md` | `tasks/aquisicao/qualificar-lead.md` |
 | Command | namespace `{depto}:{verbo}` | `/aquisicao:prospectar` |
-| Workflow intra-dept | `{depto}-{processo}.yaml` | `aquisicao-pipeline-outbound.yaml` |
-| Workflow cross-dept | `x-{processo}.yaml` | `x-closing.yaml` |
+| Workflow intra-dept | `workflows/{depto}/{processo}.yaml` | `workflows/aquisicao/pipeline-outbound.yaml` |
+| Workflow cross-dept | `workflows/x/{processo}.yaml` | `workflows/x/closing.yaml` |
 | Contract | `{workflow}.contract.yaml` | `x-closing.contract.yaml` |
 | Domínio KB | `kb/{dominio-kebab}/` | `kb/metodologia-orison/` |
 | Concept / Pattern | `{nome-kebab}.md` (sem prefixo) | `concepts/icp-definition.md` |

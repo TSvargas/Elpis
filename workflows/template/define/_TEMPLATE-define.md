@@ -7,7 +7,7 @@
 <!-- =========================================================================
      COMO USAR ESTE MOLDE
      =========================================================================
-     1. Copie para workflows/define/DEFINE_{processo}.md
+     1. Copie para workflows/{departamento}/define/DEFINE_{processo}.md
      2. Preencha cada seção substituindo os placeholders {}
      3. Calcule o Clarity Score Breakdown antes de avançar
      4. GATE: Clarity Score < 12/15 → NÃO execute o workflow associado.
@@ -17,7 +17,7 @@
 
      RELAÇÃO COM O WORKFLOW:
      O workflow referencia este arquivo via define_ref:
-       define_ref: "workflows/define/DEFINE_{processo}.md"
+       define_ref: "workflows/{departamento}/define/DEFINE_{processo}.md"
      O agente orquestrador CARREGA este documento completo antes do primeiro
      step — garantindo que Acceptance Tests, Constraints e Integrações estejam
      disponíveis em contexto durante toda a execução.
@@ -33,9 +33,9 @@
 | **Status** | `{Rascunho \| Em Progresso \| Precisa Clarificação \| Pronto para Execução}` |
 | **Clarity Score** | {X}/15 |
 | **Departamento** | `{tatico \| aquisicao \| projetos \| controladoria \| connections}` |
-| **Workflow associado** | `workflows/{departamento}-{processo}.yaml` |
+| **Workflow associado** | `workflows/{departamento}/{processo}.yaml` |
 
-<!-- para cross-dept: workflows/x-{processo}.yaml -->
+<!-- para cross-dept: workflows/x/{processo}.yaml -->
 
 ---
 
@@ -254,6 +254,6 @@ Premissas que, se inválidas, invalidam o design do processo. Valide antes de ex
 
 ## Next Step
 
-**Pronto para:** executar `workflows/{departamento}-{processo}.yaml`
+**Pronto para:** executar `workflows/{departamento}/{processo}.yaml`
 
 > Pré-condição: Clarity Score ≥ 12/15 e Open Questions = "Nenhuma".

@@ -32,7 +32,7 @@ workflow:
 # DEFINE DE REFERÊNCIA
 # =============================================================================
 
-define_ref: "workflows/define/DEFINE_criar-agente.md"
+define_ref: "workflows/connections/define/DEFINE_criar-agente.md"
 # O elpisArk CARREGA o DEFINE completo antes do primeiro step.
 # Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
 
