@@ -6,7 +6,7 @@ Documentos declarativos de orquestração. Cada arquivo descreve uma sequência 
 
 ## Modelo de execução
 
-Workflows Orison são **documentos declarativos lidos por agentes** — não há motor automático que os interpreta. Um agente orquestrador (tipicamente `@aiox-master` ou um agente de departamento) lê o YAML e conduz a sequência passo a passo.
+Workflows Orison são **documentos declarativos lidos por agentes** — não há motor automático que os interpreta. Um agente orquestrador (tipicamente `@elpisArk` ou um agente de departamento) lê o YAML e conduz a sequência passo a passo.
 
 Isso é diferente do motor ADE do `.aiox-core`, que usa hardcoded paths internos. Os workflows desta pasta existem fora dessa engine por design — são a camada de orquestração *da Orison*, não da engine genérica.
 
