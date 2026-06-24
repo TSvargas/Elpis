@@ -52,33 +52,36 @@ Arquivos que ultrapassam o limite devem ser divididos, não expandidos.
 `_index.yaml` é a fonte única de verdade sobre quais domínios e artefatos existem.
 
 - Atualizar `_index.yaml` **toda vez** que criar, modificar, ou arquivar um domínio
-- Inclui: confidence por artefato, data de validação, agente primário por domínio
+- Inclui: confidence por artefato, data de validação, agente primário por domínio, **`version`** (maturidade do domínio: v1 = base consciente, expandível)
 - Contém `confidence_scale` — a rubrica canônica que define o que cada faixa de confidence significa (0.70–1.00)
+- Contém **`pending_domains:`** — o registro de **débito de KB**: domínios que um agente declarou em `kb_domains` mas que ainda não existem. Explícito, nunca fingido; criar a KB salda o débito (sai de `pending_domains`)
 - Permite ao agente decidir o que carregar sem abrir nenhum arquivo de KB
 
 ---
 
 ## Criando um novo domínio
 
+Caminho recomendado — **workflow**: `/connections:criar-kb`. Ele elicita o escopo, destila a fonte do Notion (ID dirigido, fidelidade semântica), estrutura no molde, atribui confidence, registra no `_index.yaml` e salda débito de `pending_domains` quando aplicável.
+
+Manualmente (quando o workflow não couber):
+
 1. Copie `_template/` para `kb/{nome-do-dominio}/`
 2. Preencha os placeholders nos arquivos
-3. Adicione o domínio em `_index.yaml`
+3. Adicione o domínio em `_index.yaml` (com `version`)
 4. Remova os comentários de instrução dos arquivos
 
-Domínios só são criados quando há conteúdo real para popular.
+Domínios só são criados quando há conteúdo real para popular — o conteúdo vem do Notion (ver "Source of Truth" no `CLAUDE.md`).
 
 ---
 
-## Domínios mapeados
+## Domínios existentes
 
-Domínios mapeiam para departamentos ou cruzamentos cross-department:
+KBs são organizadas **por domínio** (nome-kebab), não por departamento. Estado atual:
 
-| Domínio | Escopo | Status |
+| Domínio | Escopo | Versão |
 |---------|--------|--------|
-| `tatico/` | Estratégia, planejamento, desenvolvimento interno | Planejado |
-| `aquisicao/` | Geração de leads, conversão, outbound/inbound | Planejado |
-| `projetos/` | Delivery, gestão de projetos, clientes | Planejado |
-| `controladoria/` | Contábil, financeiro, fiscal | Planejado |
-| `connections/` | Conhecimento compartilhado entre departamentos | Planejado |
+| `roteamento/` | Como o elpisArk decide quem executa cada demanda | — |
+| `metodologia-orison/` | Voz, posicionamento e frameworks de decisão da Orison | v1 |
+| `backlog-notion/` | Mapa página Notion → ID → departamento → tipo (consulta dirigida) | v1 |
 
-Status "Planejado" = mapeado mas sem conteúdo ainda. Criar somente quando houver artefatos reais.
+Novos domínios nascem **v1** (base consciente) e crescem por atualização. O `_index.yaml` é a lista viva — esta tabela é orientação.

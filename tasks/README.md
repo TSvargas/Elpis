@@ -70,6 +70,19 @@ confundido com uma task real.
 
 ---
 
+## Criando uma task
+
+Caminho recomendado — **workflow**: `criar-task` (conduzido pelo elpisArk; sem command próprio — acione via `/connections:ark`). Ele elicita os requisitos, valida contra o molde e gera a task no path correto.
+
+Na elicitação, decide-se o **distrito** da task:
+
+- **Ponto de entrada** (uso diário): a task ganha um command (Variante C) e vira `/{depto}:{verbo}`.
+- **Interna** (conduzida pelo elpisArk/sistema como parte de operação maior): **sem command**.
+
+Ver `ARCHITECTURE.md` §5 para o conceito de distrito.
+
+---
+
 ## Regra de Diluição — DEFINE em Tasks
 
 Tasks **não carregam** o DEFINE completo. Apenas os **Acceptance Criteria** da

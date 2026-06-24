@@ -72,6 +72,8 @@ Cada elo:
 | BUILD | Tasks + Agentes (execução real) |
 | SHIP | Commands + Quality Gates (dispara, entrega, valida) |
 
+**O ciclo de vida do ativo.** Cada ativo de inteligência (agente, KB, task, workflow) não nasce e congela — percorre um ciclo: **criar → usar → atualizar → depreciar**. O fluxo agêntico acima descreve a *anatomia* dos elos; o ciclo de vida descreve sua *trajetória no tempo*. Os eixos que operam esse ciclo são descritos em §5.
+
 ---
 
 ## 4. Camada de Inteligência — Os 6 Moldes
@@ -130,7 +132,11 @@ Par com o Workflow — ciclos de vida acoplados. 15 seções: Metadata (com Clar
 
 Commands vivem em `.claude/commands/{departamento}/{verbo}.md` — qualquer `.md` ali vira slash command; subpasta gera namespace `{departamento}:{verbo}`. Frontmatter é opcional. O molde fica em `artefatos/templates/` para não virar command-fantasma.
 
-Duas variantes: **Operacional** (frontmatter + Usage + Examples + Process com 4 padrões de invocação: delegar agente / executar task / executar workflow / inline + Output + Quality Gate + Referências) e **Shim de Ativação** (4 linhas: lê o `.claude/agents/{nome}.md` e segue as activation-instructions — expõe um agente via `/`).
+**Três variantes** — duas para AGENTES, uma para WORKFLOWS:
+
+- **Variante A — Operacional:** frontmatter + Usage + Examples + Process com 4 padrões de invocação (delegar agente / executar task / executar workflow / inline) + Output + Quality Gate + Referências. Para commands com lógica própria.
+- **Variante B — Shim de Ativação:** 4 linhas — lê o `.claude/agents/{nome}.md` e segue as activation-instructions. Expõe um AGENTE via `/`.
+- **Variante C — Ativação-com-Workflow:** a forma **canônica** para tornar um WORKFLOW um ponto de entrada invocável. Ativa o agente *condutor* e o aponta a um workflow nomeado (por path), confirmando o gate de Clarity ≥ 12. A lógica vive no workflow/DEFINE — o command é mínimo por design. É o que torna `/connections:criar-agente` e `/connections:criar-kb` invocáveis.
 
 **Três gates ortogonais sem sobreposição:** Clarity Score (gate de entrada — "problema bem definido?") · Pre-flight (gate de ativação — "agente tem contexto?") · Quality Gate (gate de saída — "output correto?").
 
@@ -150,7 +156,93 @@ Skills Orison ficam em `.claude/skills/` no nível raiz, fora do subfolder `AIOX
 
 ---
 
-## 5. Camada de Engine
+## 5. Capacidades Operacionais — a Elpis construída
+
+Os 6 moldes são o *kit*. Esta seção descreve o que já foi **construído** com eles: a maquinaria que cria, atualiza e orquestra a inteligência Orison. Tudo aqui existe no disco.
+
+### 5.1 Os dois eixos — Criação e Atualização
+
+A metade *developer* da Elpis (workflows que constroem inteligência, conduzidos pelo elpisArk) opera em dois eixos, todos em `workflows/connections/`:
+
+| Eixo | Workflows | O que fazem |
+|---|---|---|
+| **Criação** | `criar-agente` · `criar-kb` · `criar-task` · `criar-workflow` | Partem do zero. Elicitam, destilam a fonte, validam contra o molde, geram o ativo. |
+| **Atualização** | `atualizar-kb` · `atualizar-agente` | Partem de um ativo que JÁ EXISTE. Operação cirúrgica: leem o estado atual, determinam o delta, corrigem só o obsoleto, preservam o resto. |
+| **Roteamento** | `roteamento` | Eixo transversal: o elpisArk decide quem executa cada demanda (interno, não é eixo de construção). |
+
+**Criar não é atualizar.** A criação tem uma fonte e gera do zero. A atualização tem *duas* fontes — o estado atual (snapshot) e a fonte evoluída — e produz o **delta** (o que entra, o que sai, o que permanece). Ler o estado atual **antes** de consultar a fonte é obrigatório: sem isso, atualizar vira recriar e destrói o que a versão anterior tinha de bom.
+
+### 5.2 Ciclo de vida do ativo
+
+```
+criar  →  usar  →  atualizar  →  depreciar
+  ✓        ✓          ✓            (pendente)
+```
+
+Os eixos de **criação** e **atualização** estão construídos. O eixo de **depreciação** (encerrar formalmente um ativo que não serve mais) ainda não existe — é a próxima fronteira do ciclo. "Usar" é o runtime: o agente resolve KB-first e executa.
+
+### 5.3 Ground truth via Notion
+
+O conteúdo nasce ancorado na fonte de verdade — o Notion da Orison — sob duas regras:
+
+- **Consulta dirigida por ID:** os workflows fazem `notion-fetch` por um ID conhecido, nunca busca aberta no workspace. O mapa página→ID vive na KB `backlog-notion`.
+- **Fidelidade semântica:** o conteúdo é **destilado**, não copiado verbatim. O ativo referencia a fonte por ID; não transcreve. Copiar verbatim é violação.
+
+A assimetria leitura/escrita é deliberada: os workflows **leem** o Notion livremente; **escrever** no Notion (catalogação) é rodada separada e explícita.
+
+### 5.4 Versionamento e débito de KB
+
+- **Versionamento:** cada KB carrega um `version` no `_index.yaml`. Um ativo nasce **v1** (base consciente, expandível). Versão é propriedade de maturidade — não é débito. A atualização incrementa (v1→v2) por **substituição versionada**: a v2 ocupa o mesmo path da v1; o git é o histórico/rollback (sem coexistência de versões).
+- **Débito de KB (`pending_domains`):** quando um agente nasce declarando um `kb_domains` que ainda não existe, o débito é registrado em `pending_domains:` no `_index.yaml` — explícito, nunca fingido. Criar a KB **salda** o débito (sai de `pending_domains`).
+- **Reconciliação:** quando o estado de uma dependência muda e a narrativa de um agente fica obsoleta (ex: a KB que ele dizia "pendente" passou a existir), o modo *reconciliação* do `atualizar-agente` alinha a narrativa ao estado real — fonte de verdade é o `_index.yaml`, não o Notion.
+
+### 5.5 Distrito — ponto de entrada vs interno
+
+Nem todo ativo é invocável pelo usuário. Na criação de tasks e workflows, a elicitação pergunta o **distrito**:
+
+- **Ponto de entrada** (uso diário): ganha um command na **Variante C** — vira `/{depto}:{verbo}` invocável.
+- **Interno** (conduzido pelo elpisArk/sistema como parte de operação maior): **sem command**.
+
+O distrito protege o namespace de `/`: só vira comando o que é gesto de rotina do operador.
+
+### 5.6 A Cadeia de Orquestração
+
+O elpisArk é a raiz: roteia demandas, governa autoridade, delega. Abaixo dele, uma 2ª camada de orquestradores por departamento (planejada), e abaixo destes os agentes departamentais que executam o trabalho de domínio.
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│              CADEIA DE ORQUESTRAÇÃO DA ELPIS                              │
+│   ── linha sólida = ✓ ativo no disco   ┄┄ tracejado = planejado          │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│                       ┌──────────────────┐                               │
+│                       │   elpisArk   ✓   │  RAIZ — orquestrador (T3)     │
+│                       └─────────┬────────┘                               │
+│                                 │  roteia · governa · delega             │
+│         ┌───────────────┬───────┴───────┬───────────────┐               │
+│         ╎               ╎               ╎               ╎               │
+│   ┌┄┄┄┄┄┴┄┄┄┄┐   ┌┄┄┄┄┄┴┄┄┄┄┄┐  ┌┄┄┄┄┄┴┄┄┄┄┄┐  ┌┄┄┄┄┄┴┄┄┄┄┄┐         │
+│   ┊ elpisZeno┊   ┊elpisWesker┊  ┊elpisSpencer┊  ┊elpisAlfred┊  2ª CAMADA│
+│   ┊ Tático   ┊   ┊ Aquisição ┊  ┊  Projetos  ┊  ┊Controlad. ┊ planejada │
+│   └┄┄┄┄┄┬┄┄┄┄┘   └┄┄┄┄┄┄┄┄┄┄┄┘  └┄┄┄┄┄┄┄┄┄┄┄┘  └┄┄┄┄┄┄┄┄┄┄┄┘         │
+│         │ (hold: a raiz executa a função até a 2ª camada nascer)         │
+│         ▼                                                                │
+│   ┌──────────────────┐   ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐                   │
+│   │tatico-           │   ┊ agentes de Aquisição,      ┊  AGENTES         │
+│   │estrategista  ✓   │   ┊ Projetos, Controladoria    ┊  DEPARTAMENTAIS  │
+│   │      (T2)        │   └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  (planejados)     │
+│   └──────────────────┘                                                   │
+│                                                                          │
+│   Ativos hoje: elpisArk (raiz, T3) · tatico-estrategista (Tático, T2).   │
+│   Atualizar o mapa = trocar tracejado por sólido quando um agente nasce. │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+Enquanto a 2ª camada não existe, a raiz segura ("hold") a função de orquestração departamental diretamente. A regra de decisão completa (delegar / hold / executor temporário) vive na KB `roteamento`.
+
+---
+
+## 6. Camada de Engine
 
 A engine fica como o AIOX entrega. Não se reinventa o que já é superior.
 
@@ -236,18 +328,18 @@ Tasks não chamam MCP direto no YAML — acessam via prefixo `mcp__*` como qualq
 
 ---
 
-## 6. Mapa de Paths
+## 7. Mapa de Paths
 
 Tabela consolidada. Para cada elemento: onde vive, status, e nota.
 
 | Elemento | Path | Status | Nota |
 |---|---|---|---|
 | Knowledge Bases | `kb/{dominio}/` | 🟢 DEFINÍVEL | Criado do zero, padrão AgentSpec. Não existe no AIOX. |
-| `_index.yaml` KB | `kb/_index.yaml` | 🟢 DEFINÍVEL | Registry + limits + confidence_scale. |
+| `_index.yaml` KB | `kb/_index.yaml` | 🟢 DEFINÍVEL | Registry + limits + confidence_scale + version + pending_domains. |
 | Agentes (descoberta) | `.claude/agents/{depto}-{papel}.md` | 🟡 HÍBRIDO | Conteúdo definível; mecânica de ativação é engine. Flat apenas. |
 | Agentes AIOX canônicos | `.aiox-core/development/agents/` | 🔒 INTOCÁVEL | Fonte canônica. Override via local-first. |
 | Cadeia de ativação AIOX | `.claude/commands/AIOX/agents/` · `.claude/skills/AIOX/agents/` | 🔒 INTOCÁVEL | Shims e skills compiladas. |
-| Tasks Orison | `tasks/{depto}/{verbo-objeto}.md` | 🟢 DEFINÍVEL | Fora da engine. Referenciadas por path completo. |
+| Tasks Orison | `tasks/{depto}/{verbo-objeto}.md` | 🟢 DEFINÍVEL | Fora da engine. Departamento é folder. Referenciadas por path completo. |
 | Tasks canônicas AIOX | `.aiox-core/development/tasks/` | 🔒 INTOCÁVEL | Referenciadas por nome simples (resolução automática). |
 | Workflows Orison | `workflows/{depto}/{processo}.yaml` · `workflows/x/{processo}.yaml` | 🟡 HÍBRIDO | YAML declarativo; agente conduz. Engine não executa automaticamente. |
 | Workflows canônicos AIOX | `.aiox-core/development/workflows/` | 🔒 INTOCÁVEL | Hardcoded no motor. |
@@ -257,7 +349,8 @@ Tabela consolidada. Para cada elemento: onde vive, status, e nota.
 | Skills AIOX (personas) | `.claude/skills/AIOX/agents/{id}/SKILL.md` | 🔒 INTOCÁVEL | Personas compiladas para `/AIOX:agents:*`. |
 | Commands Orison | `.claude/commands/{depto}/{verbo}.md` | 🟡 HÍBRIDO | Conteúdo definível; mecânica de comando é engine. |
 | Commands AIOX | `.claude/commands/AIOX/` | 🔒 INTOCÁVEL | Shims e scripts da engine. |
-| Templates Orison | `artefatos/templates/` | 🟢 DEFINÍVEL | Moldes de agente, command, e ativos de processo. |
+| Templates de workflow | `workflows/template/` (workflow + `define/`) | 🟢 DEFINÍVEL | Molde de workflow + molde de DEFINE, mesma convenção. |
+| Templates Orison (agente/command) | `artefatos/templates/` | 🟢 DEFINÍVEL | Moldes de agente e command. |
 | Templates canônicos AIOX | `.aiox-core/development/templates/` | 🔒 INTOCÁVEL | Extend-only. |
 | Scripts (engine) | `.aiox-core/core/orchestration/` · `.aiox-core/development/scripts/` · `.aiox-core/infrastructure/scripts/` | 🔒 INTOCÁVEL | Runtime. Não se toca. |
 | Hooks (código) | `.claude/hooks/*.cjs` | 🔒 INTOCÁVEL | Código engine versionado. |
@@ -270,7 +363,7 @@ Tabela consolidada. Para cada elemento: onde vive, status, e nota.
 
 ---
 
-## 7. Pontos de Contato Engine ↔ Inteligência
+## 8. Pontos de Contato Engine ↔ Inteligência
 
 Como as duas camadas se tocam — a "solda":
 
@@ -291,35 +384,37 @@ Um agente Orison em `.claude/agents/{nome}.md` com `name:` idêntico ao canônic
 
 ---
 
-## 8. Convenção de Nomenclatura
+## 9. Convenção de Nomenclatura
 
-**Princípio único:** o nome do arquivo deve dizer O QUE é, de QUAL domínio, e que TIPO — sem precisar abrir.
+**Princípio único:** o path do arquivo deve dizer O QUE é, de QUAL domínio, e que TIPO — sem precisar abrir.
 
-**Departamentos (tags):** `tatico` · `aquisicao` · `projetos` · `controladoria` · `connections`
+**Departamentos (folders):** `tatico` · `aquisicao` · `projetos` · `controladoria` · `connections`
 
 `connections` substitui o antigo `cross-cutting` — agentes e workflows que servem múltiplos departamentos.
 
 | Artefato | Convenção | Exemplo |
 |---|---|---|
-| Agente | `{depto}-{papel}.md` | `aquisicao-prospector.md` · `connections-router.md` |
-| Domínio KB | `kb/{dominio-kebab}/` | `kb/prospeccao/` · `kb/metodologia-orison/` |
+| Agente | `.claude/agents/{depto}-{papel}.md` (flat) | `aquisicao-prospector.md` · `tatico-estrategista.md` |
+| Domínio KB | `kb/{dominio-kebab}/` | `kb/metodologia-orison/` · `kb/backlog-notion/` |
 | Concept | `{conceito-kebab}.md` (sem prefixo) | `concepts/icp-definition.md` |
 | Pattern | `{padrao-kebab}.md` (sem prefixo) | `patterns/cold-outbound-sequence.md` |
-| Task | `tasks/{depto}/{verbo-objeto}.md` | `tasks/aquisicao/qualificar-lead.md` |
-| Command | namespace `{depto}:{verbo}` | `aquisicao:prospectar` |
-| Workflow intra-dept | `workflows/{depto}/{processo}.yaml` | `workflows/aquisicao/pipeline-outbound.yaml` |
-| Workflow cross-dept | `workflows/x/{processo}.yaml` | `workflows/x/closing.yaml` · `workflows/x/catalogo-verticais.yaml` |
-| Contract | `{workflow}.contract.yaml` | `x-closing.contract.yaml` |
+| Task | `tasks/{depto}/{verbo-objeto}.md` | `tasks/connections/rotear-demanda.md` |
+| Command | `.claude/commands/{depto}/{verbo}.md` → `{depto}:{verbo}` | `/connections:criar-kb` |
+| Workflow intra-dept | `workflows/{depto}/{processo}.yaml` | `workflows/connections/criar-agente.yaml` |
+| Workflow cross-dept | `workflows/x/{processo}.yaml` | `workflows/x/closing.yaml` |
+| DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | `workflows/connections/define/DEFINE_criar-kb.md` |
+
+**Departamento é folder, identidade não é path.** O departamento é o **folder** que contém o arquivo — o nome do arquivo não repete o prefixo (`workflows/connections/criar-kb.yaml`, não `connections-criar-kb.yaml`). Mas o **identificador lógico** dentro do artefato mantém o prefixo: o `id:` de um workflow é `connections-criar-kb`; o `task:` no Metadata de uma task é `connections-rotear-demanda`. Path mudou na reorganização; identidade lógica não. São coisas distintas — `id`/`task` é identidade, o folder é localização.
 
 **Decisões de design:**
 
 - Concepts e patterns sem prefixo de domínio: o folder `kb/{dominio}/concepts/` já dá contexto. Prefixo seria redundante. Funciona porque são lidos por path (folder dá contexto), diferente de agentes que são descobertos flat (precisam do prefixo no nome). A assimetria é proposital.
-- Prefixo `x-` para cross-dept: torna os cruzamentos críticos visíveis na listagem. Os workflows mais importantes da arquitetura saltam aos olhos.
+- Folder `workflows/x/` para cross-dept: torna os cruzamentos críticos visíveis na árvore. Os workflows que atravessam departamentos saltam aos olhos por viverem juntos sob `x/`.
 - Skills sem prefixo departamental: skills são transversais — qualquer agente carrega. Distinção intencional vs tasks e agentes.
 
 ---
 
-## 9. Decisões Arquiteturais Registradas
+## 10. Decisões Arquiteturais Registradas
 
 Decisões firmes que não se revisitam sem motivo explícito:
 
@@ -333,24 +428,38 @@ Decisões firmes que não se revisitam sem motivo explícito:
 | Hook de push inativo por escolha (08/06/2026) | Corrigir sem setar env var bloquearia todos os pushes. Operador solo; risco inexistente no fluxo atual. Revisitar com multi-agente. |
 | Skills sem molde Orison | Spec canônica do agentskills.io é minimalista e suficiente. Molde seria over-engineering. |
 | Command shim simples para expor agentes via `/` | Investigação confirmou que o mecanismo nativo do Claude Code é mais direto que persona-como-skill do AIOX. |
+| Departamento = folder (não prefixo no nome) | Estrutura por folder é navegável e escala; o `id:`/`task:` lógico mantém o prefixo (identidade ≠ path). |
+| Variante C de command (ativação-com-workflow) | Forma canônica para tornar um workflow ponto de entrada invocável: ativa o agente condutor e o aponta ao workflow. Distinta das Variantes A/B (que são para agentes). |
+| Versionamento universal (`version` no `_index.yaml`) | Ativo nasce v1 (base consciente). Versão = maturidade, não débito. Atualização incrementa por substituição versionada; git é o histórico. |
+| Ground truth via Notion na criação | Consulta dirigida por ID (nunca busca aberta) + fidelidade semântica (destila, não copia). Conteúdo ancorado na fonte real, não inventado. |
+| Ciclo de vida do ativo (criar→usar→atualizar→depreciar) | Ativo não congela. Atualizar ≠ recriar: lê o estado atual antes, preserva o válido, corrige o delta. |
+| Distrito (ponto de entrada vs interno) | Só vira command o que é gesto de rotina do operador. Protege o namespace de `/`. |
 | Harness nunca sai do ambiente Orison | Regra uniforme. Cliente recebe a solução (produto), não a oficina. Elimina decisão caso a caso. |
 | Licença AIOX: MIT | Uso, modificação, distribuição, comercialização — todos permitidos. Manter aviso de copyright nos arquivos AIOX distribuídos. |
 
 ---
 
-## 10. Próximas Fases
+## 11. Estado Atual & Próximas Fases
 
-**Imediato — elpisArk (meta-agente orquestrador)**
+**A fase de fundação está concluída.** Os 6 moldes existem, foram validados na prática, e a maquinaria que os opera (os dois eixos) está construída. A Elpis saiu da fundação e está em **operação/expansão**.
 
-O `ARCHITECTURE.md` é o último documento da fase de fundação. O próximo passo é o **elpisArk**: meta-agente orquestrador da Elpis, análogo ao `aiox-master` do AIOX, mas recriado com persona e contexto Orison via molde de Agente (provavelmente T3).
+**O que existe hoje:**
 
-O elpisArk é o **teste de integração dos 6 moldes**: é um agente (molde 2), declara kb_domains (molde 1), referencia tasks (molde 3), orquestra workflows (molde 4), carrega DEFINEs (molde 5), é invocável via command (molde 6), carrega skills (spec canônica). Qualquer falha de integração entre moldes se revela aqui. É também a peça arquitetural que conduz os workflows declarativos.
+| Camada | Construído |
+|---|---|
+| Agentes | `elpisArk` (raiz, T3) · `tatico-estrategista` (Tático, T2) |
+| KBs | `roteamento` · `metodologia-orison` (v1) · `backlog-notion` (v1) |
+| Workflows | 7 em `workflows/connections/` — criação (4), atualização (2), roteamento (1) |
+| Commands | `/connections:ark` · `/connections:criar-agente` · `/connections:criar-kb` · `/tatico:estrategista` |
+| Eixos | Criação ✓ · Atualização ✓ · Roteamento ✓ |
 
-**Depois — conteúdo real**
+**Próximas fronteiras:**
 
-Com o elpisArk validando a cadeia, popula-se o conteúdo real: `metodologia-orison` (primeiro domínio KB, extraído do DNA-Orison no Notion), agentes do Tático, demais KBs e workflows por departamento.
+- **Eixo de depreciação:** o ciclo de vida do ativo (§5.2) está completo exceto pela saída formal — encerrar/arquivar um ativo que não serve mais. É a próxima peça do ciclo.
+- **População de conteúdo dos departamentos:** com a maquinaria de criação pronta, os departamentos (Aquisição, Projetos, Controladoria) ganham seus agentes, KBs, tasks e workflows — via os workflows de criação, ancorados no Notion. A 2ª camada de orquestradores (elpisZeno/Wesker/Spencer/Alfred) nasce quando o volume de cada departamento justificar.
+- **Conteúdo real via fonte:** expandir `metodologia-orison` para v2 quando o Notion tiver mais material (exercita o eixo de atualização em caso real).
 
 ---
 
-*Fase de fundação concluída em 10/06/2026*
-*Fontes: Molde de Criação · Ativos de Engine · Convenção de Nomenclatura · Paths da Elpis · Changelog (Notion)*
+*Operação/expansão — atualizado em 23/06/2026*
+*Fontes: estado real do repositório (discovery) · Moldes · Ativos de Engine · Convenção de Nomenclatura · Decisões registradas*

@@ -6,8 +6,9 @@ Quatro subpastas com responsabilidades distintas:
 ## Subpastas
 
 ### `templates/`
-Modelos reutilizáveis para ativos de processo.
-Exemplos: modelos de proposta, templates de briefing, esqueletos de relatório.
+Moldes de **inteligência** — os esqueletos que os ativos Orison preenchem.
+Conteúdo atual: `_TEMPLATE-agente.md` e `_TEMPLATE-command.md` (este com as três variantes: A operacional, B shim de agente, C ativação-com-workflow).
+Os demais moldes vivem perto do que geram: KB em `kb/_template/`, task em `tasks/_template/`, workflow + DEFINE em `workflows/template/`.
 Conteúdo aqui é **referência** — nunca trabalho em andamento.
 
 ### `contracts/`

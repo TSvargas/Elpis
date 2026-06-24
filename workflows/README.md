@@ -12,6 +12,22 @@ Isso é diferente do motor ADE do `.aiox-core`, que usa hardcoded paths internos
 
 ---
 
+## Os workflows da Elpis hoje
+
+A maquinaria *developer* da Elpis — workflows que constroem e atualizam inteligência, conduzidos pelo elpisArk — vive em `workflows/connections/`, organizada em dois eixos:
+
+| Eixo | Workflows | O que fazem |
+|------|-----------|-------------|
+| **Criação** | `criar-agente` · `criar-kb` · `criar-task` · `criar-workflow` | Partem do zero: elicitam, destilam a fonte (Notion, ID dirigido), validam contra o molde, geram o ativo. |
+| **Atualização** | `atualizar-kb` · `atualizar-agente` | Partem de um ativo existente: leem o estado atual, determinam o delta (entra/sai/permanece), corrigem só o obsoleto. |
+| **Roteamento** | `roteamento` | Transversal: o elpisArk decide quem executa cada demanda. |
+
+`criar-agente` e `criar-kb` são invocáveis diretamente: `/connections:criar-agente`, `/connections:criar-kb`. Os demais são **internos** (conduzidos pelo elpisArk, sem command). A descrição completa dos eixos está em `ARCHITECTURE.md` §5.
+
+**Workflow ponto de entrada → command Variante C.** Quando um workflow é uso diário (distrito "ponto de entrada"), ele ganha um command na **Variante C** do molde de command — um shim mínimo que ativa o agente condutor e o aponta ao workflow nomeado. Workflows internos não ganham command.
+
+---
+
 ## DEFINE: pré-requisito obrigatório
 
 Todo workflow referencia um documento DEFINE via o campo `define_ref`. Antes de executar qualquer workflow, o DEFINE correspondente deve existir e ter **Clarity Score ≥ 12/15**.

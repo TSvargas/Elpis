@@ -49,24 +49,53 @@ Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `
 
 | Artefato | Padrão | Exemplo |
 |---|---|---|
-| Agente | `{depto}-{papel}.md` | `aquisicao-prospector.md` |
-| Task | `tasks/{depto}/{verbo-objeto}.md` | `tasks/aquisicao/qualificar-lead.md` |
-| Command | namespace `{depto}:{verbo}` | `/aquisicao:prospectar` |
-| Workflow intra-dept | `workflows/{depto}/{processo}.yaml` | `workflows/aquisicao/pipeline-outbound.yaml` |
+| Agente operacional | `{depto}-{papel}.md` | `aquisicao-prospector.md` · `tatico-estrategista.md` |
+| Agente orquestrador | `elpis{Nome}.md` (classe à parte) | `elpisArk.md` |
+| Task | `tasks/{depto}/{verbo-objeto}.md` | `tasks/connections/rotear-demanda.md` |
+| Command | namespace `{depto}:{verbo}` | `/connections:criar-kb` |
+| Workflow intra-dept | `workflows/{depto}/{processo}.yaml` | `workflows/connections/criar-agente.yaml` |
 | Workflow cross-dept | `workflows/x/{processo}.yaml` | `workflows/x/closing.yaml` |
-| Contract | `{workflow}.contract.yaml` | `x-closing.contract.yaml` |
+| Contract | `{workflow}.contract.yaml` | `x/closing.contract.yaml` |
 | Domínio KB | `kb/{dominio-kebab}/` | `kb/metodologia-orison/` |
 | Concept / Pattern | `{nome-kebab}.md` (sem prefixo) | `concepts/icp-definition.md` |
+
+**`id` ≠ path.** O arquivo **não** leva prefixo de departamento — a pasta carrega o departamento (`workflows/connections/criar-agente.yaml`, não `connections-criar-agente.yaml`). Mas o **identificador lógico** dentro do artefato mantém o prefixo: o `id:` de um workflow é `connections-criar-agente`; o `task:` no Metadata de uma task é `connections-rotear-demanda`. Identidade ≠ localização.
 
 ---
 
 ## Regras de Agentes
 
 - Agentes vivem **flat** em `.claude/agents/` — subpastas não são escaneadas pelo Claude Code.
-- Prefixo departamental **obrigatório** no nome do arquivo.
+- **Nome do arquivo por classe:** agente **operacional** = `{depto}-{papel}.md` (prefixo departamental obrigatório, ex: `tatico-estrategista.md`). Agente **orquestrador** = classe à parte, `elpis{Nome}.md` sem prefixo `{depto}-` (ex: `elpisArk.md`), com `departamento: connections` no frontmatter e invocado via `/connections:{nome}`.
 - Persona completa **inline** no `.md` — sem shim ou skill separada para agentes Orison.
 - Override local-first: `name:` idêntico ao canônico AIOX sobrescreve a versão da engine sem tocar `.aiox-core/`.
 - MCP consumido: documentar no **corpo** do agente (seção "Ferramentas MCP"), não no frontmatter (`mcp_servers` no frontmatter é ignorado pelo runtime).
+
+---
+
+## Construindo Inteligência
+
+Como acionar a maquinaria que cria e atualiza a inteligência Orison. *(Descrição completa dos eixos e do ciclo de vida: `ARCHITECTURE.md` §5 — aqui só o que FAZER.)*
+
+**Os dois eixos — como acionar:**
+
+- **Criar agente:** `/connections:criar-agente`. **Criar KB:** `/connections:criar-kb`. São commands diretos (Variante C — ativam o elpisArk apontando ao workflow).
+- **Criar task, criar workflow, atualizar KB, atualizar agente, rotear:** **não têm command** — são conduzidos pelo elpisArk como parte de operação maior. Acione pedindo ao elpisArk (`/connections:ark`), não por `/`.
+
+**Distrito (ao criar task ou workflow):** decidir se o ativo é **ponto de entrada** (uso diário → ganha command Variante C → vira `/{depto}:{verbo}`) ou **interno** (conduzido pelo elpisArk → sem command). Só vira `/` o que é gesto de rotina do operador.
+
+**Ground-truth (regra ao criar/atualizar conteúdo):**
+
+- Consultar o Notion por **ID dirigido** — nunca busca aberta no workspace. O mapa página→ID vive na KB `backlog-notion`.
+- **Destilar** a fonte semanticamente; **nunca copiar verbatim**. Referenciar a fonte pelo ID.
+- Ler o Notion livremente; **escrever** no Notion (catalogação) é rodada separada e deliberada.
+
+**Versionamento e débito:**
+
+- Todo ativo nasce **v1** (base consciente, expandível). KBs registram `version` no `_index.yaml`. Atualizar incrementa por substituição versionada (v2 no lugar da v1; git é o histórico).
+- Se um agente declara um `kb_domains` que **ainda não existe**, registrar o débito em `pending_domains:` no `_index.yaml` — **explícito, nunca fingido**. Criar a KB salda o débito (sai de `pending_domains`). Nunca fingir que uma KB pendente existe.
+
+**Atualizar ≠ recriar:** ao atualizar um ativo, **ler o estado atual antes** de consultar a fonte; corrigir só o delta; preservar o que continua válido.
 
 ---
 
@@ -104,3 +133,5 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 @.claude/rules/tool-examples.md
 @.claude/rules/mcp-usage.md
 @.claude/rules/mcp-secrets.md
+
+> Nota: `workflow-execution.md` descreve os workflows da engine AIOX (SDC, QA Loop, Spec Pipeline, Brownfield). Os eixos operacionais **da Elpis** (criação/atualização connections) estão na seção "Construindo Inteligência" acima e em `ARCHITECTURE.md` §5.
