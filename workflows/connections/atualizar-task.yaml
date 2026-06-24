@@ -1,0 +1,319 @@
+# connections-atualizar-task.yaml
+#
+# Workflow de ATUALIZAÇÃO de task — terceiro do eixo de atualização da Elpis
+# (ciclo de vida: criar → usar → ATUALIZAR → depreciar). Gêmeo do connections-atualizar-kb
+# em forma (operação cirúrgica, substituição versionada, git como histórico), mas distinto
+# em NATUREZA: uma task é ESTRUTURA PROCEDURAL (passos, critérios, requires), não conhecimento
+# destilado. NÃO há fonte externa de conteúdo — a âncora da atualização é a INTENÇÃO DE DESIGN
+# (o que a task deve fazer), trazida pela motivação do operador, não pelo Notion.
+# MODO ÚNICO: refinar a estrutura procedural preservando o que continua válido.
+# Documento declarativo conduzido pelo elpisArk, não por motor JS.
+
+# =============================================================================
+# CABEÇALHO
+# =============================================================================
+
+workflow:
+  id: "connections-atualizar-task"
+  # Intra-connections: orquestração da metade developer da raiz (eixo de atualização).
+
+  name: "Atualização de Task"
+
+  version: "v1"
+
+  type: sequential
+  # sequential: modo único, sem ramificação por modo (diferente do atualizar-agente).
+  # A task não tem fonte externa que ramifique a verdade — a âncora é a intenção de design.
+
+  departamento: "connections"
+  # connections = workflows de orquestração que servem múltiplos departamentos.
+
+  description: >-
+    Atualiza uma task Orison que JÁ EXISTE: lê o estado atual (a task + sua version)
+    ANTES de agir, determina o delta da ESTRUTURA procedural (que passo / critério de
+    aceite / requires_tasks / requires_kb entra, sai, permanece) tendo como âncora a
+    intenção de design (a motivação do operador — NÃO uma fonte externa), aplica a v2
+    no MESMO path (substituição versionada, sem coexistência), incrementa a versão e
+    registra. Usar quando os passos, critérios ou pré-requisitos de uma task existente
+    precisam ser refinados. NÃO recria do zero — é cirúrgico e preserva o que é válido.
+
+# =============================================================================
+# DEFINE DE REFERÊNCIA
+# =============================================================================
+
+define_ref: "workflows/connections/define/DEFINE_atualizar-task.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUÇÃO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Atualização autônoma quando o delta da estrutura é pequeno e bem-delimitado — raro."
+
+  - mode: interactive
+    description: "Elicitação + checkpoint do delta antes de aplicar a v2 — default (atualização é cirúrgica)."
+    default: true
+
+  - mode: preflight
+    description: "Levanta a task, a motivação e o delta da estrutura para aprovação antes de tocar o arquivo."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Diagnóstico"    # elicitar + ler estado atual + determinar delta da estrutura
+  - phase_2: "Aplicação"     # aplicar a v2 + incrementar versão
+  - phase_3: "Registro"     # registrar a task atualizada (referenciabilidade preservada)
+
+# =============================================================================
+# SEQUÊNCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  # ---------------------------------------------------------------------------
+  - step: "elicitar-requisitos-atualizacao"
+    id: "elicitar"
+    phase: 1
+    agent: "elpisArk"
+    # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
+    task: inline
+    # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
+    # 7º caso do padrão inline — agora padrão correto (pós-revisão de moldes), não mais lacuna.
+    define_sections:
+      - "problem_statement"
+      - "target_users"
+    inputs:
+      task_path: "{User Input — path da task existente, ex: tasks/aquisicao/qualificar-lead.md}"
+      motivacao: "{User Input — o que mudou na intenção de design / por que atualizar agora}"
+      elemento_alvo: "{User Input — que parte da estrutura muda: passos|criterios|requires|inputs-outputs}"
+      # A âncora é a INTENÇÃO DE DESIGN trazida pela motivação — NÃO há notion_source_id:
+      # task é estrutura procedural, não conhecimento destilado de fonte externa.
+    outputs:
+      - requisitos_atualizacao
+    gate:
+      condition: "requisitos_atualizacao.task_path != null AND requisitos_atualizacao.motivacao != null AND task_path EXISTS"
+      on_fail: return_to
+      # A task DEVE existir — atualizar pressupõe um ativo em uso. Se não existe, não é
+      # atualização: é criação (connections-criar-task).
+    next: "ler-estado-atual"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "ler-estado-atual"
+    id: "ler-estado-atual"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+    inputs:
+      task_path: "{steps.elicitar.outputs.requisitos_atualizacao.task_path}"
+      # Lê a task inteira: TASK DEFINITION (inputs/outputs), Pre/Post-Conditions,
+      # Critérios de Aceite, Passos de Implementação, Error Handling, e o Metadata
+      # (version corrente, requires_tasks, requires_kb, agents, updated_at).
+    outputs:
+      - estado_atual
+      # Snapshot da v_n: estrutura procedural completa + version corrente + requires.
+    gate:
+      condition: "estado_atual != null AND estado_atual.version != null AND estado_atual.passos != null AND estado_atual.criterios_aceite != null"
+      on_fail: halt
+      # ORDEM OBRIGATÓRIA: ler o estado atual PRECEDE determinar o delta. Sem este
+      # snapshot, a atualização vira 'reescrever a task inteira' e destrói o que é bom.
+    next: "determinar-delta"
+    on_failure: "ler-estado-atual"
+
+  # ---------------------------------------------------------------------------
+  - step: "determinar-delta-estrutura"
+    id: "determinar-delta"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      motivacao: "{steps.elicitar.outputs.requisitos_atualizacao.motivacao}"
+      elemento_alvo: "{steps.elicitar.outputs.requisitos_atualizacao.elemento_alvo}"
+      # ESTE step distingue ATUALIZAÇÃO de CRIAÇÃO. A âncora é a INTENÇÃO DE DESIGN
+      # (motivação), não uma fonte externa. Classifica cada UNIDADE DA ESTRUTURA em 3 baldes:
+    outputs:
+      - delta
+      # delta = {
+      #   NOVO:      passo/critério/requires que a intenção de design pede e a v_n não tem → ENTRA
+      #   OBSOLETO:  passo/critério/requires que a intenção de design tornou inválido      → SAI
+      #   PERMANECE: estrutura ainda válida sob a intenção de design                       → PRESERVA
+      # }
+      # Unidades em jogo: Passos de Implementação, Critérios de Aceite, Pre/Post-Conditions,
+      # inputs/outputs, requires_tasks, requires_kb.
+      # ECO DE RECONCILIAÇÃO (atenção, mantido simples — modo único): se um requires_tasks/
+      # requires_kb mudou de ESTADO no registro (a task pré-requisito foi renomeada, a KB
+      # passou a existir), corrigir o requires é parte do delta. NÃO virou um segundo modo;
+      # se este eco exigir tratamento próprio, SINALIZAR no checkpoint, não construir aqui.
+    gate:
+      condition: "delta != null AND delta.novo != null AND delta.obsoleto != null AND delta.permanece != null"
+      on_fail: return_to
+      # Em modo interactive: apresentar o delta para aprovação ANTES de aplicar (phase 2).
+    next: "aplicar-v2"
+    on_failure: "determinar-delta"
+
+  # ---------------------------------------------------------------------------
+  - step: "aplicar-v2"
+    id: "aplicar-v2"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "constraints"
+      - "technical_context"
+    inputs:
+      delta: "{steps.determinar-delta.outputs.delta}"
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      molde: "tasks/_template/_TEMPLATE-task.md"
+    outputs:
+      - arquivo_task_v2
+      # Aplica o delta no MESMO path da task (substituição versionada — a v2 OCUPA o lugar
+      # da v1, sem coexistência; o git preserva o histórico):
+      #   NOVO      → adiciona passo/critério/requires, respeitando o molde
+      #   OBSOLETO  → remove o passo/critério/requires invalidado
+      #   PERMANECE → mantém intacto (passos, critérios e requires válidos não são tocados)
+      # Critérios de Aceite seguem LEVES (checklist pass/fail) — sem inflar para peso de Workflow.
+      # CIRÚRGICO: nada fora do delta é tocado.
+    gate:
+      condition: "arquivo_task_v2 != null AND apenas_delta_tocado == true AND criterios_aceite_leves == true"
+      on_fail: return_to
+    next: "incrementar-versao"
+    on_failure: "aplicar-v2"
+
+  # ---------------------------------------------------------------------------
+  - step: "incrementar-versao"
+    id: "incrementar-versao"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "constraints"
+    inputs:
+      task_path: "{steps.elicitar.outputs.requisitos_atualizacao.task_path}"
+      version_atual: "{steps.ler-estado-atual.outputs.estado_atual.version}"
+      arquivo_task_v2: "{steps.aplicar-v2.outputs.arquivo_task_v2}"
+    outputs:
+      - versao_incrementada
+      # Incrementa version no Metadata (v_n → v_{n+1}) e atualiza updated_at.
+      # A task JÁ NASCE com campo version (molde revisado — Lacuna J vigente): este step
+      # SEMPRE lê e incrementa, sem o caso legado 'campo ausente' do atualizar-agente.
+    gate:
+      condition: "versao_incrementada == true AND version_v2 == version_atual_incrementada"
+      on_fail: return_to
+    next: "registrar"
+    on_failure: "incrementar-versao"
+
+  # ---------------------------------------------------------------------------
+  - step: "registrar-task"
+    id: "registrar"
+    phase: 3
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "acceptance_tests"
+    inputs:
+      task_path: "{steps.elicitar.outputs.requisitos_atualizacao.task_path}"
+      arquivo_task_v2: "{steps.aplicar-v2.outputs.arquivo_task_v2}"
+      delta: "{steps.determinar-delta.outputs.delta}"
+      # Registro LOCAL: a task continua referenciável por path em dependencies.tasks do
+      # agente responsável. Se o delta mexeu em requires_tasks/requires_kb, confirmar que
+      # as referências resolvem. NÃO escreve no Notion (escrita é rodada deliberada).
+    outputs:
+      - task_atualizada
+    gate:
+      condition: "task_atualizada == true AND referenciabilidade_preservada == true"
+      on_fail: return_to
+    next: "complete"
+    on_failure: "registrar"
+
+  # ---------------------------------------------------------------------------
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Task atualizada por delta da estrutura (não recriada). A v2 ocupa o lugar da v1 no
+        mesmo path (substituição versionada — git preserva o histórico). O que permaneceu
+        válido foi preservado; o novo passo/critério/requires entrou; o obsoleto saiu.
+        Versão incrementada (v_n → v_{n+1}) com updated_at. Referenciabilidade por path
+        preservada. Não há fonte externa — a âncora foi a intenção de design. Sem command
+        (atualizar-task é interno, conduzido pelo elpisArk).
+
+# =============================================================================
+# CONCLUSÃO
+# =============================================================================
+
+completion:
+  artifacts:
+    - arquivo_task_v2        # tasks/{depto}/{verbo-objeto}.md atualizado (v2 no lugar da v1)
+    - versao_incrementada    # version v_n → v_{n+1} + updated_at no Metadata
+    - task_atualizada        # confirmação local de referenciabilidade preservada
+  next_steps:
+    - "Se requires_tasks/requires_kb mudou, conferir os agentes que listam a task em dependencies.tasks"
+    - "Se a task compõe um workflow, avaliar se o delta exige atualizar o workflow (connections-atualizar-workflow)"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE não atingiu Clarity Score mínimo (12/15). Workflow bloqueado."
+    action: halt
+
+  task_inexistente:
+    message: "A task informada não existe. Atualizar pressupõe um ativo em uso — talvez seja caso de criação (connections-criar-task)."
+    action: escalate
+
+  estado_atual_nao_lido:
+    message: "Falha ao ler o estado atual da task. NÃO determinar o delta antes — sem o snapshot, a atualização vira reescrita total."
+    action: halt
+
+  motivacao_ausente:
+    message: "Sem motivação (intenção de design), não há âncora para o delta — task não tem fonte externa para comparar. Elicitar antes."
+    action: escalate
+
+  task_recriada:
+    message: "A v2 tocou estrutura fora do delta. Atualização não é recriação — reverter e corrigir só o que a intenção de design invalidou."
+    action: retry
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-atualizar-task.json"
+
+  checkpoints:
+    - after: ler-estado-atual
+      state: estado_atual_carregado
+    - after: determinar-delta
+      state: delta_determinado
+    - after: aplicar-v2
+      state: v2_aplicada
+    - after: registrar
+      state: task_registrada
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-06-24"
+  owner: "@elpisArk"
+  tags:
+    - connections
+    - atualizar-task
+    - developer
+    - atualizacao
+    - ciclo-de-vida

@@ -1,0 +1,345 @@
+# connections-atualizar-workflow.yaml
+#
+# Workflow de ATUALIZAÇÃO de workflow — quarto e último do eixo de atualização da Elpis
+# (ciclo de vida: criar → usar → ATUALIZAR → depreciar). Meta-workflow: atualiza um
+# workflow + seu DEFINE par. Gêmeo do connections-atualizar-kb em forma (operação cirúrgica,
+# substituição versionada, git como histórico), mas distinto em NATUREZA: um workflow é
+# ESTRUTURA PROCEDURAL (steps, gates, fases) emparelhada a um DEFINE, não conhecimento
+# destilado. NÃO há fonte externa de conteúdo — a âncora é a INTENÇÃO DE DESIGN (a estrutura
+# em si + o DEFINE par). Ao atualizar, PRESERVA as costuras C1 (define_ref), C2 (agente flat),
+# M5 (define_sections válidas) e mantém o par workflow↔DEFINE coerente.
+# E ele mesmo, sendo um workflow, respeita C1/C2/M5. Conduzido pelo elpisArk, não por motor JS.
+
+# =============================================================================
+# CABEÇALHO
+# =============================================================================
+
+workflow:
+  id: "connections-atualizar-workflow"
+  # Intra-connections: orquestração da metade developer da raiz (eixo de atualização).
+
+  name: "Atualização de Workflow"
+
+  version: "v1"
+
+  type: sequential
+  # sequential: modo único, sem ramificação por modo. A âncora é a intenção de design
+  # (a estrutura + o DEFINE par), não uma fonte externa que ramifique a verdade.
+
+  departamento: "connections"
+  # connections = workflows de orquestração que servem múltiplos departamentos.
+
+  description: >-
+    Atualiza um workflow Orison que JÁ EXISTE, junto com seu DEFINE par: lê o estado
+    atual (o .yaml + o DEFINE par + a version) ANTES de agir, determina o delta da
+    ESTRUTURA procedural (que step / gate / fase entra, sai, permanece — e se o DEFINE
+    precisa acompanhar) tendo como âncora a intenção de design (NÃO uma fonte externa),
+    aplica a v2 no MESMO path PRESERVANDO as costuras (C1 define_ref, C2 agente flat,
+    M5 define_sections válidas) e mantendo o par workflow↔DEFINE coerente, incrementa a
+    versão e registra. Usar quando a sequência, os gates ou a especificação de um workflow
+    existente precisam ser refinados. NÃO recria do zero — é cirúrgico e preserva o válido.
+
+# =============================================================================
+# DEFINE DE REFERÊNCIA
+# =============================================================================
+
+define_ref: "workflows/connections/define/DEFINE_atualizar-workflow.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 14/15 (≥ 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUÇÃO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Atualização autônoma quando o delta da estrutura é pequeno e não toca o DEFINE — raro."
+
+  - mode: interactive
+    description: "Elicitação + checkpoint do delta (e do impacto no DEFINE par) antes de aplicar a v2 — default."
+    default: true
+
+  - mode: preflight
+    description: "Levanta o workflow, o DEFINE par, a motivação e o delta para aprovação antes de tocar arquivos."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Diagnóstico"    # elicitar + ler estado atual (yaml + DEFINE par) + determinar delta
+  - phase_2: "Aplicação"     # aplicar a v2 (preservando costuras) + verificar costuras/par
+  - phase_3: "Registro"     # incrementar versão + registrar o par coerente
+
+# =============================================================================
+# SEQUÊNCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  # ---------------------------------------------------------------------------
+  - step: "elicitar-requisitos-atualizacao"
+    id: "elicitar"
+    phase: 1
+    agent: "elpisArk"
+    # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas). [C2]
+    task: inline
+    # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
+    # 8º caso do padrão inline — agora padrão correto (pós-revisão de moldes), não mais lacuna.
+    define_sections:
+      - "problem_statement"
+      - "target_users"
+    inputs:
+      workflow_path: "{User Input — path do workflow existente, ex: workflows/x/closing.yaml}"
+      motivacao: "{User Input — o que mudou na intenção de design / por que atualizar agora}"
+      elemento_alvo: "{User Input — que parte muda: steps|gates|fases|especificacao-DEFINE}"
+      # A âncora é a INTENÇÃO DE DESIGN trazida pela motivação — NÃO há notion_source_id:
+      # workflow é estrutura procedural emparelhada a um DEFINE, não conhecimento de fonte externa.
+    outputs:
+      - requisitos_atualizacao
+    gate:
+      condition: "requisitos_atualizacao.workflow_path != null AND requisitos_atualizacao.motivacao != null AND workflow_path EXISTS"
+      on_fail: return_to
+      # O workflow DEVE existir — atualizar pressupõe um ativo em uso. Se não existe, não é
+      # atualização: é criação (connections-criar-workflow).
+    next: "ler-estado-atual"
+    on_failure: "elicitar"
+
+  # ---------------------------------------------------------------------------
+  - step: "ler-estado-atual-par"
+    id: "ler-estado-atual"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+    inputs:
+      workflow_path: "{steps.elicitar.outputs.requisitos_atualizacao.workflow_path}"
+      # Lê o PAR completo: (1) o .yaml inteiro — cabeçalho, version, define_ref, fases,
+      # sequence (steps/gates/agents/define_sections), completion, error_handling; e
+      # (2) o DEFINE par resolvendo o define_ref do .yaml — seções + Clarity Score corrente.
+    outputs:
+      - estado_atual
+      # Snapshot da v_n: estrutura do workflow + version + o DEFINE par (seções + Clarity).
+    gate:
+      condition: "estado_atual != null AND estado_atual.version != null AND estado_atual.sequence != null AND estado_atual.define_par != null"
+      on_fail: halt
+      # ORDEM OBRIGATÓRIA: ler o estado atual (yaml + DEFINE par) PRECEDE determinar o delta.
+      # Sem o par, a atualização quebra a sincronia workflow↔DEFINE ou vira reescrita total.
+    next: "determinar-delta"
+    on_failure: "ler-estado-atual"
+
+  # ---------------------------------------------------------------------------
+  - step: "determinar-delta-estrutura"
+    id: "determinar-delta"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      motivacao: "{steps.elicitar.outputs.requisitos_atualizacao.motivacao}"
+      elemento_alvo: "{steps.elicitar.outputs.requisitos_atualizacao.elemento_alvo}"
+      # ESTE step distingue ATUALIZAÇÃO de CRIAÇÃO. A âncora é a INTENÇÃO DE DESIGN
+      # (motivação), não uma fonte externa. Classifica cada UNIDADE DA ESTRUTURA em 3 baldes,
+      # E decide o CASCATEAMENTO PARA O DEFINE:
+    outputs:
+      - delta
+      # delta = {
+      #   NOVO:      step/gate/fase que a intenção de design pede e a v_n não tem → ENTRA
+      #   OBSOLETO:  step/gate/fase que a intenção de design tornou inválido       → SAI
+      #   PERMANECE: estrutura ainda válida sob a intenção de design               → PRESERVA
+      #   DEFINE_ACOMPANHA: { precisa: true|false, secoes: [...] }
+      #       Se a estrutura muda de forma que o DEFINE par fica desatualizado (ex: novo step
+      #       sem cobertura em acceptance_tests, fase removida citada em technical_context),
+      #       o DEFINE acompanha — listar as seções a tocar. Se o DEFINE muda primeiro
+      #       (ex: novo acceptance_test), a estrutura cascateia. Manter o PAR coerente.
+      # }
+    gate:
+      condition: "delta != null AND delta.novo != null AND delta.obsoleto != null AND delta.permanece != null AND delta.define_acompanha != null"
+      on_fail: return_to
+      # Em modo interactive: apresentar o delta E o impacto no DEFINE par ANTES de aplicar.
+    next: "aplicar-v2"
+    on_failure: "determinar-delta"
+
+  # ---------------------------------------------------------------------------
+  - step: "aplicar-v2"
+    id: "aplicar-v2"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "constraints"
+      - "technical_context"
+    inputs:
+      delta: "{steps.determinar-delta.outputs.delta}"
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      molde_workflow: "workflows/template/_TEMPLATE-workflow.yaml"
+      molde_define: "workflows/template/define/_TEMPLATE-define.md"
+    outputs:
+      - arquivos_v2
+      # Aplica o delta no MESMO path do workflow E do DEFINE par (substituição versionada —
+      # a v2 OCUPA o lugar da v1, sem coexistência; o git preserva o histórico):
+      #   NOVO      → adiciona step/gate/fase (ou seção do DEFINE), respeitando os moldes
+      #   OBSOLETO  → remove a unidade invalidada (no workflow e/ou no DEFINE)
+      #   PERMANECE → mantém intacto (steps, gates e seções válidos não são tocados)
+      #   DEFINE_ACOMPANHA → se precisa==true, edita as seções listadas, mantendo o par coerente
+      # PRESERVAR AS COSTURAS (lei): C1 define_ref continua apontando ao DEFINE par;
+      # C2 todo step mantém agent referenciável flat em .claude/agents/; M5 define_sections
+      # de cada step ∈ vocabulário válido do DEFINE. CIRÚRGICO: nada fora do delta é tocado.
+    gate:
+      condition: "arquivos_v2 != null AND apenas_delta_tocado == true AND costuras_preservadas == true AND par_coerente == true"
+      on_fail: return_to
+    next: "verificar-costuras"
+    on_failure: "aplicar-v2"
+
+  # ---------------------------------------------------------------------------
+  - step: "verificar-costuras-e-par"
+    id: "verificar-costuras"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+      - "acceptance_tests"
+    inputs:
+      arquivos_v2: "{steps.aplicar-v2.outputs.arquivos_v2}"
+      delta: "{steps.determinar-delta.outputs.delta}"
+      # Verificação final das costuras e da coerência do par após a v2:
+      #   [C1] define_ref do workflow resolve para o DEFINE par (path exato, arquivo existe).
+      #   [C2] todo step da sequence usa agent referenciável flat em .claude/agents/.
+      #   [M5] toda define_sections citada ∈ vocabulário válido do DEFINE.
+      #   [PAR] se o DEFINE foi tocado, o Clarity Score recalculado continua ≥ 12 e a
+      #         Revision History do DEFINE ganhou a entrada da atualização.
+    outputs:
+      - costuras_ok
+      # true se C1/C2/M5 intactas E par coerente (Clarity ≥ 12 se o DEFINE mudou).
+    gate:
+      condition: "costuras_ok == true AND define_clarity >= 12"
+      on_fail: return_to
+      # Quebrar uma costura ou derrubar o Clarity do DEFINE < 12 invalida a v2 — corrigir.
+    next: "incrementar-versao"
+    on_failure: "verificar-costuras"
+
+  # ---------------------------------------------------------------------------
+  - step: "incrementar-versao-e-registrar"
+    id: "incrementar-versao"
+    phase: 3
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "constraints"
+      - "acceptance_tests"
+    inputs:
+      workflow_path: "{steps.elicitar.outputs.requisitos_atualizacao.workflow_path}"
+      version_atual: "{steps.ler-estado-atual.outputs.estado_atual.version}"
+      arquivos_v2: "{steps.aplicar-v2.outputs.arquivos_v2}"
+      delta: "{steps.determinar-delta.outputs.delta}"
+    outputs:
+      - versao_registrada
+      # Incrementa version no cabeçalho do workflow (v_n → v_{n+1}). O workflow JÁ NASCE com
+      # campo version (molde revisado — Lacuna J vigente): este step SEMPRE lê e incrementa.
+      # Se o DEFINE par foi tocado (delta.define_acompanha.precisa == true), adicionar a
+      # entrada correspondente na Revision History do DEFINE (o DEFINE versiona por histórico,
+      # não por campo `version`). Registro LOCAL: o par existe e é coerente (define_ref resolve).
+      # NÃO escreve no Notion (assimetria — escrita é rodada deliberada).
+    gate:
+      condition: "versao_registrada == true AND version_v2 == version_atual_incrementada AND define_ref_resolve == true"
+      on_fail: return_to
+    next: "complete"
+    on_failure: "incrementar-versao"
+
+  # ---------------------------------------------------------------------------
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Workflow atualizado por delta da estrutura (não recriado), com seu DEFINE par mantido
+        coerente. A v2 ocupa o lugar da v1 no mesmo path (substituição versionada — git preserva
+        o histórico). O que permaneceu válido foi preservado; o novo step/gate/fase entrou; o
+        obsoleto saiu. Costuras intactas: define_ref aponta ao DEFINE (C1), agentes flat (C2),
+        define_sections do vocabulário válido (M5). Se o DEFINE acompanhou, Clarity ≥ 12 e
+        Revision History atualizada. Versão incrementada (v_n → v_{n+1}). Sem command
+        (atualizar-workflow é interno, conduzido pelo elpisArk).
+
+# =============================================================================
+# CONCLUSÃO
+# =============================================================================
+
+completion:
+  artifacts:
+    - arquivos_v2           # workflow .yaml (+ DEFINE par se tocado) atualizado (v2 no lugar da v1)
+    - costuras_ok           # confirmação de C1/C2/M5 intactas e par coerente
+    - versao_registrada     # version v_n → v_{n+1} no workflow (+ Revision History do DEFINE se tocado)
+  next_steps:
+    - "Se o delta mexeu em steps que invocam tasks, avaliar se as tasks precisam atualizar (connections-atualizar-task)"
+    - "Se cross-department, revalidar o handoff_schema contra o contrato em artefatos/contracts/"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE não atingiu Clarity Score mínimo (12/15). Workflow bloqueado."
+    action: halt
+
+  workflow_inexistente:
+    message: "O workflow informado não existe. Atualizar pressupõe um ativo em uso — talvez seja caso de criação (connections-criar-workflow)."
+    action: escalate
+
+  estado_atual_nao_lido:
+    message: "Falha ao ler o par (workflow + DEFINE). NÃO determinar o delta antes — sem o par, a sincronia quebra ou vira reescrita total."
+    action: halt
+
+  motivacao_ausente:
+    message: "Sem motivação (intenção de design), não há âncora para o delta — workflow não tem fonte externa para comparar. Elicitar antes."
+    action: escalate
+
+  costura_violada:
+    message: "A v2 quebrou uma costura (define_ref errado, agente não-flat, define_section fora do vocabulário) ou derrubou o Clarity do DEFINE < 12."
+    action: retry
+
+  par_incoerente:
+    message: "Workflow e DEFINE ficaram dessincronizados após a v2. Atualizar workflow exige manter o par coerente — reconciliar."
+    action: retry
+
+  workflow_recriado:
+    message: "A v2 tocou estrutura fora do delta. Atualização não é recriação — reverter e corrigir só o que a intenção de design invalidou."
+    action: retry
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-atualizar-workflow.json"
+
+  checkpoints:
+    - after: ler-estado-atual
+      state: par_carregado
+    - after: determinar-delta
+      state: delta_determinado
+    - after: aplicar-v2
+      state: v2_aplicada
+    - after: verificar-costuras
+      state: costuras_verificadas
+    - after: incrementar-versao
+      state: versao_registrada
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-06-24"
+  owner: "@elpisArk"
+  tags:
+    - connections
+    - atualizar-workflow
+    - developer
+    - atualizacao
+    - ciclo-de-vida
