@@ -14,14 +14,14 @@
 #   É um redirecionador mínimo — o agente é a source-of-truth.
 #   Exemplo: /connections:ark, /tatico:estrategista.
 #
-#   Variante C — Ativação-com-Workflow (forma CANÔNICA para WORKFLOWS)
-#   Use quando o command torna um WORKFLOW um ponto-de-entrada invocável.
-#   Ativa o agente CONDUTOR e o aponta a um workflow nomeado (por path).
-#   A lógica vive no workflow/DEFINE — o command é mínimo por design.
-#   Exemplo: /connections:criar-agente, /connections:criar-kb.
+#   Variante C — Ativação-com-Ponto-de-Entrada (forma CANÔNICA para WORKFLOW ou TASK)
+#   Use quando o command torna um WORKFLOW ou uma TASK um ponto-de-entrada invocável.
+#   Ativa o agente CONDUTOR e o aponta a UM alvo nomeado (workflow .yaml OU task .md, por path).
+#   A lógica vive no alvo (workflow/DEFINE ou task) — o command é mínimo por design.
+#   Exemplo: /connections:criar-agente (workflow), /aquisicao:qualificar (task).
 #
 #   REGRA DE ESCOLHA: A e B são para AGENTES (B = shim puro; A = lógica própria).
-#   C é para WORKFLOWS ponto-de-entrada — é a forma canônica, não "mais uma variante".
+#   C é para ponto-de-entrada WORKFLOW ou TASK — é a forma canônica, não "mais uma variante".
 #
 # PATH OBRIGATÓRIO:
 #   Commands DEVEM viver em .claude/commands/ para serem reconhecidos pelo Claude Code.
@@ -235,44 +235,46 @@ Leia `.claude/agents/{depto}-{papel}.md` em sua totalidade e siga as
 ---
 
 <!-- =========================================================================
-     VARIANTE C — ATIVAÇÃO-COM-WORKFLOW (forma CANÔNICA para workflows)
-     Copie daqui até o fim do arquivo para tornar um workflow invocável por `/`.
+     VARIANTE C — ATIVAÇÃO-COM-PONTO-DE-ENTRADA (forma CANÔNICA p/ workflow OU task)
+     Copie daqui até o fim do arquivo para tornar um workflow OU uma task invocável por `/`.
      Renomeie para .claude/commands/{departamento}/{verbo}.md
-     O workflow .yaml e seu DEFINE são a source-of-truth — este arquivo só
-     ativa o agente condutor e o aponta ao workflow. Mínimo por design.
+     O alvo (workflow .yaml + DEFINE, ou task .md) é a source-of-truth — este arquivo só
+     ativa o agente condutor e o aponta ao alvo. Mínimo por design.
      ========================================================================= -->
 
 ---
 name: {verbo}
-description: "{1 linha: conduz o processo X — ativa o {agente condutor} para executar o workflow {nome}}"
+description: "{1 linha: conduz o processo X — ativa o {agente condutor} para executar o {workflow OU task} {nome}}"
 ---
 
 # {Nome Legível do Processo}
 
-Ativa o {agente condutor} como **condutor** do workflow de {processo}: {1 frase do que o workflow entrega}.
+Ativa o {agente condutor} como **condutor** do {workflow OU task} de {processo}: {1 frase do que o alvo entrega}.
 
-> Use quando for {gatilho de uso}. A lógica vive no workflow e no agente condutor — este command apenas os conecta.
+> Use quando for {gatilho de uso}. A lógica vive no alvo (workflow ou task) e no agente condutor — este command apenas os conecta.
 
 ---
 
 ## Ativação
 
 1. Leia `.claude/agents/{agente-condutor}.md` em sua totalidade e ative-o como agente condutor.
-2. Carregue `workflows/{departamento}/{processo}.yaml` e conduza a sequência declarada nele.
-   - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/{departamento}/define/DEFINE_{processo}.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
-3. Siga os modos de execução e gates definidos no workflow. **Não reproduza a lógica do workflow aqui** — a fonte é o `.yaml`.
+2. Carregue o ALVO e conduza (use APENAS UMA das duas formas — o command aponta a um único alvo):
+   - **Workflow:** `workflows/{departamento}/{processo}.yaml` — conduza a sequência declarada nele.
+     Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/{departamento}/define/DEFINE_{processo}.md`) existe e tem Clarity Score ≥ 12/15 — gate de entrada.
+   - **Task:** `tasks/{departamento}/{verbo-objeto}.md` — leia e execute, respeitando o flag `elicit:` e os Critérios de Aceite da task.
+3. Siga os modos de execução e gates definidos no alvo. **Não reproduza a lógica do alvo aqui** — a fonte é o `.yaml` (workflow) ou o `.md` (task).
 
 ---
 
 ## Referências
 
 - **Agente condutor:** `.claude/agents/{agente-condutor}.md`
-- **Workflow:** `workflows/{departamento}/{processo}.yaml`
-- **DEFINE:** `workflows/{departamento}/define/DEFINE_{processo}.md`
+- **Alvo (workflow OU task):** `workflows/{departamento}/{processo}.yaml` *ou* `tasks/{departamento}/{verbo-objeto}.md`
+- **DEFINE:** `workflows/{departamento}/define/DEFINE_{processo}.md` *(apenas se o alvo for workflow)*
 - **Command gêmeo:** `/{departamento}:{verbo-irmão}` *(se este processo tem par — ex: criar-agente ↔ criar-kb)*
 
 <!-- Mantenha a Variante C com no máximo estas seções.
-     NÃO adicione Process/Output/Quality Gate — esses vivem no workflow/DEFINE.
+     NÃO adicione Process/Output/Quality Gate — esses vivem no workflow/DEFINE ou na task.
      Se o command precisa de lógica própria além de "ativar + apontar", use a Variante A. -->
 
 <!-- FIM VARIANTE C -->

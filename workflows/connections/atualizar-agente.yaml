@@ -19,7 +19,7 @@ workflow:
 
   name: "Atualização de Agente"
 
-  version: "1.0"
+  version: "v1"
 
   type: conditional
   # conditional: o modo (conteúdo|reconciliação) ramifica a fonte de verdade e a
@@ -81,7 +81,7 @@ sequence:
     phase: 1
     agent: "elpisArk"
     # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
-    task: ""
+    task: inline
     # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
     # 6º caso do padrão inline (Lacuna E) — correção agendada para a revisão de moldes.
     define_sections:
@@ -109,7 +109,7 @@ sequence:
     id: "ler-estado-atual"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -133,7 +133,7 @@ sequence:
     id: "determinar-fonte"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
       - "constraints"
@@ -162,7 +162,7 @@ sequence:
     id: "determinar-delta"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
       - "constraints"
@@ -197,7 +197,7 @@ sequence:
     id: "aplicar-v2"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "constraints"
       - "technical_context"
@@ -224,7 +224,7 @@ sequence:
     id: "verificar-command"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -248,7 +248,7 @@ sequence:
     id: "incrementar-versao"
     phase: 3
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "constraints"
       - "acceptance_tests"

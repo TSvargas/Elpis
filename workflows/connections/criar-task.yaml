@@ -16,7 +16,7 @@ workflow:
 
   name: "Criação de Task"
 
-  version: "1.0"
+  version: "v1"
 
   type: conditional
   # conditional: dois branches ramificam por output de step —
@@ -78,7 +78,7 @@ sequence:
     phase: 1
     agent: "elpisArk"
     # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
-    task: ""
+    task: inline
     # Inline: conduzido pelo elpisArk via sua Seção 4 (Elicitação de Contexto).
     # 3º caso do padrão inline (Lacuna E) — correção agendada para a revisão de moldes.
     define_sections:
@@ -110,7 +110,7 @@ sequence:
     id: "consultar-notion"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -134,7 +134,7 @@ sequence:
     id: "validar-molde"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
       - "constraints"
@@ -156,7 +156,7 @@ sequence:
     id: "gerar-task"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
       - "constraints"
@@ -180,7 +180,7 @@ sequence:
     id: "gerar-command"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -207,7 +207,7 @@ sequence:
     id: "registrar"
     phase: 3
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
     inputs:

@@ -206,18 +206,17 @@ e os pontos de migração quando a saída é hold. Repassar ao workflow.
 
 ```yaml
 task: connections-rotear-demanda
-version: 1.0.0
+version: v1
 
 agents:
   - elpisArk
 
-dependencies:
-  tasks: []
-  # tasks que devem rodar ANTES desta (pré-requisitos) — semântica distinta do
-  # dependencies.tasks do agente, que lista capacidades.
-  # Vazio: rotear-demanda é a primeira da cadeia (não tem pré-requisito).
-  kb:
-    - roteamento
+requires_tasks: []
+# Tasks que devem rodar ANTES desta (PRÉ-REQUISITOS) — nome distinto do
+# dependencies.tasks do agente, que lista CAPACIDADES.
+# Vazio: rotear-demanda é a primeira da cadeia (não tem pré-requisito).
+requires_kb:
+  - roteamento
 
 tags:
   - roteamento

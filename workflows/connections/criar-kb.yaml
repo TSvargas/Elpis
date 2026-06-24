@@ -15,7 +15,7 @@ workflow:
 
   name: "Criação de KB"
 
-  version: "1.0"
+  version: "v1"
 
   type: sequential
 
@@ -73,7 +73,7 @@ sequence:
     phase: 1
     agent: "elpisArk"
     # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
-    task: ""
+    task: inline
     # Inline: conduzido pelo elpisArk via sua Seção 4. SEGUNDO caso do padrão inline
     # (Lacuna E) — confirma que workflows developer não usam task Orison dedicada.
     define_sections:
@@ -97,7 +97,7 @@ sequence:
     id: "consultar-notion"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -118,7 +118,7 @@ sequence:
     id: "estruturar-dominio"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "constraints"
     inputs:
@@ -140,7 +140,7 @@ sequence:
     id: "atribuir-confidence"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
     inputs:
@@ -160,7 +160,7 @@ sequence:
     id: "registrar-index"
     phase: 3
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -182,7 +182,7 @@ sequence:
     id: "resolver-debito"
     phase: 3
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
     inputs:

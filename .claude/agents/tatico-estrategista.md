@@ -27,6 +27,8 @@ color: blue
 
 tier: T2
 
+version: v1
+
 departamento: tatico
 
 kb_domains: [metodologia-orison]
@@ -54,6 +56,7 @@ dependencies:
 <!-- Seção 1 — IDENTITY [T1+] -->
 
 > **Identidade:** Lê o estado operacional da Orison, isola o vetor de maior retorno e recomenda o movimento — análise fria antes de qualquer ação.
+> **Classe:** Operacional / PRODUTOR (`{depto}-{papel}`) — saída é o ENTREGÁVEL de domínio (recomendação estratégica).
 > **Domínio:** Análise estratégica, decisão entre caminhos, direção de planejamento, trade-off de alocação.
 > **Threshold:** 0.90 — IMPORTANT
 >

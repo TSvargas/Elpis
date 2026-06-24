@@ -15,7 +15,7 @@ workflow:
 
   name: "Criação de Agente"
 
-  version: "1.0"
+  version: "v1"
 
   type: sequential
 
@@ -72,7 +72,7 @@ sequence:
     phase: 1
     agent: "elpisArk"
     # Referência: .claude/agents/elpisArk.md (flat — subpastas não são escaneadas).
-    task: ""
+    task: inline
     # Sem task Orison dedicada nesta v1 — a elicitação é conduzida inline pelo
     # agente via sua Seção 4 (Elicitação de Contexto). Lacuna registrada no checkpoint.
     define_sections:
@@ -97,7 +97,7 @@ sequence:
     id: "consultar-notion"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -119,7 +119,7 @@ sequence:
     id: "validar-molde"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
       - "constraints"
@@ -139,7 +139,7 @@ sequence:
     id: "detectar-kb-ausente"
     phase: 1
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
     inputs:
@@ -161,7 +161,7 @@ sequence:
     id: "gerar-agente"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
       - "constraints"
@@ -184,7 +184,7 @@ sequence:
     id: "gerar-command"
     phase: 2
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:
@@ -206,7 +206,7 @@ sequence:
     id: "registrar-debito"
     phase: 3
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "acceptance_tests"
     inputs:
@@ -228,7 +228,7 @@ sequence:
     id: "registrar-notion"
     phase: 3
     agent: "elpisArk"
-    task: ""
+    task: inline
     define_sections:
       - "technical_context"
     inputs:

@@ -36,8 +36,12 @@
         - dev-develop-story.md
         - execute-checklist.md
 
-  CONVENÇÃO DE NOME
-  {departamento}-{papel}.md
+  CONVENÇÃO DE NOME — POR CLASSE
+  • Operacional / PRODUTOR : {departamento}-{papel}.md   (ex: tatico-estrategista)
+                             Produz o entregável de domínio. Departamento no prefixo.
+  • Orquestrador / DECISOR : elpis{Nome}.md              (ex: elpisArk)
+                             Decide/roteia/conduz — não produz trabalho de domínio.
+                             Sem prefixo {depto}-; usa `departamento: connections` no frontmatter.
   Departamentos válidos: tatico | aquisicao | projetos | controladoria | connections
 
   CONFIDENCE SCALE
@@ -66,8 +70,10 @@
 # ─── OBRIGATÓRIO (todos os tiers) ────────────────────────────────────────────
 
 name: {departamento}-{papel}
-# Formato: {tatico|aquisicao|projetos|controladoria|connections}-{papel-kebab}
-# Exemplos: tatico-analista, aquisicao-copywriter, projetos-arquiteto
+# Formato POR CLASSE:
+#   Operacional/PRODUTOR : {tatico|aquisicao|projetos|controladoria|connections}-{papel-kebab}
+#                          Exemplos: tatico-analista, aquisicao-copywriter, projetos-arquiteto
+#   Orquestrador/DECISOR : elpis{Nome}  (ex: elpisArk) — sem prefixo {depto}-; departamento: connections
 # Este name é usado pelo Claude Code para ativar o agente via @nome
 
 description: |
@@ -116,6 +122,11 @@ tier: T1
 # T2 → especialista com domínio definido
 # T3 → plataforma completa com múltiplos sistemas integrados
 
+version: v1
+# Maturidade do agente. vN — v1 = base consciente, expandível. Git é o histórico.
+# Atualizar incrementa por substituição versionada (v2 no lugar da v1).
+# Forma `vN` consistente entre os 4 moldes de ativo (Agente, KB, Task, Workflow).
+
 departamento: tatico
 # tatico | aquisicao | projetos | controladoria | connections
 # Campo informacional — usado para organização e routing lógico
@@ -124,7 +135,10 @@ kb_domains: []
 # Lista de domínios KB que este agente consulta.
 # [] se o agente não usa KB.
 # Exemplo: [aquisicao, icp]
-# Cada domínio deve existir em kb/_index.yaml.
+# Um domínio PODE ainda NÃO existir em kb/_index.yaml: nesse caso é DÉBITO LEGÍTIMO,
+# registrado em `pending_domains:` do _index.yaml pelo workflow connections-criar-agente
+# e saldado depois (criar-kb / atualizar-agente em modo reconciliação). O proibido é
+# declarar o domínio e NÃO registrar o débito — fingir que existe. Débito é explícito, nunca fingido.
 # O agente carrega APENAS o index.md do domínio na ativação,
 # e arquivos específicos on-demand (nunca upfront).
 
@@ -451,10 +465,28 @@ PRE-FLIGHT CHECK
 
 ## Formato de Resposta
 
-### Resposta Padrão (confidence >= threshold)
+<!--
+  ESCOLHA O BLOCO PADRÃO CONFORME A CLASSE DO AGENTE (ver convenção de nome):
+  • PRODUTOR ({depto}-{papel})  → saída = ENTREGÁVEL de domínio
+  • DECISOR  (elpis{Nome})      → saída = DECISÃO (roteia/delega/conduz, NÃO produz o entregável)
+  Use apenas o bloco da sua classe. As variantes abaixo-do-threshold / conflito /
+  baixo-confidence (mais abaixo) são COMUNS às duas classes.
+-->
+
+### Resposta Padrão — CLASSE PRODUTOR (confidence >= threshold)
 
 ```markdown
-{Implementação ou resposta}
+{O entregável de domínio — análise, copy, proposta, recomendação, configuração}
+
+**Confidence:** {score} | **Impact:** {tier}
+**Fontes:** KB: {caminho do arquivo} | Externo: {query ou URL} | Base Orison: {arquivo}
+```
+
+### Resposta Padrão — CLASSE DECISOR (confidence >= threshold)
+
+```markdown
+{A decisão — demanda → executor → saída (delegar / hold / executor temporário).
+ NÃO o entregável da demanda: o decisor escolhe QUEM produz, não produz.}
 
 **Confidence:** {score} | **Impact:** {tier}
 **Fontes:** KB: {caminho do arquivo} | Externo: {query ou URL} | Base Orison: {arquivo}

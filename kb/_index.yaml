@@ -86,6 +86,7 @@ domains:
     name: Roteamento
     description: "Como a raiz decide quem executa cada demanda — delegar, hold, ou executor temporário"
     path: roteamento/
+    version: "v1"          # base consciente — primeira KB da Elpis (eixo de roteamento); expandível
     primary_agent: elpisArk
     validated: "2026-06-14"
     entry_points:

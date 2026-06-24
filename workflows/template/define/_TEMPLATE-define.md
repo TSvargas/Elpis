@@ -144,6 +144,37 @@ Contexto que o agente orquestrador precisa para executar corretamente. Esta seç
 
 ---
 
+## Current State
+
+<!-- =========================================================================
+     SEÇÃO OPCIONAL — incluir APENAS em DEFINEs de ATUALIZAÇÃO.
+     OMITA inteiramente em DEFINEs de criação (não há estado anterior a ler).
+     =========================================================================
+     Como ler o snapshot do ativo que JÁ EXISTE, ANTES de consultar a fonte.
+     O snapshot é o que torna possível o delta — sem ele, atualização vira recriação. -->
+
+| Aspecto | Onde ler | O que extrair |
+|---------|----------|---------------|
+| **Versão atual** | {path do ativo / `_index.yaml`} | {vN, confidence calibrado, estrutura existente} |
+| **Unidades atuais** | {arquivos / campos} | {o que existe hoje e deve ser comparado com a fonte} |
+
+---
+
+## Delta Policy
+
+<!-- SEÇÃO OPCIONAL — incluir APENAS em DEFINEs de ATUALIZAÇÃO. OMITA em criação.
+     Regra de classificação de cada unidade do ativo durante a atualização. -->
+
+Cada unidade do ativo é classificada em uma de três categorias:
+
+- **NOVO** (entra) — presente na fonte atualizada, ausente na versão atual.
+- **OBSOLETO** (sai) — contradito pela fonte atualizada (saída explícita, nunca por omissão).
+- **PERMANECE** (preserva) — ainda válido; mantém o confidence já calibrado da versão anterior.
+
+> **Preservação por silêncio:** ausência de uma unidade na fonte ≠ remoção. Só sai o que é contradito.
+
+---
+
 ## Integrações e Dependências
 
 <!-- Esta seção é OPCIONAL. Preencha quando o processo envolve sistemas externos,

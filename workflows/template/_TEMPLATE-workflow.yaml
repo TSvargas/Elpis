@@ -38,7 +38,7 @@ workflow:
   name: "{Nome Legível do Workflow}"
   # Título descritivo para exibição e logs.
 
-  version: "1.0"
+  version: "v1"
 
   type: sequential
   # Valores possíveis:
@@ -125,10 +125,15 @@ sequence:
     # Valores comuns: pm | architect | analyst | dev | qa | devops | po | sm
     # Para agentes Orison customizados, use o nome conforme definido no arquivo .md do agente.
 
-    task: "{tasks/nome-da-task.md}"
-    # Caminho relativo à raiz do projeto para o arquivo de task.
-    # A task contém a instrução atômica que o agente executa neste step.
-    # O agente lê a task, recebe os inputs abaixo, e produz os outputs declarados.
+    task: "{tasks/{depto}/{verbo-objeto}.md}"  # OU: inline
+    # DOIS valores canônicos para o MESMO campo (string — NÃO um booleano novo):
+    #   "tasks/{depto}/..."  → step DELEGA a uma task atômica.
+    #                          O agente lê a task, recebe os inputs abaixo, e produz os outputs.
+    #   inline               → step CONDUZIDO inline pelo agente, SEM task delegada.
+    #                          O "como" vive na descrição do step / no DEFINE — não há arquivo de task.
+    #                          Use para passos de orquestração/decisão do próprio condutor
+    #                          (elicitar, ler estado, determinar delta, registrar).
+    # NUNCA usar "" (string vazia) — `inline` é o valor explícito para steps sem task.
 
     skill_context:
       - "{nome-da-skill}"
@@ -146,7 +151,10 @@ sequence:
       # Guia o agente sobre quais partes do DEFINE carregar em contexto de trabalho.
       # Valores possíveis: problem_statement | target_users | goals | success_criteria |
       #                    acceptance_tests | out_of_scope | constraints | technical_context |
-      #                    integracoes_e_dependencias | assumptions | clarity_score
+      #                    integracoes_e_dependencias | assumptions | clarity_score |
+      #                    current_state | delta_policy
+      #   current_state → (workflows de ATUALIZAÇÃO) snapshot do ativo vN ANTES de consultar a fonte
+      #   delta_policy  → (workflows de ATUALIZAÇÃO) regra de classificação NOVO/OBSOLETO/PERMANECE
 
     inputs:
       "{campo_1}": "{valor ou referência}"

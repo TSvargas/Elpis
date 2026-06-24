@@ -18,6 +18,11 @@
   Diferente de tasks da engine (que usam só o nome), tasks Orison exigem
   o path relativo da raiz porque vivem fora de .aiox-core/development/tasks/.
 
+  COLISÃO DE NOME RESOLVIDA — `dependencies.tasks` (agente) vs `requires_tasks` (task):
+  • AGENTE → `dependencies.tasks` = CAPACIDADES (tasks que o agente sabe executar)
+  • TASK   → `requires_tasks`     = PRÉ-REQUISITOS (tasks que rodam ANTES desta)
+  Nomes distintos = semânticas distintas. A task NÃO usa o bloco `dependencies`.
+
   QUANDO CRIAR UMA TASK
   - A ação é repetível (ocorre 2+ vezes em contextos similares)
   - A ação tem passos bem definidos e resultado verificável
@@ -256,19 +261,19 @@ ferramentas a usar e output do passo.}
 
 ```yaml
 task: {departamento}-{verbo-objeto}
-version: 1.0.0
-# Bump semântico: major = breaking change, minor = nova capacidade, patch = correção
+version: v1
+# Maturidade da task. vN — v1 = base consciente, expandível. Git é o histórico.
+# Forma `vN` consistente entre os 4 moldes de ativo (Agente, KB, Task, Workflow).
 
 agents:
   - {nome-do-agente-primario}
   # Liste todos os agentes que usam esta task
 
-dependencies:
-  tasks: []
-  # tasks que devem rodar ANTES desta (pré-requisitos) — semântica distinta do
-  # dependencies.tasks do agente, que lista capacidades
-  kb: []
-  # Domínios KB que esta task consulta, se houver
+requires_tasks: []
+# Tasks que devem rodar ANTES desta (PRÉ-REQUISITOS de execução).
+# Nome distinto do `dependencies.tasks` do agente (que lista CAPACIDADES).
+requires_kb: []
+# Domínios KB que esta task consulta, se houver.
 
 tags:
   - {tag-1}
