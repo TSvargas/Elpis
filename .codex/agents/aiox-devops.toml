@@ -8,7 +8,7 @@ model_reasoning_effort = "high"
 developer_instructions = '''
 Migrated from .claude/agents/aiox-devops.md.
 Use the Codex runtime and tools available in the current session.
-When this document references .claude paths, treat them as canonical legacy sources unless a .codex or .agents mirror exists.
+When this document references .claude paths, treat them as canonical legacy sources unless a .codex mirror exists.
 Do not assume Claude-only frontmatter fields are executable in Codex.
 
 # AIOX DevOps - Autonomous Agent

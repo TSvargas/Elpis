@@ -1,0 +1,7 @@
+# Local Codex runtime state only.
+auth.json
+history.jsonl
+log/
+logs/
+sessions/
+tmp/

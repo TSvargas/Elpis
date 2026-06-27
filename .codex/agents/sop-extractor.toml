@@ -8,7 +8,7 @@ model_reasoning_effort = "medium"
 developer_instructions = '''
 Migrated from .claude/agents/sop-extractor.md.
 Use the Codex runtime and tools available in the current session.
-When this document references .claude paths, treat them as canonical legacy sources unless a .codex or .agents mirror exists.
+When this document references .claude paths, treat them as canonical legacy sources unless a .codex mirror exists.
 Do not assume Claude-only frontmatter fields are executable in Codex.
 
 # 📋 @sop-extractor - SOP Extraction Specialist

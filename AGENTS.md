@@ -1,7 +1,7 @@
 <!--
   Generated from .claude/CLAUDE.md for Codex.
   Canonical Claude runtime files stay in .claude/. Codex-native project
-  configuration lives in .codex/, repo-scoped skills in .agents/skills/,
+  configuration and Elpis skill mirrors live in .codex/,
   and this root AGENTS.md is the file Codex auto-loads for repository guidance.
 -->
 # Elpis - Instrucoes Operacionais para Codex
@@ -25,7 +25,7 @@ A Elpis é o sistema operacional agêntico da Orison. Módulo único AIOX custom
    kb/          tasks/       workflows/
    artefatos/   .claude/agents/{conteudo}   .codex/agents/{conteudo}
    .claude/commands/{depto}/   .codex/commands/{depto}/
-   .agents/skills/{nome}/   .codex/skills/{nome}/
+   .codex/skills/{nome}/
 ```
 
 Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `.aiox-core/` quebra o framework silenciosamente — sem erro explícito. Em caso de dúvida sobre um path, consultar a tabela "Mapa de Paths" no `ARCHITECTURE.md`.
@@ -39,7 +39,7 @@ Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `
 | Knowledge Base | `kb/{dominio}/` | On-demand. `kb/_index.yaml` é o registry. |
 | Agentes | `.claude/agents/{depto}-{papel}.md` e `.codex/agents/{depto}-{papel}.toml` | Flat apenas — subpastas não escaneadas. |
 | Tasks | `tasks/{depto}/{verbo-objeto}.md` | Path completo em `dependencies.tasks`. Departamento é folder. |
-| Skills | `.agents/skills/{nome}/SKILL.md` (descoberta Codex) e `.codex/skills/{nome}/SKILL.md` (espelho) | Spec canônica agentskills.io. Sem prefixo departamental. |
+| Skills | `.codex/skills/{nome}/SKILL.md` | Spec canônica agentskills.io. Sem prefixo departamental. |
 | Workflows | `workflows/{depto}/{processo}.yaml` ou `workflows/x/{processo}.yaml` | Declarativos, agente-guiados. Departamento é folder. |
 | DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | Par com workflow, lado a lado em `define/`. Referenciado via `define_ref`. |
 | Commands | `.codex/commands/{depto}/{verbo}.md` (espelho) e `.codex/prompts/{depto}-{verbo}.md` (compatibilidade CODEX_HOME) | No Codex, `.codex/commands/` e um espelho; prompts achatados em `.codex/prompts/` funcionam apenas quando `CODEX_HOME=$(pwd)/.codex`. |
@@ -150,7 +150,6 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 - `AGENTS.md` at repo root is the Codex entrypoint for durable project guidance.
 - `.codex/config.toml` configures the project-scoped Codex session once the repo is trusted.
 - `.codex/agents/*.toml` contains custom Codex subagents migrated from `.claude/agents/*.md`.
-- `.agents/skills/*/SKILL.md` is the repo-scoped skill location that Codex discovers natively.
 - `.codex/skills/` is a complete mirror of `.claude/skills/` for auditability and packaging.
 - `.codex/commands/` mirrors `.claude/commands/`; `.codex/prompts/` contains flattened compatibility prompts for `CODEX_HOME=$(pwd)/.codex` sessions.
 - `.codex/hooks.json` registers Codex hooks. Hooks are loaded only after the project `.codex/` layer is trusted.

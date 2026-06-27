@@ -12,7 +12,7 @@ LLM/runtime for tasks where it is more precise.
 | `config.toml` | Project-scoped Codex config. Loaded only after the repo is trusted. |
 | `hooks.json` | Codex hook registration for SYNAPSE and Git/GitHub authority checks. |
 | `agents/*.toml` | Custom Codex subagents migrated from `.claude/agents/*.md`. |
-| `../.agents/skills/*/SKILL.md` | Repo-scoped skills discovered natively by Codex. |
+| `skills/*/SKILL.md` | Elpis skill mirror kept inside the Codex layer for a clean repository root. |
 
 ## Compatibility Mirrors
 
@@ -35,5 +35,5 @@ node .codex/tools/convert-claude-commands.cjs
 node .codex/tools/build-agents-md.cjs
 ```
 
-For skills, keep `.claude/skills/`, `.codex/skills/`, and `.agents/skills/`
-in sync until Elpis has a single source-of-truth installer for both runtimes.
+For skills, keep `.claude/skills/` and `.codex/skills/` in sync until Elpis has
+a single source-of-truth installer for both runtimes.

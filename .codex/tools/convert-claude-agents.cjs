@@ -76,7 +76,7 @@ function convertFile(file) {
   const instructions = [
     'Migrated from .claude/agents/' + file + '.',
     'Use the Codex runtime and tools available in the current session.',
-    'When this document references .claude paths, treat them as canonical legacy sources unless a .codex or .agents mirror exists.',
+    'When this document references .claude paths, treat them as canonical legacy sources unless a .codex mirror exists.',
     'Do not assume Claude-only frontmatter fields are executable in Codex.',
     '',
     body,

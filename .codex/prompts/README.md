@@ -9,5 +9,4 @@ shared workflows. These files are kept for compatibility when running with:
 CODEX_HOME=$(pwd)/.codex codex
 ```
 
-Prefer `.agents/skills/` for workflows that should be discovered by normal
-repo-scoped Codex sessions.
+Prefer `.codex/skills/` for Elpis workflows in this repository.
