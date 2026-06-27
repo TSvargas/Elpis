@@ -37,3 +37,16 @@ node .codex/tools/build-agents-md.cjs
 
 For skills, keep `.claude/skills/` and `.codex/skills/` in sync until Elpis has
 a single source-of-truth installer for both runtimes.
+
+## Startup
+
+To load the compatibility prompts that back slash-command discovery, start Codex
+with this repo-specific wrapper:
+
+```bash
+./scripts/codex-elpis.sh
+```
+
+That wrapper exports `CODEX_HOME=$(pwd)/.codex` before launching Codex. Without
+that, the flattened prompts in `.codex/prompts/` will not be visible to the
+slash-command menu.
