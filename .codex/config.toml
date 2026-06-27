@@ -1,0 +1,24 @@
+model = "gpt-5.5"
+model_reasoning_effort = "high"
+model_verbosity = "low"
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+project_doc_max_bytes = 98304
+project_doc_fallback_filenames = ["CLAUDE.md"]
+
+[agents]
+max_threads = 6
+max_depth = 1
+job_max_runtime_seconds = 1800
+
+[features]
+hooks = true
+
+[sandbox_workspace_write]
+network_access = false
+
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+exclude = ["*_TOKEN", "*_KEY", "*_SECRET", "CLAUDE_*"]
