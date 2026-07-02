@@ -174,3 +174,19 @@ mcp__docker-gateway__fetch-apify-docs              # Fetch documentation page
 **Working MCPs:** EXA works because its key is in `~/.docker/mcp/config.yaml` under `apiKeys`
 
 For detailed instructions, see `*add-mcp` task or ask @devops for assistance.
+
+### Notion (claude_ai_Notion) — title/text properties parse Markdown on write (Jul 2026)
+
+**Issue:** Ao gravar propriedades `title`/`text` via `notion-create-pages`/`notion-update-page`
+no bridge `claude_ai_Notion`, o valor é interpretado como Notion-flavored Markdown. Pares
+de marcação são consumidos: `__texto__` → **negrito** (os `__` somem); `*texto*` / `_texto_` → itálico.
+
+**Sintoma:** gravar Path `__REACH_TEST__/delete-me` armazena `REACH_TEST/delete-me` — o
+upsert-por-Path passa a NÃO bater no valor original (query pelo path bruto retorna vazio).
+
+**Workaround:** escapar caracteres de marcação pareados (`__`, `*`, `` ` ``) ANTES de gravar
+E antes de comparar na query, para o upsert-por-Path continuar coerente. Paths reais são em
+geral seguros — o risco é só `__` pareado ou `*`; underscore isolado (`kb/_index.yaml`) é preservado.
+
+**Afeta:** `tasks/connections/catalogar-ativo.md` (upsert nas 5 databases de inventário).
+Descoberto no reach-test da construção de catalogação automática.

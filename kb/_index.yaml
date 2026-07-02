@@ -150,6 +150,9 @@ domains:
       - name: mapa-de-ids
         path: patterns/mapa-de-ids.md
         confidence: 0.85    # 6 âncoras confirmadas do mapa do projeto (DNA-Orison validado por fetch)
+      - name: databases-inventario
+        path: patterns/databases-inventario.md
+        confidence: 0.90    # 5 data source IDs de inventário; Agentes validado por fetch, 4 fixos de Nobel
 
   # ─── Exemplo (comentado) — use como referência ao criar um domínio real ──
   #

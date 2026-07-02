@@ -19,6 +19,7 @@
 | Arquivo | O que cobre |
 |---------|-------------|
 | [patterns/mapa-de-ids.md](patterns/mapa-de-ids.md) | A tabela de IDs (as 6 âncoras-semente) e como adicionar uma nova |
+| [patterns/databases-inventario.md](patterns/databases-inventario.md) | Os 5 data source IDs das databases de inventário (escrita/espelho) e suas colunas |
 
 ### Referência rápida
 
