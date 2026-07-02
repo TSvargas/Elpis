@@ -138,7 +138,7 @@ acceptance-criteria:
 
   - [ ] Convenções v1 aplicadas às colunas ausentes
     blocker: true
-    validacao: "Status=Ativo default; Camada derivada; Departamento-KB=connections default; Eixo em branco se depto≠connections"
+    validacao: "Status=Ativo default; Camada derivada; Departamento-KB EM BRANCO + pendência (nunca connections falso); Eixo em branco se depto≠connections"
     error_message: "Critério não atendido: convenção v1 não aplicada"
 
   - [ ] Best-effort respeitado em falha de Notion
@@ -181,7 +181,8 @@ Preencher colunas ausentes em `colunas` sem elicitar:
 - **Status** → default `"Ativo"` (todas as DBs). "Pendente"/"Planejado" NÃO implementado nesta v1 (KB e todo ativo nascem Ativo).
 - **Camada** (só `tipo-ativo==agente`): `departamento=="connections"` → `"Orquestração"`; senão → `"Execução"`.
   - *Cross-check de convenção:* se (`departamento==connections` E o Nome NÃO começa com `"elpis"`) OU (Nome começa com `"elpis"` E `departamento!=connections`) → **anomalia**: registrar e escalar a Nobel, mas **seguir** (best-effort, não bloqueia).
-- **Departamento** de `tipo-ativo==kb` → default `"connections"` (KB é cross-cutting; sem depto elicitado).
+- **Departamento** de `tipo-ativo==kb` → deixar **em branco** + registrar pendência (best-effort). NÃO defaultar `"connections"`: escreveria um dado sabidamente falso numa fonte-da-verdade (ex: `metodologia-orison` pertence a `tatico` via `primary_agent`). Branco é honesto sobre a ignorância; o campo fica vazio e a pendência sinaliza a lacuna.
+  - *Débito v1.1 (mora aqui, ao lado da lógica que o resolve):* derivar o Departamento de KB a partir de `agentes_consumidores` (que `criar-kb` elicita) ou do `primary_agent` do `_index.yaml`, substituindo o branco. Enquanto não implementado, branco+pendência é o placeholder honesto.
 - **Eixo** (só `tipo-ativo==workflow`): deixar **em branco** se `departamento!=connections` (Eixo Criação/Atualização/Roteamento só se aplica aos meta-workflows connections).
 - Demais colunas (Tier, Distrito, Variante, Versão, Ativa, Nome, Path) vêm de `colunas` — não derivar; se ausentes e obrigatórias ao tipo, escalar.
 

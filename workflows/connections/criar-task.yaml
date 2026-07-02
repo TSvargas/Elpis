@@ -221,8 +221,64 @@ sequence:
     gate:
       condition: "task_registrada == true"
       on_fail: return_to
-    next: "complete"
+    next: "catalogar-task"
     on_failure: "registrar"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (cascata condicional: task sempre + command se ponto-de-entrada) —
+  # delega a catalogar-ativo. NENHUMA lógica de escrita aqui — a task detém o upsert.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-task"
+    id: "catalogar-task"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "task"
+      path: "{steps.gerar-task.outputs.arquivo_task.path}"
+      colunas:
+        Nome: "{steps.elicitar.outputs.requisitos_task.verbo_objeto}"
+        Departamento: "{steps.elicitar.outputs.requisitos_task.departamento}"
+        Distrito: "{steps.elicitar.outputs.requisitos_task.distrito}"
+      # A task resolve o data_source_id (databases-inventario.md) e DERIVA
+      # Status=Ativo, Versão=v1.
+    outputs:
+      - catalogacao_task       # {operacao: insert|update, page_id}
+    gate:
+      condition: "catalogacao_task != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida a task já criada.
+    next: "catalogar-command-task"
+    on_failure: "catalogar-task"
+
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-command-task"
+    id: "catalogar-command-task"
+    phase: 3
+    agent: "sessão-topo"
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      distrito: "{steps.elicitar.outputs.requisitos_task.distrito}"
+      tipo_ativo: "command"
+      path: "{steps.gerar-command.outputs.arquivo_command.path}"
+      colunas:
+        Nome: "{steps.elicitar.outputs.requisitos_task.departamento}:{steps.elicitar.outputs.requisitos_task.verbo_objeto}"
+        Variante: "C"
+        Departamento: "{steps.elicitar.outputs.requisitos_task.departamento}"
+      # CONDICIONAL: só cataloga se distrito == ponto-de-entrada (o command existe).
+      # Se interno → no-op (não há command a catalogar).
+    outputs:
+      - catalogacao_command    # {operacao: insert|update, page_id} — ou ausente se interno
+    gate:
+      condition: "distrito == 'interno' OR catalogacao_command != null OR pendencia_registrada == true"
+      on_fail: escalate
+    next: "complete"
+    on_failure: "catalogar-command-task"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -242,6 +298,8 @@ completion:
     - arquivo_task          # tasks/{depto}/{verbo-objeto}.md
     - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
     - task_registrada       # confirmação local de referenciabilidade
+    - catalogacao_task      # linha na db Tasks do Notion (upsert-por-Path)
+    - catalogacao_command   # linha na db Commands do Notion (Variante C, só se ponto de entrada)
   next_steps:
     - "Referenciar a task em dependencies.tasks do agente responsável (path completo)"
     - "Se a task compõe um processo maior, encadeá-la em um workflow (connections-criar-workflow)"
@@ -282,6 +340,8 @@ resume:
       state: task_gerada
     - after: registrar
       state: task_registrada
+    - after: catalogar-command-task
+      state: task_catalogada
 
 # =============================================================================
 # METADADOS

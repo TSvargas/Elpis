@@ -191,6 +191,60 @@ sequence:
     # Pode apontar para o próprio step (re-tentativa) ou para step anterior (correção).
 
   # ---------------------------------------------------------------------------
+  # STEP CANÔNICO DE CATALOGAÇÃO [OPCIONAL] — inclua na fase de Registro de todo
+  # workflow que MATERIALIZA ativos (os criar-*). Espelha o ativo em uma das 5
+  # databases de inventário do Notion. Omita em workflows que não produzem ativos
+  # catalogáveis. NENHUMA lógica de escrita vive aqui — a task detém o upsert.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-{ativo}"
+    id: "catalogar-{ativo}"
+    phase: 3
+    # Fase de Registro — após o ativo materializado e os quality gates de geração.
+
+    agent: "sessão-topo"
+    # EXECUTOR COM MCP NOTION WRITE. NÃO o elpisArk (Read/Grep/Glob — conduz o
+    # workflow mas não escreve). v1 = sessão-topo do Claude Code; elpisAlfred herda
+    # em v2. O elpisArk delega este step ao executor com capacidade de escrita.
+
+    task: "tasks/connections/catalogar-ativo.md"
+    # DELEGAÇÃO real (não inline) — primeiro uso canônico de task: delegada nos
+    # workflows developer. A task faz o upsert-por-Path best-effort e detém TODA a
+    # lógica de escrita no Notion.
+
+    define_sections:
+      - "technical_context"
+
+    inputs:
+      tipo_ativo: "{agente|kb|task|workflow|command}"
+      path: "{path do ativo materializado — chave de upsert}"
+      colunas:
+        Nome: "{nome do ativo}"
+        # ...demais colunas ELICITADAS (Tier, Departamento, Distrito, Variante...).
+      # A task resolve o data_source_id via
+      # kb/backlog-notion/patterns/databases-inventario.md e DERIVA o resto por
+      # convenção v1: Status=Ativo, Camada (agente), Departamento-KB em branco+pendência
+      # (nunca connections falso), Eixo (workflow), Versão=v1. O workflow NÃO passa o que a task deriva.
+
+    outputs:
+      - resultado_catalogacao   # {operacao: insert|update, page_id}
+
+    gate:
+      condition: "resultado_catalogacao != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # BEST-EFFORT: Notion é espelho; o repo é a fonte de verdade. Falha de escrita
+      # NÃO invalida o ativo já materializado — escala a pendência e segue.
+
+    next: "{próximo catalogar-* ou complete}"
+    on_failure: "catalogar-{ativo}"
+
+    # ─── REGRA DA CASCATA ─────────────────────────────────────────────────────
+    # Um workflow que produz N ativos catalogáveis chama ESTE step N vezes — uma
+    # por ativo (ex: criar-agente produz agente + command shim → 2 chamadas;
+    # criar-task ponto-de-entrada → task + command → 2 chamadas). Cada chamada é
+    # idêntica em forma; só mudam tipo_ativo, path e colunas. Todos os workflows
+    # chamam a MESMA task do MESMO jeito — nenhuma convenção divergente.
+
+  # ---------------------------------------------------------------------------
   # STEP FINAL — padrão de encerramento
   # ---------------------------------------------------------------------------
   - workflow_end:

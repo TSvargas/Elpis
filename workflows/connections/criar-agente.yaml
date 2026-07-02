@@ -220,30 +220,64 @@ sequence:
     gate:
       condition: "kb_ausentes is empty OR debito_registrado == true"
       on_fail: return_to
-    next: "registrar-notion"
+    next: "catalogar-agente"
     on_failure: "registrar-debito"
 
   # ---------------------------------------------------------------------------
-  - step: "registrar-ativo-no-notion"
-    id: "registrar-notion"
+  # CATALOGAÇÃO (cascata de 2: agente + command shim) — delega a catalogar-ativo.
+  # SUBSTITUI o antigo placeholder de página genérica (pagina_elpis). NENHUMA
+  # lógica de escrita aqui — a task detém o upsert-por-Path best-effort.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-agente"
+    id: "catalogar-agente"
     phase: 3
-    agent: "elpisArk"
-    task: inline
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk (conduz, não escreve).
+    # v1 = sessão-topo do Claude Code; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
     define_sections:
       - "technical_context"
     inputs:
-      agente: "{steps.gerar-agente.outputs.arquivo_agente.name}"
-      pagina_elpis: "{Notion — página da Elpis}"
-      # Escrita DELIBERADA (assimetria leitura/escrita): só aqui o workflow escreve no Notion.
-      # Tool call: mcp__claude_ai_Notion__notion-create-pages ou notion-update-page.
+      tipo_ativo: "agente"
+      path: "{steps.gerar-agente.outputs.arquivo_agente.path}"
+      colunas:
+        Nome: "{steps.gerar-agente.outputs.arquivo_agente.name}"
+        Tier: "{steps.validar-molde.outputs.requisitos_validados.tier}"
+        Departamento: "{steps.elicitar.outputs.requisitos_agente.departamento}"
+      # A task resolve o data_source_id (databases-inventario.md) e DERIVA
+      # Camada, Status=Ativo, Versão=v1.
     outputs:
-      - registro_notion
+      - catalogacao_agente     # {operacao: insert|update, page_id}
     gate:
-      condition: "registro_notion != null"
+      condition: "catalogacao_agente != null OR pendencia_registrada == true"
       on_fail: escalate
-      # Falha de escrita não invalida o agente já criado — escala para Nobel decidir.
+      # Best-effort: falha de escrita não invalida o agente já criado.
+    next: "catalogar-command"
+    on_failure: "catalogar-agente"
+
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-command-shim"
+    id: "catalogar-command"
+    phase: 3
+    agent: "sessão-topo"
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "command"
+      path: "{steps.gerar-command.outputs.arquivo_command.path}"
+      colunas:
+        Nome: "{steps.elicitar.outputs.requisitos_agente.departamento}:{steps.elicitar.outputs.requisitos_agente.papel}"
+        Variante: "B"
+        Departamento: "{steps.elicitar.outputs.requisitos_agente.departamento}"
+      # 2ª chamada da cascata — o command shim Variante B (par do agente).
+    outputs:
+      - catalogacao_command    # {operacao: insert|update, page_id}
+    gate:
+      condition: "catalogacao_command != null OR pendencia_registrada == true"
+      on_fail: escalate
     next: "complete"
-    on_failure: "registrar-notion"
+    on_failure: "catalogar-command"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -264,7 +298,8 @@ completion:
     - arquivo_agente        # .claude/agents/{depto}-{papel}.md
     - arquivo_command       # .claude/commands/{depto}/{papel}.md
     - debito_registrado     # pending_domains: em kb/_index.yaml (se houver KB ausente)
-    - registro_notion       # registro do ativo na página da Elpis
+    - catalogacao_agente    # linha na db Agentes do Notion (upsert-por-Path)
+    - catalogacao_command   # linha na db Commands do Notion (shim Variante B)
   next_steps:
     - "Criar a(s) KB pendente(s) declarada(s) — resolve o débito de pending_domains"
     - "Criar as tasks do agente (workflow separado)"
@@ -303,8 +338,8 @@ resume:
       state: fonte_destilada
     - after: gerar-command
       state: agente_invocavel
-    - after: registrar-notion
-      state: ativo_registrado
+    - after: catalogar-command
+      state: ativo_catalogado
 
 # =============================================================================
 # METADADOS

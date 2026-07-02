@@ -196,8 +196,37 @@ sequence:
     gate:
       condition: "dominio not in pending_domains OR debito_resolvido == true"
       on_fail: return_to
-    next: "complete"
+    next: "catalogar-kb"
     on_failure: "resolver-debito"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (1 chamada: kb) — delega a catalogar-ativo. NENHUMA lógica de
+  # escrita aqui — a task detém o upsert-por-Path best-effort.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-kb"
+    id: "catalogar-kb"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "kb"
+      path: "kb/{steps.elicitar.outputs.requisitos_kb.dominio}/"
+      colunas:
+        Nome: "{steps.elicitar.outputs.requisitos_kb.dominio}"
+      # A task resolve o data_source_id (databases-inventario.md) e DERIVA
+      # Status=Ativo, Departamento EM BRANCO + pendência (dept de KB não elicitado;
+      # v1.1 deriva de agentes_consumidores/primary_agent — não afirma connections), Versão=v1.
+    outputs:
+      - catalogacao_kb         # {operacao: insert|update, page_id}
+    gate:
+      condition: "catalogacao_kb != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida a KB já criada.
+    next: "complete"
+    on_failure: "catalogar-kb"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -219,6 +248,7 @@ completion:
     - arquivos_kb            # kb/{dominio}/ completo
     - dominio_registrado     # entrada em domains: no _index.yaml
     - debito_resolvido       # remoção de pending_domains: (se havia)
+    - catalogacao_kb         # linha na db KBs do Notion (upsert-por-Path)
   next_steps:
     - "Catalogar a fonte no Notion (rodada separada — escrita deliberada)"
     - "O(s) agente(s) consumidor(es) agora resolvem KB-first sobre o domínio real"
@@ -259,6 +289,8 @@ resume:
       state: kb_registrada
     - after: resolver-debito
       state: debito_fechado
+    - after: catalogar-kb
+      state: kb_catalogada
 
 # =============================================================================
 # METADADOS

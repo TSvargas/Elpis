@@ -225,8 +225,65 @@ sequence:
     gate:
       condition: "workflow_registrado == true"
       on_fail: return_to
-    next: "complete"
+    next: "catalogar-workflow"
     on_failure: "registrar"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (cascata condicional: workflow sempre + command se ponto-de-entrada)
+  # — delega a catalogar-ativo. O DEFINE par NÃO cataloga (sem DB própria).
+  # NENHUMA lógica de escrita aqui — a task detém o upsert-por-Path best-effort.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-workflow"
+    id: "catalogar-workflow"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "workflow"
+      path: "{steps.gerar-workflow.outputs.arquivo_workflow.path}"
+      colunas:
+        Nome: "{steps.elicitar.outputs.requisitos_workflow.processo}"
+        Departamento: "{steps.elicitar.outputs.requisitos_workflow.escopo_departamental}"
+        Distrito: "{steps.elicitar.outputs.requisitos_workflow.distrito}"
+      # A task resolve o data_source_id (databases-inventario.md) e DERIVA
+      # Status=Ativo, Eixo (em branco se depto≠connections), Versão=v1.
+    outputs:
+      - catalogacao_workflow   # {operacao: insert|update, page_id}
+    gate:
+      condition: "catalogacao_workflow != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida o workflow já criado.
+    next: "catalogar-command-workflow"
+    on_failure: "catalogar-workflow"
+
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-command-workflow"
+    id: "catalogar-command-workflow"
+    phase: 3
+    agent: "sessão-topo"
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      distrito: "{steps.elicitar.outputs.requisitos_workflow.distrito}"
+      tipo_ativo: "command"
+      path: "{steps.gerar-command.outputs.arquivo_command.path}"
+      colunas:
+        Nome: "{steps.elicitar.outputs.requisitos_workflow.escopo_departamental}:{steps.elicitar.outputs.requisitos_workflow.processo}"
+        Variante: "C"
+        Departamento: "{steps.elicitar.outputs.requisitos_workflow.escopo_departamental}"
+      # CONDICIONAL: só cataloga se distrito == ponto-de-entrada (o command existe).
+      # Se interno → no-op (não há command a catalogar).
+    outputs:
+      - catalogacao_command    # {operacao: insert|update, page_id} — ou ausente se interno
+    gate:
+      condition: "distrito == 'interno' OR catalogacao_command != null OR pendencia_registrada == true"
+      on_fail: escalate
+    next: "complete"
+    on_failure: "catalogar-command-workflow"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -248,6 +305,8 @@ completion:
     - arquivo_workflow      # workflows/{depto|x}/{processo}.yaml
     - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
     - workflow_registrado   # confirmação local de coerência do par
+    - catalogacao_workflow  # linha na db Workflows do Notion (upsert-por-Path)
+    - catalogacao_command   # linha na db Commands do Notion (Variante C, só se ponto de entrada)
   next_steps:
     - "Criar as tasks que os steps referenciam (connections-criar-task), se ainda não existem"
     - "Se cross-department, validar o handoff_schema contra o contrato em artefatos/contracts/"
@@ -288,6 +347,8 @@ resume:
       state: workflow_gerado
     - after: registrar
       state: workflow_registrado
+    - after: catalogar-command-workflow
+      state: workflow_catalogado
 
 # =============================================================================
 # METADADOS
