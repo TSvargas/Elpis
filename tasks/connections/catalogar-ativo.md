@@ -136,10 +136,15 @@ acceptance-criteria:
     validacao: "query por Path decidiu o verbo; contagem final de linhas para o Path == 1"
     error_message: "Critério não atendido: duplicou ou não gravou"
 
-  - [ ] Convenções v1 aplicadas às colunas ausentes
+  - [ ] Convenções v1 aplicadas às colunas ausentes — SÓ no INSERT
     blocker: true
-    validacao: "Status=Ativo default; Camada derivada; Departamento-KB EM BRANCO + pendência (nunca connections falso); Eixo em branco se depto≠connections"
-    error_message: "Critério não atendido: convenção v1 não aplicada"
+    validacao: "INSERT: Status=Ativo default; Camada derivada; Departamento-KB EM BRANCO + pendência (nunca connections falso); Eixo em branco se depto≠connections"
+    error_message: "Critério não atendido: convenção v1 não aplicada no insert"
+
+  - [ ] UPDATE não re-deriva — colunas curadas preservadas
+    blocker: true
+    validacao: "UPDATE: properties = só as colunas recebidas (payload parcial); Status/Camada/Departamento/Eixo não passados PERMANECEM (merge do update_properties)"
+    error_message: "Critério não atendido: update sobrescreveu coluna curada (Departamento/Status/Camada/Eixo)"
 
   - [ ] Best-effort respeitado em falha de Notion
     blocker: true
@@ -174,9 +179,28 @@ opções de select com `mcp__claude_ai_Notion__notion-fetch` em `collection://{i
 
 **Saída esperada:** `data_source_id` + schema da DB em contexto.
 
-### Passo 2: Derivar colunas por convenção v1
+### Passo 2: Query por Path (decidir o verbo) — PRIMEIRO
 
-Preencher colunas ausentes em `colunas` sem elicitar:
+```sql
+SELECT url FROM "collection://{data_source_id}" WHERE Path = ?
+-- params: [path]
+```
+
+`mcp__claude_ai_Notion__notion-query-data-sources` (modo sql). Vazio → **INSERT**;
+1 linha → **UPDATE** (usar o `url`/page id retornado); 2+ linhas → anomalia de duplicata
+pré-existente: atualizar a primeira, sinalizar as demais para deleção manual.
+
+> **Por que o verbo vem ANTES de derivar:** a derivação de convenção (Status=Ativo, Camada,
+> Departamento-KB=branco, Eixo) só vale na CRIAÇÃO. No UPDATE, re-derivar sobrescreveria
+> colunas curadas à mão — Departamento preenchido pela v1.1, Status manual (ex: Depreciado),
+> Camada corrigida pós-anomalia. Decidir o verbo primeiro é o que separa "preencher o novo"
+> de "não tocar o curado". (Gap fechado na Fase 3b — antes a derivação rodava para ambos.)
+
+**Saída esperada:** decisão INSERT|UPDATE + page id (se UPDATE).
+
+### Passo 3: Montar o `properties` — RAMIFICA POR VERBO
+
+**INSERT** → deriva as colunas ausentes por convenção v1 (payload COMPLETO):
 
 - **Status** → default `"Ativo"` (todas as DBs). "Pendente"/"Planejado" NÃO implementado nesta v1 (KB e todo ativo nascem Ativo).
 - **Camada** (só `tipo-ativo==agente`): `departamento=="connections"` → `"Orquestração"`; senão → `"Execução"`.
@@ -185,26 +209,20 @@ Preencher colunas ausentes em `colunas` sem elicitar:
   - *Débito v1.1 (mora aqui, ao lado da lógica que o resolve):* derivar o Departamento de KB a partir de `agentes_consumidores` (que `criar-kb` elicita) ou do `primary_agent` do `_index.yaml`, substituindo o branco. Enquanto não implementado, branco+pendência é o placeholder honesto.
 - **Eixo** (só `tipo-ativo==workflow`): deixar **em branco** se `departamento!=connections` (Eixo Criação/Atualização/Roteamento só se aplica aos meta-workflows connections).
 - Demais colunas (Tier, Distrito, Variante, Versão, Ativa, Nome, Path) vêm de `colunas` — não derivar; se ausentes e obrigatórias ao tipo, escalar.
+- → `properties` = `colunas` recebidas **+** os derivados acima (mapa completo).
 
-**Saída esperada:** mapa de colunas final, pronto para gravar.
+**UPDATE** → `properties` = **SOMENTE as colunas recebidas em `colunas`** (payload parcial do
+workflow, tipicamente `{Versão}`). **NÃO re-derivar** Status/Camada/Departamento/Eixo — o merge
+nativo do `update_properties` preserva o resto ("omitted properties are left unchanged"),
+inclusive as colunas curadas à mão. Se `colunas` (fora Nome/Path) vier vazio — ex: agente legado
+sem campo de versão — o conjunto mutado é vazio → update no-op (nada muda), comportamento aceito.
 
-### Passo 3: Query por Path (decidir o verbo)
+**Saída esperada:** mapa `properties` — completo (INSERT) ou parcial (UPDATE).
 
-```sql
-SELECT url FROM "collection://{data_source_id}" WHERE Path = ?
--- params: [path]
-```
+### Passo 4: Gravar
 
-`mcp__claude_ai_Notion__notion-query-data-sources` (modo sql). Vazio → **insert**;
-1 linha → **update** (usar o `url`/page id retornado); 2+ linhas → anomalia de duplicata
-pré-existente: atualizar a primeira, sinalizar as demais para deleção manual.
-
-**Saída esperada:** decisão insert|update + page id (se update).
-
-### Passo 4: Upsert
-
-- **insert:** `mcp__claude_ai_Notion__notion-create-pages`, `parent = {type: data_source_id, data_source_id}`, `properties` = mapa do Passo 2.
-- **update:** `mcp__claude_ai_Notion__notion-update-page`, `command: update_properties`, `page_id` do Passo 3, `properties` = mapa do Passo 2.
+- **INSERT:** `mcp__claude_ai_Notion__notion-create-pages`, `parent = {type: data_source_id, data_source_id}`, `properties` COMPLETO do Passo 3.
+- **UPDATE:** `mcp__claude_ai_Notion__notion-update-page`, `command: update_properties`, `page_id` do Passo 2, `properties` PARCIAL do Passo 3.
 
 **Cuidado de markdown (achado do reach-test):** campos title/text são interpretados como
 Notion-markdown na escrita — `__x__` vira **negrito** e os `__` somem; `*x*` vira itálico.

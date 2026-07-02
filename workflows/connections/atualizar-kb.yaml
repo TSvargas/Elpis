@@ -255,8 +255,37 @@ sequence:
       condition: "dominio_atualizado == true AND index_version == arquivos_version"
       on_fail: return_to
       # Coerência final: a versão no _index.yaml bate com a versão nos arquivos.
-    next: "complete"
+    next: "catalogar-kb"
     on_failure: "registrar-index"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (update — payload PARCIAL) — delega a catalogar-ativo. Path estável
+  # → query acha a linha → UPDATE. A task re-grava só Versão; NÃO re-deriva
+  # Departamento-KB (preserva o branco+pendência OU o valor curado pela v1.1).
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-kb"
+    id: "catalogar-kb"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "kb"
+      path: "kb/{steps.elicitar.outputs.requisitos_atualizacao.dominio}/"
+      colunas:
+        Versão: "{steps.incrementar-versao.outputs.versao_incrementada}"
+      # Payload PARCIAL: só Versão. CRÍTICO — Departamento NÃO é passado, logo o merge
+      # do update_properties preserva o Departamento curado (não regrava branco por cima).
+    outputs:
+      - catalogacao_kb         # {operacao: update, page_id}
+    gate:
+      condition: "catalogacao_kb != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida a v2 já aplicada.
+    next: "complete"
+    on_failure: "catalogar-kb"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -278,6 +307,7 @@ completion:
     - arquivos_v2           # kb/{dominio}/ atualizado (v2 no lugar da v1)
     - versao_incrementada    # version v_n → v_{n+1} em todos os arquivos
     - dominio_atualizado     # entrada do domínio no _index.yaml (version, confidence, validated)
+    - catalogacao_kb         # UPDATE da linha na db KBs do Notion (payload parcial: Versão)
   next_steps:
     - "Catalogar a fonte atualizada no Notion (rodada separada — escrita deliberada)"
     - "O(s) agente(s) consumidor(es) passam a resolver KB-first sobre a v2"
@@ -328,6 +358,8 @@ resume:
       state: v2_aplicada
     - after: registrar-index
       state: versao_registrada
+    - after: catalogar-kb
+      state: kb_catalogada
 
 # =============================================================================
 # METADADOS

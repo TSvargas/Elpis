@@ -248,8 +248,37 @@ sequence:
     gate:
       condition: "versao_registrada == true AND version_v2 == version_atual_incrementada AND define_ref_resolve == true"
       on_fail: return_to
-    next: "complete"
+    next: "catalogar-workflow"
     on_failure: "incrementar-versao"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (update — payload PARCIAL) — delega a catalogar-ativo. Path estável
+  # → query acha a linha → UPDATE. A task re-grava só Versão; NÃO re-deriva
+  # Eixo/Distrito/Departamento/Status (merge preserva). O DEFINE par não cataloga
+  # (sem DB); atualizar-workflow não toca command.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-workflow"
+    id: "catalogar-workflow"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "workflow"
+      path: "{steps.elicitar.outputs.requisitos_atualizacao.workflow_path}"
+      colunas:
+        Versão: "{steps.incrementar-versao.outputs.versao_registrada}"
+      # Payload PARCIAL: só Versão. Eixo/Distrito não passados → merge preserva o curado.
+    outputs:
+      - catalogacao_workflow   # {operacao: update, page_id}
+    gate:
+      condition: "catalogacao_workflow != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida a v2 já aplicada.
+    next: "complete"
+    on_failure: "catalogar-workflow"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -273,6 +302,7 @@ completion:
     - arquivos_v2           # workflow .yaml (+ DEFINE par se tocado) atualizado (v2 no lugar da v1)
     - costuras_ok           # confirmação de C1/C2/M5 intactas e par coerente
     - versao_registrada     # version v_n → v_{n+1} no workflow (+ Revision History do DEFINE se tocado)
+    - catalogacao_workflow  # UPDATE da linha na db Workflows do Notion (payload parcial: Versão)
   next_steps:
     - "Se o delta mexeu em steps que invocam tasks, avaliar se as tasks precisam atualizar (connections-atualizar-task)"
     - "Se cross-department, revalidar o handoff_schema contra o contrato em artefatos/contracts/"
@@ -329,6 +359,8 @@ resume:
       state: costuras_verificadas
     - after: incrementar-versao
       state: versao_registrada
+    - after: catalogar-workflow
+      state: workflow_catalogado
 
 # =============================================================================
 # METADADOS

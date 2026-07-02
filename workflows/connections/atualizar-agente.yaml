@@ -268,8 +268,38 @@ sequence:
     gate:
       condition: "versao_registrada == true"
       on_fail: return_to
-    next: "complete"
+    next: "catalogar-agente"
     on_failure: "incrementar-versao"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (update — payload PARCIAL) — delega a catalogar-ativo. Path estável
+  # → query acha a linha → UPDATE. NENHUMA lógica de escrita aqui; a task só re-grava
+  # as colunas passadas (não re-deriva Camada/Departamento/Status — merge preserva).
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-agente"
+    id: "catalogar-agente"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "agente"
+      path: ".claude/agents/{steps.elicitar.outputs.requisitos_atualizacao.agente}.md"
+      colunas:
+        Versão: "{steps.incrementar-versao.outputs.versao_registrada}"
+      # Payload PARCIAL: só Versão (única coluna mutada). Agente LEGADO sem campo de
+      # versão → colunas sem Versão → conjunto mutado vazio → update no-op (aceito).
+      # A task NÃO re-deriva Camada/Departamento/Status — merge do update_properties preserva.
+    outputs:
+      - catalogacao_agente     # {operacao: update, page_id}
+    gate:
+      condition: "catalogacao_agente != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida a v2 já aplicada.
+    next: "complete"
+    on_failure: "catalogar-agente"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -292,6 +322,7 @@ completion:
     - arquivo_agente_v2     # .claude/agents/{agente}.md atualizado (v2 no lugar da v1)
     - command_coerente       # confirmação de que o shim (se houver) segue coerente
     - versao_registrada      # versão incrementada (se o campo existir) ou registro via git
+    - catalogacao_agente     # UPDATE da linha na db Agentes do Notion (payload parcial: Versão)
   next_steps:
     - "Se modo conteúdo alterou kb_domains, avaliar se há novo débito (pending_domains) ou KB a atualizar"
     - "Validar o agente reconciliado em uma consulta real (KB-first sobre o estado correto)"
@@ -342,6 +373,8 @@ resume:
       state: v2_aplicada
     - after: incrementar-versao
       state: versao_registrada
+    - after: catalogar-agente
+      state: ativo_catalogado
 
 # =============================================================================
 # METADADOS

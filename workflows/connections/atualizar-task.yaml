@@ -233,8 +233,36 @@ sequence:
     gate:
       condition: "task_atualizada == true AND referenciabilidade_preservada == true"
       on_fail: return_to
-    next: "complete"
+    next: "catalogar-task"
     on_failure: "registrar"
+
+  # ---------------------------------------------------------------------------
+  # CATALOGAÇÃO (update — payload PARCIAL) — delega a catalogar-ativo. Path estável
+  # → query acha a linha → UPDATE. A task re-grava só Versão; NÃO re-deriva
+  # Distrito/Departamento/Status (merge preserva). atualizar-task não toca command.
+  # ---------------------------------------------------------------------------
+  - step: "catalogar-task"
+    id: "catalogar-task"
+    phase: 3
+    agent: "sessão-topo"
+    # Executor com MCP Notion write. NÃO o elpisArk. v1 = sessão-topo; elpisAlfred herda em v2.
+    task: "tasks/connections/catalogar-ativo.md"
+    define_sections:
+      - "technical_context"
+    inputs:
+      tipo_ativo: "task"
+      path: "{steps.elicitar.outputs.requisitos_atualizacao.task_path}"
+      colunas:
+        Versão: "{steps.incrementar-versao.outputs.versao_incrementada}"
+      # Payload PARCIAL: só Versão (única coluna mutada; Distrito não muda no update de task).
+    outputs:
+      - catalogacao_task       # {operacao: update, page_id}
+    gate:
+      condition: "catalogacao_task != null OR pendencia_registrada == true"
+      on_fail: escalate
+      # Best-effort: falha de escrita não invalida a v2 já aplicada.
+    next: "complete"
+    on_failure: "catalogar-task"
 
   # ---------------------------------------------------------------------------
   - workflow_end:
@@ -257,6 +285,7 @@ completion:
     - arquivo_task_v2        # tasks/{depto}/{verbo-objeto}.md atualizado (v2 no lugar da v1)
     - versao_incrementada    # version v_n → v_{n+1} + updated_at no Metadata
     - task_atualizada        # confirmação local de referenciabilidade preservada
+    - catalogacao_task       # UPDATE da linha na db Tasks do Notion (payload parcial: Versão)
   next_steps:
     - "Se requires_tasks/requires_kb mudou, conferir os agentes que listam a task em dependencies.tasks"
     - "Se a task compõe um workflow, avaliar se o delta exige atualizar o workflow (connections-atualizar-workflow)"
@@ -303,6 +332,8 @@ resume:
       state: v2_aplicada
     - after: registrar
       state: task_registrada
+    - after: catalogar-task
+      state: task_catalogada
 
 # =============================================================================
 # METADADOS
