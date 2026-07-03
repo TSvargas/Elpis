@@ -34,13 +34,24 @@ Run these after changing Claude agents or commands:
 node .codex/tools/convert-claude-agents.cjs
 node .codex/tools/convert-claude-commands.cjs
 node .codex/tools/build-agents-md.cjs
+node .codex/tools/audit-codex-parity.cjs
 ```
 
-`convert-claude-commands.cjs` also emits Codex compatibility prompts for
-`workflows/` and `tasks/`, so creation/update workflows can be invoked through
-`/prompts:{generated-name}` when the repo wrapper is used. Examples:
-`/prompts:connections-criar-agente`, `/prompts:tatico-estrategista`, or future
-department prompts such as `/prompts:aquisicao-qualificar-lead`.
+`convert-claude-agents.cjs` emits two Codex surfaces for every Claude agent:
+native subagent TOML in `.codex/agents/` and a direct activation prompt named
+`/prompts:{agent}-agent`.
+
+`convert-claude-commands.cjs` emits Codex compatibility prompts for
+`.claude/commands/`, `workflows/`, and `tasks/`, so creation/update workflows
+and internal tasks can be invoked through `/prompts:{generated-name}` when the
+repo wrapper is used. Examples: `/prompts:connections-criar-agente`,
+`/prompts:tatico-estrategista`, `/prompts:tatico-estrategista-agent`,
+`/prompts:connections-rotear-demanda-task`, or future department prompts such
+as `/prompts:aquisicao-qualificar-lead`.
+
+`audit-codex-parity.cjs` is the confidence gate for this layer. It fails if any
+Claude command, Claude agent, Orison task, or Orison workflow lacks its expected
+Codex surface.
 
 For skills, keep `.claude/skills/` and `.codex/skills/` in sync until Elpis has
 a single source-of-truth installer for both runtimes.
@@ -75,6 +86,7 @@ that, the flattened prompts in `.codex/prompts/` will not be visible to the
 slash-command menu.
 
 Codex invokes these compatibility shims as `/prompts:<name>`, for example
-`/prompts:connections-criar-agente`. Claude-style namespaces such as
-`/connections:criar-agente` remain Claude Code syntax; Codex-native reuse should
-prefer `$elpis-runtime` or the `/skills` selector.
+`/prompts:connections-criar-agente` or `/prompts:tatico-estrategista-agent`.
+Claude-style namespaces such as `/connections:criar-agente` remain Claude Code
+syntax; daily Codex use should start with `$elpis-runtime` or the `/skills`
+selector, then use `/prompts:*` when a direct known entrypoint is useful.

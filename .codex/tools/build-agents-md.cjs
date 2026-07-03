@@ -18,6 +18,7 @@ content = content
   .replace(/artefatos\/   \.claude\/agents\/\{conteúdo\}\n   \.claude\/commands\/\{depto\}\/   \.claude\/skills\/\{nome\}\//g, 'artefatos/   .claude/agents/{conteudo}   .codex/agents/{conteudo}\n   .claude/commands/{depto}/   .codex/commands/{depto}/\n   .codex/skills/{nome}/')
   .replace(/`\.claude\/agents\/\{depto\}-\{papel\}\.md`/g, '`.claude/agents/{depto}-{papel}.md` e `.codex/agents/{depto}-{papel}.toml`')
   .replace(/`\.claude\/skills\/\{nome\}\/SKILL\.md`/g, '`.codex/skills/{nome}/SKILL.md`')
+  .replace(/\| Skills \| `\.codex\/skills\/\{nome\}\/SKILL\.md` \| Spec canônica agentskills\.io\. Sem prefixo departamental\. \|/g, '| Skills | `.codex/skills/{nome}/SKILL.md` | Espelho/auditoria das skills Claude. Sem prefixo departamental. |\n| Codex Skills nativas | `.agents/skills/{nome}/SKILL.md` | Path oficial repo-scoped do Codex; `elpis-runtime` e a skill canônica do harness. |')
   .replace(/`\.claude\/commands\/\{depto\}\/\{verbo\}\.md`/g, '`.codex/commands/{depto}/{verbo}.md` (espelho) e `.codex/prompts/{depto}-{verbo}.md` (compatibilidade CODEX_HOME)')
   .replace(/Qualquer `\.md` ali vira slash command\./g, 'No Codex, `.codex/commands/` e um espelho; prompts achatados em `.codex/prompts/` funcionam apenas quando `CODEX_HOME=$(pwd)/.codex`.')
   .replace(/@\.claude\/rules\//g, '@.codex/rules/');
@@ -42,7 +43,9 @@ const codexNotes = [
   '- `.codex/config.toml` configures the project-scoped Codex session once the repo is trusted.',
   '- `.codex/agents/*.toml` contains custom Codex subagents migrated from `.claude/agents/*.md`.',
   '- `.codex/skills/` is a complete mirror of `.claude/skills/` for auditability and packaging.',
-  '- `.codex/commands/` mirrors `.claude/commands/`; `.codex/prompts/` contains flattened compatibility prompts for `CODEX_HOME=$(pwd)/.codex` sessions.',
+  '- `.agents/skills/` contains native repo-scoped Codex skills that Codex can discover directly.',
+  '- `.codex/commands/` mirrors `.claude/commands/`; `.codex/prompts/` contains flattened compatibility prompts for agents, commands, tasks, and workflows in `CODEX_HOME=$(pwd)/.codex` sessions.',
+  '- `.codex/tools/audit-codex-parity.cjs` verifies that every Claude command/agent and every Orison task/workflow has its expected Codex surface.',
   '- `.codex/hooks.json` registers Codex hooks. Hooks are loaded only after the project `.codex/` layer is trusted.',
   '',
   'Codex does not execute Claude-only frontmatter fields. When an old instruction references a Claude-only feature, prefer the Codex-native equivalent above.',

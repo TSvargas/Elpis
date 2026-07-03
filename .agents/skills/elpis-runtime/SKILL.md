@@ -31,5 +31,5 @@ Prefer the narrowest reference that resolves the request. If more than one route
 
 - Native repo skills live in `.agents/skills`; this skill is the canonical runtime skill.
 - Native Codex subagents live in `.codex/agents/*.toml`; spawn them only when explicitly asked for delegation/subagent behavior.
-- Compatibility prompts live in `.codex/prompts/*.md` and are invoked as `/prompts:<name>` when Codex is launched with `CODEX_HOME=$(pwd)/.codex`.
+- Compatibility prompts live in `.codex/prompts/*.md` and are invoked as `/prompts:<name>` when Codex is launched with `CODEX_HOME=$(pwd)/.codex`; this includes direct `*-agent`, `*-task`, workflow, and command shims.
 - `.codex/commands/` is an audit mirror of `.claude/commands/`; it is not a Codex command discovery path.

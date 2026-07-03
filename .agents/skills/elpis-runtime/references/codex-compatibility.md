@@ -11,6 +11,7 @@ Use this reference when the user asks about slash commands, prompts, skills, age
 | Spawnable custom subagent | Agent TOML | `.codex/agents/*.toml` |
 | Audit mirror of Claude commands | Mirror only | `.codex/commands/` |
 | Claude primary commands | Claude Code command | `.claude/commands/{depto}/{verbo}.md` |
+| Parity audit | Script | `.codex/tools/audit-codex-parity.cjs` |
 
 ## Slash Translation
 
@@ -26,6 +27,7 @@ Codex compatibility prompts:
 ```text
 /prompts:connections-criar-agente
 /prompts:tatico-estrategista
+/prompts:tatico-estrategista-agent
 ```
 
 Codex only sees these prompts when launched with:
@@ -55,3 +57,10 @@ node .codex/tools/build-agents-md.cjs
 ```
 
 `convert-claude-commands.cjs` mirrors `.claude/commands/` and emits prompt shims for commands, workflows, and tasks across all departments.
+`convert-claude-agents.cjs` emits `.codex/agents/*.toml` plus `/prompts:{agent}-agent` direct activation shims for every `.claude/agents/*.md` file.
+
+Validate the full Codex layer with:
+
+```bash
+node .codex/tools/audit-codex-parity.cjs
+```

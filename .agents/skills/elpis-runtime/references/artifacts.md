@@ -7,6 +7,7 @@ Use this reference when resolving concrete Elpis files.
 | Artifact | Formula | Notes |
 |---|---|---|
 | Agent | `.claude/agents/{depto}-{papel}.md` and `.codex/agents/{depto}-{papel}.toml` | Agents are flat; orchestrators use `elpis{Name}` |
+| Agent prompt | `.codex/prompts/{agente-lowercase}-agent.md` | Direct Codex prompt shim for in-thread agent activation |
 | Command | `.claude/commands/{depto}/{verbo}.md` | Claude Code syntax is `/{depto}:{verbo}` |
 | Codex prompt | `.codex/prompts/{depto}-{verbo}.md` | Codex syntax is `/prompts:{depto}-{verbo}` |
 | Task | `tasks/{depto}/{verbo-objeto}.md` | Referenced by full path |
@@ -24,7 +25,7 @@ Use this reference when resolving concrete Elpis files.
 | KBs | `roteamento`, `metodologia-orison`, `backlog-notion` |
 | Tasks | `tasks/connections/rotear-demanda.md`, `tasks/connections/catalogar-ativo.md` |
 | Workflows | Creation/update/routing workflows under `workflows/connections/` |
-| Commands | `connections/*`, `tatico/estrategista`, AIOX and Synapse mirrors |
+| Commands/prompts | `connections/*`, `tatico/estrategista`, AIOX and Synapse mirrors, plus generated `*-agent`, `*-task`, and workflow prompts |
 
 ## Execution Rules
 

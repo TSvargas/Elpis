@@ -39,11 +39,11 @@ Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `
 | Knowledge Base | `kb/{dominio}/` | On-demand. `kb/_index.yaml` é o registry. |
 | Agentes | `.claude/agents/{depto}-{papel}.md` e `.codex/agents/{depto}-{papel}.toml` | Flat apenas — subpastas não escaneadas. |
 | Tasks | `tasks/{depto}/{verbo-objeto}.md` | Path completo em `dependencies.tasks`. Departamento é folder. |
-| Skills | `.codex/skills/{nome}/SKILL.md` | Spec canônica agentskills.io. Sem prefixo departamental. |
+| Skills | `.codex/skills/{nome}/SKILL.md` | Espelho/auditoria das skills Claude. Sem prefixo departamental. |
+| Codex Skills nativas | `.agents/skills/{nome}/SKILL.md` | Path oficial repo-scoped do Codex; `elpis-runtime` e a skill canônica do harness. |
 | Workflows | `workflows/{depto}/{processo}.yaml` ou `workflows/x/{processo}.yaml` | Declarativos, agente-guiados. Departamento é folder. |
 | DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | Par com workflow, lado a lado em `define/`. Referenciado via `define_ref`. |
 | Commands | `.codex/commands/{depto}/{verbo}.md` (espelho) e `.codex/prompts/{depto}-{verbo}.md` (compatibilidade CODEX_HOME) | No Codex, `.codex/commands/` e um espelho; prompts achatados em `.codex/prompts/` funcionam apenas quando `CODEX_HOME=$(pwd)/.codex`. |
-| Codex Skills nativas | `.agents/skills/{nome}/SKILL.md` | Path oficial repo-scoped do Codex; `elpis-runtime` e a skill canônica do harness. `.codex/skills/` permanece como espelho/auditoria. |
 | Contratos | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | Documento constitucional de fases e handoffs. |
 | Moldes | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção — não artefatos ativos. |
 
@@ -153,7 +153,8 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 - `.codex/agents/*.toml` contains custom Codex subagents migrated from `.claude/agents/*.md`.
 - `.codex/skills/` is a complete mirror of `.claude/skills/` for auditability and packaging.
 - `.agents/skills/` contains native repo-scoped Codex skills that Codex can discover directly.
-- `.codex/commands/` mirrors `.claude/commands/`; `.codex/prompts/` contains flattened compatibility prompts for `CODEX_HOME=$(pwd)/.codex` sessions.
+- `.codex/commands/` mirrors `.claude/commands/`; `.codex/prompts/` contains flattened compatibility prompts for agents, commands, tasks, and workflows in `CODEX_HOME=$(pwd)/.codex` sessions.
+- `.codex/tools/audit-codex-parity.cjs` verifies that every Claude command/agent and every Orison task/workflow has its expected Codex surface.
 - `.codex/hooks.json` registers Codex hooks. Hooks are loaded only after the project `.codex/` layer is trusted.
 
 Codex does not execute Claude-only frontmatter fields. When an old instruction references a Claude-only feature, prefer the Codex-native equivalent above.

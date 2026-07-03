@@ -385,11 +385,12 @@ O `agent-invoker.js` busca tasks por nome em `.aiox-core/development/tasks/` pri
 A ativação do MCP vive em `~/.claude.json` (Engine). O consumo — quais tools usar, como tratar a resposta — é documentado no corpo do agente (Inteligência). O binding via `tool-registry.yaml` conecta os dois lados.
 
 **Runtime Codex**
-Codex não executa nativamente os namespaces Claude-style `/{depto}:{verbo}`. A solda Codex tem três camadas:
+Codex não executa nativamente os namespaces Claude-style `/{depto}:{verbo}`. A solda Codex tem quatro camadas:
 
 1. `.agents/skills/elpis-runtime/` — skill nativa e canônica do harness. Resolve departamentos, agentes, tasks, workflows, commands e prompts sem duplicar a lógica dos artefatos.
 2. `.codex/agents/*.toml` — subagentes Codex migrados de `.claude/agents/*.md`, usados apenas quando a sessão pede delegação/subagent explicitamente.
-3. `.codex/prompts/*.md` — shims de compatibilidade invocados como `/prompts:{nome}`. O conversor `.codex/tools/convert-claude-commands.cjs` gera prompts a partir de `.claude/commands/`, `workflows/` e `tasks/` para todos os departamentos, não apenas `connections`.
+3. `.codex/prompts/*-agent.md` — shims de ativação direta de agentes no thread atual, gerados por `.codex/tools/convert-claude-agents.cjs` a partir de `.claude/agents/*.md`.
+4. `.codex/prompts/*.md` — shims de compatibilidade invocados como `/prompts:{nome}`. O conversor `.codex/tools/convert-claude-commands.cjs` gera prompts a partir de `.claude/commands/`, `workflows/` e `tasks/` para todos os departamentos, não apenas `connections`.
 
 Regra de arquitetura: `connections` é departamento meta-operacional, não runtime inteiro. Outros departamentos funcionam pela mesma gramática: `.claude/commands/{depto}/`, `tasks/{depto}/`, `workflows/{depto}/`, `workflows/{depto}/define/`, agentes flat `{depto}-{papel}` e prompts Codex achatados `{depto}-{verbo}`.
 
@@ -421,12 +422,44 @@ O `elpis-runtime` resolve o departamento, decide se deve usar um agente ativo, u
 Os prompts `/prompts:*` existem como ponte para memória muscular de slash command e para entrada direta em pontos conhecidos:
 
 ```text
+/prompts:elpisark-agent
+/prompts:tatico-estrategista-agent
 /prompts:connections-criar-agente
 /prompts:connections-criar-kb
 /prompts:tatico-estrategista
+/prompts:connections-rotear-demanda-task
+/prompts:connections-atualizar-kb
 ```
 
-Eles exigem `CODEX_HOME=$(pwd)/.codex` e são compatibilidade, não a arquitetura principal. Se uma skill nova ou atualizada não aparecer no seletor `/skills` ou no autocomplete de `$`, iniciar uma nova conversa, reiniciar a sessão Codex, ou recarregar a extensão IDE força a redescoberta. O alias `$elpis-connections-runtime` permanece funcional, mas deve redirecionar mentalmente para `$elpis-runtime`.
+Eles exigem `CODEX_HOME=$(pwd)/.codex` e são compatibilidade, não a arquitetura principal. A distinção prática é:
+
+- `*-agent` ativa a persona/agente no thread atual; se a demanda pedir delegação, use também o subagent nativo `.codex/agents/{agente}.toml`.
+- comandos, tasks e workflows entram como prompts diretos para carregar o artefato canônico correspondente e conduzir a execução.
+- quando existir tanto um command quanto um agent para o mesmo conceito, o command preserva o gesto público do operador e `*-agent` preserva a ativação direta da persona.
+
+Se uma skill nova ou atualizada não aparecer no seletor `/skills` ou no autocomplete de `$`, iniciar uma nova conversa, reiniciar a sessão Codex, ou recarregar a extensão IDE força a redescoberta. O alias `$elpis-connections-runtime` permanece funcional, mas deve redirecionar mentalmente para `$elpis-runtime`.
+
+**Contrato de paridade Codex**
+
+Para o operador, o contrato confirmado é:
+
+| Artefato fonte | Superfície Codex |
+|---|---|
+| `.claude/commands/{path}.md` | `.codex/commands/{path}.md` + `/prompts:{path-com-hifens}` |
+| `.claude/agents/{agente}.md` | `.codex/agents/{agente}.toml` + `/prompts:{agente-lowercase}-agent` |
+| `tasks/{depto}/{task}.md` | `/prompts:{depto}-{task}-task` |
+| `workflows/{depto}/{workflow}.yaml` | `/prompts:{depto}-{workflow}` |
+
+Depois de qualquer alteração estrutural em comandos, agentes, tasks ou workflows, rode:
+
+```bash
+node .codex/tools/convert-claude-agents.cjs
+node .codex/tools/convert-claude-commands.cjs
+node .codex/tools/build-agents-md.cjs
+node .codex/tools/audit-codex-parity.cjs
+```
+
+O auditor é o gate de confiança da camada Codex: se ele passa, todos os comandos, agentes, tasks e workflows disponíveis no runtime Claude/Elpis têm uma superfície Codex correspondente.
 
 **Persistência de sessão**
 `.aiox/session-state.yaml` persiste o estado do workflow executor entre sessões. `.aiox/handoffs/` persiste os handoffs entre agentes. Ambos são escritos pela engine, lidos potencialmente pelo agente orquestrador (Inteligência).

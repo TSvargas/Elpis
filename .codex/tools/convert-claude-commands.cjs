@@ -37,6 +37,20 @@ function promptPathForName(name) {
   return path.join(promptTargetDir, `${name}.md`);
 }
 
+function copyIfChanged(source, target) {
+  const sourceContent = fs.readFileSync(source);
+  if (fs.existsSync(target)) {
+    const targetContent = fs.readFileSync(target);
+    if (sourceContent.equals(targetContent)) return;
+  }
+  fs.writeFileSync(target, sourceContent);
+}
+
+function writeTextIfChanged(target, content) {
+  if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === content) return;
+  fs.writeFileSync(target, content);
+}
+
 function writePrompt(name, description, sourceLabel, body) {
   const content = [
     '---',
@@ -50,7 +64,7 @@ function writePrompt(name, description, sourceLabel, body) {
     body.trim(),
     '',
   ].join('\n');
-  fs.writeFileSync(promptPathForName(name), content);
+  writeTextIfChanged(promptPathForName(name), content);
 }
 
 function extractYamlScalar(raw, key) {
@@ -84,7 +98,7 @@ function mirrorClaudeCommands() {
     const rel = path.relative(sourceDir, file);
     const target = path.join(commandMirrorDir, rel);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(file, target);
+    copyIfChanged(file, target);
   }
 }
 
