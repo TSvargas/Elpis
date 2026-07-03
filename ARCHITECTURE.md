@@ -132,11 +132,11 @@ Par com o Workflow — ciclos de vida acoplados. 15 seções: Metadata (com Clar
 
 Commands vivem em `.claude/commands/{departamento}/{verbo}.md` — qualquer `.md` ali vira slash command; subpasta gera namespace `{departamento}:{verbo}`. Frontmatter é opcional. O molde fica em `artefatos/templates/` para não virar command-fantasma.
 
-**Três variantes** — duas para AGENTES, uma para WORKFLOWS:
+**Três variantes** — duas para AGENTES, uma para ponto de entrada WORKFLOW/TASK:
 
 - **Variante A — Operacional:** frontmatter + Usage + Examples + Process com 4 padrões de invocação (delegar agente / executar task / executar workflow / inline) + Output + Quality Gate + Referências. Para commands com lógica própria.
 - **Variante B — Shim de Ativação:** 4 linhas — lê o `.claude/agents/{nome}.md` e segue as activation-instructions. Expõe um AGENTE via `/`.
-- **Variante C — Ativação-com-Workflow:** a forma **canônica** para tornar um WORKFLOW um ponto de entrada invocável. Ativa o agente *condutor* e o aponta a um workflow nomeado (por path), confirmando o gate de Clarity ≥ 12. A lógica vive no workflow/DEFINE — o command é mínimo por design. É o que torna `/connections:criar-agente` e `/connections:criar-kb` invocáveis.
+- **Variante C — Ativação-com-Ponto-de-Entrada:** a forma **canônica** para tornar um WORKFLOW ou TASK um ponto de entrada invocável. Ativa o agente *condutor* e o aponta a um alvo nomeado (workflow `.yaml` ou task `.md`, por path), confirmando os gates relevantes. A lógica vive no workflow/DEFINE ou na task — o command é mínimo por design. É o que torna `/connections:criar-agente`, `/connections:criar-kb`, `/connections:criar-task` e `/connections:criar-workflow` invocáveis.
 
 **Três gates ortogonais sem sobreposição:** Clarity Score (gate de entrada — "problema bem definido?") · Pre-flight (gate de ativação — "agente tem contexto?") · Quality Gate (gate de saída — "output correto?").
 
@@ -144,11 +144,13 @@ Commands vivem em `.claude/commands/{departamento}/{verbo}.md` — qualquer `.md
 
 ### Skills — Spec Canônica, Sem Molde
 
-**Path:** `.claude/skills/{nome-da-skill}/SKILL.md`
+**Path:** `.claude/skills/{nome-da-skill}/SKILL.md` para Claude Code; `.agents/skills/{nome-da-skill}/SKILL.md` para skills nativas repo-scoped do Codex.
 
 Skills seguem a spec canônica do agentskills.io (frontmatter YAML com `name` + `description` obrigatórios, corpo Markdown, subdiretórios opcionais). Não há molde Orison — criar molde sobre algo tão minimalista seria over-engineering. Uniformidade garantida pelo padrão aberto: funciona em Claude Web, Claude Code e Codex (portabilidade nativa).
 
 Skills Orison ficam em `.claude/skills/` no nível raiz, fora do subfolder `AIOX/` (sem prefixo departamental — skills são transversais). Sem `skills/` na raiz porque a descoberta do Claude Code já espera `.claude/skills/`.
+
+No Codex, a skill canônica do harness é `.agents/skills/elpis-runtime/`. Ela não substitui agentes, tasks ou workflows; ela ensina o Codex a resolver a gramática inteira da Elpis: departamentos, agentes, commands, prompts, tasks, workflows, DEFINEs, KBs e limites de engine. `connections` aparece nela como departamento meta-operacional — não como contêiner de toda a Elpis. A skill antiga `.agents/skills/elpis-connections-runtime/` permanece apenas como alias de compatibilidade e aponta para `elpis-runtime`.
 
 **Distinção skill vs task:** Task = o que fazer (executa e termina, acoplada ao agente via `dependencies`). Skill = como pensar/agir (persiste na sessão, modifica comportamento, carregada por matching semântico). São elos distintos no fluxo — não compartilham item.
 
@@ -167,7 +169,7 @@ A metade *developer* da Elpis (workflows que constroem inteligência, conduzidos
 | Eixo | Workflows | O que fazem |
 |---|---|---|
 | **Criação** | `criar-agente` · `criar-kb` · `criar-task` · `criar-workflow` | Partem do zero. Elicitam, destilam a fonte, validam contra o molde, geram o ativo. |
-| **Atualização** | `atualizar-kb` · `atualizar-agente` | Partem de um ativo que JÁ EXISTE. Operação cirúrgica: leem o estado atual, determinam o delta, corrigem só o obsoleto, preservam o resto. |
+| **Atualização** | `atualizar-kb` · `atualizar-agente` · `atualizar-task` · `atualizar-workflow` | Partem de um ativo que JÁ EXISTE. Operação cirúrgica: leem o estado atual, determinam o delta, corrigem só o obsoleto, preservam o resto. |
 | **Roteamento** | `roteamento` | Eixo transversal: o elpisArk decide quem executa cada demanda (interno, não é eixo de construção). |
 
 **Criar não é atualizar.** A criação tem uma fonte e gera do zero. A atualização tem *duas* fontes — o estado atual (snapshot) e a fonte evoluída — e produz o **delta** (o que entra, o que sai, o que permanece). Ler o estado atual **antes** de consultar a fonte é obrigatório: sem isso, atualizar vira recriar e destrói o que a versão anterior tinha de bom.
@@ -299,7 +301,7 @@ Precedência: Bridge > Instância > Global. Aditivo por escopo; conflito no mesm
 | CLI | Papel | MCP |
 |---|---|---|
 | Claude Code | Motor primário — sessões interativas, agentes, hooks, workflows | MCP nativo (lê mcpServers + bridge) |
-| Codex | Fallback — quando usage Claude Code esgota | **Sem suporte MCP nativo** |
+| Codex | Runtime secundário/fallback — especialmente útil para precisão, revisão e operação local via skills | Não herda automaticamente a bridge MCP do Claude; usa tools/apps/MCPs expostos na sessão Codex |
 
 **Como a Inteligência consome MCP:** depende do mundo:
 
@@ -307,6 +309,8 @@ Precedência: Bridge > Instância > Global. Aditivo por escopo; conflito no mesm
 - **Mundo real da operação (Asaas, Cal.com, Notion — bridge):** consumo documentado no *corpo* do agente (seção "Ferramentas MCP" opcional). Ativação via `~/.claude.json`. `tool-registry.yaml` não é envolvido — decisão (10/06/2026) confirmada empiricamente: `mcp_servers` no frontmatter é ignorado pelo runtime.
 
 Tasks não chamam MCP direto no YAML — acessam via prefixo `mcp__*` como qualquer tool, em ambos os mundos.
+
+**Codex na prática:** o Codex não deve presumir acesso aos MCPs bridge do Claude.ai. A resolução correta é KB-first e arquivo-first; se um workflow exigir Notion ou outra fonte externa, o Codex usa apenas connectors/tools/MCPs explicitamente disponíveis na sessão atual. Se a fonte for obrigatória e indisponível, o runtime deve bloquear explicitamente em vez de inventar conteúdo.
 
 **As 6 tasks de gestão de MCP (exclusivas @devops):**
 
@@ -346,8 +350,12 @@ Tabela consolidada. Para cada elemento: onde vive, status, e nota.
 | DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | 🟢 DEFINÍVEL | Par com Workflow, lado a lado em `define/`. Referenciado via `define_ref`. |
 | WORKFLOW_CONTRACTS | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | 🟢 DEFINÍVEL | Documento constitucional de fases e handoffs. |
 | Skills Orison | `.claude/skills/{nome}/SKILL.md` | 🟢 DEFINÍVEL | Spec canônica agentskills.io. Sem prefixo departamental. |
+| Skills Codex nativas | `.agents/skills/{nome}/SKILL.md` | 🟢 DEFINÍVEL | Path oficial repo-scoped do Codex. `elpis-runtime` é a skill canônica do harness; `elpis-connections-runtime` é alias legado. |
+| Skills espelho Codex | `.codex/skills/{nome}/SKILL.md` | 🟡 HÍBRIDO | Espelho de `.claude/skills/` para auditoria/packaging; não é o path repo-scoped nativo do Codex. |
 | Skills AIOX (personas) | `.claude/skills/AIOX/agents/{id}/SKILL.md` | 🔒 INTOCÁVEL | Personas compiladas para `/AIOX:agents:*`. |
 | Commands Orison | `.claude/commands/{depto}/{verbo}.md` | 🟡 HÍBRIDO | Conteúdo definível; mecânica de comando é engine. |
+| Commands Codex mirror | `.codex/commands/{depto}/{verbo}.md` | 🟡 HÍBRIDO | Espelho auditável de `.claude/commands/`; não é path de discovery nativo do Codex. |
+| Prompts Codex compat | `.codex/prompts/{depto}-{verbo}.md` e shims derivados | 🟡 HÍBRIDO | Slash compatível via `/prompts:{nome}` quando `CODEX_HOME=$(pwd)/.codex`. Gerados de commands, workflows e tasks. |
 | Commands AIOX | `.claude/commands/AIOX/` | 🔒 INTOCÁVEL | Shims e scripts da engine. |
 | Templates de workflow | `workflows/template/` (workflow + `define/`) | 🟢 DEFINÍVEL | Molde de workflow + molde de DEFINE, mesma convenção. |
 | Templates Orison (agente/command) | `artefatos/templates/` | 🟢 DEFINÍVEL | Moldes de agente e command. |
@@ -375,6 +383,15 @@ O `agent-invoker.js` busca tasks por nome em `.aiox-core/development/tasks/` pri
 
 **Consumo de MCP**
 A ativação do MCP vive em `~/.claude.json` (Engine). O consumo — quais tools usar, como tratar a resposta — é documentado no corpo do agente (Inteligência). O binding via `tool-registry.yaml` conecta os dois lados.
+
+**Runtime Codex**
+Codex não executa nativamente os namespaces Claude-style `/{depto}:{verbo}`. A solda Codex tem três camadas:
+
+1. `.agents/skills/elpis-runtime/` — skill nativa e canônica do harness. Resolve departamentos, agentes, tasks, workflows, commands e prompts sem duplicar a lógica dos artefatos.
+2. `.codex/agents/*.toml` — subagentes Codex migrados de `.claude/agents/*.md`, usados apenas quando a sessão pede delegação/subagent explicitamente.
+3. `.codex/prompts/*.md` — shims de compatibilidade invocados como `/prompts:{nome}`. O conversor `.codex/tools/convert-claude-commands.cjs` gera prompts a partir de `.claude/commands/`, `workflows/` e `tasks/` para todos os departamentos, não apenas `connections`.
+
+Regra de arquitetura: `connections` é departamento meta-operacional, não runtime inteiro. Outros departamentos funcionam pela mesma gramática: `.claude/commands/{depto}/`, `tasks/{depto}/`, `workflows/{depto}/`, `workflows/{depto}/define/`, agentes flat `{depto}-{papel}` e prompts Codex achatados `{depto}-{verbo}`.
 
 **Persistência de sessão**
 `.aiox/session-state.yaml` persiste o estado do workflow executor entre sessões. `.aiox/handoffs/` persiste os handoffs entre agentes. Ambos são escritos pela engine, lidos potencialmente pelo agente orquestrador (Inteligência).
@@ -434,6 +451,8 @@ Decisões firmes que não se revisitam sem motivo explícito:
 | Ground truth via Notion na criação | Consulta dirigida por ID (nunca busca aberta) + fidelidade semântica (destila, não copia). Conteúdo ancorado na fonte real, não inventado. |
 | Ciclo de vida do ativo (criar→usar→atualizar→depreciar) | Ativo não congela. Atualizar ≠ recriar: lê o estado atual antes, preserva o válido, corrige o delta. |
 | Distrito (ponto de entrada vs interno) | Só vira command o que é gesto de rotina do operador. Protege o namespace de `/`. |
+| Codex runtime por skill geral | A skill nativa é `elpis-runtime`, departamento-agnóstica. `connections` é só o meta-departamento de criação/atualização/roteamento; outros departamentos entram pela mesma gramática de artefatos. |
+| Codex slash compatibility via prompts | Codex usa `/prompts:{nome}` para shims. Claude-style `/{depto}:{verbo}` permanece sintaxe do Claude Code. `.codex/commands/` é espelho, não discovery path. |
 | Harness nunca sai do ambiente Orison | Regra uniforme. Cliente recebe a solução (produto), não a oficina. Elimina decisão caso a caso. |
 | Licença AIOX: MIT | Uso, modificação, distribuição, comercialização — todos permitidos. Manter aviso de copyright nos arquivos AIOX distribuídos. |
 
@@ -449,8 +468,9 @@ Decisões firmes que não se revisitam sem motivo explícito:
 |---|---|
 | Agentes | `elpisArk` (raiz, T3) · `tatico-estrategista` (Tático, T2) |
 | KBs | `roteamento` · `metodologia-orison` (v1) · `backlog-notion` (v1) |
-| Workflows | 7 em `workflows/connections/` — criação (4), atualização (2), roteamento (1) |
-| Commands | `/connections:ark` · `/connections:criar-agente` · `/connections:criar-kb` · `/tatico:estrategista` |
+| Workflows | 9 em `workflows/connections/` — criação (4), atualização (4), roteamento (1) |
+| Commands | `/connections:ark` · `/connections:criar-agente` · `/connections:criar-kb` · `/connections:criar-task` · `/connections:criar-workflow` · `/tatico:estrategista` |
+| Codex Runtime | `.agents/skills/elpis-runtime` (canônica) · `.agents/skills/elpis-connections-runtime` (alias) · `.codex/agents/*.toml` · `.codex/prompts/*.md` |
 | Eixos | Criação ✓ · Atualização ✓ · Roteamento ✓ |
 
 **Próximas fronteiras:**
@@ -461,5 +481,5 @@ Decisões firmes que não se revisitam sem motivo explícito:
 
 ---
 
-*Operação/expansão — atualizado em 23/06/2026*
-*Fontes: estado real do repositório (discovery) · Moldes · Ativos de Engine · Convenção de Nomenclatura · Decisões registradas*
+*Operação/expansão — atualizado em 03/07/2026*
+*Fontes: estado real do repositório (discovery) · Moldes · Ativos de Engine · Convenção de Nomenclatura · Decisões registradas · Codex Manual oficial*

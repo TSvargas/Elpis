@@ -27,4 +27,3 @@ When this command is invoked:
 1. Read `.claude/skills/AIOX/agents/data-engineer/SKILL.md` in full.
 2. Follow the activation instructions from that skill.
 3. If the skill file is unavailable, read `.aiox-core/development/agents/data-engineer.md` as fallback.
-

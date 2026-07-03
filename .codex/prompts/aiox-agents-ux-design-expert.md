@@ -27,4 +27,3 @@ When this command is invoked:
 1. Read `.claude/skills/AIOX/agents/ux-design-expert/SKILL.md` in full.
 2. Follow the activation instructions from that skill.
 3. If the skill file is unavailable, read `.aiox-core/development/agents/ux-design-expert.md` as fallback.
-

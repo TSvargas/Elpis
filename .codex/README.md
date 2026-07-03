@@ -12,14 +12,15 @@ LLM/runtime for tasks where it is more precise.
 | `config.toml` | Project-scoped Codex config. Loaded only after the repo is trusted. |
 | `hooks.json` | Codex hook registration for SYNAPSE and Git/GitHub authority checks. |
 | `agents/*.toml` | Custom Codex subagents migrated from `.claude/agents/*.md`. |
-| `skills/*/SKILL.md` | Elpis skill mirror kept inside the Codex layer for a clean repository root. |
+| `../.agents/skills/*/SKILL.md` | Native repo-scoped Codex skills. Codex scans this path from the workspace/repo root. |
+| `skills/*/SKILL.md` | Elpis skill mirror kept inside the Codex layer for auditability and future packaging. |
 
 ## Compatibility Mirrors
 
 | Path | Purpose |
 |---|---|
 | `commands/` | Full mirror of `.claude/commands/`. Not a native Codex project command path. |
-| `prompts/` | Flattened custom prompts for `CODEX_HOME=$(pwd)/.codex` sessions. Custom prompts are deprecated upstream; prefer skills. |
+| `prompts/` | Flattened custom prompts for `CODEX_HOME=$(pwd)/.codex` sessions. Custom prompts are deprecated upstream; prefer `.agents/skills`. |
 | `rules/` | Full mirror of `.claude/rules/`, referenced by `AGENTS.md`. |
 | `skills/` | Full mirror of `.claude/skills/` for auditability and future plugin packaging. |
 | `hooks/` | Hook script mirror adapted to Codex hook registration. |
@@ -35,8 +36,30 @@ node .codex/tools/convert-claude-commands.cjs
 node .codex/tools/build-agents-md.cjs
 ```
 
+`convert-claude-commands.cjs` also emits Codex compatibility prompts for
+`workflows/` and `tasks/`, so creation/update workflows can be invoked through
+`/prompts:{generated-name}` when the repo wrapper is used. Examples:
+`/prompts:connections-criar-agente`, `/prompts:tatico-estrategista`, or future
+department prompts such as `/prompts:aquisicao-qualificar-lead`.
+
 For skills, keep `.claude/skills/` and `.codex/skills/` in sync until Elpis has
 a single source-of-truth installer for both runtimes.
+
+Native Codex runtime behavior for the full Elpis harness lives in:
+
+```text
+.agents/skills/elpis-runtime/
+├── SKILL.md
+└── references/
+    ├── architecture.md
+    ├── artifacts.md
+    ├── codex-compatibility.md
+    ├── connections.md
+    └── departments.md
+```
+
+`.agents/skills/elpis-connections-runtime/` remains as a compatibility alias
+for earlier Connections-focused usage.
 
 ## Startup
 
@@ -50,3 +73,8 @@ with this repo-specific wrapper:
 That wrapper exports `CODEX_HOME=$(pwd)/.codex` before launching Codex. Without
 that, the flattened prompts in `.codex/prompts/` will not be visible to the
 slash-command menu.
+
+Codex invokes these compatibility shims as `/prompts:<name>`, for example
+`/prompts:connections-criar-agente`. Claude-style namespaces such as
+`/connections:criar-agente` remain Claude Code syntax; Codex-native reuse should
+prefer `$elpis-runtime` or the `/skills` selector.

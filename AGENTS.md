@@ -43,6 +43,7 @@ Paths da engine são hardcoded no runtime. Mover ou renomear qualquer coisa em `
 | Workflows | `workflows/{depto}/{processo}.yaml` ou `workflows/x/{processo}.yaml` | Declarativos, agente-guiados. Departamento é folder. |
 | DEFINE | `workflows/{depto}/define/DEFINE_{processo}.md` | Par com workflow, lado a lado em `define/`. Referenciado via `define_ref`. |
 | Commands | `.codex/commands/{depto}/{verbo}.md` (espelho) e `.codex/prompts/{depto}-{verbo}.md` (compatibilidade CODEX_HOME) | No Codex, `.codex/commands/` e um espelho; prompts achatados em `.codex/prompts/` funcionam apenas quando `CODEX_HOME=$(pwd)/.codex`. |
+| Codex Skills nativas | `.agents/skills/{nome}/SKILL.md` | Path oficial repo-scoped do Codex; `elpis-runtime` e a skill canônica do harness. `.codex/skills/` permanece como espelho/auditoria. |
 | Contratos | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | Documento constitucional de fases e handoffs. |
 | Moldes | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção — não artefatos ativos. |
 
@@ -151,6 +152,7 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 - `.codex/config.toml` configures the project-scoped Codex session once the repo is trusted.
 - `.codex/agents/*.toml` contains custom Codex subagents migrated from `.claude/agents/*.md`.
 - `.codex/skills/` is a complete mirror of `.claude/skills/` for auditability and packaging.
+- `.agents/skills/` contains native repo-scoped Codex skills that Codex can discover directly.
 - `.codex/commands/` mirrors `.claude/commands/`; `.codex/prompts/` contains flattened compatibility prompts for `CODEX_HOME=$(pwd)/.codex` sessions.
 - `.codex/hooks.json` registers Codex hooks. Hooks are loaded only after the project `.codex/` layer is trusted.
 
