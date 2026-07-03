@@ -393,6 +393,41 @@ Codex não executa nativamente os namespaces Claude-style `/{depto}:{verbo}`. A 
 
 Regra de arquitetura: `connections` é departamento meta-operacional, não runtime inteiro. Outros departamentos funcionam pela mesma gramática: `.claude/commands/{depto}/`, `tasks/{depto}/`, `workflows/{depto}/`, `workflows/{depto}/define/`, agentes flat `{depto}-{papel}` e prompts Codex achatados `{depto}-{verbo}`.
 
+**Modo de uso diário no Codex**
+
+A experiência no Codex não tenta reproduzir 1:1 a malha de slash commands do Claude Code. O ponto de entrada diário é a skill canônica:
+
+```text
+$elpis-runtime
+```
+
+ou o seletor:
+
+```text
+/skills → elpis-runtime
+```
+
+O operador chama a Elpis como harness e descreve a intenção em linguagem natural. Exemplos:
+
+```text
+$elpis-runtime criar um agente de aquisição para prospecção outbound
+$elpis-runtime usar o tatico-estrategista para priorizar as iniciativas do trimestre
+$elpis-runtime atualizar a KB metodologia-orison a partir da fonte Notion
+$elpis-runtime conduzir o workflow connections-criar-workflow
+```
+
+O `elpis-runtime` resolve o departamento, decide se deve usar um agente ativo, um workflow, uma task, ou se precisa rotear via `connections` para criar um ativo que ainda não existe. Portanto, ele é o **entrypoint operacional da Elpis no Codex**, enquanto os artefatos continuam separados e canônicos no disco.
+
+Os prompts `/prompts:*` existem como ponte para memória muscular de slash command e para entrada direta em pontos conhecidos:
+
+```text
+/prompts:connections-criar-agente
+/prompts:connections-criar-kb
+/prompts:tatico-estrategista
+```
+
+Eles exigem `CODEX_HOME=$(pwd)/.codex` e são compatibilidade, não a arquitetura principal. Se uma skill nova ou atualizada não aparecer no seletor `/skills` ou no autocomplete de `$`, iniciar uma nova conversa, reiniciar a sessão Codex, ou recarregar a extensão IDE força a redescoberta. O alias `$elpis-connections-runtime` permanece funcional, mas deve redirecionar mentalmente para `$elpis-runtime`.
+
 **Persistência de sessão**
 `.aiox/session-state.yaml` persiste o estado do workflow executor entre sessões. `.aiox/handoffs/` persiste os handoffs entre agentes. Ambos são escritos pela engine, lidos potencialmente pelo agente orquestrador (Inteligência).
 
@@ -470,7 +505,7 @@ Decisões firmes que não se revisitam sem motivo explícito:
 | KBs | `roteamento` · `metodologia-orison` (v1) · `backlog-notion` (v1) |
 | Workflows | 9 em `workflows/connections/` — criação (4), atualização (4), roteamento (1) |
 | Commands | `/connections:ark` · `/connections:criar-agente` · `/connections:criar-kb` · `/connections:criar-task` · `/connections:criar-workflow` · `/tatico:estrategista` |
-| Codex Runtime | `.agents/skills/elpis-runtime` (canônica) · `.agents/skills/elpis-connections-runtime` (alias) · `.codex/agents/*.toml` · `.codex/prompts/*.md` |
+| Codex Runtime | Uso diário: `$elpis-runtime` ou `/skills → elpis-runtime`. Compatibilidade: `$elpis-connections-runtime` (alias) · `/prompts:*` com `CODEX_HOME=$(pwd)/.codex` · `.codex/agents/*.toml` |
 | Eixos | Criação ✓ · Atualização ✓ · Roteamento ✓ |
 
 **Próximas fronteiras:**
