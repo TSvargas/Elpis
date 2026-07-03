@@ -32,4 +32,5 @@ Use this reference when resolving concrete Elpis files.
 - Path carries location; `id:` carries logical identity.
 - Department prefix stays in logical IDs (`connections-criar-kb`) but not in filenames (`workflows/connections/criar-kb.yaml`).
 - Do not open all KB files upfront. Start with `kb/_index.yaml`, then the domain index, then the specific concept or pattern.
-- Do not turn every task/workflow into a public command. The district decision controls public entrypoints.
+- Do not turn every task/workflow into a public Claude command. The district decision controls Claude entrypoints.
+- Codex prompts for tasks/workflows are derived parity surfaces; they do not change whether the asset is internal or public in Claude Code.

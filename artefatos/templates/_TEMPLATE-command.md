@@ -29,6 +29,14 @@
 #   Este arquivo de molde fica em artefatos/templates/ — fora de .claude/commands/ —
 #   portanto NÃO é registrado como comando. É apenas referência.
 #
+# CODEX:
+#   Não crie prompts Codex manualmente a partir deste molde. O command Claude é a
+#   fonte canônica; depois de criar/alterar commands, tasks ou workflows, rode:
+#     node .codex/tools/convert-claude-commands.cjs
+#     node .codex/tools/audit-codex-parity.cjs
+#   O prompt resultante vive em .codex/prompts/{namespace-com-hifens}.md e é
+#   invocado como /prompts:{namespace-com-hifens} quando CODEX_HOME=$(pwd)/.codex.
+#
 # NAMESPACE VIA SUBPASTA:
 #   .claude/commands/{departamento}/{verbo}.md  →  /{departamento}:{verbo}
 #   Exemplos:

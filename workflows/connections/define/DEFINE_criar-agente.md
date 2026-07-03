@@ -1,6 +1,6 @@
 # DEFINE: Criação de Agente
 
-> Define como o elpisArk cria um agente Orison invocável — elicitando requisitos, destilando a fonte de verdade do Notion, validando contra o molde e gerando o agente + seu command, com débito de KB rastreado quando a KB ainda não existe.
+> Define como o elpisArk cria um agente Orison invocável — elicitando requisitos, destilando a fonte de verdade do Notion, validando contra o molde, gerando o agente + seu command Claude e derivando as superfícies Codex correspondentes, com débito de KB rastreado quando a KB ainda não existe.
 
 ---
 
@@ -38,7 +38,8 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 | Prioridade | Objetivo |
 |------------|----------|
-| **MUST** | Gerar dois arquivos — `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` — agente nasce invocável |
+| **MUST** | Gerar dois arquivos canônicos Claude — `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` — agente nasce invocável no Claude Code |
+| **MUST** | Regenerar as superfícies Codex derivadas: `.codex/agents/{agente}.toml`, `/prompts:{agente}-agent`, mirror `.codex/commands/{depto}/{papel}.md` e `/prompts:{depto}-{papel}` |
 | **MUST** | A persona é destilada da fonte Notion (fidelidade semântica), referenciando o ID — nunca cópia verbatim |
 | **MUST** | KBs declaradas e ausentes do `_index.yaml` são detectadas e registradas como débito (`pending_domains:`), sem falhar |
 | **SHOULD** | O agente validado bate com o molde de Agente (tier, seções, frontmatter) |
@@ -53,7 +54,8 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 ## Success Criteria
 
-- [ ] 100% dos agentes criados têm o par {agente + command} gerado (invocável)
+- [ ] 100% dos agentes criados têm o par Claude {agente + command} gerado (invocável no Claude Code)
+- [ ] 100% dos agentes criados têm superfícies Codex derivadas e `audit-codex-parity` aprovado
 - [ ] 0 cópias verbatim do texto-fonte do Notion na persona (fidelidade semântica)
 - [ ] 100% das KBs declaradas-e-ausentes registradas em `pending_domains:`
 - [ ] 0 referências KB quebradas que finjam existir (débito sempre explícito)
@@ -66,9 +68,10 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 | ID | Cenário | Dado que | Quando | Então |
 |----|---------|----------|--------|-------|
-| AT-001 | Caminho feliz — agente com KB existente | Requisitos completos e `kb_domains` que existem no `_index.yaml` | O elpisArk conduz o workflow | Gera agente + command, persona destilada da fonte, sem débito |
+| AT-001 | Caminho feliz — agente com KB existente | Requisitos completos e `kb_domains` que existem no `_index.yaml` | O elpisArk conduz o workflow | Gera agente + command Claude, regenera TOML/prompt Codex, persona destilada da fonte, sem débito |
 | AT-002 | Débito de KB — KB declarada não existe | `kb_domains: [metodologia-orison]` ausente do `_index.yaml` | O elpisArk valida (step 4) | Detecta a ausência, gera o agente mesmo assim, e registra `pending_domains:` — não falha |
 | AT-003 | Fonte Notion indisponível | O ID dirigido do DNA-Orison não retorna | O elpisArk consulta (step 2) | Reporta a falha de fonte e pede decisão ao usuário — não inventa a Voz |
+| AT-004 | Paridade Codex falha | Agente/command foram gerados, mas o prompt ou TOML Codex não aparece | O elpisArk roda o step de regeneração Codex | Bloqueia a conclusão até rodar conversores e `audit-codex-parity.cjs` com sucesso |
 
 > AT-001 é obrigatório. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
@@ -98,13 +101,14 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 | Aspecto | Valor | Notas |
 |---------|-------|-------|
-| **Localização dos artefatos** | `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` | Agente flat; command em subpasta de namespace |
+| **Localização dos artefatos** | `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` + superfícies derivadas em `.codex/agents/`, `.codex/commands/` e `.codex/prompts/` | Agente flat; command em subpasta de namespace; Codex é derivado por conversor, não editado à mão |
 | **KB Domains relevantes** | `kb/roteamento/` (do elpisArk) | A KB do agente CRIADO pode não existir ainda — débito rastreado |
 | **Fonte de verdade (Notion)** | DNA-Orison — ID `33e78d0d-0859-807e-96cc-c1049e935ffc` | Voz Orison (calculada, precisa, sóbria, inevitável, direta) + posicionamento. ID dirigido, hardcoded até `backlog-notion` existir |
-| **Impacto em sistemas externos** | Leitura e Escrita | Lê DNA-Orison (step 2); escreve registro do ativo na página da Elpis (step 8) |
+| **Impacto em sistemas externos** | Leitura e Escrita | Lê DNA-Orison (step 2); escreve registro do ativo na página da Elpis; localmente regenera a camada Codex derivada |
 
 **Por que esta seção importa:**
 - **Localização** → os dois arquivos são gravados no lugar que os torna invocáveis
+- **Codex derivado** → prompts e TOML nascem dos artefatos canônicos, preservando o Claude Code sem divergência manual
 - **Fonte de verdade** → a persona nasce ancorada na Voz Orison real, não inventada
 - **Sistemas externos** → a assimetria leitura-livre/escrita-deliberada previne escrita acidental no Notion
 
@@ -182,6 +186,7 @@ Nenhuma — pronto para execução.
 | Versão | Data | Autor | Alterações |
 |--------|------|-------|------------|
 | 1.0 | 2026-06-15 | @elpisArk | Versão inicial — criação de agente com ground-truth Notion e débito de KB |
+| 1.1 | 2026-07-03 | Codex | Acrescenta regeneração/auditoria das superfícies Codex derivadas sem alterar o contrato Claude Code |
 
 ---
 

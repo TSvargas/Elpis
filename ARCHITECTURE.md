@@ -132,6 +132,8 @@ Par com o Workflow — ciclos de vida acoplados. 15 seções: Metadata (com Clar
 
 Commands vivem em `.claude/commands/{departamento}/{verbo}.md` — qualquer `.md` ali vira slash command; subpasta gera namespace `{departamento}:{verbo}`. Frontmatter é opcional. O molde fica em `artefatos/templates/` para não virar command-fantasma.
 
+No Codex, commands não são descobertos em `.claude/commands/` nem em `.codex/commands/`. A superfície compatível é derivada: `.codex/tools/convert-claude-commands.cjs` espelha o command em `.codex/commands/` para auditoria e gera o prompt invocável em `.codex/prompts/{namespace-com-hifens}.md`, usado como `/prompts:{namespace-com-hifens}` quando `CODEX_HOME=$(pwd)/.codex`.
+
 **Três variantes** — duas para AGENTES, uma para ponto de entrada WORKFLOW/TASK:
 
 - **Variante A — Operacional:** frontmatter + Usage + Examples + Process com 4 padrões de invocação (delegar agente / executar task / executar workflow / inline) + Output + Quality Gate + Referências. Para commands com lógica própria.
@@ -205,7 +207,7 @@ Nem todo ativo é invocável pelo usuário. Na criação de tasks e workflows, a
 - **Ponto de entrada** (uso diário): ganha um command na **Variante C** — vira `/{depto}:{verbo}` invocável.
 - **Interno** (conduzido pelo elpisArk/sistema como parte de operação maior): **sem command**.
 
-O distrito protege o namespace de `/`: só vira comando o que é gesto de rotina do operador.
+O distrito protege o namespace de `/`: só vira comando Claude o que é gesto de rotina do operador. A camada Codex é derivada separadamente: tasks e workflows internos ainda podem ganhar `/prompts:*` para paridade e operação direta no Codex, mas isso **não** os promove a command público no Claude Code.
 
 ### 5.6 A Cadeia de Orquestração
 
@@ -450,7 +452,7 @@ Para o operador, o contrato confirmado é:
 | `tasks/{depto}/{task}.md` | `/prompts:{depto}-{task}-task` |
 | `workflows/{depto}/{workflow}.yaml` | `/prompts:{depto}-{workflow}` |
 
-Depois de qualquer alteração estrutural em comandos, agentes, tasks ou workflows, rode:
+Os meta-workflows de criação incorporam este passo como gate: depois de gerar o ativo canônico (e o command Claude quando o distrito pedir), eles rodam a regeneração Codex e só concluem se o auditor passar. Em manutenção manual, rode:
 
 ```bash
 node .codex/tools/convert-claude-agents.cjs
@@ -514,13 +516,13 @@ Decisões firmes que não se revisitam sem motivo explícito:
 | Skills sem molde Orison | Spec canônica do agentskills.io é minimalista e suficiente. Molde seria over-engineering. |
 | Command shim simples para expor agentes via `/` | Investigação confirmou que o mecanismo nativo do Claude Code é mais direto que persona-como-skill do AIOX. |
 | Departamento = folder (não prefixo no nome) | Estrutura por folder é navegável e escala; o `id:`/`task:` lógico mantém o prefixo (identidade ≠ path). |
-| Variante C de command (ativação-com-workflow) | Forma canônica para tornar um workflow ponto de entrada invocável: ativa o agente condutor e o aponta ao workflow. Distinta das Variantes A/B (que são para agentes). |
+| Variante C de command (ativação-com-ponto-de-entrada) | Forma canônica para tornar um workflow ou task ponto de entrada invocável no Claude Code: ativa o agente condutor e o aponta ao alvo. Distinta das Variantes A/B (que são para agentes). |
 | Versionamento universal (`version` no `_index.yaml`) | Ativo nasce v1 (base consciente). Versão = maturidade, não débito. Atualização incrementa por substituição versionada; git é o histórico. |
 | Ground truth via Notion na criação | Consulta dirigida por ID (nunca busca aberta) + fidelidade semântica (destila, não copia). Conteúdo ancorado na fonte real, não inventado. |
 | Ciclo de vida do ativo (criar→usar→atualizar→depreciar) | Ativo não congela. Atualizar ≠ recriar: lê o estado atual antes, preserva o válido, corrige o delta. |
-| Distrito (ponto de entrada vs interno) | Só vira command o que é gesto de rotina do operador. Protege o namespace de `/`. |
+| Distrito (ponto de entrada vs interno) | Só vira command Claude o que é gesto de rotina do operador. Prompts Codex derivados não mudam o distrito; são compatibilidade/auditoria. |
 | Codex runtime por skill geral | A skill nativa é `elpis-runtime`, departamento-agnóstica. `connections` é só o meta-departamento de criação/atualização/roteamento; outros departamentos entram pela mesma gramática de artefatos. |
-| Codex slash compatibility via prompts | Codex usa `/prompts:{nome}` para shims. Claude-style `/{depto}:{verbo}` permanece sintaxe do Claude Code. `.codex/commands/` é espelho, não discovery path. |
+| Codex slash compatibility via prompts | Codex usa `/prompts:{nome}` para shims. Claude-style `/{depto}:{verbo}` permanece sintaxe do Claude Code. `.codex/commands/` é espelho, não discovery path; `audit-codex-parity.cjs` é o gate. |
 | Harness nunca sai do ambiente Orison | Regra uniforme. Cliente recebe a solução (produto), não a oficina. Elimina decisão caso a caso. |
 | Licença AIOX: MIT | Uso, modificação, distribuição, comercialização — todos permitidos. Manter aviso de copyright nos arquivos AIOX distribuídos. |
 

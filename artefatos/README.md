@@ -7,9 +7,9 @@ Quatro subpastas com responsabilidades distintas:
 
 ### `templates/`
 Moldes de **inteligência** — os esqueletos que os ativos Orison preenchem.
-Conteúdo atual: `_TEMPLATE-agente.md` e `_TEMPLATE-command.md` (este com as três variantes: A operacional, B shim de agente, C ativação-com-workflow).
+Conteúdo atual: `_TEMPLATE-agente.md` e `_TEMPLATE-command.md` (este com as três variantes: A operacional, B shim de agente, C ativação-com-ponto-de-entrada para workflow ou task).
 Os demais moldes vivem perto do que geram: KB em `kb/_template/`, task em `tasks/_template/`, workflow + DEFINE em `workflows/template/`.
-Conteúdo aqui é **referência** — nunca trabalho em andamento.
+Conteúdo aqui é **referência** — nunca trabalho em andamento. Prompts Codex não são criados a partir destes moldes manualmente; são derivados por `.codex/tools/convert-claude-agents.cjs` e `.codex/tools/convert-claude-commands.cjs`.
 
 ### `contracts/`
 Contratos formais de workflow — define as interfaces (input/output) entre fases de

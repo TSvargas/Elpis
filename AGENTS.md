@@ -87,10 +87,10 @@ Como acionar a maquinaria que cria e atualiza a inteligência Orison. *(Descriç
 
 **Os dois eixos — como acionar:**
 
-- **Criar agente:** `/connections:criar-agente`. **Criar KB:** `/connections:criar-kb`. São commands diretos (Variante C — ativam o elpisArk apontando ao workflow).
-- **Criar task, criar workflow, atualizar KB, atualizar agente, rotear:** **não têm command** — são conduzidos pelo elpisArk como parte de operação maior. Acione pedindo ao elpisArk (`/connections:ark`), não por `/`.
+- **Criar agente:** `/connections:criar-agente`. **Criar KB:** `/connections:criar-kb`. **Criar task:** `/connections:criar-task`. **Criar workflow:** `/connections:criar-workflow`. São commands diretos no Claude Code (Variante C — ativam o elpisArk apontando ao workflow). No Codex, use os equivalentes `/prompts:connections-criar-*` ou `$elpis-runtime`.
+- **Atualizar KB, atualizar agente, atualizar task, atualizar workflow e rotear:** são conduzidos pelo elpisArk como parte de operação maior. Acione pedindo ao elpisArk (`/connections:ark`) ou via `$elpis-runtime`; no Codex os prompts derivados existem para compatibilidade/auditoria, não como redefinição de autoridade.
 
-**Distrito (ao criar task ou workflow):** decidir se o ativo é **ponto de entrada** (uso diário → ganha command Variante C → vira `/{depto}:{verbo}`) ou **interno** (conduzido pelo elpisArk → sem command). Só vira `/` o que é gesto de rotina do operador.
+**Distrito (ao criar task ou workflow):** decidir se o ativo é **ponto de entrada** (uso diário → ganha command Claude Variante C → vira `/{depto}:{verbo}`) ou **interno** (conduzido pelo elpisArk → sem command Claude). Só vira `/` o que é gesto de rotina do operador. A camada Codex é derivada: tasks/workflows internos ainda podem ganhar `/prompts:*` para paridade e operação direta, sem virar command Claude.
 
 **Ground-truth (regra ao criar/atualizar conteúdo):**
 

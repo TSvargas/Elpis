@@ -4,7 +4,7 @@
 # Meta-workflow: conduz elicitação (incluindo DISTRITO) + consulta opcional ao Notion
 # + geração do DEFINE par (Clarity ≥ 12) + geração do workflow no molde (respeitando
 # as costuras C1 define_ref, C2 agent flat, M5 define_sections válidos) + command
-# Variante C quando o workflow é ponto de entrada. Conduzido pelo elpisArk.
+# Variante C quando o workflow é ponto de entrada + prompt Codex derivado. Conduzido pelo elpisArk.
 
 # =============================================================================
 # CABEÇALHO
@@ -21,7 +21,8 @@ workflow:
   type: conditional
   # conditional: ramifica por output —
   #   (1) consulta Notion só se o processo precisa de contexto de domínio;
-  #   (2) gera command só se o workflow é ponto de entrada (distrito).
+  #   (2) gera command só se o workflow é ponto de entrada (distrito);
+  #   (3) sempre gera prompt Codex do workflow; command prompt só se o command existir.
 
   departamento: "connections"
   # connections = workflows de orquestração que servem múltiplos departamentos.
@@ -32,7 +33,8 @@ workflow:
     GERA O DEFINE primeiro (Clarity ≥ 12 — gate de entrada do workflow gerado), então
     gera o workflow no formato do molde respeitando as costuras (define_ref correto,
     agente flat, define_sections do vocabulário válido). Se ponto de entrada, embute
-    o command Variante C. Usar quando um processo multi-step precisa ser orquestrado.
+    o command Claude Variante C. Em todos os casos, regenera o prompt Codex do workflow
+    e audita a paridade. Usar quando um processo multi-step precisa ser orquestrado.
 
 # =============================================================================
 # DEFINE DE REFERÊNCIA
@@ -63,7 +65,7 @@ execution_modes:
 
 phases:
   - phase_1: "Especificação"   # elicitar (com distrito) + consultar fonte (cond.)
-  - phase_2: "Geração"        # gerar DEFINE par (Clarity ≥12) + workflow + command (cond.)
+  - phase_2: "Geração"        # gerar DEFINE par + workflow + command Claude (cond.) + prompt Codex
   - phase_3: "Registro"      # registrar o par e seu ponto de entrada
 
 # =============================================================================
@@ -203,8 +205,42 @@ sequence:
     gate:
       condition: "distrito == 'interno' OR (arquivo_command.variante == 'C' AND arquivo_command.aponta_workflow == workflow_path)"
       on_fail: return_to
-    next: "registrar"
+    next: "regenerar-codex"
     on_failure: "gerar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "regenerar-superficies-codex"
+    id: "regenerar-codex"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+      - "acceptance_tests"
+    inputs:
+      workflow_path: "{steps.gerar-workflow.outputs.arquivo_workflow.path}"
+      define_path: "{steps.gerar-define.outputs.arquivo_define.path}"
+      distrito: "{steps.elicitar.outputs.requisitos_workflow.distrito}"
+      command_path: "{steps.gerar-command.outputs.arquivo_command.path}"
+      scripts:
+        - ".codex/tools/convert-claude-commands.cjs"
+        - ".codex/tools/build-agents-md.cjs"
+        - ".codex/tools/audit-codex-parity.cjs"
+      # Codex é superfície DERIVADA. Workflows internos continuam sem command Claude,
+      # mas recebem prompt /prompts:{depto}-{processo} para operação direta.
+    outputs:
+      - superficies_codex
+      # Esperado sempre:
+      # - .codex/prompts/{depto-ou-x}-{processo}.md
+      # Esperado só se distrito == ponto-de-entrada:
+      # - .codex/commands/{depto}/{processo}.md
+      # - .codex/prompts/{depto}-{processo}.md derivado do command quando houver command público
+      # - audit-codex-parity == OK
+    gate:
+      condition: "superficies_codex.workflow_prompt_exists == true AND (distrito == 'interno' OR superficies_codex.command_prompt_exists == true) AND superficies_codex.audit_ok == true"
+      on_fail: return_to
+    next: "registrar"
+    on_failure: "regenerar-codex"
 
   # ---------------------------------------------------------------------------
   - step: "registrar-workflow"
@@ -293,7 +329,8 @@ sequence:
         Workflow criado com seu DEFINE par (Clarity ≥ 12). Costuras respeitadas:
         define_ref aponta ao DEFINE (C1), agentes referenciáveis flat (C2),
         define_sections do vocabulário válido (M5). Se ponto de entrada, command
-        Variante C gerado; se interno, sem command.
+        Variante C gerado; se interno, sem command. Prompt Codex do workflow gerado
+        e auditoria de paridade aprovada.
 
 # =============================================================================
 # CONCLUSÃO
@@ -304,6 +341,7 @@ completion:
     - arquivo_define        # workflows/{depto}/define/DEFINE_{processo}.md (Clarity ≥ 12)
     - arquivo_workflow      # workflows/{depto|x}/{processo}.yaml
     - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
+    - superficies_codex     # .codex/prompts/{depto|x}-{processo}.md (+ command prompt se aplicável)
     - workflow_registrado   # confirmação local de coerência do par
     - catalogacao_workflow  # linha na db Workflows do Notion (upsert-por-Path)
     - catalogacao_command   # linha na db Commands do Notion (Variante C, só se ponto de entrada)
@@ -345,6 +383,8 @@ resume:
       state: define_aprovado
     - after: gerar-workflow
       state: workflow_gerado
+    - after: regenerar-codex
+      state: paridade_codex_validada
     - after: registrar
       state: workflow_registrado
     - after: catalogar-command-workflow

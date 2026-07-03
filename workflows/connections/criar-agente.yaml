@@ -2,7 +2,8 @@
 #
 # Workflow de criação de agente — a metade DEVELOPER do elpisArk.
 # Conduz elicitação + consulta ao Notion (ground truth) + validação contra o molde,
-# e gera o par {agente + command} invocável, com débito de KB rastreado.
+# gera o par Claude {agente + command} invocável e as superfícies Codex derivadas,
+# com débito de KB rastreado.
 # Documento declarativo conduzido pelo elpisArk (agente-guiado), não por motor JS.
 
 # =============================================================================
@@ -25,8 +26,9 @@ workflow:
   description: >-
     Cria um agente Orison invocável: elicita requisitos, destila a Voz/contexto
     da fonte de verdade no Notion (ID dirigido), valida contra o molde de Agente,
-    detecta KBs declaradas ausentes e gera o par agente + command. Usar quando um
-    novo agente operacional precisa nascer.
+    detecta KBs declaradas ausentes e gera o par Claude agente + command junto das
+    superfícies Codex derivadas (.codex/agents + /prompts). Usar quando um novo
+    agente operacional precisa nascer.
 
 # =============================================================================
 # DEFINE DE REFERÊNCIA
@@ -57,7 +59,7 @@ execution_modes:
 
 phases:
   - phase_1: "Especificação"        # elicitar + consultar fonte + validar
-  - phase_2: "Geração"              # gerar agente + command
+  - phase_2: "Geração"              # gerar agente + command Claude + superfícies Codex
   - phase_3: "Registro"            # débito de KB + registro no Notion
 
 # =============================================================================
@@ -198,8 +200,41 @@ sequence:
     gate:
       condition: "arquivo_command.path == '.claude/commands/{depto}/{papel}.md' AND arquivo_command.aponta_flat == true"
       on_fail: return_to
-    next: "registrar-debito"
+    next: "regenerar-codex"
     on_failure: "gerar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "regenerar-superficies-codex"
+    id: "regenerar-codex"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+      - "acceptance_tests"
+    inputs:
+      agente: "{steps.gerar-agente.outputs.arquivo_agente.path}"
+      command: "{steps.gerar-command.outputs.arquivo_command.path}"
+      scripts:
+        - ".codex/tools/convert-claude-agents.cjs"
+        - ".codex/tools/convert-claude-commands.cjs"
+        - ".codex/tools/build-agents-md.cjs"
+        - ".codex/tools/audit-codex-parity.cjs"
+      # Codex é superfície DERIVADA. Não alterar o command Claude; regenerar mirrors/prompts
+      # a partir dos artefatos canônicos recém-criados.
+    outputs:
+      - superficies_codex
+      # Esperado:
+      # - .codex/agents/{depto}-{papel}.toml
+      # - .codex/prompts/{depto}-{papel}-agent.md
+      # - .codex/commands/{depto}/{papel}.md
+      # - .codex/prompts/{depto}-{papel}.md
+      # - audit-codex-parity == OK
+    gate:
+      condition: "superficies_codex.agent_toml_exists == true AND superficies_codex.agent_prompt_exists == true AND superficies_codex.command_prompt_exists == true AND superficies_codex.audit_ok == true"
+      on_fail: return_to
+    next: "registrar-debito"
+    on_failure: "regenerar-codex"
 
   # ---------------------------------------------------------------------------
   - step: "registrar-debito-kb"
@@ -285,7 +320,8 @@ sequence:
       action: workflow_complete
       notes: |
         Agente criado e invocável.
-        Par {agente + command} gerado; persona destilada da fonte Notion (semântica, não verbatim).
+        Par Claude {agente + command} gerado; superfícies Codex derivadas e auditadas.
+        Persona destilada da fonte Notion (semântica, não verbatim).
         Se houve KB declarada-ausente, o débito está em pending_domains: no _index.yaml.
         Ativo registrado na página da Elpis no Notion.
 
@@ -297,6 +333,7 @@ completion:
   artifacts:
     - arquivo_agente        # .claude/agents/{depto}-{papel}.md
     - arquivo_command       # .claude/commands/{depto}/{papel}.md
+    - superficies_codex     # .codex/agents/*.toml + .codex/prompts/* derivados + audit OK
     - debito_registrado     # pending_domains: em kb/_index.yaml (se houver KB ausente)
     - catalogacao_agente    # linha na db Agentes do Notion (upsert-por-Path)
     - catalogacao_command   # linha na db Commands do Notion (shim Variante B)
@@ -338,6 +375,8 @@ resume:
       state: fonte_destilada
     - after: gerar-command
       state: agente_invocavel
+    - after: regenerar-codex
+      state: paridade_codex_validada
     - after: catalogar-command
       state: ativo_catalogado
 

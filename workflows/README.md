@@ -18,13 +18,13 @@ A maquinaria *developer* da Elpis — workflows que constroem e atualizam inteli
 
 | Eixo | Workflows | O que fazem |
 |------|-----------|-------------|
-| **Criação** | `criar-agente` · `criar-kb` · `criar-task` · `criar-workflow` | Partem do zero: elicitam, destilam a fonte (Notion, ID dirigido), validam contra o molde, geram o ativo. |
+| **Criação** | `criar-agente` · `criar-kb` · `criar-task` · `criar-workflow` | Partem do zero: elicitam, destilam a fonte (Notion, ID dirigido), validam contra o molde, geram o ativo e sincronizam superfícies Codex derivadas quando aplicável. |
 | **Atualização** | `atualizar-kb` · `atualizar-agente` | Partem de um ativo existente: leem o estado atual, determinam o delta (entra/sai/permanece), corrigem só o obsoleto. |
 | **Roteamento** | `roteamento` | Transversal: o elpisArk decide quem executa cada demanda. |
 
-`criar-agente` e `criar-kb` são invocáveis diretamente: `/connections:criar-agente`, `/connections:criar-kb`. Os demais são **internos** (conduzidos pelo elpisArk, sem command). A descrição completa dos eixos está em `ARCHITECTURE.md` §5.
+Os meta-workflows de criação são invocáveis diretamente no Claude Code: `/connections:criar-agente`, `/connections:criar-kb`, `/connections:criar-task`, `/connections:criar-workflow`. Os workflows de atualização permanecem internos, conduzidos pelo elpisArk. A descrição completa dos eixos está em `ARCHITECTURE.md` §5.
 
-**Workflow ponto de entrada → command Variante C.** Quando um workflow é uso diário (distrito "ponto de entrada"), ele ganha um command na **Variante C** do molde de command — um shim mínimo que ativa o agente condutor e o aponta ao workflow nomeado. Workflows internos não ganham command.
+**Workflow ponto de entrada → command Variante C + prompt Codex derivado.** Quando um workflow é uso diário (distrito "ponto de entrada"), ele ganha um command Claude na **Variante C** do molde de command — um shim mínimo que ativa o agente condutor e o aponta ao workflow nomeado. Workflows internos não ganham command Claude, mas ainda podem ter prompt Codex derivado para paridade/auditoria (`/prompts:{depto}-{processo}`) quando passam pelos conversores.
 
 ---
 
@@ -112,7 +112,8 @@ KB → Agente → Task → Skill → [Workflow] → Command
 | **Agente** | Executor declarado no campo `agent:` de cada step |
 | **Task** | Instrução atômica declarada no campo `task:` de cada step |
 | **Skill** | Documentada em `skill_context:` (informativo) — carregada pelo agente, não pelo workflow |
-| **Command** | Invoca o workflow a partir de uma instrução do usuário |
+| **Command** | Invoca o workflow a partir de uma instrução do usuário no Claude Code |
+| **Prompt Codex** | Shim derivado em `.codex/prompts/`, invocado como `/prompts:{nome}` quando `CODEX_HOME=$(pwd)/.codex` |
 
 ---
 
@@ -151,3 +152,5 @@ workflows/
 5. Preencha (ou remova) cada seção do workflow conforme o processo
 6. Valide que todas as tasks referenciadas existem em `tasks/`
 7. Para x-workflows: preencha a seção `cross_department` com o schema de handoff
+8. Regenerate a camada Codex derivada: `node .codex/tools/convert-claude-commands.cjs`
+9. Valide paridade: `node .codex/tools/audit-codex-parity.cjs`

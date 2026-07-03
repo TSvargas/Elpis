@@ -3,8 +3,8 @@
 # Workflow de criação de task — terceiro gêmeo da metade DEVELOPER do elpisArk.
 # Conduz elicitação (incluindo a pergunta de DISTRITO) + consulta opcional ao Notion
 # + validação contra o molde de Task + geração da task, ramificando para command
-# Variante C quando a task é ponto de entrada. Documento declarativo conduzido pelo
-# elpisArk (agente-guiado), não por motor JS.
+# Variante C quando a task é ponto de entrada, e regenerando prompts Codex derivados.
+# Documento declarativo conduzido pelo elpisArk (agente-guiado), não por motor JS.
 
 # =============================================================================
 # CABEÇALHO
@@ -21,7 +21,8 @@ workflow:
   type: conditional
   # conditional: dois branches ramificam por output de step —
   #   (1) consulta Notion só se a task precisa de contexto de domínio;
-  #   (2) gera command só se a task é ponto de entrada (distrito).
+  #   (2) gera command só se a task é ponto de entrada (distrito);
+  #   (3) sempre gera prompt Codex da task; command prompt só se o command existir.
 
   departamento: "connections"
   # connections = workflows de orquestração que servem múltiplos departamentos.
@@ -31,7 +32,8 @@ workflow:
     task é ponto de entrada ou interna), destila contexto de domínio do Notion só
     quando necessário, valida contra o molde de Task (Critérios de Aceite leves,
     dependencies.tasks como pré-requisitos) e gera tasks/{depto}/{verbo-objeto}.md.
-    Se a task é ponto de entrada, embute o command na Variante C. Usar quando um
+    Se a task é ponto de entrada, embute o command Claude na Variante C. Em todos
+    os casos, regenera o prompt Codex da task e audita a paridade. Usar quando um
     agente precisa de uma capacidade repetível e auditável.
 
 # =============================================================================
@@ -63,7 +65,7 @@ execution_modes:
 
 phases:
   - phase_1: "Especificação"   # elicitar (com distrito) + consultar fonte (cond.) + validar
-  - phase_2: "Geração"        # gerar task + command (cond. distrito)
+  - phase_2: "Geração"        # gerar task + command Claude (cond.) + prompt Codex
   - phase_3: "Registro"      # registrar a task e seu ponto de entrada
 
 # =============================================================================
@@ -199,8 +201,41 @@ sequence:
     gate:
       condition: "distrito == 'interno' OR (arquivo_command.variante == 'C' AND arquivo_command.aponta_ativo == task_path)"
       on_fail: return_to
-    next: "registrar"
+    next: "regenerar-codex"
     on_failure: "gerar-command"
+
+  # ---------------------------------------------------------------------------
+  - step: "regenerar-superficies-codex"
+    id: "regenerar-codex"
+    phase: 2
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+      - "acceptance_tests"
+    inputs:
+      task_path: "{steps.gerar-task.outputs.arquivo_task.path}"
+      distrito: "{steps.elicitar.outputs.requisitos_task.distrito}"
+      command_path: "{steps.gerar-command.outputs.arquivo_command.path}"
+      scripts:
+        - ".codex/tools/convert-claude-commands.cjs"
+        - ".codex/tools/build-agents-md.cjs"
+        - ".codex/tools/audit-codex-parity.cjs"
+      # Codex é superfície DERIVADA. Tasks internas continuam sem command Claude,
+      # mas recebem prompt /prompts:{depto}-{verbo-objeto}-task para operação direta.
+    outputs:
+      - superficies_codex
+      # Esperado sempre:
+      # - .codex/prompts/{depto}-{verbo-objeto}-task.md
+      # Esperado só se distrito == ponto-de-entrada:
+      # - .codex/commands/{depto}/{verbo-objeto}.md
+      # - .codex/prompts/{depto}-{verbo-objeto}.md
+      # - audit-codex-parity == OK
+    gate:
+      condition: "superficies_codex.task_prompt_exists == true AND (distrito == 'interno' OR superficies_codex.command_prompt_exists == true) AND superficies_codex.audit_ok == true"
+      on_fail: return_to
+    next: "registrar"
+    on_failure: "regenerar-codex"
 
   # ---------------------------------------------------------------------------
   - step: "registrar-task"
@@ -287,7 +322,8 @@ sequence:
       notes: |
         Task criada no formato do molde (Critérios de Aceite leves, dependencies.tasks
         como pré-requisitos). Se ponto de entrada, command Variante C gerado; se interna,
-        sem command. O agente responsável referencia a task por path em dependencies.tasks.
+        sem command. Prompt Codex da task gerado e auditoria de paridade aprovada.
+        O agente responsável referencia a task por path em dependencies.tasks.
 
 # =============================================================================
 # CONCLUSÃO
@@ -297,6 +333,7 @@ completion:
   artifacts:
     - arquivo_task          # tasks/{depto}/{verbo-objeto}.md
     - arquivo_command       # .claude/commands/{depto}/{verbo}.md (só se ponto de entrada)
+    - superficies_codex     # .codex/prompts/{depto}-{verbo-objeto}-task.md (+ command prompt se aplicável)
     - task_registrada       # confirmação local de referenciabilidade
     - catalogacao_task      # linha na db Tasks do Notion (upsert-por-Path)
     - catalogacao_command   # linha na db Commands do Notion (Variante C, só se ponto de entrada)
@@ -338,6 +375,8 @@ resume:
       state: requisitos_validados
     - after: gerar-task
       state: task_gerada
+    - after: regenerar-codex
+      state: paridade_codex_validada
     - after: registrar
       state: task_registrada
     - after: catalogar-command-task

@@ -29,8 +29,16 @@ All current files live in `workflows/connections/` with paired DEFINE files in `
 3. Read the workflow YAML and its DEFINE.
 4. Confirm Clarity Score >= 12/15.
 5. Execute steps exactly as declared.
-6. For asset updates, read the current asset before consulting the evolved source.
-7. For KB creation, reconcile `pending_domains` in `kb/_index.yaml`.
+6. For creation workflows that add agents, commands, tasks, or workflows, regenerate Codex surfaces and run `.codex/tools/audit-codex-parity.cjs` before completion.
+7. For asset updates, read the current asset before consulting the evolved source.
+8. For KB creation, reconcile `pending_domains` in `kb/_index.yaml`.
+
+## Codex Creation Parity
+
+- `criar-agente` creates the Claude agent/command first, then derives `.codex/agents/*.toml`, `*-agent` prompt, command mirror, and command prompt.
+- `criar-task` always derives `/prompts:{depto}-{task}-task`; only `ponto-de-entrada` creates a Claude command and command prompt.
+- `criar-workflow` always derives `/prompts:{depto-ou-x}-{workflow}`; only `ponto-de-entrada` creates a Claude command and command prompt.
+- Derived Codex prompts do not change the district decision. Internal assets remain internal in Claude Code even when a direct Codex prompt exists for parity/audit.
 
 ## When Other Departments Need Assets
 

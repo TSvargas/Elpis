@@ -1,6 +1,6 @@
 # DEFINE: Criação de Task
 
-> Define como o elpisArk cria uma task Orison no formato do molde — elicitando requisitos (incluindo se a task é ponto de entrada ou interna), destilando contexto de domínio do Notion só quando necessário, validando contra o molde de Task e ramificando para command Variante C quando a task é invocável.
+> Define como o elpisArk cria uma task Orison no formato do molde — elicitando requisitos (incluindo se a task é ponto de entrada ou interna), destilando contexto de domínio do Notion só quando necessário, validando contra o molde de Task, ramificando para command Claude Variante C quando a task é invocável e sempre derivando o prompt Codex da task.
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## Problem Statement
 
-A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditáveis que os agentes executam de forma consistente. Hoje seriam escritas à mão, sem garantia de aderência ao molde de Task (Critérios de Aceite leves, `dependencies.tasks` como pré-requisitos, `atomic_layer` correto), e sem decidir conscientemente se a task é ponto de entrada (ganha command) ou interna (sem command). O impacto: tasks inconsistentes, Critérios de Aceite inchados com peso de Workflow, e commands criados (ou não) sem critério — poluindo o namespace de `/` ou deixando capacidades úteis inacessíveis.
+A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditáveis que os agentes executam de forma consistente. Hoje seriam escritas à mão, sem garantia de aderência ao molde de Task (Critérios de Aceite leves, `dependencies.tasks` como pré-requisitos, `atomic_layer` correto), e sem decidir conscientemente se a task é ponto de entrada (ganha command Claude) ou interna (sem command). No Codex, a task também precisa nascer com prompt derivado para uso direto/auditoria, mesmo quando for interna no Claude Code. O impacto: tasks inconsistentes, Critérios de Aceite inchados com peso de Workflow, commands criados (ou não) sem critério, e prompts Codex ausentes para ativos que existem na Elpis.
 
 ---
 
@@ -39,7 +39,8 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 | Prioridade | Objetivo |
 |------------|----------|
 | **MUST** | Gerar `tasks/{depto}/{verbo-objeto}.md` no formato do molde, com Critérios de Aceite leves (pass/fail de conclusão) |
-| **MUST** | Elicitar o DISTRITO (ponto-de-entrada vs interno) e ramificar: ponto de entrada gera command Variante C; interno não gera command |
+| **MUST** | Elicitar o DISTRITO (ponto-de-entrada vs interno) e ramificar: ponto de entrada gera command Claude Variante C; interno não gera command |
+| **MUST** | Regenerar o prompt Codex da task (`/prompts:{depto}-{verbo-objeto}-task`) para todo distrito; se houver command, regenerar também mirror/prompt do command |
 | **MUST** | Tratar `dependencies.tasks` como PRÉ-REQUISITOS (M4), distinto do `dependencies.tasks` do agente (capacidades) |
 | **SHOULD** | Consultar o Notion (ID dirigido) apenas quando a task precisa de contexto de domínio — não por padrão |
 | **COULD** | Sugerir o encadeamento da task em um workflow quando ela compõe um processo maior |
@@ -55,7 +56,8 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 
 - [ ] 100% das tasks geradas dentro do molde (naming, `atomic_layer`, Critérios de Aceite leves)
 - [ ] 0 Critérios de Aceite com NFR/Clarity/contexto estratégico (peso de Workflow) na task
-- [ ] 100% das tasks ponto-de-entrada com command Variante C; 0 commands para tasks internas
+- [ ] 100% das tasks ponto-de-entrada com command Claude Variante C; 0 commands para tasks internas
+- [ ] 100% das tasks, internas ou ponto-de-entrada, com prompt Codex `*-task` gerado e `audit-codex-parity` aprovado
 - [ ] 0 consultas ao Notion quando `precisa_contexto_dominio == false`
 
 > Critérios vagos como "melhora a eficiência" são inválidos. Se não tem número, não é critério.
@@ -66,9 +68,10 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 
 | ID | Cenário | Dado que | Quando | Então |
 |----|---------|----------|--------|-------|
-| AT-001 | Task interna sem contexto | Distrito `interno`, `precisa_contexto_dominio: false` | O elpisArk conduz o workflow | Gera só a task no molde, sem command e sem tocar o Notion |
-| AT-002 | Task ponto de entrada | Distrito `ponto-de-entrada` | O elpisArk gera a task | Gera a task + command Variante C apontando à task; registra ambos |
+| AT-001 | Task interna sem contexto | Distrito `interno`, `precisa_contexto_dominio: false` | O elpisArk conduz o workflow | Gera a task no molde + prompt Codex `*-task`, sem command Claude e sem tocar o Notion |
+| AT-002 | Task ponto de entrada | Distrito `ponto-de-entrada` | O elpisArk gera a task | Gera a task + command Claude Variante C apontando à task + prompts Codex; registra ambos |
 | AT-003 | Task que precisa de domínio, fonte indisponível | `precisa_contexto_dominio: true`, ID dirigido não retorna | O elpisArk consulta (step 2) | Reporta a falha de fonte e pede decisão — não inventa o conteúdo |
+| AT-004 | Paridade Codex falha | A task existe, mas `/prompts:{depto}-{verbo-objeto}-task` não existe | O elpisArk roda o step Codex | Bloqueia conclusão até rodar conversor e auditoria com sucesso |
 
 > AT-001 é obrigatório. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
@@ -98,14 +101,15 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 
 | Aspecto | Valor | Notas |
 |---------|-------|-------|
-| **Localização dos artefatos** | `tasks/{depto}/{verbo-objeto}.md` (+ `.claude/commands/{depto}/{verbo}.md` se ponto de entrada) | Task flat em `tasks/`; command em subpasta de namespace |
+| **Localização dos artefatos** | `tasks/{depto}/{verbo-objeto}.md` (+ `.claude/commands/{depto}/{verbo}.md` se ponto de entrada) + `.codex/prompts/{depto}-{verbo-objeto}-task.md` sempre | Task flat em `tasks/`; command em subpasta de namespace; prompt Codex é superfície derivada |
 | **KB Domains relevantes** | `tasks/_template/_TEMPLATE-task.md` (molde de validação) | O molde é a fonte da estrutura e da regra de diluição |
 | **Fonte de verdade (Notion)** | ID dirigido — CONDICIONAL (só se a task precisa de contexto de domínio) | Resolução de ID via `kb/backlog-notion`; sem varredura |
 | **Impacto em sistemas externos** | Leitura condicional | Lê o Notion só quando necessário; NÃO escreve |
 
 **Por que esta seção importa:**
 - **Localização** → a task é gravada onde o agente a referencia por path em `dependencies.tasks`
-- **Distrito** → decide se o ativo é invocável (`/`) ou interno; protege o namespace de commands
+- **Distrito** → decide se o ativo vira command Claude (`/`) ou interno; protege o namespace de commands
+- **Codex derivado** → toda task ganha prompt `*-task`; isso não promove task interna a command público no Claude Code
 - **Molde** → a regra de diluição mantém a task leve e o peso estratégico no Workflow
 
 > **Nota sobre o command da task ponto-de-entrada:** a Variante C foi canonizada apontando o agente condutor a um **workflow** nomeado. Uma task ponto-de-entrada aponta a uma **task** — generalização menor (ativo nomeado = task OU workflow). Registrada como questão aberta abaixo; não bloqueia.
@@ -185,6 +189,7 @@ A Elpis precisa de tasks reais — instruções atômicas, repetíveis e auditá
 | Versão | Data | Autor | Alterações |
 |--------|------|-------|------------|
 | 1.0 | 2026-06-22 | @elpisArk | Versão inicial — criação de task com elicitação de distrito e consulta Notion condicional |
+| 1.1 | 2026-07-03 | Codex | Acrescenta geração/auditoria de prompt Codex para toda task, preservando a decisão de command Claude pelo distrito |
 
 ---
 

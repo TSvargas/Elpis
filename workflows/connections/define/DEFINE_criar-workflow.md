@@ -1,6 +1,6 @@
 # DEFINE: Criação de Workflow
 
-> Define como o elpisArk cria um workflow Orison + seu DEFINE par — elicitando o processo e o distrito (ponto de entrada vs interno), gerando o DEFINE primeiro (Clarity ≥ 12), então o workflow no molde respeitando as costuras (define_ref correto, agente flat, define_sections válidos), e ramificando para command Variante C quando o workflow é invocável.
+> Define como o elpisArk cria um workflow Orison + seu DEFINE par — elicitando o processo e o distrito (ponto de entrada vs interno), gerando o DEFINE primeiro (Clarity ≥ 12), então o workflow no molde respeitando as costuras (define_ref correto, agente flat, define_sections válidos), ramificando para command Claude Variante C quando o workflow é invocável e sempre derivando o prompt Codex do workflow.
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## Problem Statement
 
-A Elpis precisa de workflows reais — processos multi-step declarativos que o elpisArk conduz. Criá-los à mão é arriscado: o workflow pode referenciar um DEFINE que não existe ou está fraco (`define_ref` quebrado, Clarity < 12), apontar agentes em subpastas que o runtime não escaneia (não-flat), ou usar `define_sections` fora do vocabulário válido do DEFINE — falhas silenciosas que só aparecem em runtime. Além disso, sem decidir o distrito, gera-se (ou não) command sem critério. O impacto: workflows que não executam, gates de entrada ausentes, e poluição (ou lacuna) no namespace de `/`.
+A Elpis precisa de workflows reais — processos multi-step declarativos que o elpisArk conduz. Criá-los à mão é arriscado: o workflow pode referenciar um DEFINE que não existe ou está fraco (`define_ref` quebrado, Clarity < 12), apontar agentes em subpastas que o runtime não escaneia (não-flat), ou usar `define_sections` fora do vocabulário válido do DEFINE — falhas silenciosas que só aparecem em runtime. Além disso, sem decidir o distrito, gera-se (ou não) command Claude sem critério; e sem a camada Codex derivada, o workflow existe na Elpis mas não aparece como `/prompts:*`. O impacto: workflows que não executam, gates de entrada ausentes, poluição (ou lacuna) no namespace de `/`, e lacunas de uso no Codex.
 
 ---
 
@@ -41,7 +41,8 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 | **MUST** | Gerar o par `workflows/{depto\|x}/{processo}.yaml` + `workflows/{depto}/define/DEFINE_{processo}.md`, o DEFINE PRIMEIRO |
 | **MUST** | O DEFINE gerado atinge Clarity ≥ 12/15 antes de gerar o workflow (gate de entrada do ativo gerado) |
 | **MUST** | O workflow respeita as costuras: `define_ref` aponta ao DEFINE (C1), todo agente é flat (C2), `define_sections` ∈ vocabulário válido (M5) |
-| **MUST** | Elicitar o DISTRITO e ramificar: ponto de entrada gera command Variante C (forma canônica); interno não gera |
+| **MUST** | Elicitar o DISTRITO e ramificar: ponto de entrada gera command Claude Variante C (forma canônica); interno não gera |
+| **MUST** | Regenerar o prompt Codex do workflow (`/prompts:{depto-ou-x}-{processo}`) para todo distrito; se houver command, regenerar também mirror/prompt do command |
 | **SHOULD** | Consultar o Notion (ID dirigido) apenas quando o processo precisa de contexto de domínio |
 | **COULD** | Sugerir a criação das tasks que os steps referenciam, se ainda não existem |
 
@@ -57,7 +58,8 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 - [ ] 100% dos workflows gerados com `define_ref` resolvendo a um DEFINE existente (0 referências quebradas)
 - [ ] 100% dos DEFINEs gerados com Clarity ≥ 12/15 antes da geração do workflow
 - [ ] 0 agentes não-flat e 0 `define_sections` fora do vocabulário nos workflows gerados
-- [ ] 100% dos workflows ponto-de-entrada com command Variante C; 0 commands para workflows internos
+- [ ] 100% dos workflows ponto-de-entrada com command Claude Variante C; 0 commands para workflows internos
+- [ ] 100% dos workflows, internos ou ponto-de-entrada, com prompt Codex gerado e `audit-codex-parity` aprovado
 
 > Critérios vagos como "melhora a eficiência" são inválidos. Se não tem número, não é critério.
 
@@ -67,9 +69,10 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 
 | ID | Cenário | Dado que | Quando | Então |
 |----|---------|----------|--------|-------|
-| AT-001 | Caminho feliz — workflow interno | Processo bem-definido, distrito `interno`, sem contexto de domínio | O elpisArk conduz o workflow | Gera DEFINE (Clarity ≥12) + workflow com costuras intactas, sem command |
-| AT-002 | Workflow ponto de entrada | Distrito `ponto-de-entrada` | O elpisArk gera o par | Gera DEFINE + workflow + command Variante C apontando ao workflow; registra |
+| AT-001 | Caminho feliz — workflow interno | Processo bem-definido, distrito `interno`, sem contexto de domínio | O elpisArk conduz o workflow | Gera DEFINE (Clarity ≥12) + workflow com costuras intactas + prompt Codex, sem command Claude |
+| AT-002 | Workflow ponto de entrada | Distrito `ponto-de-entrada` | O elpisArk gera o par | Gera DEFINE + workflow + command Claude Variante C apontando ao workflow + prompts Codex; registra |
 | AT-003 | DEFINE fraco | O DEFINE gerado fica em Clarity 10/15 | O elpisArk avalia (step 3) | Bloqueia, retorna ao refino do DEFINE — não gera o workflow sobre base fraca |
+| AT-004 | Paridade Codex falha | O workflow existe, mas `/prompts:{depto-ou-x}-{processo}` não existe | O elpisArk roda o step Codex | Bloqueia conclusão até rodar conversor e auditoria com sucesso |
 
 > AT-001 é obrigatório. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
@@ -100,7 +103,7 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 
 | Aspecto | Valor | Notas |
 |---------|-------|-------|
-| **Localização dos artefatos** | `workflows/{depto\|x}/{processo}.yaml` + `workflows/{depto}/define/DEFINE_{processo}.md` (+ command se ponto de entrada) | Par workflow+DEFINE; command em subpasta de namespace |
+| **Localização dos artefatos** | `workflows/{depto\|x}/{processo}.yaml` + `workflows/{depto}/define/DEFINE_{processo}.md` (+ command se ponto de entrada) + `.codex/prompts/{depto-ou-x}-{processo}.md` sempre | Par workflow+DEFINE; command em subpasta de namespace; prompt Codex é superfície derivada |
 | **KB Domains relevantes** | `workflows/template/_TEMPLATE-workflow.yaml` + `workflows/template/define/_TEMPLATE-define.md` | Moldes-fonte da estrutura e do vocabulário de `define_sections` |
 | **Fonte de verdade (Notion)** | ID dirigido — CONDICIONAL (só se o processo precisa de contexto) | Resolução via `kb/backlog-notion`; sem varredura |
 | **Impacto em sistemas externos** | Leitura condicional | Lê o Notion só quando necessário; NÃO escreve |
@@ -108,7 +111,8 @@ A Elpis precisa de workflows reais — processos multi-step declarativos que o e
 **Por que esta seção importa:**
 - **Ordem DEFINE→workflow** → garante `define_ref` resolvendo (C1) e gate de Clarity presente
 - **Costuras** → C1/C2/M5 são as falhas silenciosas que este workflow existe para prevenir
-- **Distrito** → decide invocabilidade; protege o namespace de commands
+- **Distrito** → decide command Claude; protege o namespace de commands
+- **Codex derivado** → todo workflow ganha prompt Codex; isso não promove workflow interno a command público no Claude Code
 
 > **Vocabulário válido de `define_sections` (M5):** `problem_statement`, `target_users`, `goals`, `success_criteria`, `acceptance_tests`, `out_of_scope`, `constraints`, `technical_context`, `integracoes_e_dependencias`, `assumptions`, `clarity_score`. Todo `define_sections` de step gerado DEVE pertencer a este conjunto.
 
@@ -188,6 +192,7 @@ Nenhuma — pronto para execução.
 | Versão | Data | Autor | Alterações |
 |--------|------|-------|------------|
 | 1.0 | 2026-06-22 | @elpisArk | Versão inicial — criação de workflow + DEFINE par com costuras C1/C2/M5 e elicitação de distrito |
+| 1.1 | 2026-07-03 | Codex | Acrescenta geração/auditoria de prompt Codex para todo workflow, preservando a decisão de command Claude pelo distrito |
 
 ---
 

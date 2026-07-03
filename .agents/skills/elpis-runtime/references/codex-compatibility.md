@@ -48,7 +48,7 @@ The current architecture says Claude Code is the primary MCP-aware runtime. Code
 
 ## Regeneration
 
-After editing Claude agents or commands:
+After creating or editing Claude agents, Claude commands, Orison tasks, or Orison workflows:
 
 ```bash
 node .codex/tools/convert-claude-agents.cjs
@@ -58,6 +58,8 @@ node .codex/tools/build-agents-md.cjs
 
 `convert-claude-commands.cjs` mirrors `.claude/commands/` and emits prompt shims for commands, workflows, and tasks across all departments.
 `convert-claude-agents.cjs` emits `.codex/agents/*.toml` plus `/prompts:{agent}-agent` direct activation shims for every `.claude/agents/*.md` file.
+
+Creation workflows under `workflows/connections/` must run this regeneration as part of their completion gate. Do not hand-author Codex prompt shims unless repairing a generated file; derive them from the canonical Claude/Orison artifact and validate with the audit script.
 
 Validate the full Codex layer with:
 
