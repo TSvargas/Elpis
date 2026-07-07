@@ -146,6 +146,16 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 
 ---
 
+## RTK — Compressão de Output (Rust Token Killer)
+
+RTK está configurado para o **Codex** via `~/.codex/RTK.md` (referenciado no `AGENTS.md` global do Codex). Diferente do Claude Code (hook duro, automático), no Codex a economia é **best-effort**: prefixe comandos de shell com `rtk` — `rtk git status`, `rtk npm test`, `rtk grep ...` — para comprimir a saída (~60-90%) antes de entrar no contexto.
+
+- `rtk gain` mostra a economia · `rtk proxy <cmd>` executa sem compressão (debug).
+- Escopo global (escopo-usuário) — vale para esta e todas as codebases da Orison; sem config versionada no repo.
+- **Governança preservada:** mesmo com `rtk`, `git push` / `gh pr create` / `gh pr merge` seguem exclusivos do `@devops` (Constitution Art. II).
+
+---
+
 ## Codex Runtime Mapping
 
 - `AGENTS.md` at repo root is the Codex entrypoint for durable project guidance.
@@ -158,13 +168,3 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 - `.codex/hooks.json` registers Codex hooks. Hooks are loaded only after the project `.codex/` layer is trusted.
 
 Codex does not execute Claude-only frontmatter fields. When an old instruction references a Claude-only feature, prefer the Codex-native equivalent above.
-
----
-
-## RTK — Compressão de Output (Rust Token Killer)
-
-RTK está configurado para o **Codex** via `~/.codex/RTK.md` (referenciado no `AGENTS.md` global do Codex). Diferente do Claude Code (hook duro, automático), no Codex a economia é **best-effort**: prefixe comandos de shell com `rtk` — `rtk git status`, `rtk npm test`, `rtk grep ...` — para comprimir a saída (~60-90%) antes de entrar no contexto.
-
-- `rtk gain` mostra a economia · `rtk proxy <cmd>` executa sem compressão (debug).
-- Escopo global (escopo-usuário) — vale para esta e todas as codebases da Orison; sem config versionada no repo.
-- **Governança preservada:** mesmo com `rtk`, `git push` / `gh pr create` / `gh pr merge` seguem exclusivos do `@devops` (Constitution Art. II).

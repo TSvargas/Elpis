@@ -10,6 +10,23 @@ const target = path.join(repoRoot, 'AGENTS.md');
 
 let content = fs.readFileSync(source, 'utf8');
 
+// A seção RTK em .claude/CLAUDE.md é Claude-flavored (hook PreToolUse duro,
+// automático). O Codex integra o RTK de outra forma (best-effort, via
+// ~/.codex/RTK.md), então trocamos a seção inteira pela versão Codex. Ancorada
+// ao fim do documento porque RTK é a última seção do CLAUDE.md.
+const RTK_CODEX_SECTION = [
+  '## RTK — Compressão de Output (Rust Token Killer)',
+  '',
+  'RTK está configurado para o **Codex** via `~/.codex/RTK.md` (referenciado no `AGENTS.md` global do Codex). Diferente do Claude Code (hook duro, automático), no Codex a economia é **best-effort**: prefixe comandos de shell com `rtk` — `rtk git status`, `rtk npm test`, `rtk grep ...` — para comprimir a saída (~60-90%) antes de entrar no contexto.',
+  '',
+  '- `rtk gain` mostra a economia · `rtk proxy <cmd>` executa sem compressão (debug).',
+  '- Escopo global (escopo-usuário) — vale para esta e todas as codebases da Orison; sem config versionada no repo.',
+  '- **Governança preservada:** mesmo com `rtk`, `git push` / `gh pr create` / `gh pr merge` seguem exclusivos do `@devops` (Constitution Art. II).',
+  '',
+].join('\n');
+
+content = content.replace(/## RTK — Compressão de Output[\s\S]*$/, RTK_CODEX_SECTION);
+
 content = content
   .replace(/^# Elpis — Instruções Operacionais/m, '# Elpis - Instrucoes Operacionais para Codex')
   .replace(/\.claude\/commands\/AIOX\//g, '.claude/commands/AIOX/ (engine primaria Claude; espelho em .codex/commands/AIOX/)')
