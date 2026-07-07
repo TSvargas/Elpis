@@ -135,3 +135,14 @@ O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O cód
 @.claude/rules/mcp-secrets.md
 
 > Nota: `workflow-execution.md` descreve os workflows da engine AIOX (SDC, QA Loop, Spec Pipeline, Brownfield). Os eixos operacionais **da Elpis** (criação/atualização connections) estão na seção "Construindo Inteligência" acima e em `ARCHITECTURE.md` §5.
+
+---
+
+## RTK — Compressão de Output (Rust Token Killer)
+
+RTK está ativo **globalmente** (hook `PreToolUse` em `~/.claude/settings.json`): todo comando Bash é reescrito de forma transparente para `rtk <cmd>`, comprimindo a saída (test runners, `git`, `grep`, build) em ~60-90% antes de entrar no contexto — sessões mais longas, menos auto-compactação. O hook é escopo-usuário, então **vale para a Elpis sem configuração local** — nada a instalar em `.aiox-core/` ou `.claude/hooks/` (é ambiente do operador, não engine).
+
+- **Automático** — não é preciso invocar `rtk` na mão; o hook cuida da reescrita.
+- `rtk gain` mostra a economia acumulada · `rtk proxy <cmd>` executa sem compressão (debug).
+- Ajuste global em `~/.config/rtk/config.toml` (`exclude_commands`, `[tee]` salva output completo em falha).
+- **Não conflita com a governança:** a reescrita `git push` → `rtk git push` preserva o padrão que `enforce-git-push-authority` casa — a exclusividade de `@devops` sobre push/PR (Constitution Art. II) continua valendo.

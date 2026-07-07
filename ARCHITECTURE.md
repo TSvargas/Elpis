@@ -551,5 +551,15 @@ Decisões firmes que não se revisitam sem motivo explícito:
 
 ---
 
-*Operação/expansão — atualizado em 03/07/2026*
+## 12. Tooling de Sessão — RTK (Rust Token Killer)
+
+Camada de **ambiente do operador**, não da engine: RTK é um proxy CLI global que comprime a saída dos comandos de shell (~60-90% em test runners, `git`, `grep`, build) antes de ela entrar no contexto do agente. Vale para Claude Code (hook `PreToolUse` global, automático) e Codex (best-effort, via `~/.codex/RTK.md`).
+
+- Instalação e config vivem **fora do repo** (`~/.local/bin/rtk`, `~/.config/rtk/`), escopo-usuário — a Elpis não versiona nem depende do RTK; é transparente e removível (`rtk init -g --uninstall`).
+- `rtk gain` mostra a economia; `rtk proxy <cmd>` roda sem compressão para debug.
+- Interação com a governança: a reescrita `git push` → `rtk git push` preserva o padrão que `enforce-git-push-authority` casa, então a exclusividade de `@devops` sobre push/PR (Constitution Art. II) continua intacta.
+
+---
+
+*Operação/expansão — atualizado em 07/07/2026*
 *Fontes: estado real do repositório (discovery) · Moldes · Ativos de Engine · Convenção de Nomenclatura · Decisões registradas · Codex Manual oficial*

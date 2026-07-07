@@ -154,3 +154,7 @@ workflows/
 7. Para x-workflows: preencha a seção `cross_department` com o schema de handoff
 8. Regenerate a camada Codex derivada: `node .codex/tools/convert-claude-commands.cjs`
 9. Valide paridade: `node .codex/tools/audit-codex-parity.cjs`
+
+---
+
+> **RTK ativo.** Comandos de shell nesta área passam pelo RTK (Rust Token Killer) — compressão de output ~60-90% via hook global. Detalhes na seção "RTK — Compressão de Output" do `.claude/CLAUDE.md` e do `AGENTS.md` na raiz. `rtk gain` mostra a economia.

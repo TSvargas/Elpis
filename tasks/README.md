@@ -110,3 +110,7 @@ Seções obrigatórias em toda task:
 | Passos de Implementação | Workflow numerado, com elicitação se `elicit: true` |
 | Error Handling | Estratégia + erros comuns com resolução |
 | Metadata | Versão, agentes, tags, data |
+
+---
+
+> **RTK ativo.** Comandos de shell nesta área passam pelo RTK (Rust Token Killer) — compressão de output ~60-90% via hook global. Detalhes na seção "RTK — Compressão de Output" do `.claude/CLAUDE.md` e do `AGENTS.md` na raiz. `rtk gain` mostra a economia.

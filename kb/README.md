@@ -85,3 +85,7 @@ KBs são organizadas **por domínio** (nome-kebab), não por departamento. Estad
 | `backlog-notion/` | Mapa página Notion → ID → departamento → tipo (consulta dirigida) | v1 |
 
 Novos domínios nascem **v1** (base consciente) e crescem por atualização. O `_index.yaml` é a lista viva — esta tabela é orientação.
+
+---
+
+> **RTK ativo.** Comandos de shell nesta área passam pelo RTK (Rust Token Killer) — compressão de output ~60-90% via hook global. Detalhes na seção "RTK — Compressão de Output" do `.claude/CLAUDE.md` e do `AGENTS.md` na raiz. `rtk gain` mostra a economia.
