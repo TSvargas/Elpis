@@ -72,7 +72,7 @@ confundido com uma task real.
 
 ## Criando uma task
 
-Caminho recomendado — **workflow**: `criar-task` (conduzido pelo elpisArk; sem command próprio — acione via `/connections:ark`). Ele elicita os requisitos, valida contra o molde e gera a task no path correto.
+Caminho recomendado — **workflow**: `criar-task` (conduzido pelo elpisArk). Ele elicita os requisitos, decide o distrito, resolve a fonte de contexto (Notion-first por ID quando necessário; KB/local técnico só como exceção) e gera a task no path correto.
 
 Na elicitação, decide-se o **distrito** da task:
 
@@ -80,6 +80,9 @@ Na elicitação, decide-se o **distrito** da task:
 - **Interna** (conduzida pelo elpisArk/sistema como parte de operação maior): **sem command**.
 
 Ver `ARCHITECTURE.md` §5 para o conceito de distrito.
+
+Catalogação no Notion, quando executada pelo workflow, é espelho de inventário
+best-effort. A autoria e o conteúdo da task permanecem no repo.
 
 ---
 

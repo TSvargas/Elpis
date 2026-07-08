@@ -1,9 +1,10 @@
 # connections-criar-task.yaml
 #
 # Workflow de criação de task — terceiro gêmeo da metade DEVELOPER do elpisArk.
-# Conduz elicitação (incluindo a pergunta de DISTRITO) + consulta opcional ao Notion
-# + validação contra o molde de Task + geração da task, ramificando para command
-# Variante C quando a task é ponto de entrada, e regenerando prompts Codex derivados.
+# Conduz elicitação (incluindo a pergunta de DISTRITO) + fonte de contexto
+# Notion-first ou local-KB técnica + validação contra o molde de Task + geração
+# da task, ramificando para command Variante C quando a task é ponto de entrada,
+# e regenerando prompts Codex derivados.
 # Documento declarativo conduzido pelo elpisArk (agente-guiado), não por motor JS.
 
 # =============================================================================
@@ -21,6 +22,7 @@ workflow:
   type: conditional
   # conditional: dois branches ramificam por output de step —
   #   (1) consulta Notion só se a task precisa de contexto de domínio;
+  #       tasks técnicas internas podem usar local_kb_source/technical_fallback;
   #   (2) gera command só se a task é ponto de entrada (distrito);
   #   (3) sempre gera prompt Codex da task; command prompt só se o command existir.
 
@@ -29,12 +31,14 @@ workflow:
 
   description: >-
     Cria uma task Orison no formato do molde: elicita requisitos (incluindo se a
-    task é ponto de entrada ou interna), destila contexto de domínio do Notion só
-    quando necessário, valida contra o molde de Task (Critérios de Aceite leves,
-    dependencies.tasks como pré-requisitos) e gera tasks/{depto}/{verbo-objeto}.md.
-    Se a task é ponto de entrada, embute o command Claude na Variante C. Em todos
-    os casos, regenera o prompt Codex da task e audita a paridade. Usar quando um
-    agente precisa de uma capacidade repetível e auditável.
+    task é ponto de entrada ou interna), usa Notion-first quando o contexto de
+    domínio vive no Notion, ou fonte local-KB/técnica quando a task é interna,
+    Connections-native ou repo-native e a fonte adequada já existe no repo,
+    valida contra o molde de Task (Critérios de Aceite leves, dependencies.tasks
+    como pré-requisitos) e gera tasks/{depto}/{verbo-objeto}.md. Se a task é
+    ponto de entrada, embute o command Claude na Variante C. Em todos os casos,
+    regenera o prompt Codex da task e audita a paridade. Usar quando um agente
+    precisa de uma capacidade repetível e auditável.
 
 # =============================================================================
 # DEFINE DE REFERÊNCIA
@@ -64,7 +68,7 @@ execution_modes:
 # =============================================================================
 
 phases:
-  - phase_1: "Especificação"   # elicitar (com distrito) + consultar fonte (cond.) + validar
+  - phase_1: "Especificação"   # elicitar (com distrito) + preparar/consultar fonte + validar
   - phase_2: "Geração"        # gerar task + command Claude (cond.) + prompt Codex
   - phase_3: "Registro"      # registrar a task e seu ponto de entrada
 
@@ -97,18 +101,35 @@ sequence:
       # PERGUNTA DE DISTRITO (obrigatória, diferencial deste workflow):
       #   ponto-de-entrada → a task ganha command (Variante C).
       #   interno          → sem command; conduzida pelo elpisArk/sistema.
+      source_mode: "{User Input — notion_source (default) | local_kb_source | technical_fallback}"
       precisa_contexto_dominio: "{User Input — true|false}"
       notion_source_id: "{User Input — UUID dirigido, só se precisa_contexto_dominio}"
+      requires_kb: "{User Input — domínios KB locais, obrigatório em local_kb_source quando aplicável}"
+      local_source_refs: "{User Input — paths/comandos/discovery evidenciáveis, local_kb_source|technical_fallback}"
+      notion_absent_reason: "{User Input — por que Notion não é fonte canônica necessária, local_kb_source|technical_fallback}"
     outputs:
       - requisitos_task
     gate:
-      condition: "requisitos_task.departamento != null AND requisitos_task.verbo_objeto != null AND requisitos_task.responsavel != null AND requisitos_task.distrito in ['ponto-de-entrada','interno']"
+      condition: >-
+        requisitos_task.departamento != null
+        AND requisitos_task.verbo_objeto != null
+        AND requisitos_task.responsavel != null
+        AND requisitos_task.distrito in ['ponto-de-entrada','interno']
+        AND (
+          (requisitos_task.source_mode in [null, 'notion_source']
+            AND (requisitos_task.precisa_contexto_dominio == false OR requisitos_task.notion_source_id != null))
+          OR
+          (requisitos_task.source_mode in ['local_kb_source','technical_fallback']
+            AND requisitos_task.distrito == 'interno'
+            AND requisitos_task.local_source_refs != null
+            AND requisitos_task.notion_absent_reason != null)
+        )
       on_fail: return_to
     next: "consultar-notion"
     on_failure: "elicitar"
 
   # ---------------------------------------------------------------------------
-  - step: "consultar-notion-ground-truth"
+  - step: "consultar-ou-preparar-fonte-task"
     id: "consultar-notion"
     phase: 1
     agent: "elpisArk"
@@ -116,18 +137,36 @@ sequence:
     define_sections:
       - "technical_context"
     inputs:
+      source_mode: "{steps.elicitar.outputs.requisitos_task.source_mode}"
       precisa_contexto_dominio: "{steps.elicitar.outputs.requisitos_task.precisa_contexto_dominio}"
       notion_source_id: "{steps.elicitar.outputs.requisitos_task.notion_source_id}"
-      # CONDICIONAL: nem toda task precisa de contexto de domínio. Se
-      # precisa_contexto_dominio == false, este step é no-op (passa direto).
-      # Quando consulta: tool call mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+      requires_kb: "{steps.elicitar.outputs.requisitos_task.requires_kb}"
+      local_source_refs: "{steps.elicitar.outputs.requisitos_task.local_source_refs}"
+      notion_absent_reason: "{steps.elicitar.outputs.requisitos_task.notion_absent_reason}"
+      # notion_source (default): consulta mcp__claude_ai_Notion__notion-fetch
+      # por ID, NUNCA busca aberta, quando precisa_contexto_dominio == true.
+      # local_kb_source/technical_fallback: no-op de MCP; prepara contexto a
+      # partir de KB local/repo/discovery, declara ausência de fonte Notion
+      # canônica, separa fato provado de inferência e exige evidência path/linha.
     outputs:
       - conteudo_destilado
-      # Destilação SEMÂNTICA da fonte — não cópia verbatim. null se não consultou.
+      # Destilação SEMÂNTICA da fonte — não cópia verbatim.
+      # notion_source: conteúdo Notion destilado, ou null se não precisou.
+      # local_kb_source/technical_fallback: referências locais + fatos/inferências
+      # para a task declarar requires_kb, ferramentas permitidas/proibidas e gate.
     gate:
-      condition: "requisitos_task.precisa_contexto_dominio == false OR conteudo_destilado != null"
+      condition: >-
+        (requisitos_task.source_mode in [null, 'notion_source']
+          AND (requisitos_task.precisa_contexto_dominio == false OR conteudo_destilado != null))
+        OR
+        (requisitos_task.source_mode in ['local_kb_source','technical_fallback']
+          AND conteudo_destilado.local_source_refs != null
+          AND conteudo_destilado.notion_absent_reason != null
+          AND conteudo_destilado.fatos_provados != null
+          AND conteudo_destilado.inferencias != null)
       on_fail: escalate
-      # Se a task DECLAROU precisar de contexto e a fonte não respondeu, escala — não inventa.
+      # Se a fonte obrigatória não responde, escala — não inventa. Fallback local
+      # é exceção controlada para task técnica interna; não é conveniência.
     next: "validar-molde"
     on_failure: "consultar-notion"
 
@@ -169,10 +208,24 @@ sequence:
     outputs:
       - arquivo_task
       # tasks/{depto}/{verbo-objeto}.md no formato do molde. Critérios de Aceite LEVES
-      # (checklist pass/fail de conclusão) — sem NFR, Clarity ou contexto estratégico
-      # (esses pertencem ao Workflow, não à Task — regra de diluição do molde).
+      # (checklist pass/fail de conclusão) — sem NFR, Clarity ou contexto estratégico.
+      # Em local_kb_source/technical_fallback, a task resultante deve declarar
+      # requires_kb/referência equivalente, ferramentas permitidas/proibidas e
+      # quality gate; conteúdo técnico local não depende de Notion como autoria.
     gate:
-      condition: "arquivo_task.path == 'tasks/{depto}/{verbo-objeto}.md' AND arquivo_task.criterios_aceite_leves == true"
+      condition: >-
+        arquivo_task.path == 'tasks/{depto}/{verbo-objeto}.md'
+        AND arquivo_task.criterios_aceite_leves == true
+        AND (
+          requisitos.source_mode in [null, 'notion_source']
+          OR
+          (
+            arquivo_task.fatos_inferencias_separados == true
+            AND arquivo_task.ferramentas_permitidas_proibidas == true
+            AND arquivo_task.quality_gate_declared == true
+            AND (arquivo_task.requires_kb != null OR arquivo_task.referencia_fonte_local != null)
+          )
+        )
       on_fail: return_to
     next: "gerar-command"
     on_failure: "gerar-task"
@@ -250,7 +303,8 @@ sequence:
       command: "{steps.gerar-command.outputs.arquivo_command}"
       responsavel: "{steps.elicitar.outputs.requisitos_task.responsavel}"
       # Registro LOCAL: a task existe e é referenciável via path em dependencies.tasks
-      # do agente responsável. NÃO escreve no Notion (assimetria — escrita é rodada deliberada).
+      # do agente responsável. NÃO escreve conteúdo/autoria no Notion.
+      # Catalogação posterior é espelho de inventário best-effort.
     outputs:
       - task_registrada
     gate:
@@ -261,7 +315,8 @@ sequence:
 
   # ---------------------------------------------------------------------------
   # CATALOGAÇÃO (cascata condicional: task sempre + command se ponto-de-entrada) —
-  # delega a catalogar-ativo. NENHUMA lógica de escrita aqui — a task detém o upsert.
+  # delega a catalogar-ativo. NENHUMA autoria de conteúdo aqui: o upsert no Notion
+  # é espelho/inventário best-effort do ativo local.
   # ---------------------------------------------------------------------------
   - step: "catalogar-task"
     id: "catalogar-task"
@@ -285,7 +340,7 @@ sequence:
     gate:
       condition: "catalogacao_task != null OR pendencia_registrada == true"
       on_fail: escalate
-      # Best-effort: falha de escrita não invalida a task já criada.
+      # Best-effort: falha de catalogação não invalida nem reverte a task local correta.
     next: "catalogar-command-task"
     on_failure: "catalogar-task"
 
