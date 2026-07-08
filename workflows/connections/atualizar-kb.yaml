@@ -3,7 +3,8 @@
 # Workflow de ATUALIZAÇÃO de KB — inaugura o eixo de atualização da Elpis
 # (ciclo de vida: criar → usar → ATUALIZAR → depreciar).
 # Atualizar NÃO é recriar: parte de um ativo que JÁ EXISTE e está em uso, e é
-# cirúrgico — lê o estado atual ANTES de consultar a fonte, determina o delta
+# cirúrgico — lê o estado atual ANTES de consultar a fonte Notion-first
+# (ou fallback técnico explícito), determina o delta
 # (entra/sai/permanece), aplica a v2 no lugar da v1 (substituição versionada) e
 # incrementa a versão. Documento declarativo conduzido pelo elpisArk, não por motor JS.
 
@@ -26,11 +27,13 @@ workflow:
 
   description: >-
     Atualiza um domínio de Knowledge Base que JÁ EXISTE: lê o estado atual (v1)
-    ANTES de consultar a fonte atualizada do Notion (ID dirigido), determina o
-    delta (o que entra, o que sai, o que permanece — preservando confidence do que
-    permanece), aplica a v2 no MESMO path (substituição versionada, sem coexistência),
-    incrementa a versão em todos os arquivos + no _index.yaml. Usar quando a fonte de
-    verdade de um domínio existente evoluiu. NÃO recria do zero.
+    ANTES de consultar a fonte atualizada do Notion (ID dirigido) ou preparar
+    fallback técnico explícito quando a KB é repo-native sem fonte Notion canônica
+    suficiente, determina o delta (o que entra, o que sai, o que permanece —
+    preservando confidence do que permanece), aplica a v2 no MESMO path
+    (substituição versionada, sem coexistência), incrementa a versão em todos os
+    arquivos + no _index.yaml. Usar quando a fonte de verdade de um domínio
+    existente evoluiu. NÃO recria do zero.
 
 # =============================================================================
 # DEFINE DE REFERÊNCIA
@@ -84,12 +87,27 @@ sequence:
       - "target_users"
     inputs:
       dominio: "{User Input — domínio KB existente, ex: metodologia-orison}"
-      notion_source_id: "{User Input — UUID(s) dirigidos da fonte atualizada}"
+      source_mode: "{User Input — notion_source (default) | technical_fallback}"
+      notion_source_id: "{User Input — UUID(s) dirigidos da fonte atualizada, obrigatório em notion_source}"
+      technical_sources: "{User Input — paths/comandos/discovery, obrigatório em technical_fallback}"
+      technical_sources_absent: "{User Input — fontes técnicas ausentes, technical_fallback}"
+      notion_unsuitable_reason: "{User Input — por que Notion não é fonte adequada, technical_fallback}"
       motivacao: "{User Input — o que mudou na fonte / por que atualizar agora}"
     outputs:
       - requisitos_atualizacao
     gate:
-      condition: "requisitos_atualizacao.dominio != null AND requisitos_atualizacao.notion_source_id != null AND dominio EXISTS in kb/_index.yaml domains"
+      condition: >-
+        requisitos_atualizacao.dominio != null
+        AND dominio EXISTS in kb/_index.yaml domains
+        AND
+        (
+          (requisitos_atualizacao.source_mode in [null, 'notion_source'] AND requisitos_atualizacao.notion_source_id != null)
+          OR
+          (requisitos_atualizacao.source_mode == 'technical_fallback'
+            AND requisitos_atualizacao.technical_sources != null
+            AND requisitos_atualizacao.technical_sources_absent != null
+            AND requisitos_atualizacao.notion_unsuitable_reason != null)
+        )
       on_fail: return_to
       # O domínio DEVE existir no _index.yaml — atualizar pressupõe um ativo em uso.
       # Se não existe, não é atualização: é criação (connections-criar-kb).
@@ -122,7 +140,7 @@ sequence:
     on_failure: "ler-estado-atual"
 
   # ---------------------------------------------------------------------------
-  - step: "consultar-fonte-atualizada"
+  - step: "consultar-ou-extrair-fonte-atualizada"
     id: "consultar-fonte"
     phase: 1
     agent: "elpisArk"
@@ -130,12 +148,16 @@ sequence:
     define_sections:
       - "technical_context"
     inputs:
-      notion_source_id: "{steps.elicitar.outputs.requisitos_atualizacao.notion_source_id}"
-      # Tool call: mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
-      # Ground truth ATUALIZADO — o estado novo da fonte de verdade.
+      requisitos: "{steps.elicitar.outputs.requisitos_atualizacao}"
+      estado_atual: "{steps.ler-estado-atual.outputs.estado_atual}"
+      # notion_source: mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+      # technical_fallback: listar fontes técnicas disponíveis/ausentes, declarar
+      # por que Notion não é fonte adequada, extrair fatos repo/discovery e separar
+      # fato provado de inferência antes do delta.
     outputs:
       - fonte_destilada
-      # Destilação SEMÂNTICA da fonte atualizada — não cópia verbatim.
+      # Destilação SEMÂNTICA da fonte atualizada — não cópia verbatim. Em
+      # technical_fallback, evidência por path/linha sempre que possível.
     gate:
       condition: "fonte_destilada != null"
       on_fail: escalate

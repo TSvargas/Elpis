@@ -1,6 +1,6 @@
 # DEFINE: Atualização de KB
 
-> Define como o elpisArk atualiza um domínio de Knowledge Base que JÁ EXISTE — lendo o estado atual ANTES de consultar a fonte atualizada, determinando o delta (entra/sai/permanece), aplicando a v2 no lugar da v1 (substituição versionada) e incrementando a versão. Atualizar não é recriar: é cirúrgico e preserva o que a versão anterior tinha de bom.
+> Define como o elpisArk atualiza um domínio de Knowledge Base que JÁ EXISTE — lendo o estado atual ANTES de consultar a fonte atualizada Notion-first ou aplicar fallback técnico explícito, determinando o delta (entra/sai/permanece), aplicando a v2 no lugar da v1 (substituição versionada) e incrementando a versão. Atualizar não é recriar: é cirúrgico e preserva o que a versão anterior tinha de bom.
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## Problem Statement
 
-A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de verdade de um domínio evolui (ex: o DNA-Orison ganha material novo no Notion), a única opção seria recriar a KB do zero — destruindo o que a versão anterior tinha de bom: confidence calibrado, conceitos ainda válidos, estrutura testada. Recriar por cima é caro, perde sinal, e trata uma evolução incremental como se fosse criação. O impacto: ou as KBs estagnam na v1, ou são recriadas perdendo o histórico de calibração. Falta um processo cirúrgico que parta do ativo existente e aplique só o delta. Este workflow inaugura o eixo de ATUALIZAÇÃO do ciclo de vida (criar → usar → atualizar → depreciar).
+A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de verdade de um domínio evolui (ex: o DNA-Orison ganha material novo no Notion, ou uma fonte técnica repo-native muda), a única opção seria recriar a KB do zero — destruindo o que a versão anterior tinha de bom: confidence calibrado, conceitos ainda válidos, estrutura testada. Recriar por cima é caro, perde sinal, e trata uma evolução incremental como se fosse criação. O impacto: ou as KBs estagnam na v1, ou são recriadas perdendo o histórico de calibração. Falta um processo cirúrgico que parta do ativo existente e aplique só o delta. Este workflow inaugura o eixo de ATUALIZAÇÃO do ciclo de vida (criar → usar → atualizar → depreciar).
 
 ---
 
@@ -39,6 +39,7 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 | Prioridade | Objetivo |
 |------------|----------|
 | **MUST** | Ler o estado atual da KB (estrutura, conteúdo, confidence por arquivo) ANTES de consultar a fonte |
+| **MUST** | Usar Notion-first quando houver fonte canônica, ou fallback técnico explícito quando a KB for repo-native e Notion não for fonte suficiente |
 | **MUST** | Determinar o delta: o que é NOVO (entra), o que ficou OBSOLETO (sai), o que PERMANECE válido (preserva, com confidence) |
 | **MUST** | Aplicar a v2 no MESMO path (substituição versionada — sem coexistência de versões; git preserva o histórico) |
 | **MUST** | Incrementar a versão em TODOS os arquivos do domínio + no `_index.yaml` (consistência total) |
@@ -72,6 +73,7 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 | AT-002 | Preservação por silêncio | Um concept da v1 não é mencionado na fonte atualizada (nem contradito) | O elpisArk determina o delta (step 4) | O concept PERMANECE (não sai por omissão); confidence preservado |
 | AT-003 | Domínio inexistente | O domínio informado não está no `_index.yaml` | O elpisArk valida (step 1) | Reporta que não é atualização e aponta `connections-criar-kb` — não cria por aqui |
 | AT-004 | Fonte indisponível | O ID dirigido da fonte atualizada não retorna | O elpisArk consulta (step 3) | Reporta a falha e pede decisão — a v1 permanece intacta, não inventa a v2 |
+| AT-005 | Fallback técnico válido | A KB existente é técnica/repo-native e mudou no repo/discovery | O elpisArk conduz a atualização | Lê v_n → lista fontes técnicas disponíveis/ausentes → declara por que Notion não é fonte adequada → determina delta com fatos/inferências separados |
 
 > AT-001 é obrigatório. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
@@ -81,7 +83,7 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 
 - Não cria KB do zero (isso é `connections-criar-kb`) — atualizar pressupõe um ativo existente
 - Não mantém coexistência de versões (v1 e v2 lado a lado) — a v2 substitui; o histórico vive no git
-- Não escreve no Notion (lê a fonte atualizada; catalogação é rodada deliberada)
+- Não escreve conteúdo de KB no Notion; lê a fonte atualizada quando Notion é fonte. A catalogação no inventário Notion é espelho best-effort do ativo local.
 - Não deprecia nem arquiva o domínio (isso é o eixo de depreciação, futuro)
 - Não embute command (KB não é invocável — como no `connections-criar-kb`)
 
@@ -95,6 +97,7 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 | Processo | Sai só o que a fonte CONTRADIZ, não o que ela omite | Silêncio da fonte ≠ obsolescência — preserva por padrão |
 | Técnica | Substituição versionada no mesmo path | Sem coexistência; o git é o mecanismo de histórico/rollback |
 | Técnica | Consulta ao Notion dirigida por ID, nunca busca aberta | O step 3 usa o ID da fonte; sem varredura |
+| Técnica | Fallback técnico é exceção, não conveniência | Só para KB técnica, operacional ou engine-adjacent sem fonte Notion canônica suficiente |
 | Técnica | Limits de linha são lei (do `_index.yaml`) | Conteúdo novo que excede vai para arquivo adicional, não infla |
 | Técnica | Fidelidade semântica obrigatória | A v2 destila a fonte; copiar verbatim é violação |
 
@@ -106,8 +109,9 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 |---------|-------|-------|
 | **Localização dos artefatos** | `kb/{domínio}/` — mesmo path da v1 (substituição) | A v2 ocupa o lugar; sem `-v2` no nome nem subpasta de versão |
 | **KB Domains relevantes** | `kb/_template/` (molde) + `kb/_index.yaml` (registry + limits + confidence_scale + version) | O `_index.yaml` guarda o `version` por domínio (criado no eixo de criação) |
-| **Fonte de verdade (Notion)** | ID dirigido — a fonte ATUALIZADA do domínio (ex: DNA-Orison `33e78d0d-0859-807e-96cc-c1049e935ffc`) | Resolução de ID via `kb/backlog-notion`; sem varredura |
-| **Impacto em sistemas externos** | Leitura | Lê a fonte atualizada (step 3). NÃO escreve nesta rodada |
+| **Fonte de verdade (Notion-first)** | ID dirigido — a fonte ATUALIZADA do domínio (ex: DNA-Orison `33e78d0d-0859-807e-96cc-c1049e935ffc`) | Resolução de ID via `kb/backlog-notion`; sem varredura |
+| **Fonte técnica (fallback)** | Repo, discovery, configs, workflows, hooks, scripts, MCPs, CLIs, logs ou auditorias | Exceção para KB técnica/repo-native sem Notion canônico suficiente |
+| **Impacto em sistemas externos** | Leitura de fonte + catalogação best-effort | Não escreve conteúdo da KB no Notion; só espelha versão no inventário quando possível |
 
 **Por que esta seção importa:**
 - **Ordem ler→consultar** → o snapshot do estado atual é o que permite o delta; sem ele não há atualização, só recriação
@@ -125,6 +129,7 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 | Sistema | Tipo | Operação | SLA / Disponibilidade |
 |---------|------|----------|----------------------|
 | Notion (bridge MCP) | Fonte de verdade Orison | Leitura por ID dirigido (fonte atualizada) | Sem SLA formal; se a leitura falha, pedir decisão (AT-004) — a v1 permanece intacta |
+| Repo/discovery | Fonte técnica excepcional | Leitura local/auditoria, com path/linha quando possível | Usar só quando Notion não é fonte canônica suficiente |
 
 ### Dependências de Processos
 
@@ -139,7 +144,11 @@ A Elpis sabe criar KBs, mas não tinha como atualizá-las. Quando a fonte de ver
 | Campo | Fonte | Formato | Obrigatório? |
 |-------|-------|---------|--------------|
 | dominio | User Input | kebab-case (domínio existente no `_index.yaml`) | Sim |
-| notion_source_id | User Input | UUID(s) do Notion (fonte atualizada) | Sim |
+| source_mode | User Input / Workflow | `notion_source` (default) ou `technical_fallback` | Sim |
+| notion_source_id | User Input | UUID(s) do Notion (fonte atualizada) | Sim em `notion_source` |
+| technical_sources | User Input / Workflow | paths, comandos, discovery, logs, auditorias | Sim em `technical_fallback` |
+| technical_sources_absent | User Input / Workflow | lista do que não existe ou não foi encontrado | Sim em `technical_fallback` |
+| notion_unsuitable_reason | User Input / Workflow | justificativa curta | Sim em `technical_fallback` |
 | motivacao | User Input | texto livre — o que mudou / por que atualizar | Não |
 
 ---

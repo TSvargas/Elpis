@@ -1,0 +1,59 @@
+# Superfícies de Economia
+
+> **Propósito**: Classificar os pontos de consumo/custo que a Token Economy Layer governa.
+> **Confiança**: 0.85
+> **Validado em**: 2026-07-08
+
+---
+
+## Visão geral
+
+Uma superfície é qualquer ponto onde a Elpis consome tokens, contexto, tool calls, tempo de execução ou atenção humana. Esta matriz separa fatos provados de decisões v1 e evita tratar uma ferramenta local, como RTK, como solução universal.
+
+Owner transitório: `elpisArk`. Owner futuro: `elpisSpencer`.
+
+---
+
+## Matriz v1
+
+| Superfície | Definição | Cobertura atual | Lacuna | Decisão | Evidência | I/O/C/R |
+|------------|-----------|-----------------|--------|---------|-----------|---------|
+| `terminal` | Saída de shell/CLI | RTK global + Codex best-effort | Sem hook Codex automático | adiar | `ARCHITECTURE.md:554-560`, `AGENTS.md:149-155` | I comando; O saída compacta; C baixo; R médio |
+| `context` | Contexto injetado no agente | Synapse budget na engine | Sem política Elpis própria | adiar | `.codex/skills/synapse/references/brackets.md:79-100` | I prompt; O contexto; C médio; R médio |
+| `mcp_tool_call` | Chamadas MCP/tools externas | Consulta dirigida em workflows | Sem limite ou contrato central | implementar agora | `ARCHITECTURE.md:303-315` | I fonte; O resposta mínima; C alto; R alto |
+| `model_routing` | Escolha de modelo por tarefa | Exemplo em `squad-chief` | Não é convenção Elpis | não fazer | `.codex/agents/squad-chief.toml:505` | I tarefa; O modelo; C variável; R alto |
+| `cache_snapshot` | Estado salvo para delta/cache | Snapshot em updates | Sem cache de tool calls | adiar | `workflows/connections/atualizar-kb.yaml:114-120` | I estado; O delta; C médio; R médio |
+| `telemetry` | Métricas de uso/economia | RTK tem métricas locais | Sem telemetry Elpis | adiar | `ARCHITECTURE.md:559` | I eventos; O métricas; C médio; R privacidade |
+| `documentation` | Regras e memória canônica | Docs dispersos | Falta domínio próprio | implementar agora | esta KB | I evidência; O regra; C baixo; R baixo |
+| `hooks` | Interceptores automáticos | Synapse/Git authority | Hook RTK Codex ausente | não fazer | `.codex/hooks.json:15-23` | I evento; O ação; C alto; R alto |
+| `scripts` | Auditores/conversores locais | Scripts de paridade | Sem auditor economy | adiar | `.codex/tools/build-agents-md.cjs:13-28` | I repo; O relatório; C médio; R médio |
+| `commands` | Entrypoints humanos | Connections commands | Sem command economy | não fazer | `workflows/README.md:20-27` | I demanda; O rotina; C médio; R inflar |
+| `workflows` | Orquestração declarativa | Connections cobre criar/update/rotear | Sem workflow economy | adiar | `workflows/README.md:15-27` | I processo; O gates; C médio; R médio |
+| `agents` | Owners executores | `elpisArk` minimiza calls | `elpisSpencer` não existe | adiar | `.claude/agents/elpisArk.md:284` | I decisão; O rota; C baixo; R médio |
+| `kbs` | Memória on-demand | Registry existe | `token-economy` nasce v1 | implementar agora | `kb/_index.yaml` | I domínio; O referência; C baixo; R baixo |
+
+---
+
+## Leitura das decisões
+
+| Decisão | Significado |
+|---------|-------------|
+| implementar agora | Cabe em KB/política v1 sem blast radius alto |
+| adiar | Requer estabilizar política, task ou evidência antes |
+| não fazer | Risco supera retorno nesta fase ou viola escopo |
+
+---
+
+## Fatos provados vs inferências
+
+| Tipo | Exemplos |
+|------|----------|
+| Fato provado | RTK documentado, Synapse budget espelhado, Codex sem hook RTK automático |
+| Inferência | Necessidade futura de auditor script, command público ou owner `elpisSpencer` |
+
+## Relacionados
+
+- [RTK](rtk.md)
+- [MCP/tool-call economy](mcp-tool-call-economy.md)
+- [Context budget](context-budget.md)
+- [Decision matrix](../patterns/decision-matrix.md)

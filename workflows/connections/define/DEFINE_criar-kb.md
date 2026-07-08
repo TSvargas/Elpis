@@ -1,6 +1,6 @@
 # DEFINE: Criação de KB
 
-> Define como o elpisArk cria um domínio de Knowledge Base Orison — destilando a fonte de verdade do Notion no formato do molde de KB, registrando no `_index.yaml` e resolvendo o débito de `pending_domains` quando a KB salda uma pendência aberta.
+> Define como o elpisArk cria um domínio de Knowledge Base Orison — usando Notion-first quando há fonte canônica, ou fallback técnico explícito para KBs repo-native sem fonte Notion suficiente, registrando no `_index.yaml` e resolvendo o débito de `pending_domains` quando a KB salda uma pendência aberta.
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## Problem Statement
 
-A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimento KB-first em runtime. Hoje, ou a KB não existe (agentes nascem com débito em `pending_domains:`), ou seria construída à mão — sem garantia de aderência ao molde (limits de linha, estrutura index/quick-reference/concepts/patterns), sem ancoragem na fonte de verdade do Notion, e sem fechar o ciclo do débito que o workflow de criação de agente abriu. O impacto: KBs inconsistentes, conhecimento inventado em vez de destilado, e débitos de KB que nunca são saldados.
+A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimento KB-first em runtime. Hoje, ou a KB não existe (agentes nascem com débito em `pending_domains:`), ou seria construída à mão — sem garantia de aderência ao molde (limits de linha, estrutura index/quick-reference/concepts/patterns), sem ancoragem na fonte correta, e sem fechar o ciclo do débito que o workflow de criação de agente abriu. O impacto: KBs inconsistentes, conhecimento inventado em vez de destilado, e débitos de KB que nunca são saldados.
 
 ---
 
@@ -39,7 +39,7 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 | Prioridade | Objetivo |
 |------------|----------|
 | **MUST** | Gerar um domínio KB completo no formato do molde (index, quick-reference, concepts, patterns) respeitando os limits |
-| **MUST** | O conteúdo é destilado da fonte Notion (fidelidade semântica), referenciando o ID — nunca cópia verbatim |
+| **MUST** | O conteúdo é destilado da fonte correta: Notion por ID dirigido (default) ou fallback técnico repo/discovery quando não há fonte Notion canônica suficiente |
 | **MUST** | Registrar o domínio no `kb/_index.yaml` com confidence por arquivo (confidence_scale aplicada) |
 | **MUST** | Resolver o débito: se o domínio está em `pending_domains:`, removê-lo e confirmar que o(s) agente(s) que o declararam agora têm KB real |
 | **SHOULD** | Cada arquivo respeita o limite de linhas (quick-reference ≤100, concept ≤150, pattern ≤200) |
@@ -55,9 +55,10 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 ## Success Criteria
 
 - [ ] 100% dos arquivos da KB dentro dos limits do molde (quick-ref ≤100, concept ≤150, pattern ≤200)
-- [ ] 0 cópias verbatim do texto-fonte do Notion no conteúdo da KB
+- [ ] 0 cópias verbatim da fonte no conteúdo da KB
 - [ ] 100% dos arquivos registrados no `_index.yaml` com confidence atribuído
 - [ ] Débito saldado: 0 entradas remanescentes em `pending_domains:` para o domínio criado (quando havia)
+- [ ] 100% dos fallbacks técnicos declaram por que Notion não é fonte adequada e citam evidência repo/discovery por path/linha quando possível
 
 > Critérios vagos como "melhora a eficiência" são inválidos. Se não tem número, não é critério.
 
@@ -70,6 +71,7 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 | AT-001 | Caminho feliz — KB que salda débito | `metodologia-orison` está em `pending_domains:`, declarada por tatico-estrategista | O elpisArk conduz o workflow | Gera a KB no molde, registra no `_index.yaml`, e remove a entrada de `pending_domains:` |
 | AT-002 | KB nova sem débito prévio | Um domínio que nenhum agente declarou ainda | O elpisArk cria a KB | Registra no `_index.yaml`; `pending_domains:` não muda (nada a saldar) |
 | AT-003 | Fonte Notion indisponível | O ID dirigido não retorna | O elpisArk consulta (step 2) | Reporta a falha de fonte e pede decisão — não inventa o conteúdo da KB |
+| AT-004 | Fallback técnico válido | A KB é técnica/repo-native e não há fonte Notion canônica suficiente | O elpisArk conduz preflight agressivo | Declara ausência de Notion source, lista fontes técnicas disponíveis/ausentes, separa fatos de inferências e gera a KB com evidência por path/linha |
 
 > AT-001 é obrigatório. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
@@ -77,7 +79,7 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 
 ## Out of Scope
 
-- Não escreve no Notion (catalogação é rodada separada) — este workflow só LÊ a fonte
+- Não escreve conteúdo de KB no Notion; a fonte Notion, quando usada, é leitura. A catalogação no inventário Notion é espelho best-effort do ativo local, não fonte técnica primária.
 - Não cria o agente que consome a KB (workflow separado, já existente)
 - Não cria tasks — fora do escopo
 - Não valida a KB em runtime — apenas gera e registra; o agente testa ao consumir
@@ -89,9 +91,10 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 | Tipo | Restrição | Impacto no Processo |
 |------|-----------|---------------------|
 | Técnica | Consulta ao Notion é tool call DIRIGIDA por ID, nunca busca aberta | O step 2 usa IDs conhecidos; sem varredura de workspace |
+| Técnica | Fallback técnico é exceção, não conveniência | Só para KB técnica, operacional ou engine-adjacent sem fonte Notion canônica suficiente |
 | Técnica | Limits de linha são lei (do `_index.yaml`) | Conteúdo que excede vai para concept/pattern adicional, não infla o arquivo |
 | Técnica | Fidelidade semântica obrigatória | A KB destila a fonte; copiar verbatim é violação |
-| Recurso | Assimetria leitura/escrita | Lê o Notion livremente; NÃO escreve (catalogação é outra rodada) |
+| Recurso | Assimetria leitura/escrita | Lê a fonte correta; catalogação Notion é espelho/inventário best-effort, não fonte da KB |
 
 ---
 
@@ -101,12 +104,13 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 |---------|-------|-------|
 | **Localização dos artefatos** | `kb/{domínio}/` — index, quick-reference, concepts/, patterns/ | Estrutura fixa do molde de KB |
 | **KB Domains relevantes** | `kb/_template/` (molde) + `kb/_index.yaml` (registry + limits + confidence_scale) | O `_index.yaml` é a fonte única de limits e escala |
-| **Fonte de verdade (Notion)** | IDs dirigidos por domínio — ex: DNA-Orison `33e78d0d-0859-807e-96cc-c1049e935ffc` | ID dirigido; a generalização (resolver ID por domínio) virá com a KB `backlog-notion` |
-| **Impacto em sistemas externos** | Leitura | Lê o Notion (fonte). NÃO escreve nesta rodada |
+| **Fonte de verdade (Notion-first)** | IDs dirigidos por domínio — ex: DNA-Orison `33e78d0d-0859-807e-96cc-c1049e935ffc` | Default para KBs de domínio/negócio |
+| **Fonte técnica (fallback)** | Repo, discovery, configs, workflows, hooks, scripts, MCPs, CLIs, logs ou auditorias | Exceção para KB técnica/repo-native sem Notion canônico suficiente |
+| **Impacto em sistemas externos** | Leitura de fonte + catalogação best-effort | Não escreve conteúdo da KB no Notion; só espelha o ativo no inventário quando possível |
 
 **Por que esta seção importa:**
 - **Localização** → a KB é gravada na estrutura que o runtime espera resolver
-- **Fonte de verdade** → o conteúdo nasce ancorado na documentação Orison real, não inventado
+- **Fonte correta** → o conteúdo nasce ancorado na documentação Orison real ou em evidência técnica repo/discovery, não inventado
 - **`_index.yaml`** → limits e confidence_scale vêm de lá; a KB referencia, não redefine
 
 > **Nota sobre o ciclo do débito:** o workflow de criação de agente ABRE o débito (agente nasce antes da KB → `pending_domains:`). Este workflow FECHA o débito (cria a KB → remove de `pending_domains:`). Os dois são gêmeos: criar-agente e criar-kb são as duas metades do ciclo agente↔KB.
@@ -119,7 +123,8 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 
 | Sistema | Tipo | Operação | SLA / Disponibilidade |
 |---------|------|----------|----------------------|
-| Notion (bridge MCP) | Fonte de verdade Orison | Leitura por ID dirigido | Sem SLA formal; se a leitura falha, pedir decisão (AT-003) |
+| Notion (bridge MCP) | Fonte de verdade Orison e espelho de inventário | Leitura por ID dirigido; catalogação best-effort do ativo | Sem SLA formal; se a leitura obrigatória falha, pedir decisão (AT-003) |
+| Repo/discovery | Fonte técnica excepcional | Leitura local/auditoria, com path/linha quando possível | Usar só quando Notion não é fonte canônica suficiente |
 
 ### Dependências de Processos
 
@@ -134,7 +139,11 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 |-------|-------|---------|--------------|
 | dominio | User Input | kebab-case | Sim |
 | escopo | User Input | texto livre — o que a KB cobre | Sim |
-| notion_source_id | User Input / Workflow | UUID(s) do Notion | Sim |
+| source_mode | User Input / Workflow | `notion_source` (default) ou `technical_fallback` | Sim |
+| notion_source_id | User Input / Workflow | UUID(s) do Notion | Sim em `notion_source` |
+| technical_sources | User Input / Workflow | paths, comandos, discovery, logs, auditorias | Sim em `technical_fallback` |
+| technical_sources_absent | User Input / Workflow | lista do que não existe ou não foi encontrado | Sim em `technical_fallback` |
+| notion_unsuitable_reason | User Input / Workflow | justificativa curta | Sim em `technical_fallback` |
 | agentes_consumidores | User Input | lista de nomes de agente | Não |
 
 ---
@@ -146,6 +155,7 @@ A Elpis precisa de Knowledge Bases reais para que os agentes resolvam conhecimen
 | A-001 | A fonte Notion contém o conteúdo do domínio a destilar | A KB nasce vazia ou inventada | [x] |
 | A-002 | O `_index.yaml` é a fonte única de limits e confidence_scale | A KB pode violar limites sem perceber | [x] |
 | A-003 | Um domínio em `pending_domains:` corresponde a um agente que o declarou | A resolução de débito não acha o agente a reconciliar | [x] |
+| A-004 | Algumas KBs técnicas têm fonte primária real no repo/discovery, não no Notion | Sem fallback, KBs repo-native seriam rejeitadas ou forçadas a Notion falso | [x] |
 
 > Premissas não validadas = riscos ativos.
 

@@ -1,8 +1,8 @@
 # connections-criar-kb.yaml
 #
 # Workflow de criação de KB — gêmeo developer do connections-criar-agente.
-# Conduz elicitação + consulta ao Notion (ground truth) + estruturação no molde de KB
-# + registro no _index.yaml + resolução do débito de pending_domains.
+# Conduz elicitação + fonte Notion-first (ou fallback técnico explícito) +
+# estruturação no molde de KB + registro no _index.yaml + resolução do débito.
 # Documento declarativo conduzido pelo elpisArk (agente-guiado), não por motor JS.
 
 # =============================================================================
@@ -23,11 +23,13 @@ workflow:
   # connections = workflows de orquestração que servem múltiplos departamentos.
 
   description: >-
-    Cria um domínio de Knowledge Base Orison: elicita escopo, destila a fonte de
-    verdade do Notion (ID dirigido), estrutura no formato do molde de KB
-    (index/quick-reference/concepts/patterns) respeitando os limits, registra no
-    _index.yaml e RESOLVE o débito de pending_domains quando a KB salda uma
-    pendência. Gêmeo do connections-criar-agente — fecha o ciclo agente↔KB.
+    Cria um domínio de Knowledge Base Orison: elicita escopo, usa Notion-first
+    quando há fonte canônica (ID dirigido) ou fallback técnico explícito quando a
+    KB é repo-native sem fonte Notion suficiente, estrutura no formato do molde
+    de KB (index/quick-reference/concepts/patterns) respeitando os limits,
+    registra no _index.yaml e RESOLVE o débito de pending_domains quando a KB
+    salda uma pendência. Gêmeo do connections-criar-agente — fecha o ciclo
+    agente↔KB.
 
 # =============================================================================
 # DEFINE DE REFERÊNCIA
@@ -57,7 +59,7 @@ execution_modes:
 # =============================================================================
 
 phases:
-  - phase_1: "Especificação"     # elicitar + consultar fonte
+  - phase_1: "Especificação"     # elicitar + preparar/consultar fonte
   - phase_2: "Geração"          # estruturar + atribuir confidence
   - phase_3: "Registro"        # registrar no index + resolver débito
 
@@ -82,18 +84,65 @@ sequence:
     inputs:
       dominio: "{User Input — kebab}"
       escopo: "{User Input}"
-      notion_source_id: "{User Input — UUID(s) dirigidos}"
+      source_mode: "{User Input — notion_source (default) | technical_fallback}"
+      notion_source_id: "{User Input — UUID(s) dirigidos, obrigatório em notion_source}"
+      technical_sources: "{User Input — paths/comandos/discovery, obrigatório em technical_fallback}"
+      technical_sources_absent: "{User Input — fontes técnicas ausentes, technical_fallback}"
+      notion_unsuitable_reason: "{User Input — por que Notion não é fonte adequada, technical_fallback}"
       agentes_consumidores: "{User Input — lista, opcional}"
     outputs:
       - requisitos_kb
     gate:
-      condition: "requisitos_kb.dominio != null AND requisitos_kb.escopo != null AND requisitos_kb.notion_source_id != null"
+      condition: >-
+        requisitos_kb.dominio != null AND requisitos_kb.escopo != null AND
+        (
+          (requisitos_kb.source_mode in [null, 'notion_source'] AND requisitos_kb.notion_source_id != null)
+          OR
+          (requisitos_kb.source_mode == 'technical_fallback'
+            AND requisitos_kb.technical_sources != null
+            AND requisitos_kb.technical_sources_absent != null
+            AND requisitos_kb.notion_unsuitable_reason != null)
+        )
       on_fail: return_to
-    next: "consultar-notion"
+    next: "preparar-fonte"
     on_failure: "elicitar"
 
   # ---------------------------------------------------------------------------
-  - step: "consultar-notion-ground-truth"
+  - step: "preparar-fonte-kb"
+    id: "preparar-fonte"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "technical_context"
+      - "constraints"
+    inputs:
+      requisitos: "{steps.elicitar.outputs.requisitos_kb}"
+      # Notion-first é default. technical_fallback é exceção para KB técnica,
+      # operacional ou engine-adjacent sem fonte Notion canônica suficiente.
+    outputs:
+      - plano_fonte
+      # notion_source: {mode, notion_source_id}
+      # technical_fallback: {mode, technical_sources, technical_sources_absent,
+      #   notion_unsuitable_reason, fatos_provados, inferencias, perguntas_bloqueadoras}
+    gate:
+      condition: >-
+        plano_fonte.mode == 'notion_source'
+        OR
+        (
+          plano_fonte.mode == 'technical_fallback'
+          AND plano_fonte.technical_sources != null
+          AND plano_fonte.technical_sources_absent != null
+          AND plano_fonte.notion_unsuitable_reason != null
+          AND plano_fonte.fatos_provados != null
+          AND plano_fonte.inferencias != null
+        )
+      on_fail: return_to
+    next: "consultar-notion"
+    on_failure: "preparar-fonte"
+
+  # ---------------------------------------------------------------------------
+  - step: "consultar-ou-extrair-fonte"
     id: "consultar-notion"
     phase: 1
     agent: "elpisArk"
@@ -101,15 +150,17 @@ sequence:
     define_sections:
       - "technical_context"
     inputs:
-      notion_source_id: "{steps.elicitar.outputs.requisitos_kb.notion_source_id}"
-      # Tool call: mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+      plano_fonte: "{steps.preparar-fonte.outputs.plano_fonte}"
+      # notion_source: mcp__claude_ai_Notion__notion-fetch (por ID, NUNCA busca aberta).
+      # technical_fallback: extrair fatos do repo/discovery, com evidência path/linha sempre que possível.
     outputs:
       - conteudo_destilado
-      # Destilação SEMÂNTICA da fonte — não cópia verbatim.
+      # Destilação SEMÂNTICA da fonte. Em technical_fallback, separar fato provado
+      # de inferência e usar confidence menor quando a fonte for inferencial.
     gate:
       condition: "conteudo_destilado != null"
       on_fail: escalate
-      # Se a fonte não responde, escala (AT-003) — não inventar o conteúdo.
+      # Se a fonte obrigatória não responde, escala (AT-003/AT-004) — não inventar o conteúdo.
     next: "estruturar-dominio"
     on_failure: "consultar-notion"
 

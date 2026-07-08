@@ -154,6 +154,40 @@ domains:
         path: patterns/databases-inventario.md
         confidence: 0.90    # 5 data source IDs de inventário; Agentes validado por fetch, 4 fixos de Nobel
 
+  token-economy:
+    name: Token Economy
+    description: "Governança de consumo de terminal, contexto, MCP/tool calls, outputs, cache/snapshots e telemetry"
+    path: token-economy/
+    version: "v1"          # base consciente — primeira memória canônica da Token Economy Layer; expandível
+    primary_agent: elpisArk
+    validated: "2026-07-08"
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: surfaces
+        path: concepts/surfaces.md
+        confidence: 0.85
+      - name: rtk
+        path: concepts/rtk.md
+        confidence: 0.90
+      - name: mcp-tool-call-economy
+        path: concepts/mcp-tool-call-economy.md
+        confidence: 0.85
+      - name: context-budget
+        path: concepts/context-budget.md
+        confidence: 0.85
+    patterns:
+      - name: cli-first
+        path: patterns/cli-first.md
+        confidence: 0.82
+      - name: output-contracts
+        path: patterns/output-contracts.md
+        confidence: 0.82
+      - name: decision-matrix
+        path: patterns/decision-matrix.md
+        confidence: 0.82
+
   # ─── Exemplo (comentado) — use como referência ao criar um domínio real ──
   #
   # aquisicao:

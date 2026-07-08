@@ -1,0 +1,73 @@
+# Token Economy — Referência Rápida
+
+> **Atualizado**: 2026-07-08
+
+---
+
+## Decisão operacional
+
+| Situação | Decisão padrão | Exceção |
+|----------|----------------|---------|
+| Output de terminal grande | Usar RTK | Se precisar saída bruta, usar `rtk proxy` |
+| Fonte local resolve | CLI/local primeiro | Se a fonte externa for obrigatória |
+| MCP/Notion necessário | Chamada dirigida por ID | Nunca busca aberta sem justificativa |
+| Proposta de hook | Não fazer agora | Só com rodada dedicada e rollback claro |
+| Novo ativo economy | Começar por KB/task | Command só se virar rotina |
+
+---
+
+## Superfícies e decisão v1
+
+| Superfície | Decisão | Nota |
+|------------|---------|------|
+| `terminal` | adiar | RTK já cobre o bastante por ora |
+| `context` | adiar | Synapse é engine; Elpis reaproveita conceito |
+| `mcp_tool_call` | implementar agora | Governar por política e output contract |
+| `model_routing` | não fazer | Exemplo isolado em `squad-chief` |
+| `cache_snapshot` | adiar | Snapshot já existe para updates |
+| `telemetry` | adiar | Métricas ainda imaturas |
+| `documentation` | implementar agora | Esta KB é o primeiro ativo |
+| `hooks` | não fazer | Risco alto de blast radius |
+| `scripts` | adiar | Auditor read-only futuro |
+| `commands` | não fazer | Ainda não é rotina |
+| `workflows` | adiar | Só depois da task |
+| `agents` | adiar | Não criar `elpisSpencer` agora |
+| `kbs` | implementar agora | `kb/token-economy/` v1 |
+
+---
+
+## Permitido agora
+
+- Manter e consultar esta KB.
+- Classificar novas propostas por superfície.
+- Usar RTK em comandos de terminal.
+- Preferir leitura local/CLI quando suficiente.
+- Exigir evidência por path/linha em outputs longos.
+
+## Proibido sem rodada dedicada
+
+- Alterar `.aiox-core/`.
+- Alterar `.codex/hooks.json`.
+- Criar hook, script, command, workflow, task ou agente.
+- Tratar RTK como solução para MCP/tool calls.
+- Criar `elpisSpencer` antes da camada de orquestradores.
+
+---
+
+## Próximos ativos planejados
+
+| Ordem | Ativo | Status |
+|-------|-------|--------|
+| 1 | `tasks/connections/auditar-economia-tokens.md` | futuro |
+| 2 | `workflows/connections/auditar-token-economy.yaml` | futuro |
+| 3 | `.codex/tools/audit-token-economy.cjs` | futuro, read-only |
+| 4 | command público | só se virar rotina |
+
+## Links rápidos
+
+- [surfaces](concepts/surfaces.md)
+- [rtk](concepts/rtk.md)
+- [mcp-tool-call-economy](concepts/mcp-tool-call-economy.md)
+- [cli-first](patterns/cli-first.md)
+- [output-contracts](patterns/output-contracts.md)
+- [decision-matrix](patterns/decision-matrix.md)
