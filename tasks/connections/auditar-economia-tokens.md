@@ -161,7 +161,7 @@ acceptance-criteria:
 
   - [ ] I/O/C/R foi aplicado as decisoes
     blocker: true
-    validacao: "cada decisao de implementar, adiar ou nao fazer declara Input, Output, Custo e Retorno"
+    validacao: "cada decisao diagnostica e arquitetural declara Input, Output, Custo e Retorno"
     error_message: "Criterio nao atendido: decisao sem I/O/C/R"
 
   - [ ] Nenhum MCP/Notion foi usado por conveniencia
@@ -188,6 +188,10 @@ apenas os arquivos necessarios:
 kb/token-economy/index.md
 kb/token-economy/quick-reference.md
 kb/token-economy/concepts/surfaces.md
+kb/token-economy/concepts/rtk.md
+kb/token-economy/concepts/mcp-tool-call-economy.md
+kb/token-economy/concepts/context-budget.md
+kb/token-economy/patterns/cli-first.md
 kb/token-economy/patterns/output-contracts.md
 kb/token-economy/patterns/decision-matrix.md
 ```
@@ -251,9 +255,25 @@ Para cada superficie, registrar:
 - cobertura atual;
 - lacuna;
 - risco;
-- decisao (`implementar agora`, `adiar` ou `nao fazer`);
+- decisao diagnostica operacional (`manter`, `ajustar` ou `investigar`);
+- decisao arquitetural (`implementar agora`, `adiar` ou `nao fazer`);
 - evidencia por path/linha quando possivel;
 - I/O/C/R.
+
+Use os dois vocabularios sem mistura:
+- **Diagnostico operacional** responde o que fazer com o estado observado agora:
+  `manter` quando a cobertura atual basta, `ajustar` quando existe correcao
+  pequena e evidente, `investigar` quando falta prova local suficiente.
+- **Decisao arquitetural** responde se uma nova construcao deve avançar:
+  `implementar agora`, `adiar` ou `nao fazer`, conforme a decision matrix.
+
+Cuidados de leitura obrigatorios:
+- `hooks`: existem hooks Codex para Synapse e Git authority; a lacuna da
+  Token Economy e a ausencia de hook RTK automatico no Codex, nao ausencia de
+  hooks em geral.
+- `documentation`: a KB `token-economy` ja existe; lacunas restantes sao
+  maturacao, atualizacao e operacionalizacao via task/workflow/command, nao
+  ausencia de dominio.
 
 **Saída esperada:** `matriz-superficies` completa.
 
@@ -297,6 +317,7 @@ Passa se, e somente se:
 - cada achado relevante tem evidencia por path/linha quando possivel;
 - fato provado e inferencia estao separados;
 - I/O/C/R foi aplicado as decisoes;
+- o relatorio separa decisao diagnostica operacional de decisao arquitetural;
 - output segue contrato minimo;
 - qualquer MCP/Notion foi evitado ou justificado como excecao;
 - `.aiox-core/` permaneceu intocada.
@@ -358,5 +379,5 @@ tags:
   - connections
 
 created_at: 2026-07-08
-updated_at: 2026-07-08
+updated_at: 2026-07-09
 ```

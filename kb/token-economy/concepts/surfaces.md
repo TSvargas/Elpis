@@ -2,7 +2,7 @@
 
 > **Propósito**: Classificar os pontos de consumo/custo que a Token Economy Layer governa.
 > **Confiança**: 0.85
-> **Validado em**: 2026-07-08
+> **Validado em**: 2026-07-09
 
 ---
 
@@ -18,14 +18,14 @@ Owner transitório: `elpisArk`. Owner futuro: `elpisSpencer`.
 
 | Superfície | Definição | Cobertura atual | Lacuna | Decisão | Evidência | I/O/C/R |
 |------------|-----------|-----------------|--------|---------|-----------|---------|
-| `terminal` | Saída de shell/CLI | RTK global + Codex best-effort | Sem hook Codex automático | adiar | `ARCHITECTURE.md:554-560`, `AGENTS.md:149-155` | I comando; O saída compacta; C baixo; R médio |
+| `terminal` | Saída de shell/CLI | RTK global + Codex best-effort | Sem hook RTK automático no Codex | adiar | `ARCHITECTURE.md:554-560`, `AGENTS.md:149-155` | I comando; O saída compacta; C baixo; R médio |
 | `context` | Contexto injetado no agente | Synapse budget na engine | Sem política Elpis própria | adiar | `.codex/skills/synapse/references/brackets.md:79-100` | I prompt; O contexto; C médio; R médio |
 | `mcp_tool_call` | Chamadas MCP/tools externas | Consulta dirigida em workflows | Sem limite ou contrato central | implementar agora | `ARCHITECTURE.md:303-315` | I fonte; O resposta mínima; C alto; R alto |
 | `model_routing` | Escolha de modelo por tarefa | Exemplo em `squad-chief` | Não é convenção Elpis | não fazer | `.codex/agents/squad-chief.toml:505` | I tarefa; O modelo; C variável; R alto |
 | `cache_snapshot` | Estado salvo para delta/cache | Snapshot em updates | Sem cache de tool calls | adiar | `workflows/connections/atualizar-kb.yaml:114-120` | I estado; O delta; C médio; R médio |
 | `telemetry` | Métricas de uso/economia | RTK tem métricas locais | Sem telemetry Elpis | adiar | `ARCHITECTURE.md:559` | I eventos; O métricas; C médio; R privacidade |
-| `documentation` | Regras e memória canônica | Docs dispersos | Falta domínio próprio | implementar agora | esta KB | I evidência; O regra; C baixo; R baixo |
-| `hooks` | Interceptores automáticos | Synapse/Git authority | Hook RTK Codex ausente | não fazer | `.codex/hooks.json:15-23` | I evento; O ação; C alto; R alto |
+| `documentation` | Regras e memória canônica | KB `token-economy` v1 existe | Maturar e operacionalizar via task/workflow/command | implementar agora | `kb/token-economy/` | I evidência; O regra; C baixo; R baixo |
+| `hooks` | Interceptores automáticos | Hooks Codex para Synapse/Git authority | Hook RTK automático no Codex ausente | não fazer | `.codex/hooks.json:3-23` | I evento; O ação; C alto; R alto |
 | `scripts` | Auditores/conversores locais | Scripts de paridade | Sem auditor economy | adiar | `.codex/tools/build-agents-md.cjs:13-28` | I repo; O relatório; C médio; R médio |
 | `commands` | Entrypoints humanos | Connections commands | Sem command economy | não fazer | `workflows/README.md:20-27` | I demanda; O rotina; C médio; R inflar |
 | `workflows` | Orquestração declarativa | Connections cobre criar/update/rotear | Sem workflow economy | adiar | `workflows/README.md:15-27` | I processo; O gates; C médio; R médio |
@@ -48,8 +48,8 @@ Owner transitório: `elpisArk`. Owner futuro: `elpisSpencer`.
 
 | Tipo | Exemplos |
 |------|----------|
-| Fato provado | RTK documentado, Synapse budget espelhado, Codex sem hook RTK automático |
-| Inferência | Necessidade futura de auditor script, command público ou owner `elpisSpencer` |
+| Fato provado | RTK documentado, Synapse budget espelhado, hooks Codex existentes sem hook RTK automático, KB `token-economy` existente |
+| Inferência | Necessidade futura de auditor script, command público `connections:auditar-token-economy` ou owner `elpisSpencer` |
 
 ## Relacionados
 

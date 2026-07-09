@@ -1,7 +1,7 @@
 # Token Economy
 
 > **Propósito**: Memória canônica da Elpis para governar consumo de terminal, contexto, tool calls, outputs, cache/snapshots e telemetry.
-> **Validado em**: 2026-07-08
+> **Validado em**: 2026-07-09
 
 ---
 
@@ -45,7 +45,8 @@ Esta KB não implementa hooks, scripts, commands, workflows, agents ou mudanças
 ## Quando usar
 
 - Ao decidir se uma otimização pertence a RTK, Synapse, MCP, docs ou artefato Connections.
-- Ao desenhar task/workflow futuro de auditoria de economia de tokens.
+- Ao maturar a task interna `auditar-economia-tokens` e desenhar o workflow
+  futuro `auditar-token-economy`.
 - Ao avaliar se uma proposta deve virar hook, script, command ou apenas regra documental.
 - Ao revisar uma resposta grande demais e exigir output com evidência mínima.
 

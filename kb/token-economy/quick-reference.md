@@ -1,6 +1,6 @@
 # Token Economy — Referência Rápida
 
-> **Atualizado**: 2026-07-08
+> **Atualizado**: 2026-07-09
 
 ---
 
@@ -26,11 +26,11 @@
 | `model_routing` | não fazer | Exemplo isolado em `squad-chief` |
 | `cache_snapshot` | adiar | Snapshot já existe para updates |
 | `telemetry` | adiar | Métricas ainda imaturas |
-| `documentation` | implementar agora | Esta KB é o primeiro ativo |
-| `hooks` | não fazer | Risco alto de blast radius |
+| `documentation` | implementar agora | KB existe; lacuna atual é maturação e operacionalização |
+| `hooks` | não fazer | Hooks Codex existem; hook RTK automático exige rodada dedicada |
 | `scripts` | adiar | Auditor read-only futuro |
-| `commands` | não fazer | Ainda não é rotina |
-| `workflows` | adiar | Só depois da task |
+| `commands` | adiar | Futuro `connections:auditar-token-economy`, só após workflow |
+| `workflows` | adiar | Futuro `auditar-token-economy`, só depois da task madura |
 | `agents` | adiar | Não criar `elpisSpencer` agora |
 | `kbs` | implementar agora | `kb/token-economy/` v1 |
 
@@ -58,10 +58,10 @@
 
 | Ordem | Ativo | Status |
 |-------|-------|--------|
-| 1 | `tasks/connections/auditar-economia-tokens.md` | futuro |
+| 1 | `tasks/connections/auditar-economia-tokens.md` | criada, interna, read-only |
 | 2 | `workflows/connections/auditar-token-economy.yaml` | futuro |
 | 3 | `.codex/tools/audit-token-economy.cjs` | futuro, read-only |
-| 4 | command público | só se virar rotina |
+| 4 | `connections:auditar-token-economy` | futuro, aponta para workflow |
 
 ## Links rápidos
 
