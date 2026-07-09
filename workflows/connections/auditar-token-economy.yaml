@@ -1,0 +1,217 @@
+# connections-auditar-token-economy.yaml
+#
+# Workflow publico de auditoria da Token Economy. Wrapper read-only conduzido
+# pelo elpisArk: valida/defaulta inputs, chama a task interna e aplica o gate
+# de output. A logica da auditoria vive em tasks/connections/auditar-economia-tokens.md.
+
+# =============================================================================
+# CABECALHO
+# =============================================================================
+
+workflow:
+  id: "connections-auditar-token-economy"
+  name: "Auditoria Token Economy"
+  version: "v1"
+  type: sequential
+  departamento: "connections"
+  distrito: "ponto-de-entrada"
+  command: "connections:auditar-token-economy"
+  description: >-
+    Executa a auditoria read-only da Token Economy como ponto de entrada publico
+    da Elpis. O workflow valida/defaulta inputs, chama a task interna
+    auditar-economia-tokens e fecha o quality gate sem alterar arquivos.
+
+# =============================================================================
+# DEFINE DE REFERENCIA
+# =============================================================================
+
+define_ref: "workflows/connections/define/DEFINE_auditar-token-economy.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 15/15 (>= 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUCAO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Auditoria read-only com defaults seguros e sem escrita."
+
+  - mode: interactive
+    description: "Permite revisar escopo/superficies antes de executar a task."
+    default: true
+
+  - mode: preflight
+    description: "Valida inputs, task e KB antes de executar a auditoria."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Preparacao"
+  - phase_2: "Auditoria"
+  - phase_3: "Quality Gate"
+
+# =============================================================================
+# SEQUENCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  - step: "validar-inputs-read-only"
+    id: "validar-inputs"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+      - "technical_context"
+    inputs:
+      escopo: "{User Input — default token-economy}"
+      superficies_alvo: "{User Input — default all}"
+      profundidade: "{User Input — default standard}"
+      baseline_ref: "{User Input — opcional, default current}"
+      task_path: "tasks/connections/auditar-economia-tokens.md"
+      kb_domain: "kb/token-economy/"
+    outputs:
+      - parametros_auditoria
+      # parametros_auditoria = {
+      #   escopo: escopo || "token-economy",
+      #   superficies_alvo: superficies_alvo || "all",
+      #   profundidade: profundidade || "standard",
+      #   profundidade_task: "normal" quando profundidade == "standard",
+      #   baseline_ref: baseline_ref || "current",
+      #   read_only: true
+      # }
+    gate:
+      condition: "parametros_auditoria.read_only == true AND parametros_auditoria.escopo != null AND parametros_auditoria.superficies_alvo != null AND parametros_auditoria.profundidade in ['standard','rapida','normal','profunda'] AND task_path exists AND kb_domain exists"
+      on_fail: halt
+    next: "executar-auditoria"
+    on_failure: "validar-inputs"
+
+  - step: "executar-task-auditar-economia-tokens"
+    id: "executar-auditoria"
+    phase: 2
+    agent: "elpisArk"
+    task: "tasks/connections/auditar-economia-tokens.md"
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+      - "technical_context"
+    inputs:
+      escopo: "{steps.validar-inputs.outputs.parametros_auditoria.escopo}"
+      superficies-alvo: "{steps.validar-inputs.outputs.parametros_auditoria.superficies_alvo}"
+      baseline-ref: "{steps.validar-inputs.outputs.parametros_auditoria.baseline_ref}"
+      profundidade: "{steps.validar-inputs.outputs.parametros_auditoria.profundidade_task}"
+    outputs:
+      - relatorio-auditoria
+      - matriz-superficies
+      - pendencias
+      - sucesso
+    gate:
+      condition: "sucesso == true AND relatorio-auditoria != null AND matriz-superficies != null AND no_files_changed == true"
+      on_fail: escalate
+    next: "validar-output"
+    on_failure: "executar-auditoria"
+
+  - step: "validar-quality-gate-workflow"
+    id: "validar-output"
+    phase: 3
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "success_criteria"
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      relatorio: "{steps.executar-auditoria.outputs.relatorio-auditoria}"
+      matriz: "{steps.executar-auditoria.outputs.matriz-superficies}"
+      pendencias: "{steps.executar-auditoria.outputs.pendencias}"
+      sucesso: "{steps.executar-auditoria.outputs.sucesso}"
+    outputs:
+      - quality_gate
+      - recomendacao_proximo_passo
+    gate:
+      condition: "quality_gate.passou == true AND quality_gate.read_only_preservado == true AND quality_gate.output_contract_cumprido == true AND quality_gate.fatos_inferencias_separados == true AND quality_gate.evidencia_path_linha_quando_possivel == true AND quality_gate.mcp_notion_evitado_ou_justificado == true"
+      on_fail: escalate
+    next: "complete"
+    on_failure: "validar-output"
+
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Auditoria Token Economy concluida. O relatorio foi produzido pela task
+        interna read-only e validado pelo gate do workflow. Nenhum arquivo deve
+        ter sido alterado durante a execucao normal.
+
+# =============================================================================
+# CONCLUSAO
+# =============================================================================
+
+completion:
+  artifacts:
+    - relatorio-auditoria
+    - matriz-superficies
+    - pendencias
+    - quality_gate
+  next_steps:
+    - "Se quality_gate.passou: usar recomendacao_proximo_passo do relatorio"
+    - "Se houve pendencias: registrar pendencias sem alterar arquivos automaticamente"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE nao atingiu Clarity Score minimo (12/15). Workflow bloqueado."
+    action: halt
+
+  task_ausente:
+    message: "Task interna auditar-economia-tokens nao encontrada. Nao executar fallback."
+    action: halt
+
+  kb_ausente:
+    message: "KB token-economy nao encontrada. Nao substituir por Notion nem inventar conteudo."
+    action: halt
+
+  escrita_detectada:
+    message: "Execucao violou read-only. Interromper e reportar desvio."
+    action: halt
+
+  mcp_notion_indevido:
+    message: "MCP/Notion foi solicitado por conveniencia durante a execucao. Recusar e usar KB/local."
+    action: halt
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-auditar-token-economy.json"
+
+  checkpoints:
+    - after: validar-inputs
+      state: parametros_validados
+    - after: executar-auditoria
+      state: auditoria_executada
+    - after: validar-output
+      state: quality_gate_validado
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-07-09"
+  owner: "@elpisArk"
+  future_owner: "elpisSpencer"
+  tags:
+    - connections
+    - token-economy
+    - auditoria
+    - read-only

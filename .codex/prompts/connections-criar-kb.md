@@ -8,7 +8,7 @@ Prefer native Codex skills for reusable workflows; this prompt is a compatibilit
 
 # Criar KB
 
-Ativa o elpisArk como **condutor** do workflow de criação de KB: elicitação de escopo, destilação da fonte de verdade do Notion (dirigida por ID), estruturação no molde de KB, registro no `_index.yaml` e resolução de débito de `pending_domains`.
+Ativa o elpisArk como **condutor** do workflow de criação de KB: elicitação de escopo, destilação da fonte correta (Notion-first por ID dirigido, ou fallback técnico explícito para KB repo-native sem Notion canônico), estruturação no molde de KB, registro no `_index.yaml` e resolução de débito de `pending_domains`.
 
 > Use quando for criar um novo domínio de Knowledge Base Orison. A lógica vive no workflow e no agente condutor — este command apenas os conecta.
 

@@ -8,7 +8,7 @@ Prefer native Codex skills for reusable workflows; this prompt is a compatibilit
 
 # Criar Task
 
-Ativa o elpisArk como **condutor** do workflow de criação de task: elicitação de requisitos (incluindo a pergunta de distrito — ponto de entrada vs interna), ground-truth do Notion quando necessário, validação contra o molde de task e geração de `tasks/{depto}/{verbo-objeto}.md`.
+Ativa o elpisArk como **condutor** do workflow de criação de task: elicitação de requisitos (incluindo a pergunta de distrito — ponto de entrada vs interna), fonte Notion-first quando necessária ou fonte local-KB/técnica como exceção controlada, validação contra o molde de task e geração de `tasks/{depto}/{verbo-objeto}.md`.
 
 > Use quando for criar uma nova task Orison. A lógica vive no workflow e no agente condutor — este command apenas os conecta.
 
