@@ -27,8 +27,8 @@ Owner transitório: `elpisArk`. Owner futuro: `elpisSpencer`.
 | `documentation` | Regras e memória canônica | KB `token-economy` v1 existe | Maturar e operacionalizar via task/workflow/command | implementar agora | `kb/token-economy/` | I evidência; O regra; C baixo; R baixo |
 | `hooks` | Interceptores automáticos | Hooks Codex para Synapse/Git authority | Hook RTK automático no Codex ausente | não fazer | `.codex/hooks.json:3-23` | I evento; O ação; C alto; R alto |
 | `scripts` | Auditores/conversores locais | Scripts de paridade | Sem auditor economy | adiar | `.codex/tools/build-agents-md.cjs:13-28` | I repo; O relatório; C médio; R médio |
-| `commands` | Entrypoints humanos | Connections commands | Sem command economy | não fazer | `workflows/README.md:20-27` | I demanda; O rotina; C médio; R inflar |
-| `workflows` | Orquestração declarativa | Connections cobre criar/update/rotear | Sem workflow economy | adiar | `workflows/README.md:15-27` | I processo; O gates; C médio; R médio |
+| `commands` | Entrypoints humanos | `connections:auditar-token-economy` existe como command público | Maturar uso contínuo e evitar bypass da task interna | operacional | `.claude/commands/connections/auditar-token-economy.md`, `.codex/prompts/connections-auditar-token-economy.md` | I demanda; O rotina; C baixo; R médio |
+| `workflows` | Orquestração declarativa | `auditar-token-economy` existe como workflow público read-only | Maturar uso contínuo e evidências de execução recorrente | operacional | `workflows/connections/auditar-token-economy.yaml`, `workflows/connections/define/DEFINE_auditar-token-economy.md` | I processo; O gates; C baixo; R médio |
 | `agents` | Owners executores | `elpisArk` minimiza calls | `elpisSpencer` não existe | adiar | `.claude/agents/elpisArk.md:284` | I decisão; O rota; C baixo; R médio |
 | `kbs` | Memória on-demand | Registry existe | `token-economy` nasce v1 | implementar agora | `kb/_index.yaml` | I domínio; O referência; C baixo; R baixo |
 
@@ -38,6 +38,7 @@ Owner transitório: `elpisArk`. Owner futuro: `elpisSpencer`.
 
 | Decisão | Significado |
 |---------|-------------|
+| operacional | Já existe; foco é manter governança e maturar uso recorrente |
 | implementar agora | Cabe em KB/política v1 sem blast radius alto |
 | adiar | Requer estabilizar política, task ou evidência antes |
 | não fazer | Risco supera retorno nesta fase ou viola escopo |
@@ -49,7 +50,7 @@ Owner transitório: `elpisArk`. Owner futuro: `elpisSpencer`.
 | Tipo | Exemplos |
 |------|----------|
 | Fato provado | RTK documentado, Synapse budget espelhado, hooks Codex existentes sem hook RTK automático, KB `token-economy` existente |
-| Inferência | Necessidade futura de auditor script, command público `connections:auditar-token-economy` ou owner `elpisSpencer` |
+| Inferência | Necessidade futura de auditor script, evidências de uso recorrente ou owner `elpisSpencer` |
 
 ## Relacionados
 

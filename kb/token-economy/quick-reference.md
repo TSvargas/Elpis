@@ -29,8 +29,8 @@
 | `documentation` | implementar agora | KB existe; lacuna atual é maturação e operacionalização |
 | `hooks` | não fazer | Hooks Codex existem; hook RTK automático exige rodada dedicada |
 | `scripts` | adiar | Auditor read-only futuro |
-| `commands` | adiar | Futuro `connections:auditar-token-economy`, só após workflow |
-| `workflows` | adiar | Futuro `auditar-token-economy`, só depois da task madura |
+| `commands` | operacional | `connections:auditar-token-economy` criado e testado; maturar uso contínuo |
+| `workflows` | operacional | `auditar-token-economy` criado e testado; maturar uso contínuo |
 | `agents` | adiar | Não criar `elpisSpencer` agora |
 | `kbs` | implementar agora | `kb/token-economy/` v1 |
 
@@ -59,9 +59,9 @@
 | Ordem | Ativo | Status |
 |-------|-------|--------|
 | 1 | `tasks/connections/auditar-economia-tokens.md` | criada, interna, read-only |
-| 2 | `workflows/connections/auditar-token-economy.yaml` | futuro |
+| 2 | `workflows/connections/auditar-token-economy.yaml` | criado, público, read-only |
 | 3 | `.codex/tools/audit-token-economy.cjs` | futuro, read-only |
-| 4 | `connections:auditar-token-economy` | futuro, aponta para workflow |
+| 4 | `connections:auditar-token-economy` | criado, público, aponta para workflow |
 
 ## Links rápidos
 

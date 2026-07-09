@@ -45,8 +45,8 @@ Esta KB não implementa hooks, scripts, commands, workflows, agents ou mudanças
 ## Quando usar
 
 - Ao decidir se uma otimização pertence a RTK, Synapse, MCP, docs ou artefato Connections.
-- Ao maturar a task interna `auditar-economia-tokens` e desenhar o workflow
-  futuro `auditar-token-economy`.
+- Ao executar a task interna `auditar-economia-tokens` via workflow público
+  `auditar-token-economy`.
 - Ao avaliar se uma proposta deve virar hook, script, command ou apenas regra documental.
 - Ao revisar uma resposta grande demais e exigir output com evidência mínima.
 
