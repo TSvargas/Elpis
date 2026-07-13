@@ -1,0 +1,353 @@
+# connections-criar-connection.yaml
+#
+# Workflow publico para criar uma Connection no sentido governado da Elpis:
+# decidir a estrategia tecnica antes de implementar. A v1 valida/defaulta inputs,
+# chama a task interna avaliar-connection, aplica gates e emite handoff.
+# Nao instala CLI, nao adiciona MCP, nao autentica, nao grava secret e nao cria
+# add-cli/add-mcp.
+
+# =============================================================================
+# CABECALHO
+# =============================================================================
+
+workflow:
+  id: "connections-criar-connection"
+  name: "Criar Connection"
+  version: "v1"
+  type: sequential
+  departamento: "connections"
+  distrito: "ponto-de-entrada"
+  command: "connections:criar-connection"
+  description: >-
+    Avalia e seleciona a estrategia tecnica de uma Connection seguindo CLI-first
+    e MCP apenas como fallback justificado. A v1 produz decisao, evidencia e
+    handoff explicito; nao instala nem configura a integracao.
+
+# =============================================================================
+# DEFINE DE REFERENCIA
+# =============================================================================
+
+define_ref: "workflows/connections/define/DEFINE_criar-connection.md"
+# O elpisArk CARREGA o DEFINE completo antes do primeiro step.
+# Clarity Score do DEFINE: 15/15 (>= 12 — gate de entrada atendido).
+
+# =============================================================================
+# MODOS DE EXECUCAO
+# =============================================================================
+
+execution_modes:
+  - mode: yolo
+    description: "Avaliacao autonoma quando inputs minimos ja vieram completos."
+
+  - mode: interactive
+    description: "Permite revisar inputs, defaults, risco de credenciais e handoff antes do fechamento."
+    default: true
+
+  - mode: preflight
+    description: "Valida inputs, KB, task e escopo protegido antes da avaliacao."
+
+# =============================================================================
+# FASES
+# =============================================================================
+
+phases:
+  - phase_1: "Preparacao"
+  - phase_2: "Avaliacao"
+  - phase_3: "Decisao e Handoff"
+
+# =============================================================================
+# SEQUENCIA DE STEPS
+# =============================================================================
+
+sequence:
+
+  - step: "validar-inputs-e-defaults"
+    id: "validar-inputs"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+      - "technical_context"
+    inputs:
+      necessidade: "{User Input}"
+      sistema_alvo: "{User Input}"
+      operacoes_desejadas: "{User Input}"
+      ambientes: "{User Input — default [local]}"
+      restricoes_credenciais: "{User Input}"
+      criticidade: "{User Input — default media}"
+      escopo_escrita: "{User Input — default read-only}"
+      restricoes_runtime: "{User Input — default [codex, claude-code]}"
+      custo_esperado: "{User Input — default unknown}"
+      cli_conhecida: "{User Input — opcional}"
+      sdk_conhecido: "{User Input — opcional}"
+      mcp_conhecido: "{User Input — opcional}"
+      documentacao_referencia: "{User Input — opcional}"
+      baseline_anterior: "{User Input — opcional}"
+      conexao_substituida: "{User Input — opcional}"
+      task_path: "tasks/connections/avaliar-connection.md"
+      kb_domain: "kb/token-economy/"
+    outputs:
+      - parametros_connection
+      # parametros_connection aplica defaults seguros:
+      # ambientes = ambientes || ["local"]
+      # criticidade = criticidade || "media"
+      # escopo_escrita = escopo_escrita || "read-only"
+      # restricoes_runtime = restricoes_runtime || ["codex", "claude-code"]
+      # custo_esperado = custo_esperado || "unknown"
+      # read_only_assessment = true
+    gate:
+      condition: >-
+        parametros_connection.necessidade != null
+        AND parametros_connection.sistema_alvo != null
+        AND parametros_connection.operacoes_desejadas != null
+        AND parametros_connection.restricoes_credenciais != null
+        AND parametros_connection.ambientes != null
+        AND parametros_connection.criticidade in ['baixa','media','alta']
+        AND parametros_connection.escopo_escrita in ['read-only','write limitado','administracao']
+        AND parametros_connection.restricoes_runtime != null
+        AND parametros_connection.custo_esperado != null
+        AND parametros_connection.read_only_assessment == true
+        AND task_path exists
+        AND kb_domain exists
+      on_fail: halt
+    next: "confirmar-fronteira-v1"
+    on_failure: "validar-inputs"
+
+  - step: "confirmar-fronteira-v1"
+    id: "confirmar-fronteira"
+    phase: 1
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "out_of_scope"
+      - "constraints"
+    inputs:
+      parametros: "{steps.validar-inputs.outputs.parametros_connection}"
+      proibicoes:
+        - "nao criar add-cli"
+        - "nao criar add-mcp"
+        - "nao instalar CLI"
+        - "nao adicionar MCP"
+        - "nao autenticar"
+        - "nao gravar secrets"
+        - "nao alterar .aiox-core/"
+        - "nao alterar hooks, scripts, agents ou configs globais"
+    outputs:
+      - fronteira_confirmada
+    gate:
+      condition: "fronteira_confirmada.read_only == true AND fronteira_confirmada.implementation_out_of_scope == true"
+      on_fail: halt
+    next: "executar-avaliacao"
+    on_failure: "confirmar-fronteira"
+
+  - step: "executar-task-avaliar-connection"
+    id: "executar-avaliacao"
+    phase: 2
+    agent: "elpisArk"
+    task: "tasks/connections/avaliar-connection.md"
+    skill_context:
+      - "elpis-runtime"
+    define_sections:
+      - "acceptance_tests"
+      - "constraints"
+      - "technical_context"
+    inputs:
+      necessidade: "{steps.validar-inputs.outputs.parametros_connection.necessidade}"
+      sistema_alvo: "{steps.validar-inputs.outputs.parametros_connection.sistema_alvo}"
+      operacoes_desejadas: "{steps.validar-inputs.outputs.parametros_connection.operacoes_desejadas}"
+      ambientes: "{steps.validar-inputs.outputs.parametros_connection.ambientes}"
+      restricoes_credenciais: "{steps.validar-inputs.outputs.parametros_connection.restricoes_credenciais}"
+      criticidade: "{steps.validar-inputs.outputs.parametros_connection.criticidade}"
+      escopo_escrita: "{steps.validar-inputs.outputs.parametros_connection.escopo_escrita}"
+      restricoes_runtime: "{steps.validar-inputs.outputs.parametros_connection.restricoes_runtime}"
+      custo_esperado: "{steps.validar-inputs.outputs.parametros_connection.custo_esperado}"
+      cli_conhecida: "{steps.validar-inputs.outputs.parametros_connection.cli_conhecida}"
+      sdk_conhecido: "{steps.validar-inputs.outputs.parametros_connection.sdk_conhecido}"
+      mcp_conhecido: "{steps.validar-inputs.outputs.parametros_connection.mcp_conhecido}"
+      documentacao_referencia: "{steps.validar-inputs.outputs.parametros_connection.documentacao_referencia}"
+      baseline_anterior: "{steps.validar-inputs.outputs.parametros_connection.baseline_anterior}"
+      conexao_substituida: "{steps.validar-inputs.outputs.parametros_connection.conexao_substituida}"
+    outputs:
+      - connection_assessment
+      - surface_inventory
+      - decision
+      - cli_first_gate
+      - mcp_fallback_gate
+      - security
+      - token_economy
+      - handoff
+      - quality_gate
+      - sucesso
+    gate:
+      condition: >-
+        sucesso == true
+        AND decision.selected in ['cli','wrapper','mcp','blocked']
+        AND exactly_one(decision.selected) == true
+        AND cli_first_gate.cli_searched == true
+        AND (decision.selected != 'mcp' OR mcp_fallback_gate.why_cli_insufficient != null)
+        AND handoff.owner_current == 'elpisArk'
+        AND handoff.owner_future == 'elpisSpencer'
+        AND no_integration_implemented == true
+      on_fail: escalate
+    next: "validar-output-contract"
+    on_failure: "executar-avaliacao"
+
+  - step: "validar-output-contract-e-gates"
+    id: "validar-output"
+    phase: 3
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "success_criteria"
+      - "acceptance_tests"
+      - "constraints"
+    inputs:
+      connection_assessment: "{steps.executar-avaliacao.outputs.connection_assessment}"
+      surface_inventory: "{steps.executar-avaliacao.outputs.surface_inventory}"
+      decision: "{steps.executar-avaliacao.outputs.decision}"
+      cli_first_gate: "{steps.executar-avaliacao.outputs.cli_first_gate}"
+      mcp_fallback_gate: "{steps.executar-avaliacao.outputs.mcp_fallback_gate}"
+      security: "{steps.executar-avaliacao.outputs.security}"
+      token_economy: "{steps.executar-avaliacao.outputs.token_economy}"
+      handoff: "{steps.executar-avaliacao.outputs.handoff}"
+      quality_gate: "{steps.executar-avaliacao.outputs.quality_gate}"
+    outputs:
+      - gate_workflow
+      - decisao_final
+      - handoff_final
+    gate:
+      condition: >-
+        gate_workflow.passou == true
+        AND gate_workflow.output_contract_cumprido == true
+        AND gate_workflow.cli_first_preservado == true
+        AND gate_workflow.mcp_fallback_justificado == true
+        AND gate_workflow.decisao_exclusiva == true
+        AND gate_workflow.fatos_inferencias_separados == true
+        AND gate_workflow.secrets_preservados == true
+        AND gate_workflow.escopo_read_only_preservado == true
+        AND gate_workflow.handoff_sem_implementacao == true
+      on_fail: escalate
+    next: "emitir-handoff"
+    on_failure: "validar-output"
+
+  - step: "emitir-decisao-e-handoff"
+    id: "emitir-handoff"
+    phase: 3
+    agent: "elpisArk"
+    task: inline
+    define_sections:
+      - "success_criteria"
+      - "technical_context"
+    inputs:
+      decisao: "{steps.validar-output.outputs.decisao_final}"
+      handoff: "{steps.validar-output.outputs.handoff_final}"
+      limite_v1: "decisao governada; nenhuma implementacao de Connection"
+    outputs:
+      - relatorio_final
+      - proximo_passo_recomendado
+    gate:
+      condition: "relatorio_final != null AND relatorio_final.decision.selected in ['cli','wrapper','mcp','blocked'] AND relatorio_final.implementation_created == false"
+      on_fail: escalate
+    next: "complete"
+    on_failure: "emitir-handoff"
+
+  - workflow_end:
+      id: complete
+      action: workflow_complete
+      notes: |
+        Criar Connection v1 concluido. O workflow produziu uma decisao governada
+        e um handoff explicito. Nenhuma CLI foi instalada, nenhum MCP foi
+        adicionado, nenhuma credencial foi solicitada/gravada e nenhuma
+        implementacao de Connection foi criada.
+
+# =============================================================================
+# CONCLUSAO
+# =============================================================================
+
+completion:
+  artifacts:
+    - connection_assessment
+    - surface_inventory
+    - decision
+    - cli_first_gate
+    - mcp_fallback_gate
+    - security
+    - token_economy
+    - handoff
+    - quality_gate
+    - relatorio_final
+  next_steps:
+    - "Se decision.selected == 'cli': futura rodada construir add-cli"
+    - "Se decision.selected == 'wrapper': futura rodada construir add-cli com wrapper fino"
+    - "Se decision.selected == 'mcp': futura rodada construir add-mcp"
+    - "Se decision.selected == 'blocked': obter decisao/insumo necessario para desbloquear"
+
+# =============================================================================
+# TRATAMENTO DE ERROS
+# =============================================================================
+
+error_handling:
+  define_clarity_insuficiente:
+    message: "DEFINE nao atingiu Clarity Score minimo (12/15). Workflow bloqueado."
+    action: halt
+
+  task_ausente:
+    message: "Task interna avaliar-connection nao encontrada. Nao executar fallback."
+    action: halt
+
+  kb_ausente:
+    message: "KB token-economy nao encontrada. Nao substituir por Notion nem inventar conteudo."
+    action: halt
+
+  input_minimo_ausente:
+    message: "Inputs minimos ausentes. Solicitar somente os campos faltantes."
+    action: halt
+
+  mcp_sem_cli_first:
+    message: "MCP foi recomendado sem descartar CLI por evidencia. Reavaliar CLI-first."
+    action: retry
+
+  implementacao_detectada:
+    message: "A v1 tentou instalar, configurar, autenticar ou criar integracao. Interromper e reportar desvio."
+    action: halt
+
+  secret_detectado:
+    message: "Secret ou credencial sensivel apareceu no output. Remover do contexto e bloquear handoff ate saneamento."
+    action: halt
+
+# =============================================================================
+# RETOMADA
+# =============================================================================
+
+resume:
+  enabled: true
+  state_file: ".aiox/workflow-state/connections-criar-connection.json"
+
+  checkpoints:
+    - after: validar-inputs
+      state: parametros_validados
+    - after: confirmar-fronteira
+      state: fronteira_v1_confirmada
+    - after: executar-avaliacao
+      state: avaliacao_executada
+    - after: validar-output
+      state: output_contract_validado
+    - after: emitir-handoff
+      state: handoff_emitido
+
+# =============================================================================
+# METADADOS
+# =============================================================================
+
+metadata:
+  created: "2026-07-12"
+  owner: "@elpisArk"
+  future_owner: "elpisSpencer"
+  tags:
+    - connections
+    - connection
+    - cli-first
+    - mcp-fallback
+    - decisao
