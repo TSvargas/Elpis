@@ -160,7 +160,7 @@ domains:
     path: token-economy/
     version: "v1"          # base consciente — primeira memória canônica da Token Economy Layer; expandível
     primary_agent: elpisArk
-    validated: "2026-07-09"
+    validated: "2026-07-18"
     entry_points:
       index: index.md
       quick_reference: quick-reference.md

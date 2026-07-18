@@ -35,6 +35,13 @@ inputs:
     descricao: Recorte da auditoria; se ausente, auditar todas as superficies obrigatorias
     validacao: "vazio ou texto curto"
 
+  - campo: economy_scope
+    tipo: string
+    origem: User Input
+    obrigatorio: false
+    descricao: Plano economico dos findings de implementacao; default factory
+    validacao: "∈ [factory, product, projection]; default factory"
+
   - campo: superficies-alvo
     tipo: array
     origem: User Input
@@ -136,6 +143,16 @@ post-conditions:
     blocker: true
     validacao: "contem decisao, evidencia, cobertura, lacuna, risco e I/O/C/R"
     error_message: "Post-condicao falhou: output contract incompleto"
+
+  - [ ] Findings de economia de implementacao foram classificados e adjudicados
+    blocker: true
+    validacao: "cada finding aplicavel registra economy_scope, substituicao concreta, equivalencia funcional, saldo liquido e preservacao de contrato"
+    error_message: "Post-condicao falhou: finding de reducao sem adjudicacao"
+
+  - [ ] Nenhuma recomendacao foi aplicada automaticamente
+    blocker: true
+    validacao: "relatorio apenas recomenda; nenhuma reducao, instalacao ou alteracao ocorreu durante a auditoria"
+    error_message: "Post-condicao falhou: auditoria aplicou recomendacao"
 ```
 
 ---
@@ -173,6 +190,26 @@ acceptance-criteria:
     blocker: true
     validacao: "relatorio confirma que .aiox-core/, hooks, scripts, commands, workflows e agents nao foram alterados"
     error_message: "Criterio nao atendido: fronteira protegida violada"
+
+  - [ ] O plano economico foi respeitado
+    blocker: true
+    validacao: "economy_scope in [factory, product, projection]; product/projection sem benchmark proprio nao recebem regra factory como conclusao provada"
+    error_message: "Criterio nao atendido: heuristica extrapolada entre planos"
+
+  - [ ] Findings de reducao possuem substituicao concreta
+    blocker: true
+    validacao: "cada reducao proposta aponta path/linha, estrutura atual, substituicao, equivalencia funcional e impacto esperado"
+    error_message: "Criterio nao atendido: recomendacao de reducao abstrata"
+
+  - [ ] Contratos, paridade e configuracao declarativa foram protegidos
+    blocker: true
+    validacao: "nenhuma superficie derivada e duplicacao sem prova; nenhuma config declarativa e removida sem prova de ausencia de consumidor; gates e output contract permanecem"
+    error_message: "Criterio nao atendido: simplificacao ameaca contrato operacional"
+
+  - [ ] Resultado sem finding seguro foi aceito
+    blocker: true
+    validacao: "a auditoria pode concluir manter/ativo enxuto sem forcar recomendacao"
+    error_message: "Criterio nao atendido: finding artificial para justificar revisao"
 ```
 
 ---
@@ -277,7 +314,55 @@ Cuidados de leitura obrigatorios:
 
 **Saída esperada:** `matriz-superficies` completa.
 
-### Passo 4: Separar fatos provados e inferencias
+### Passo 4: Auditar economia de implementacao
+
+Classificar o alvo antes de aplicar qualquer heuristica:
+
+- `factory`: maquinaria, KBs, tasks, workflows, commands, prompts e documentacao
+  institucional da Elpis. Este e o plano validado pela evidencia atual.
+- `product`: codigo e sistemas produzidos pelos departamentos. Registrar que
+  exige benchmark proprio e encaminhar qualidade de codigo aos agentes
+  departamentais ou Wesker.
+- `projection`: entregaveis externos governados por Zeno. Registrar que exige
+  benchmark proprio e encaminhar destilacao e saida externa para Zeno.
+
+Economia de implementacao e uma dimensao transversal. Nao adicionar superficie
+a lista obrigatoria de 13. Quando aplicavel, verificar:
+
+- aliases e traducoes evitaveis; um alias legitimo declara termo canonico,
+  justificativa, consumidores, owner e estrategia de depreciacao ou permanencia;
+- reuse antes de nova abstracao, dependencia ou superficie;
+- dependencia ou abstracao sem retorno operacional comprovado;
+- duplicacao acidental versus paridade derivada necessaria;
+- configuracao declarativa com consumidor ou contrato real;
+- substituicao concreta e equivalencia funcional de cada reducao;
+- saldo de linhas, arquivos, dependencias, hooks, superficies, contexto,
+  manutencao, risco, reversibilidade e carga cognitiva;
+- preservacao de comportamento, seguranca, quality gates, output contracts,
+  evidencia, rastreabilidade, paridade, ownership e handoff;
+- ausencia de aplicacao automatica.
+
+Registrar cada finding dentro de `achados`, `riscos`, `Decisoes I/O/C/R` e
+`Recomendacoes`, sem criar campo top-level obrigatorio:
+
+```yaml
+finding_economia_implementacao:
+  economy_scope: factory | product | projection
+  path_linha:
+  estrutura_atual:
+  substituicao_concreta:
+  equivalencia_funcional:
+  impacto_esperado:
+  saldo_liquido:
+  veredito: manter | reduzir | substituir | adiar | rejeitar
+```
+
+O auditor e consultivo. Se nao houver reducao segura, registrar `manter` e
+declarar que o ativo ja esta enxuto; nao forcar finding.
+
+**Saída esperada:** findings de economia integrados ao relatorio existente.
+
+### Passo 5: Separar fatos provados e inferencias
 
 Separar achados em dois blocos:
 
@@ -288,7 +373,7 @@ Nunca promover inferencia a fato. Quando a evidencia nao existir, registrar pend
 
 **Saída esperada:** blocos de fatos e inferencias no relatorio.
 
-### Passo 5: Produzir o output contract
+### Passo 6: Produzir o output contract
 
 Emitir o relatorio com esta estrutura minima:
 
@@ -308,7 +393,7 @@ Pendencias
 
 **Saída esperada:** `relatorio-auditoria` completo, conciso e verificavel.
 
-### Passo 6: Fechar o quality gate
+### Passo 7: Fechar o quality gate
 
 Passa se, e somente se:
 
@@ -321,6 +406,12 @@ Passa se, e somente se:
 - output segue contrato minimo;
 - qualquer MCP/Notion foi evitado ou justificado como excecao;
 - `.aiox-core/` permaneceu intocada.
+- cada finding de reducao aponta substituicao concreta e equivalencia funcional;
+- reducoes preservam contratos, evidencia e paridade de runtimes;
+- superficies derivadas nao foram tratadas como duplicacao sem prova;
+- configuracao declarativa nao foi removida sem prova de ausencia de consumidor;
+- nenhuma recomendacao foi aplicada automaticamente;
+- ausencia de finding seguro foi aceita como resultado valido.
 
 **Saída esperada:** `sucesso=true` se todos os criterios passarem; caso contrario,
 `sucesso=false` com pendencias bloqueantes.
@@ -339,6 +430,11 @@ Passa se, e somente se:
 - Alterar arquivos durante auditoria.
 - Aprovar sem evidencia.
 - Usar Notion como fonte de conteudo quando a KB local resolve.
+- Aplicar regra `factory` a `product` ou `projection` sem benchmark proprio.
+- Remover superficie derivada como duplicacao sem provar equivalencia de runtime.
+- Tratar defaults, modos, resume/checkpoints ou metadata como codigo morto por aparencia.
+- Recomendar reducao sem substituicao concreta e saldo liquido positivo.
+- Aplicar recomendacao automaticamente ou forcar finding em ativo ja enxuto.
 
 ---
 
@@ -355,6 +451,8 @@ Passa se, e somente se:
 | Evidencia nao encontrada | Path/linha nao localizado | Registrar pendencia; nao transformar inferencia em fato |
 | Pedido de escrita durante auditoria | Escopo violaria read-only | Recusar a acao e manter auditoria somente leitura |
 | MCP/Notion solicitado por conveniencia | Fonte local ja resolve | Recusar chamada externa; usar KB/local |
+| Plano `product` sem benchmark | Evidencia atual cobre apenas `factory` | Registrar nao verificado e encaminhar qualidade de codigo aos agentes departamentais/Wesker |
+| Plano `projection` sem benchmark | Evidencia atual nao cobre entregavel externo | Registrar nao verificado e encaminhar destilacao/saida para Zeno |
 
 ---
 
@@ -379,5 +477,5 @@ tags:
   - connections
 
 created_at: 2026-07-08
-updated_at: 2026-07-09
+updated_at: 2026-07-18
 ```

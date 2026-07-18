@@ -1,6 +1,6 @@
 # Token Economy — Referência Rápida
 
-> **Atualizado**: 2026-07-09
+> **Atualizado**: 2026-07-18
 
 ---
 
@@ -43,6 +43,23 @@
 - Usar RTK em comandos de terminal.
 - Preferir leitura local/CLI quando suficiente.
 - Exigir evidência por path/linha em outputs longos.
+
+## Economia de implementação (`factory`)
+
+Antes de adicionar ou remover estrutura:
+
+1. Confirme necessidade.
+2. Procure reuse.
+3. Prefira superfície nativa ou dependência existente.
+4. Mantenha vocabulário canônico.
+5. Exija substituição concreta e equivalência funcional.
+6. Calcule o saldo líquido de complexidade.
+7. Preserve contratos, gates, evidência, paridade, ownership e handoff.
+8. Não force redução quando o ativo já estiver enxuto.
+
+Menor diff não supera contrato. Superfície derivada não é duplicação por padrão.
+Configuração declarativa não é código morto por padrão. Para `product` ou
+`projection`, exigir benchmark próprio antes de aplicar esta política.
 
 ## Proibido sem rodada dedicada
 
