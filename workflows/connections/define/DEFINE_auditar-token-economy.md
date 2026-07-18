@@ -72,6 +72,8 @@ catalogacao operacional.
 | AT-003 | Escrita detectada | Algum step altera arquivo ou tenta commit/push/install | O gate avalia read-only | Workflow interrompe e reporta violacao |
 | AT-004 | MCP/Notion indevido | Execucao tenta usar MCP/Notion por conveniencia | O gate avalia ferramentas | Workflow bloqueia e exige KB/local |
 | AT-005 | Task ausente | Path da task interna nao existe | Preflight executa | Workflow faz halt sem fallback |
+| AT-006 | Alias depreciado | Usuario informa `profundidade=standard` | O workflow normaliza inputs | Execucao continua e a task recebe `profundidade=normal` |
+| AT-007 | Profundidade invalida | Usuario informa valor fora do enum aceito | O gate valida inputs | Workflow faz halt sem chamar a task |
 
 ---
 
@@ -130,7 +132,7 @@ catalogacao operacional.
 |-------|-------|---------|--------------|
 | escopo | User Input | string; default `token-economy` | Nao |
 | superficies_alvo | User Input | `all` ou lista de superficies | Nao |
-| profundidade | User Input | `standard`, `rapida`, `normal`, `profunda` | Nao |
+| profundidade | User Input | `rapida`, `normal`, `profunda`; default `normal`; alias depreciado `standard` | Nao |
 | baseline_ref | User Input | commit, branch, data ou `current` | Nao |
 
 ---
@@ -141,8 +143,47 @@ catalogacao operacional.
 |----|----------|-------------------|-----------|
 | A-001 | A task interna existe e permanece read-only | Workflow nao pode cumprir o objetivo | [x] |
 | A-002 | A KB `token-economy` existe e e fonte primaria | Auditoria ficaria sem base local | [x] |
-| A-003 | `standard` pode ser normalizado para `normal` ao chamar a task | Profundidade default falharia na task | [x] |
+| A-003 | `normal` e o default canonico; `standard` mapeia temporariamente para `normal` sem semantica distinta | Chamadas publicas antigas podem exigir compatibilidade transitoria | [x] |
 | A-004 | Command Variante C e o formato correto para ponto de entrada | Namespace publico ficaria poluido ou inconsistente | [x] |
+
+---
+
+## Politica de Depreciacao — profundidade
+
+```yaml
+input: profundidade
+canonical_values:
+  - rapida
+  - normal
+  - profunda
+default: normal
+deprecated_alias:
+  value: standard
+  maps_to: normal
+  semantic_difference: none
+  owner: "@elpisArk"
+  future_owner: elpisSpencer
+  compatibility_reason: public workflow previously defaulted to standard
+runtime_guidance: documentary
+```
+
+O alias continua aceito sem bloquear ou alterar o resultado tecnico. A
+orientacao permanece documental porque o workflow v1 nao possui superficie de
+diagnostico runtime nao bloqueante e seu output contract nao deve ser ampliado.
+
+### Gate de remocao futura
+
+`standard` so pode ser removido em rodada separada quando todos os itens forem
+verdadeiros:
+
+- [ ] Nobel confirmou que nao distribuiu nem depende de chamadas externas com `profundidade=standard`.
+- [ ] Busca integral no repo continua sem consumidores versionados do alias.
+- [ ] O command foi executado com `profundidade=normal` no Claude Code.
+- [ ] O command foi executado com `profundidade=normal` no Codex.
+- [ ] Ambos os testes preservaram contrato e outputs.
+- [ ] Uma rodada explicita de remocao foi aprovada.
+
+Nao remover por data, idade ou numero de commits.
 
 ---
 
@@ -173,6 +214,7 @@ Nenhuma — pronto para execucao.
 
 | Versão | Data | Autor | Alterações |
 |--------|------|-------|------------|
+| 1.1 | 2026-07-18 | @elpisArk | Default canonico `normal`; `standard` depreciado com gate de remocao |
 | 1.0 | 2026-07-09 | @elpisArk | Versao inicial do DEFINE para workflow publico de auditoria Token Economy |
 
 ---

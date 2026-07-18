@@ -14,6 +14,9 @@ gate do relatorio.
 > cache/snapshots, telemetry e demais superficies da Token Economy. A logica
 > vive no workflow, no DEFINE e na task interna — este command apenas os conecta.
 
+> `profundidade`: `rapida | normal | profunda`; default `normal`.
+> `standard` ainda e aceito temporariamente como alias depreciado de `normal`.
+
 ---
 
 ## Ativação

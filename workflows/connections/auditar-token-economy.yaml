@@ -71,7 +71,7 @@ sequence:
     inputs:
       escopo: "{User Input — default token-economy}"
       superficies_alvo: "{User Input — default all}"
-      profundidade: "{User Input — default standard}"
+      profundidade: "{User Input — default normal; standard e alias depreciado}"
       baseline_ref: "{User Input — opcional, default current}"
       task_path: "tasks/connections/auditar-economia-tokens.md"
       kb_domain: "kb/token-economy/"
@@ -80,13 +80,16 @@ sequence:
       # parametros_auditoria = {
       #   escopo: escopo || "token-economy",
       #   superficies_alvo: superficies_alvo || "all",
-      #   profundidade: profundidade || "standard",
-      #   profundidade_task: "normal" quando profundidade == "standard",
+      #   profundidade: profundidade || "normal",
+      #   profundidade_task: profundidade == "standard" ? "normal" : profundidade,
       #   baseline_ref: baseline_ref || "current",
       #   read_only: true
       # }
+      # Valores canonicos passam sem traducao. `standard` permanece aceito
+      # somente por compatibilidade e recebe orientacao documental no command e
+      # no DEFINE; o workflow v1 nao possui diagnostico runtime nao bloqueante.
     gate:
-      condition: "parametros_auditoria.read_only == true AND parametros_auditoria.escopo != null AND parametros_auditoria.superficies_alvo != null AND parametros_auditoria.profundidade in ['standard','rapida','normal','profunda'] AND task_path exists AND kb_domain exists"
+      condition: "parametros_auditoria.read_only == true AND parametros_auditoria.escopo != null AND parametros_auditoria.superficies_alvo != null AND parametros_auditoria.profundidade in ['rapida','normal','profunda','standard'] AND task_path exists AND kb_domain exists"
       on_fail: halt
     next: "executar-auditoria"
     on_failure: "validar-inputs"
