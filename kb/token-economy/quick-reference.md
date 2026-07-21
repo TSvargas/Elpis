@@ -1,6 +1,6 @@
 # Token Economy — Referência Rápida
 
-> **Atualizado**: 2026-07-18
+> **Atualizado**: 2026-07-21
 
 ---
 
@@ -24,13 +24,13 @@
 | `context` | adiar | Synapse é engine; Elpis reaproveita conceito |
 | `mcp_tool_call` | implementar agora | Governar por política e output contract |
 | `model_routing` | não fazer | Exemplo isolado em `squad-chief` |
-| `cache_snapshot` | adiar | Snapshot já existe para updates |
+| `cache_snapshot` | adiar | Leitura e snapshot transitório para delta; sem persistência |
 | `telemetry` | adiar | Métricas ainda imaturas |
 | `documentation` | implementar agora | KB existe; lacuna atual é maturação e operacionalização |
 | `hooks` | não fazer | Hooks Codex existem; hook RTK automático exige rodada dedicada |
 | `scripts` | adiar | Auditor read-only futuro |
-| `commands` | operacional | `connections:auditar-token-economy` criado e testado; maturar uso contínuo |
-| `workflows` | operacional | `auditar-token-economy` criado e testado; maturar uso contínuo |
+| `commands` | implementar agora | Status operacional; command criado e testado |
+| `workflows` | implementar agora | Status operacional; workflow criado e testado |
 | `agents` | adiar | Não criar `elpisSpencer` agora |
 | `kbs` | implementar agora | `kb/token-economy/` v1 |
 
