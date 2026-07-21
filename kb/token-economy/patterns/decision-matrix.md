@@ -120,9 +120,9 @@ manual e consultiva; não constituem benchmark universal da Elpis.
 | Proposta | Classificação | Decisão |
 |----------|---------------|---------|
 | Criar KB `token-economy` | `kbs`, `documentation` | implementar agora |
-| Criar hook RTK Codex | `hooks`, `terminal` | não fazer agora |
+| Criar hook RTK Codex | `hooks`, `terminal` | não fazer |
 | Criar auditor read-only | `scripts` | adiar |
-| Criar command público | `commands` | não fazer agora |
+| Criar command dedicado sem demanda comprovada | `commands` | adiar |
 
 ## Ver também
 
