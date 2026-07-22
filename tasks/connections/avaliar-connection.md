@@ -1,164 +1,155 @@
 ---
-# ─── TASK DEFINITION ─────────────────────────────────────────────────────────
+# TASK DEFINITION
 
 ```yaml
 task: avaliarConnection()
-# assinatura invocavel — id no Metadata: connections-avaliar-connection;
-# arquivo em tasks/connections/avaliar-connection.md
 
 responsavel: elpisArk
-# Owner transitorio. Owner futuro: elpisSpencer.
-
 departamento: connections
-
 distrito: interno
-# Interna: nao gera command publico. Prompt Codex derivado e apenas superficie
-# de compatibilidade/auditoria.
 
 atomic_layer: Config
-# Config → decisao tecnica governada, sem instalar, configurar ou criar integracao.
+# Decisao tecnica governada; nao instala, configura, autentica ou opera integracoes.
 
 source_mode: local_kb_source
-# Fonte tecnica primaria: kb/token-economy/. Notion e inventario/espelho, nao
-# fonte de autoria desta task.
+# Contratos tecnicos da Elpis usam o repository como fonte de verdade.
 
 elicit: false
-# Executa com inputs estruturados recebidos do workflow criar-connection.
-
-# ─── INPUTS ───────────────────────────────────────────────────────────────────
+# Recebe inputs estruturados. O workflow publico faz a interacao quando necessaria.
 
 inputs:
-  - campo: necessidade
-    tipo: string
-    origem: User Input
-    obrigatorio: true
-    descricao: Problema operacional que exige uma Connection
-    validacao: "nao vazio"
-
-  - campo: sistema_alvo
-    tipo: string
-    origem: User Input
-    obrigatorio: true
-    descricao: Produto, servico ou plataforma a integrar
-    validacao: "nao vazio"
-
-  - campo: operacoes_desejadas
-    tipo: array
-    origem: User Input
-    obrigatorio: true
-    descricao: Leitura, escrita, busca, criacao, atualizacao, administracao etc.
-    validacao: "lista nao vazia"
-
-  - campo: ambientes
-    tipo: array
-    origem: User Input
-    obrigatorio: true
-    descricao: Ambientes pretendidos para uso da connection
-    validacao: "lista nao vazia; default aplicado pelo workflow: [local]"
-
-  - campo: restricoes_credenciais
+  - campo: required_inputs
     tipo: object
     origem: User Input
     obrigatorio: true
-    descricao: Disponibilidade, tipo, armazenamento permitido e limitacoes de credenciais
-    validacao: "sem secrets em claro; declarar disponibilidade e limites"
+    descricao: Necessidade, sistema alvo, operacoes desejadas e restricoes de credenciais
+    validacao: >-
+      cada campo contem value, state em [confirmed, missing, ambiguous] e
+      provenance em [user_provided, explicit_default]; nenhum obrigatorio aceita inferencia
 
-  - campo: criticidade
-    tipo: string
+  - campo: optional_inputs
+    tipo: object
     origem: User Input
     obrigatorio: true
-    descricao: Criticidade operacional da connection
-    validacao: "∈ [baixa, media, alta]"
+    descricao: Inputs opcionais e defaults explicitos aplicados pelo workflow
+    validacao: "defaults somente nos campos opcionais definidos pelo workflow"
 
-  - campo: escopo_escrita
+  - campo: execution_mode
     tipo: string
-    origem: User Input
+    origem: Sistema
     obrigatorio: true
-    descricao: Autoridade de escrita pretendida
-    validacao: "∈ [read-only, write limitado, administracao]"
+    descricao: Modo que governa o tratamento de input incompleto
+    validacao: "em [interactive, yolo, preflight]"
 
-  - campo: restricoes_runtime
-    tipo: array
-    origem: User Input
-    obrigatorio: true
-    descricao: Runtimes onde a connection deve funcionar
-    validacao: "lista nao vazia; default aplicado pelo workflow: [codex, claude-code]"
-
-  - campo: custo_esperado
-    tipo: string
-    origem: User Input
-    obrigatorio: true
-    descricao: Limite ou expectativa operacional, quando conhecido
-    validacao: "texto curto; default unknown"
-
-  - campo: cli_conhecida
-    tipo: string
-    origem: User Input
+  - campo: inventory_snapshot
+    tipo: object
+    origem: Sistema
     obrigatorio: false
-    descricao: CLI ja conhecida pelo operador
-    validacao: "vazio ou texto curto"
-
-  - campo: sdk_conhecido
-    tipo: string
-    origem: User Input
-    obrigatorio: false
-    descricao: SDK ja conhecido pelo operador
-    validacao: "vazio ou texto curto"
-
-  - campo: mcp_conhecido
-    tipo: string
-    origem: User Input
-    obrigatorio: false
-    descricao: MCP ja conhecido pelo operador
-    validacao: "vazio ou texto curto"
-
-  - campo: documentacao_referencia
-    tipo: array
-    origem: User Input
-    obrigatorio: false
-    descricao: URLs, paths ou IDs dirigidos usados como referencia
-    validacao: "lista de referencias; sem busca aberta implicita"
-
-  - campo: baseline_anterior
-    tipo: string
-    origem: User Input
-    obrigatorio: false
-    descricao: Connection, decisao ou integracao anterior usada como baseline
-    validacao: "vazio ou texto curto"
-
-  - campo: conexao_substituida
-    tipo: string
-    origem: User Input
-    obrigatorio: false
-    descricao: Conexao existente que a nova connection substituiria
-    validacao: "vazio ou texto curto"
-
-# ─── OUTPUTS ──────────────────────────────────────────────────────────────────
+    descricao: Snapshot futuro produzido por inventario recorrente
+    validacao: "ausente ou source=recurring_inventory"
 
 outputs:
   - campo: connection_assessment
     tipo: object
     destino: Console
     persistido: false
-    descricao: Avaliacao normalizada da necessidade, superficie local, gates, decisao e handoff
+    descricao: Avaliacao normalizada e status de execucao
 
-  - campo: decision
+  - campo: input_validation
     tipo: object
     destino: Console
     persistido: false
-    descricao: Decisao primaria exatamente uma entre cli, wrapper, mcp ou blocked
+    descricao: Proveniencia e confirmacao dos inputs obrigatorios
+
+  - campo: operation_matrix
+    tipo: array
+    destino: Console
+    persistido: false
+    descricao: Capacidade, necessidade, autorizacao e disponibilidade por operacao
+
+  - campo: surface_inventory
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Snapshot e estados tecnicos independentes por superficie candidata
+
+  - campo: architecture_decision
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Exatamente uma estrategia entre cli, wrapper, mcp ou blocked
+
+  - campo: implementation_readiness
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Prontidao independente da decisao arquitetural
+
+  - campo: cli_first_gate
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Pesquisa CLI-first e pesquisa condicional de terceiros
+
+  - campo: mcp_fallback_gate
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Evidencias separadas do fallback MCP
+
+  - campo: authority
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Fonte tecnica, papel externo e ownership por operacao
+
+  - campo: security
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Credenciais, secrets, escopos protegidos e blockers
+
+  - campo: token_economy
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Medicoes, estimativas e premissas sem promover estimativa a fato
 
   - campo: handoff
     tipo: object
     destino: Console
     persistido: false
-    descricao: Proximo ativo futuro e pre-requisitos sem afirmar implementacao
+    descricao: Proximo ativo e somente operacoes autorizadas
+
+  - campo: facts
+    tipo: array
+    destino: Console
+    persistido: false
+    descricao: Claims sustentados diretamente por evidencia
+
+  - campo: inferences
+    tipo: array
+    destino: Console
+    persistido: false
+    descricao: Deducoes explicitamente separadas dos fatos
+
+  - campo: unverified
+    tipo: array
+    destino: Console
+    persistido: false
+    descricao: Claims que permanecem sem verificacao suficiente
+
+  - campo: quality_gate
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Qualidade da avaliacao, independente de readiness
 
   - campo: sucesso
     tipo: boolean
     destino: Return value
     persistido: false
-    descricao: true se o quality gate da avaliacao passou
+    descricao: Igual a quality_gate.passed; blocked pode ser avaliacao valida
 ```
 
 ---
@@ -169,23 +160,44 @@ outputs:
 pre-conditions:
   - [ ] A KB token-economy existe e esta registrada
     blocker: true
-    validacao: "kb/token-economy/index.md existe e kb/_index.yaml registra o dominio 'token-economy'"
+    validacao: "kb/token-economy/index.md existe e kb/_index.yaml registra token-economy"
     error_message: "Pre-condicao falhou: KB token-economy ausente ou nao registrada"
 
-  - [ ] Inputs minimos foram fornecidos ou defaultados pelo workflow
+  - [ ] Inputs obrigatorios foram validados sem inferencia
     blocker: true
-    validacao: "necessidade, sistema_alvo, operacoes_desejadas, ambientes, restricoes_credenciais, criticidade, escopo_escrita, restricoes_runtime e custo_esperado existem"
-    error_message: "Pre-condicao falhou: inputs minimos incompletos"
+    validacao: >-
+      required_inputs possui necessidade, sistema_alvo, operacoes_desejadas e
+      restricoes_credenciais; cada state=confirmed e provenance=user_provided
+    error_message: "Pre-condicao falhou: input obrigatorio ausente, ambiguo ou inferido"
 
-  - [ ] Execucao e read-only
+  - [ ] Execucao e estritamente read-only
     blocker: true
-    validacao: "nenhum passo planejado instala CLI, adiciona MCP, grava config, autentica, cria secret, edita hook ou altera .aiox-core/"
+    validacao: >-
+      nenhum passo instala, configura, autentica, opera, grava secret,
+      altera sistema externo ou toca superficie protegida
     error_message: "Pre-condicao falhou: avaliar-connection nao implementa integracao"
 
-  - [ ] Pesquisa externa e opcional e declarada
-    blocker: false
-    validacao: "se nao houver acesso externo, registrar 'nao verificado externamente' sem inventar disponibilidade"
-    error_message: "Aviso: disponibilidade externa nao verificada; reduzir confidence ou bloquear"
+  - [ ] Snapshot recebido ou fallback temporario permitido
+    blocker: true
+    validacao: >-
+      inventory_snapshot.source=recurring_inventory ou temporary_scan sera
+      target-specific, nao persistido e sem leitura do conteudo de secrets
+    error_message: "Pre-condicao falhou: inventario sem origem governada"
+```
+
+Se a segunda pre-condicao falhar, nao executar pesquisa. No modo `interactive`,
+interromper e solicitar somente o primeiro campo `missing` ou `ambiguous`. Nos
+demais modos, retornar:
+
+```yaml
+execution_status: blocked_input
+input_validation:
+  passed: false
+quality_gate:
+  passed: false
+research_started: false
+decision_emitted: false
+handoff_emitted: false
 ```
 
 ---
@@ -194,76 +206,105 @@ pre-conditions:
 
 ```yaml
 post-conditions:
-  - [ ] Exatamente uma decisao primaria foi emitida
+  - [ ] Exatamente uma decisao arquitetural foi emitida
     blocker: true
-    validacao: "decision.selected ∈ [cli, wrapper, mcp, blocked] e nao ha empate"
+    validacao: "architecture_decision.selected em [cli, wrapper, mcp, blocked] e sem empate"
     error_message: "Post-condicao falhou: decisao ausente ou ambigua"
 
-  - [ ] Nenhuma integracao foi instalada ou configurada
+  - [ ] Readiness foi avaliada separadamente
     blocker: true
-    validacao: "relatorio declara comandos/ferramentas usados e confirma ausencia de install/config/auth/secret/write"
+    validacao: "implementation_readiness.state em [ready, conditional, blocked]"
+    error_message: "Post-condicao falhou: decisao foi confundida com readiness"
+
+  - [ ] Handoff contem somente operacoes autorizadas
+    blocker: true
+    validacao: >-
+      toda eligible_operation possui authorization.state=allowed; estados
+      approval_required, forbidden e unconfirmed estao excluidos ou bloqueados
+    error_message: "Post-condicao falhou: handoff inclui operacao nao autorizada"
+
+  - [ ] Nenhuma integracao ou sistema externo foi alterado
+    blocker: true
+    validacao: "relatorio confirma ausencia de install, config, auth, secret e write"
     error_message: "Post-condicao falhou: avaliacao extrapolou para implementacao"
 
-  - [ ] Fatos, inferencias e lacunas de verificacao estao separados
+  - [ ] Fatos, inferencias e nao verificados estao separados
     blocker: true
-    validacao: "evidencias locais, inferencias e nao-verificados aparecem em campos distintos"
+    validacao: "facts, inferences e unverified existem como blocos distintos"
     error_message: "Post-condicao falhou: evidencia e inferencia misturadas"
-
-  - [ ] Handoff aponta a ativo futuro sem cria-lo
-    blocker: true
-    validacao: "handoff.next_artifact ∈ [add-cli, add-mcp, decisao-humana] e out_of_scope declara que nada foi implementado"
-    error_message: "Post-condicao falhou: handoff afirma implementacao inexistente"
 ```
 
 ---
 
-## Critérios de Aceite
+## Criterios de Aceite
 
 ```yaml
 acceptance-criteria:
-  - [ ] Necessidade foi normalizada
+  - [ ] Inputs obrigatorios confirmados e rastreaveis
     blocker: true
-    validacao: "connection_assessment contem sistema, operacoes, ambientes, autoridade exigida, sensibilidade, frequencia, volume, automacao e interatividade"
-    error_message: "Criterio nao atendido: necessidade nao normalizada"
+    validacao: "input_validation.passed=true e nenhum obrigatorio usa inferred"
+    error_message: "Criterio nao atendido: input obrigatorio sem confirmacao"
 
-  - [ ] Superficie local foi pesquisada
+  - [ ] Operacoes foram decompostas
     blocker: true
-    validacao: "surface_inventory contem CLI, wrapper, SDK, MCP, skills/configs e documentacao local, com evidencia quando possivel"
-    error_message: "Criterio nao atendido: inventario local incompleto"
+    validacao: >-
+      cada operation_id possui technical_capability, operational_need,
+      authorization e current_availability independentes
+    error_message: "Criterio nao atendido: operacoes agregadas ou dimensoes misturadas"
 
-  - [ ] CLI foi avaliada primeiro
+  - [ ] Estados tecnicos possuem evidencia propria
     blocker: true
-    validacao: "cli_first_gate.cli_searched == true e result declarado antes do gate MCP"
-    error_message: "Criterio nao atendido: MCP avaliado antes de CLI"
+    validacao: >-
+      presence, installation, configuration, authentication, operation e drift
+      usam enums proprios e evidencias independentes
+    error_message: "Criterio nao atendido: estado tecnico promovido sem prova"
 
-  - [ ] MCP, quando recomendado, possui justificativa explicita
+  - [ ] CLI-first foi executado na ordem obrigatoria
     blocker: true
-    validacao: "decision.selected != mcp OR mcp_fallback_gate.why_cli_insufficient nao vazio"
-    error_message: "Criterio nao atendido: MCP recomendado por conveniencia"
+    validacao: >-
+      local target-specific, CLI oficial, suficiencia, terceiro condicional e
+      somente depois MCP fallback
+    error_message: "Criterio nao atendido: ordem CLI-first violada"
 
-  - [ ] Output contract foi preenchido
+  - [ ] Decisao, readiness e quality gate sao independentes
     blocker: true
-    validacao: "todos os blocos do contrato obrigatorio existem e campos essenciais nao estao vazios"
-    error_message: "Criterio nao atendido: contrato de output incompleto"
+    validacao: >-
+      architecture_decision, implementation_readiness e quality_gate existem;
+      selected diferente de blocked nao implica ready
+    error_message: "Criterio nao atendido: estados decisorios acoplados"
 
-  - [ ] I/O/C/R foi aplicado as quatro alternativas
+  - [ ] Token Economy e honesta
     blocker: true
-    validacao: "CLI direta, wrapper fino, MCP e blocked/adiar possuem Input, Output, Custo, Retorno, risco e reversibilidade"
-    error_message: "Criterio nao atendido: decisao sem comparacao I/O/C/R"
+    validacao: "evidence.state em [measured, estimated, unverified] e numeros possuem medicao ou premissa"
+    error_message: "Criterio nao atendido: estimativa promovida a metrica medida"
 
-  - [ ] Secrets e superficies protegidas foram preservados
+  - [ ] Fonte tecnica e autoridade foram preservadas
     blocker: true
-    validacao: "nenhum secret exposto; .aiox-core/, hooks, scripts e configs globais intocados"
-    error_message: "Criterio nao atendido: fronteira protegida violada"
+    validacao: >-
+      authority.technical_contracts.source_of_truth=repository e mudancas de
+      schema ou administrativas exigem approval_required por Nobel
+    error_message: "Criterio nao atendido: fonte tecnica ou autoridade violada"
 ```
 
 ---
 
-## Passos de Implementação
+## Passos de Implementacao
 
-### Passo 1: Carregar fonte primaria
+### Passo 1: Validar inputs antes de pesquisar
 
-Ler `kb/_index.yaml` para confirmar `token-economy`. Em seguida carregar, on-demand:
+Construir `input_validation.required_inputs` com exatamente os quatro campos
+obrigatorios. Cada campo registra `value`, `state` e `provenance`. Inputs
+obrigatorios nao podem receber default nem inferencia nesta workflow.
+
+Se algum campo estiver `missing` ou `ambiguous`, aplicar a saida fail-closed das
+pre-conditions e parar. `operacoes_desejadas="todas"` e um valor confirmado,
+mas ainda precisa ser decomposto depois do scan target-specific.
+
+**Saida esperada:** `input_validation` ou `blocked_input`, sem pesquisa parcial.
+
+### Passo 2: Carregar a politica local
+
+Confirmar `token-economy` em `kb/_index.yaml` e carregar on-demand:
 
 ```text
 kb/token-economy/index.md
@@ -272,250 +313,344 @@ kb/token-economy/patterns/cli-first.md
 kb/token-economy/concepts/mcp-tool-call-economy.md
 kb/token-economy/patterns/decision-matrix.md
 kb/token-economy/patterns/output-contracts.md
-kb/token-economy/concepts/context-budget.md
 ```
 
-Se `context-budget.md` nao existir, registrar pendencia nao bloqueante e seguir com
-os arquivos existentes. Nao alterar a KB durante esta task.
+Nao alterar a KB. Contratos tecnicos permanecem ancorados no repository.
 
-**Saida esperada:** politica CLI-first, MCP fallback, output contract e matriz I/O/C/R em contexto.
+**Saida esperada:** politica CLI-first, MCP fallback e I/O/C/R em contexto.
 
-### Passo 2: Normalizar a necessidade
+### Passo 3: Obter inventario target-specific
 
-Transformar inputs em um bloco normalizado:
+Se `inventory_snapshot.source=recurring_inventory` foi recebido, validar sua
+estrutura e consumir sem nova varredura. Enquanto o produtor recorrente nao
+existir, executar um unico `temporary_scan` read-only, target-specific e nao
+persistido. Nao varrer indiscriminadamente dados privados nem ler secrets.
 
-- sistema;
-- operacoes;
-- ambientes;
-- autoridade exigida;
-- sensibilidade;
-- frequencia;
-- volume;
-- necessidade de automacao;
-- necessidade interativa.
-
-Separar fatos declarados pelo usuario de inferencias do agente. Se frequencia,
-volume ou sensibilidade nao vierem nos inputs, registrar `unknown` e reduzir
-confidence; nao inventar.
-
-**Saida esperada:** `connection_assessment.necessidade_normalizada`.
-
-### Passo 3: Verificar superficie local existente
-
-Pesquisar, sem instalar nem autenticar:
-
-- CLI ja instalada (`which`, `command -v`, `--version` quando seguro);
-- wrapper/script existente no repo;
-- SDK ja presente em manifests locais;
-- MCP ja configurado em arquivos locais permitidos;
-- skills e configs existentes;
-- documentacao local.
-
-Usar CLI/local primeiro e citar evidencia por path/linha ou comando quando
-possivel. Se uma consulta puder gerar output grande, usar RTK.
-
-**Saida esperada:** `surface_inventory` com `local_evidence`.
-
-### Passo 4: Pesquisar CLI-first
-
-Determinar:
-
-- existe CLI oficial?
-- existe CLI mantida/confiavel?
-- cobre as operacoes necessarias?
-- suporta output estruturado?
-- suporta autenticacao segura?
-- funciona nos ambientes desejados?
-- pode ser encapsulada por wrapper?
-- custo/contexto e aceitavel?
-
-Quando acesso externo nao estiver disponivel, registrar `nao verificado externamente`.
-Nao inferir existencia de CLI sem fonte.
-
-**Saida esperada:** `cli_first_gate`.
-
-### Passo 5: Avaliar wrapper fino
-
-Se a CLI existir mas for ruidosa, inconsistente ou insegura para consumo direto,
-avaliar wrapper fino. O wrapper so e valido quando reduz output, padroniza
-contratos, melhora seguranca operacional ou isola detalhes instaveis. Nao
-propor wrapper por estetica.
-
-**Saida esperada:** alternativa `wrapper` com I/O/C/R, risco e reversibilidade.
-
-### Passo 6: Avaliar MCP como fallback
-
-MCP so pode ser recomendado quando ao menos uma condicao for verdadeira:
-
-- CLI nao existe;
-- CLI nao cobre operacoes essenciais;
-- CLI e insegura ou inadequada ao runtime;
-- MCP entrega capacidade estrutural que CLI nao entrega;
-- custo total do MCP e justificadamente melhor.
-
-Nunca recomendar MCP apenas por conveniencia. Se MCP exigir credencial, schema,
-permissao ou runtime ausente, registrar bloqueio ou pre-requisito.
-
-**Saida esperada:** `mcp_fallback_gate`.
-
-### Passo 7: Avaliar bloqueio
-
-Selecionar `blocked` quando:
-
-- credenciais nao podem ser tratadas com seguranca;
-- autoridade necessaria nao foi aprovada;
-- solucao exige alteracao protegida;
-- nao ha evidencia suficiente;
-- risco operacional e maior que retorno;
-- implementacao depende de decisao humana.
-
-**Saida esperada:** alternativa `blocked` com insumo necessario para desbloquear.
-
-### Passo 8: Emitir decisao exclusiva
-
-Emitir exatamente uma decisao primaria:
+Para cada candidata, preencher estados independentes:
 
 ```yaml
-decision:
-  selected: cli | wrapper | mcp | blocked
+surface_inventory:
+  snapshot:
+    source: recurring_inventory | temporary_scan
+    captured_at:
+    snapshot_ref:
+  surfaces:
+    - surface_id:
+      type: cli | wrapper | sdk | mcp | plugin | bridge
+      scope: system | user | project | hosted | unverified
+      provenance:
+      presence:
+        state: present | absent | unverified
+        evidence: []
+      installation:
+        state: installed | absent | unverified | not_applicable
+        evidence: []
+      configuration:
+        state: configured | absent | unverified | not_applicable
+        evidence: []
+      authentication:
+        state: authenticated | unauthenticated | unverified | not_applicable
+        evidence: []
+      operation:
+        state: operational | degraded | non_operational | unverified
+        evidence: []
+      drift:
+        state: aligned | drifted | unverified
 ```
 
-Pode haver alternativa secundaria, mas nao empate. Preencher `rationale`,
-`rejected_alternatives` e `confidence`.
+Referencia em arquivo nao prova instalacao; instalacao nao prova configuracao;
+configuracao nao prova autenticacao; autenticacao nao prova operacao; operacao
+nao prova autorizacao. Rota de autenticacao nao prova credencial disponivel.
+Superficie hospedada pode usar `installation.state=not_applicable`.
 
-**Saida esperada:** `decision` sem ambiguidade.
+**Saida esperada:** `surface_inventory` com snapshot explicito.
 
-### Passo 9: Produzir handoff
+### Passo 4: Decompor operacoes
 
-Mapear a decisao para o proximo ativo futuro:
+Converter `operacoes_desejadas` em entradas atomicas. Para pedido amplo, usar o
+scan target-specific para enumerar a superficie; o pedido pode provar necessidade,
+mas nunca autorizacao. Cada entrada usa:
 
-| Decisao | Handoff |
-|---------|---------|
-| `cli` | futuro ativo `add-cli` |
-| `wrapper` | futuro `add-cli` com wrapper fino |
-| `mcp` | futuro `add-mcp` |
-| `blocked` | decisao/insumo necessario para desbloquear |
+```yaml
+operation_matrix:
+  - operation_id:
+    description:
+    technical_capability:
+      state: proven | unsupported | unverified
+      evidence: []
+    operational_need:
+      state: required | optional | unnecessary | unconfirmed
+      provenance:
+    authorization:
+      state: allowed | approval_required | forbidden | unconfirmed
+      approver:
+      evidence: []
+    current_availability:
+      state: operational | degraded | non_operational | unverified
+```
 
-Esses ativos nao devem ser criados nesta task. Registrar `owner_current:
-elpisArk` e `owner_future: elpisSpencer`.
+Operacoes de schema ou administrativas sempre recebem
+`authorization.state=approval_required` e `approver=Nobel` ate aprovacao
+explicita. Capacidade comprovada e ferramenta selecionada nao concedem autoridade.
 
-**Saida esperada:** `handoff`.
+**Saida esperada:** `operation_matrix` sem envelopes agregados.
 
-### Passo 10: Fechar o output contract e quality gate
+### Passo 5: Aplicar CLI-first
 
-Emitir o contrato obrigatorio:
+Executar nesta ordem: scan local target-specific; pesquisa de CLI oficial;
+avaliacao de cobertura, runtime e auth; pesquisa de CLI terceira somente quando
+a oficial estiver ausente, insuficiente ou materialmente incerta; MCP fallback.
+
+```yaml
+cli_first_gate:
+  local_surface_searched:
+  official_cli_researched:
+  official_cli_candidate:
+    name:
+    status: proven | unverified_candidate | absent
+  coverage:
+    state: proven | partial | insufficient | unverified
+    evidence: []
+  runtime_fit:
+    state: proven | insufficient | unverified
+    evidence: []
+  auth_model:
+    state: proven | unverified
+    credential_available: true | false | unverified
+    evidence: []
+  third_party_research:
+    required:
+    performed:
+    trigger:
+  third_party_candidates:
+    - name:
+      status: unverified_candidate
+      approved_fallback: false
+  result:
+```
+
+Nao pesquisar terceiros por rotina quando a CLI oficial ja for suficiente.
+
+**Saida esperada:** `cli_first_gate` com ordem e evidencia auditaveis.
+
+### Passo 6: Avaliar wrapper e MCP
+
+Wrapper fino so e candidato quando reduz ruido, padroniza contrato, melhora
+seguranca ou isola interface instavel. MCP so pode ser selecionado se a
+insuficiencia CLI ou ausencia de rota adequada estiver comprovada e houver fit
+suficiente para a necessidade.
+
+```yaml
+mcp_fallback_gate:
+  evaluated:
+  config_reference:
+    state: present | absent | unverified
+    evidence: []
+  installation:
+    state: installed | absent | unverified | not_applicable
+    evidence: []
+  configuration:
+    state: configured | absent | unverified
+    evidence: []
+  authentication:
+    state: authenticated | unauthenticated | unverified
+    evidence: []
+  operation:
+    state: operational | degraded | non_operational | unverified
+    evidence: []
+  why_cli_insufficient:
+    state: proven | unverified | not_applicable
+    evidence: []
+  result:
+```
+
+Referencia em config nunca preenche automaticamente `operation=operational`.
+
+**Saida esperada:** alternativas `wrapper` e `mcp` governadas por evidencia.
+
+### Passo 7: Resolver autoridade e ownership
+
+Derivar o papel do sistema externo e owners por operacao a partir dos inputs e
+fontes canonicas. Nao aplicar owner departamental por default a todo sistema.
+
+```yaml
+authority:
+  technical_contracts:
+    source_of_truth: repository
+  external_system_role:
+    roles: []
+    evidence: []
+  operation_authority:
+    source: operation_matrix.authorization
+    eligible_state: allowed
+  operation_owners: []
+  ownership:
+    resolved_by_operation: true
+    defaults_applied: false
+  schema_or_administrative_changes:
+    authorization: approval_required
+    approver: Nobel
+```
+
+Sistema externo nao substitui o repository como fonte dos contratos tecnicos
+sem decisao arquitetural separada e aprovacao de Nobel.
+
+**Saida esperada:** `authority` e ownership por operacao.
+
+### Passo 8: Emitir decisao e readiness independentes
+
+```yaml
+architecture_decision:
+  selected: cli | wrapper | mcp | blocked
+  rationale:
+  confidence:
+  evidence: []
+  rejected_alternatives: []
+
+implementation_readiness:
+  state: ready | conditional | blocked
+  blockers: []
+  eligible_operations: []
+  excluded_operations: []
+```
+
+Uma arquitetura selecionada pode ter readiness bloqueada por instalacao,
+autenticacao, autorizacao, cobertura ou ownership. `selected=blocked` pode ser
+conclusao valida e nao faz o quality gate falhar quando estiver bem sustentada.
+
+**Saida esperada:** decisao exclusiva e readiness independente.
+
+### Passo 9: Registrar Token Economy sem falsa precisao
+
+```yaml
+token_economy:
+  evidence:
+    state: measured | estimated | unverified
+  benchmark_required:
+  assumptions: []
+  observations: []
+  measurements: []
+```
+
+Sem benchmark, nao emitir numeros como fatos. CLI-first pode ser sustentado por
+politica, seguranca, portabilidade ou runtime fit; vantagem quantitativa exige
+medicao. Token Economy nao supera seguranca ou autorizacao.
+
+**Saida esperada:** evidencia economica qualificada.
+
+### Passo 10: Produzir handoff autorizado
+
+```yaml
+handoff:
+  next_artifact: add-cli | add-mcp | decisao-humana | none
+  owner_current:
+  owner_future:
+  eligible_operations: []
+  excluded_operations: []
+  prerequisites: []
+  blockers: []
+  out_of_scope: []
+```
+
+Somente operacoes com `authorization.state=allowed` entram em
+`eligible_operations`. Estados `approval_required`, `forbidden` e `unconfirmed`
+ficam excluidos ou bloqueados. Nenhum ativo e criado nesta task.
+
+**Saida esperada:** `handoff` sem autoridade implicita.
+
+### Passo 11: Fechar o quality gate
 
 ```yaml
 connection_assessment:
-  necessidade:
-  sistema_alvo:
-  operacoes:
-  ambientes:
-  criticidade:
-  escopo_escrita:
+  execution_status: assessed | blocked_input
+  necessidade_normalizada:
 
-surface_inventory:
-  cli_existing:
-  wrapper_existing:
-  sdk_existing:
-  mcp_existing:
-  local_evidence:
+input_validation:
+  passed:
+  required_inputs:
+    necessidade: {value:, state: confirmed | missing | ambiguous, provenance: user_provided | explicit_default}
+    sistema_alvo: {value:, state: confirmed | missing | ambiguous, provenance: user_provided | explicit_default}
+    operacoes_desejadas: {value:, state: confirmed | missing | ambiguous, provenance: user_provided | explicit_default}
+    restricoes_credenciais: {value:, state: confirmed | missing | ambiguous, provenance: user_provided | explicit_default}
+  missing_inputs: []
+  ambiguous_inputs: []
 
-decision:
-  selected: cli | wrapper | mcp | blocked
-  rationale:
-  rejected_alternatives:
-  confidence:
-
-cli_first_gate:
-  cli_searched:
-  cli_found:
-  coverage:
-  structured_output:
-  auth_model:
-  runtime_fit:
-  result:
-
-mcp_fallback_gate:
-  evaluated:
-  justification:
-  why_cli_insufficient:
-  result:
-
+operation_matrix: []
+surface_inventory: {}
+architecture_decision: {}
+implementation_readiness: {}
+cli_first_gate: {}
+mcp_fallback_gate: {}
+authority: {}
 security:
   secrets_required:
-  authority_required:
-  write_scope:
-  protected_surfaces:
-  blockers:
-
-token_economy:
-  expected_tool_calls:
-  expected_output_profile:
-  context_cost:
-  cache_snapshot_opportunity:
-  io_cr:
-
-handoff:
-  next_artifact:
-  owner_current:
-  owner_future:
-  prerequisites:
-  out_of_scope:
+  credential_constraints: []
+  protected_surfaces: []
+  blockers: []
+token_economy: {}
+handoff: {}
+facts: []
+inferences: []
+unverified: []
 
 quality_gate:
   passed:
-  failures:
+  failures: []
+  checks:
+    required_inputs_confirmed:
+    operations_decomposed:
+    evidence_states_precise:
+    capability_need_authorization_separated:
+    architecture_decision_exclusive:
+    readiness_independent:
+    cli_first_preserved:
+    mcp_fallback_governed:
+    token_economy_honest:
+    source_of_truth_preserved:
+    handoff_authorized_only:
 ```
 
-**Quality gate passa se, e somente se:**
+O quality gate avalia integridade da avaliacao, nao readiness. Falha se input
+obrigatorio foi inferido, claim excede evidencia, operacao nao autorizada entra
+no handoff, ha mais de uma arquitetura, MCP foi escolhido sem insuficiencia CLI
+provada, estimativa virou medicao, fonte tecnica foi promovida externamente sem
+aprovacao ou o contrato esta incompleto.
 
-- necessidade foi normalizada;
-- superficie local foi pesquisada;
-- CLI foi avaliada primeiro;
-- MCP recomendado, quando recomendado, tem justificativa explicita;
-- exatamente uma decisao foi emitida;
-- fatos, inferencias e nao-verificados estao separados;
-- evidencias por path/linha ou comando estao presentes quando possivel;
-- secrets nao foram expostos;
-- nenhuma instalacao, configuracao, autenticacao ou escrita de integracao ocorreu;
-- `.aiox-core/` permaneceu intocada;
-- output contract foi preenchido;
-- I/O/C/R foi aplicado;
-- handoff nao afirma implementacao que nao aconteceu.
-
-**Saida esperada:** `sucesso=true` ou `sucesso=false` com falhas.
+**Saida esperada:** `sucesso=quality_gate.passed`.
 
 ---
 
-## Anti-padrões
+## Anti-padroes
 
-- Criar `add-cli` nesta rodada.
-- Criar `add-mcp` nesta rodada.
-- Instalar CLI, adicionar MCP, autenticar ou escrever secret.
-- Recomendar MCP por conveniencia.
-- Tratar CLI nao verificada como existente.
-- Copiar ou depender de `.aiox-core/development/tasks/add-mcp.md`.
-- Alterar `.aiox-core/`, hooks, scripts ou configs globais.
-- Confundir catalogacao Notion com fonte tecnica da decisao.
-- Emitir empate entre `cli`, `wrapper`, `mcp` e `blocked`.
+- Inferir ou defaultar input obrigatorio.
+- Iniciar pesquisa com input obrigatorio ausente ou ambiguo.
+- Agrupar operacoes diferentes em um unico envelope de autoridade.
+- Confundir capacidade, necessidade, autorizacao e disponibilidade.
+- Tratar referencia em config como instalacao, autenticacao ou operacao.
+- Tratar rota de login como credencial disponivel.
+- Pesquisar terceiros quando a CLI oficial ja e suficiente.
+- Aprovar candidato terceiro sem validacao dedicada.
+- Tratar decisao arquitetural como readiness.
+- Tratar sistema externo como fonte dos contratos tecnicos sem aprovacao.
+- Incluir operacao nao autorizada no handoff.
+- Apresentar estimativa como metrica medida.
+- Instalar, configurar, autenticar, operar ou escrever em sistema externo.
 
 ---
 
 ## Error Handling
 
-**Estratégia:** `abort`
+**Estrategia:** `abort`
 
-**Erros comuns:**
-
-| Erro | Causa | Resolução |
-|------|-------|-----------|
-| KB token-economy ausente | Fonte tecnica primaria nao encontrada | Abort; nao substituir por Notion nem inventar politica |
-| Inputs minimos ausentes | Workflow nao defaultou ou usuario nao forneceu campo obrigatorio | Abort; pedir input especifico |
-| CLI nao verificavel externamente | Sem rede, docs ou referencia confiavel | Registrar `nao verificado externamente`; reduzir confidence ou selecionar `blocked` |
-| MCP parece conveniente | CLI ainda nao foi descartada por evidencia | Recusar recomendacao MCP e completar gate CLI-first |
-| Credencial insegura | Secret seria exposto ou armazenado fora de politica | Selecionar `blocked` com pre-requisito de seguranca |
-| Solucao exige superficie protegida | Implementacao tocaria `.aiox-core/`, hooks, scripts ou config global | Selecionar `blocked` ou escalar rodada dedicada |
+| Erro | Resolucao |
+|------|-----------|
+| Input obrigatorio ausente ou ambiguo | Parar antes da pesquisa; solicitar somente o campo em modo interativo |
+| KB primaria ausente | Abort; nao substituir por fonte externa nem inventar politica |
+| Evidencia externa indisponivel | Marcar `unverified`; reduzir confidence ou selecionar blocked |
+| CLI sem cobertura provada | Bloquear readiness ou continuar para fallback governado |
+| MCP conveniente sem prova contra CLI | Recusar selecao MCP |
+| Credencial ou autorizacao ausente | Bloquear readiness e excluir operacoes do handoff |
+| Superficie protegida exigida | Selecionar blocked ou escalar rodada dedicada |
 
 ---
 
@@ -523,11 +658,10 @@ quality_gate:
 
 ```yaml
 task: connections-avaliar-connection
-version: v1
+version: v2
 
 agents:
   - elpisArk
-  # Owner futuro: elpisSpencer.
 
 requires_tasks: []
 requires_kb:
@@ -538,8 +672,9 @@ tags:
   - connection
   - cli-first
   - mcp-fallback
+  - fail-closed
   - read-only
 
 created_at: 2026-07-12
-updated_at: 2026-07-12
+updated_at: 2026-07-22
 ```
