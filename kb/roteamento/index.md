@@ -1,7 +1,7 @@
 # Roteamento
 
-> **Propósito**: Como o orquestrador-raiz da Elpis decide quem executa cada demanda — delegar para a 2ª camada, segurar ("hold") ou usar um agente AIOX como executor temporário.
-> **Validado em**: 2026-06-14
+> **Propósito**: Como o orquestrador-raiz da Elpis decide quem executa cada demanda — delegar ao executor-alvo (agente departamental ou orquestrador de pilar), segurar ("hold") ou usar um agente AIOX como executor temporário.
+> **Validado em**: 2026-07-24
 
 ---
 
@@ -11,6 +11,7 @@
 
 | Arquivo | O que cobre |
 |---------|-------------|
+| [concepts/camada-de-orquestracao.md](concepts/camada-de-orquestracao.md) | Os 5 pilares da camada Connections, os dois eixos (Camada × Autoridade), costuras e invariante de escrita |
 | [concepts/decisao-de-delegacao.md](concepts/decisao-de-delegacao.md) | O modelo de decisão: quando delegar, quando segurar, quando usar executor temporário |
 | [concepts/regra-de-autoridade.md](concepts/regra-de-autoridade.md) | O que a raiz NÃO faz — push, execução de domínio — e por quê |
 
@@ -33,9 +34,10 @@
 | Conceito | Descrição em uma linha |
 |----------|------------------------|
 | **Delegação por default** | A raiz roteia e governa; só executa diretamente o que é orquestração pura |
-| **2ª camada (planejada)** | elpisZeno · elpisWesker · elpisSpencer · elpisAlfred — ainda não existem |
-| **Hold** | Enquanto o executor-alvo não existe, a raiz segura a função diretamente |
-| **Executor temporário** | Um agente AIOX existente (@dev, @qa, @pm…) cobre a função até a 2ª camada nascer |
+| **5 pilares (por função)** | rotear (`elpisArk`, vivo) · conectar (`elpisSpencer`, designado) · governar (`elpisWesker`) · lembrar (`elpisAlfred`) · projetar (`elpisZeno`) — orquestradores por **função**, não por departamento |
+| **Dois eixos** | Camada (Orquestração \| Execução) × Autoridade (Decisor \| Produtor escopado) — classificam cada agente |
+| **Hold** | Enquanto o executor-alvo não existe em disco, a raiz segura a função diretamente |
+| **Executor temporário** | Um agente AIOX existente (@dev, @qa, @pm…) cobre a função até o pilar nascer |
 | **Autoridade negativa** | Há operações que a raiz NUNCA faz (push, PR) — bloqueadas por hook de engine |
 
 ---

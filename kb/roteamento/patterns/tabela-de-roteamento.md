@@ -1,47 +1,76 @@
 # Tabela de Roteamento
 
-> **Propósito**: Mapeamento operacional demanda→executor, com estado atual de cada alvo e o ponto de migração para a 2ª camada.
-> **Confiança**: 0.80 — derivado da estrutura departamental Orison e da anatomia do aiox-master; 2ª camada ainda não construída
-> **Validado em**: 2026-06-14
+> **Propósito**: Mapeamento operacional demanda→executor sob o modelo dos 5 pilares. Dois eixos: demanda de **domínio** → agente departamental (Execução); demanda de **função de orquestração** → orquestrador de 2ª camada, por função.
+> **Confiança**: 0.85 — ancorado na doutrina ratificada (Notion "Elpis Connections") + estrutura departamental Orison; 2ª camada ainda não construída em disco
+> **Validado em**: 2026-07-24
 
 ---
 
 ## Quando usar
 
-- Toda vez que a raiz recebe uma demanda de domínio e precisa identificar o executor-alvo
+- Toda vez que a raiz recebe uma demanda e precisa identificar o executor-alvo
 - Quando a [quick-reference](../quick-reference.md) não resolve o caso por ser ambíguo
 - Antes de registrar uma decisão de delegação (a tabela fornece alvo + estado)
 
 ---
 
-## Implementação
+## O modelo — dois eixos
 
-A tabela tem três colunas de decisão: **tipo de demanda** → **executor-alvo (2ª camada)** → **estado atual**. O estado diz à raiz o que fazer AGORA, e o comentário marca o ponto de migração futura.
+O antigo modelo (departamento → 1 orquestrador-chefe) está **obsoleto**. O correto separa **função** de **departamento**, com duas perguntas ortogonais:
 
-| Tipo de demanda | Departamento | Executor-alvo (2ª camada) | Estado atual | Executor temporário |
-|-----------------|--------------|---------------------------|--------------|---------------------|
-| Planejamento, estratégia, desenvolvimento interno | tatico | `elpisZeno` | 🔴 não existe → **hold** | — (raiz segura) |
-| Geração e conversão de leads | aquisicao | `elpisWesker` | 🔴 não existe → **hold** | — (raiz segura) |
-| Entrega a cliente, soluções internas | projetos | `elpisSpencer` | 🔴 não existe → **hold** | — (raiz segura) |
-| Contábil, financeiro, devops/infra | controladoria | `elpisAlfred` | 🔴 não existe → **hold** | `@devops` para push/MCP (autoridade) |
-| Roteamento, governança, condução de workflow | connections | `elpisArk` (a própria raiz) | 🟢 ativo | — (núcleo permanente) |
+1. É demanda de **domínio** (produzir um entregável) ou de **função de orquestração** (rotear/conectar/governar/lembrar/projetar)?
+2. Domínio → **agente departamental** (Camada Execução). Função → **orquestrador de 2ª camada** (Camada Orquestração), escolhido pela **função**, não pelo departamento.
+
+> Modelo completo dos 5 pilares e dos dois eixos: [camada-de-orquestração](../concepts/camada-de-orquestracao.md).
+
+---
+
+## Eixo 1 — Demanda de domínio → agente departamental (Execução)
+
+| Departamento | Agente departamental | Estado atual |
+|--------------|----------------------|--------------|
+| tatico | `tatico-estrategista` | 🟢 ativo |
+| aquisicao | (a criar) | 🔴 não existe → **hold** (raiz executa) |
+| projetos | (a criar) | 🔴 não existe → **hold** (raiz executa) |
+| controladoria | (a criar) | 🔴 não existe → **hold** (raiz executa); push/MCP via `@devops` |
+
+O antigo mapeamento "projetos → `elpisSpencer`" era resíduo do modelo 1-por-departamento e foi **removido**: os departamentos são servidos por agentes departamentais de Execução, não pelos pilares de orquestração.
+
+---
+
+## Eixo 2 — Demanda de função de orquestração → orquestrador de 2ª camada
+
+| Função | Pilar | Orquestrador | Estado atual |
+|--------|-------|--------------|--------------|
+| Roteamento + ciclo de vida dos ativos | rotear | `elpisArk` (a própria raiz) | 🟢 ativo — núcleo permanente |
+| Tooling, economia, CLI/MCP, higiene de runtime/engine | conectar | `elpisSpencer` | 🔴 não existe em disco → **hold**; porém **designado** — vivo de facto (Token Economy sob guarda do Ark). Nasce após o gate técnico do `criar-agente` (3.1b) |
+| Qualidade, drift, maturidade da inteligência | governar | `elpisWesker` | 🔴 não existe → **hold**; `@qa` cobre a auditoria |
+| Memória, inventário, catalogação | lembrar | `elpisAlfred` | 🔴 não existe → **hold**; sessão-topo executa a `catalogar-ativo` |
+| Entregáveis, destilação, projeção externa | projetar | `elpisZeno` | 🔴 não existe → **hold** (raiz executa) |
 
 <!-- PONTO DE MIGRAÇÃO FUTURA:
-     Quando elpisZeno/Wesker/Spencer/Alfred forem construídos, trocar a coluna
-     "Estado atual" de 🔴 hold para 🟢 ativo e o roteamento passa a delegar de
-     fato — SEM mudar o mecanismo de roteamento, só o alvo.
-     O elpisAlfred deve casar com os aliases do hook de devops
-     (.claude/hooks/enforce-git-push-authority.cjs) para herdar a autoridade de push. -->
+     O mecanismo é o mesmo do modelo antigo — quando um pilar nasce, trocar a coluna
+     "Estado atual" de 🔴 hold para 🟢 ativo e o roteamento passa a delegar de fato,
+     SEM mudar o mecanismo, só o alvo. O `elpisSpencer` herda tooling/MCP/runtime, mas
+     NÃO a autoridade de git: push é do Nobel (hook), commit é da sessão executora,
+     `@devops` é engine. Nenhum orquestrador herda autoridade sobre o estado publicado
+     do repo — ver [regra de autoridade](../concepts/regra-de-autoridade.md). -->
 
-### Sequência de decisão
+### Colisão `connections` resolvida
 
-1. Classificar a demanda por tipo (linha da tabela).
-2. Ler o executor-alvo e o estado atual.
-3. Se 🟢 ativo → delegar para o alvo.
-4. Se 🔴 não existe → checar coluna "executor temporário":
-   - há executor temporário → usar, registrando que é temporário;
-   - não há → **hold**: a raiz executa e marca como dívida da 2ª camada.
-5. Registrar a decisão (alvo, estado, saída escolhida) — auditável por I/O/C/R.
+O Ark e os demais pilares são **todos** `connections` e **não competem**: o Ark é o **root router** (função *rotear*) — decide **para onde** a demanda vai; Spencer/Wesker/Alfred/Zeno são **orquestradores escopados por função**. O Ark roteia **para** eles (quando vivos) ou segura em hold. Não há mais uma "linha connections" única disputada.
+
+---
+
+## Sequência de decisão
+
+1. A demanda é de **domínio** ou de **função de orquestração**?
+2. **Domínio** → identificar o departamento → agente departamental (Eixo 1).
+   **Função** → identificar a função → orquestrador de 2ª camada (Eixo 2).
+3. Ler o estado atual do alvo.
+   - 🟢 ativo → **delegar**.
+   - 🔴 não existe → checar executor temporário (AIOX): há → usar, marcando temporário; não há → **hold** (a raiz executa e marca dívida da 2ª camada).
+4. Registrar a decisão (alvo, eixo, estado, saída) — auditável por I/O/C/R.
 
 ---
 
@@ -49,24 +78,25 @@ A tabela tem três colunas de decisão: **tipo de demanda** → **executor-alvo 
 
 | Parâmetro | Padrão | Descrição |
 |-----------|--------|-----------|
-| `estado-alvo` | `hold` | Estado de cada executor da 2ª camada; vira `ativo` quando o agente é construído |
-| `executor-temporario` | `none` | Agente AIOX que cobre a lacuna até a migração; só para casos com autoridade específica |
+| `estado-alvo` | `hold` | Estado de cada executor; vira `ativo` quando o agente é construído |
+| `executor-temporario` | `none` | Agente AIOX que cobre a lacuna até a migração (ex: `@qa` para *governar*, sessão-topo para *lembrar*) |
 
 ---
 
 ## Exemplo de uso
 
-Demanda recebida: *"Monta a sequência de outbound pra esses 20 leads."*
+Demanda recebida: *"Adiciona o MCP do Asaas e ajusta o CLI-first pra essa rotina."*
 
-1. Tipo → geração/conversão de leads → departamento **aquisicao**.
-2. Executor-alvo → `elpisWesker`, estado 🔴 não existe.
-3. Executor temporário → nenhum específico.
-4. Saída → **hold**: a raiz conduz a tarefa por ora, registrando que é dívida do `elpisWesker`.
-5. Registro: `{demanda: outbound-20-leads, alvo: elpisWesker, estado: hold, saida: raiz-executa}`.
+1. Não é entregável de domínio — é **função de orquestração**: tooling/MCP/CLI.
+2. Função → *conectar* → `elpisSpencer` (Eixo 2).
+3. Estado → 🔴 não existe em disco (designado, mas gated no `criar-agente` 3.1b) → **hold**.
+4. Saída → a raiz conduz por ora (ou `@devops` para o add-MCP, que é autoridade), registrando dívida do `elpisSpencer`.
+5. Registro: `{demanda: add-mcp-asaas, eixo: função/conectar, alvo: elpisSpencer, estado: hold, saida: raiz+@devops}`.
 
 ---
 
 ## Ver também
 
+- [Camada de orquestração — 5 pilares](../concepts/camada-de-orquestracao.md)
 - [Decisão de delegação](../concepts/decisao-de-delegacao.md)
 - [Regra de autoridade](../concepts/regra-de-autoridade.md)

@@ -1,17 +1,17 @@
 # Token Economy
 
 > **Propósito**: Memória canônica da Elpis para governar consumo de terminal, contexto, tool calls, outputs, cache/snapshots e telemetry.
-> **Validado em**: 2026-07-09
+> **Validado em**: 2026-07-24
 
 ---
 
 ## Decisão-mãe
 
-Token Economy Layer pertence a `connections`. O owner transitório é `elpisArk`; o owner futuro é `elpisSpencer`, quando a segunda camada de orquestradores existir.
+Token Economy Layer pertence a `connections`. O owner transitório é `elpisArk`; o owner designado é `elpisSpencer` — pilar *conectar* da camada de orquestração (5 pilares ratificados). A transferência é explícita quando o Spencer nascer; hoje a layer opera sob guarda transitória do Ark.
 
-Esta KB não implementa hooks, scripts, commands, workflows, agents ou mudanças de engine. Ela define a política v1 que guia futuras construções controladas.
+Esta KB não implementa hooks, scripts, commands, workflows, agents ou mudanças de engine. Ela define a política v2 que guia futuras construções controladas.
 
-**Proveniência v1:** modo `technical_fallback`. Fonte primária: discovery RTK, arquitetura Token Economy e evidências do repo. Notion é espelho/documentação da rodada, não fonte técnica primária desta KB.
+**Proveniência v2:** modo `technical_fallback`. A v1 destilou discovery RTK, arquitetura Token Economy e evidências do repo. A v2 **revoga a guarda que vetava o nascimento do `elpisSpencer`**: a condição "antes da camada de orquestradores existir" era circular para o primeiro nascimento. A arquitetura dos 5 pilares foi ratificada, o Spencer é o primeiro nascimento designado, e o bloqueio real passou a ser **técnico** — o `criar-agente` ainda não suporta orquestrador de 2ª camada (correção da rodada 3.1b). Notion é espelho/documentação, não fonte técnica primária desta KB.
 
 ---
 
@@ -54,7 +54,7 @@ Esta KB não implementa hooks, scripts, commands, workflows, agents ou mudanças
 
 - Para alterar `.aiox-core/`, hooks ou configs globais.
 - Para prometer que RTK reduz respostas MCP/tool calls.
-- Para criar `elpisSpencer` antes da camada de orquestradores existir.
+- Para criar `elpisSpencer` imediatamente: ele está **agendado** (nascimento designado), mas só é criável **após** a correção do `criar-agente` (rodada 3.1b) — não antes.
 - Para duplicar documentação longa de `ARCHITECTURE.md`, Synapse ou RTK.
 
 ---
@@ -85,7 +85,7 @@ Esta KB não implementa hooks, scripts, commands, workflows, agents ou mudanças
 | Agente | Arquivos primários | Quando carrega este domínio |
 |--------|-------------------|-----------------------------|
 | `elpisArk` | `quick-reference.md`, `concepts/surfaces.md` | Rodadas de arquitetura, auditoria ou criação de ativos Connections |
-| `elpisSpencer` | Todos | Futuro owner da camada de economia e governança de consumo |
+| `elpisSpencer` | Todos | Owner **designado** (pilar *conectar*); assume a layer quando nascer (após 3.1b) |
 
 ---
 

@@ -1,6 +1,6 @@
 # Token Economy — Referência Rápida
 
-> **Atualizado**: 2026-07-21
+> **Atualizado**: 2026-07-24
 
 ---
 
@@ -16,7 +16,7 @@
 
 ---
 
-## Superfícies e decisão v1
+## Superfícies e decisão v2
 
 | Superfície | Decisão | Nota |
 |------------|---------|------|
@@ -31,8 +31,8 @@
 | `scripts` | adiar | Auditor read-only futuro |
 | `commands` | implementar agora | Status operacional; command criado e testado |
 | `workflows` | implementar agora | Status operacional; workflow criado e testado |
-| `agents` | adiar | Não criar `elpisSpencer` agora |
-| `kbs` | implementar agora | `kb/token-economy/` v1 |
+| `agents` | adiar | `elpisSpencer` agendado; criável só após corrigir o `criar-agente` (3.1b) |
+| `kbs` | implementar agora | `kb/token-economy/` v2 |
 
 ---
 
@@ -67,7 +67,7 @@ Configuração declarativa não é código morto por padrão. Para `product` ou
 - Alterar `.codex/hooks.json`.
 - Criar hook, script, command, workflow, task ou agente.
 - Tratar RTK como solução para MCP/tool calls.
-- Criar `elpisSpencer` antes da camada de orquestradores.
+- Criar `elpisSpencer` **antes** de corrigir o `criar-agente` (gate técnico 3.1b) — o nascimento é rodada dedicada (3.2), não avulso.
 
 ---
 

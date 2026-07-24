@@ -86,13 +86,16 @@ domains:
     name: Roteamento
     description: "Como a raiz decide quem executa cada demanda — delegar, hold, ou executor temporário"
     path: roteamento/
-    version: "v1"          # base consciente — primeira KB da Elpis (eixo de roteamento); expandível
+    version: "v2"          # v2 (2026-07-24): aterrissa a doutrina ratificada dos 5 pilares (Notion "Elpis Connections") e restrutura o modelo função→orquestrador / departamento→agente departamental
     primary_agent: elpisArk
-    validated: "2026-06-14"
+    validated: "2026-07-24"
     entry_points:
       index: index.md
       quick_reference: quick-reference.md
     concepts:
+      - name: camada-de-orquestracao
+        path: concepts/camada-de-orquestracao.md
+        confidence: 0.88    # validado contra fonte primária ratificada (Notion Elpis Connections); 2ª camada não construída em disco
       - name: decisao-de-delegacao
         path: concepts/decisao-de-delegacao.md
         confidence: 0.80
@@ -102,7 +105,7 @@ domains:
     patterns:
       - name: tabela-de-roteamento
         path: patterns/tabela-de-roteamento.md
-        confidence: 0.80
+        confidence: 0.85    # restruturado sobre a doutrina ratificada dos 5 pilares (antes 0.80, derivado)
 
   metodologia-orison:
     name: Metodologia Orison
@@ -158,9 +161,9 @@ domains:
     name: Token Economy
     description: "Governança de consumo de terminal, contexto, MCP/tool calls, outputs, cache/snapshots e telemetry"
     path: token-economy/
-    version: "v1"          # base consciente — primeira memória canônica da Token Economy Layer; expandível
+    version: "v2"          # v2 (2026-07-24): revoga a guarda circular que vetava o nascimento do elpisSpencer; owner designado pela doutrina dos 5 pilares
     primary_agent: elpisArk
-    validated: "2026-07-21"
+    validated: "2026-07-24"
     entry_points:
       index: index.md
       quick_reference: quick-reference.md
