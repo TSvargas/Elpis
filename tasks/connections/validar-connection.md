@@ -1,0 +1,362 @@
+---
+# TASK DEFINITION
+
+```yaml
+task: validarConnection()
+
+responsavel: elpisArk
+departamento: connections
+distrito: interno
+
+atomic_layer: Infrastructure
+# Valida operacao observavel; nunca instala, configura ou autentica.
+
+source_mode: local_inventory_and_authorized_probes
+# Inventario N0, definitions locais e resultados tipados sao as fontes tecnicas.
+
+elicit: false
+# Plan e execute recebem contratos estruturados e falham fechados.
+
+inputs:
+  - campo: connection_validation_request
+    tipo: object
+    origem: Agente
+    obrigatorio: true
+    descricao: Superficie selecionada, operacoes autorizadas e probes declarativos
+    validacao: "schema_version=1; sem comando, payload ou secret executavel"
+
+  - campo: connection_validation_approval
+    tipo: object
+    origem: User Input
+    obrigatorio: false
+    descricao: Aprovacao explicita de Nobel vinculada ao plan_ref
+    validacao: "obrigatoria em execute; schema/admin permanece false"
+
+  - campo: execution_phase
+    tipo: string
+    origem: Sistema
+    obrigatorio: true
+    descricao: Fase sem side effect ou fase autorizada
+    validacao: "em [plan, execute]"
+
+outputs:
+  - campo: connection_validation
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Resultado consolidado schema_version 1
+
+  - campo: quality_gate
+    tipo: object
+    destino: Return value
+    persistido: false
+    descricao: Integridade da validacao, independente do sucesso operacional
+```
+
+---
+
+## Proposito
+
+Validar uma connection selecionada sem confundir configuracao, autenticacao,
+autorizacao e operacao. O script `scripts/validar-connection.cjs` e o unico
+produtor de plano, hash, dispatch, cleanup, consolidacao e JSON. Esta task
+governa o contrato e os gates; nao reimplementa o runner em linguagem natural.
+
+A task e interna, sem workflow ou command publico. O owner executavel da v1 e
+`elpisArk`.
+
+---
+
+## Pre-Conditions
+
+```yaml
+pre-conditions:
+  - [ ] Handoff identifica uma superficie observada por inventario N0
+    blocker: true
+    validacao: "surface_id, type, runtime, scope, identifiers e snapshot_ref existem"
+    error_message: "Pre-condicao falhou: identidade operacional ausente"
+
+  - [ ] Operacoes possuem autorizacao explicita e independente
+    blocker: true
+    validacao: "cada operation_id tem state=allowed e evidencia"
+    error_message: "Pre-condicao falhou: operacao nao autorizada"
+
+  - [ ] Probes referenciam definitions locais imutaveis
+    blocker: true
+    validacao: "adapter_id + definition_ref + SHA-256 resolvem no registry local"
+    error_message: "Pre-condicao falhou: probe nao confiavel"
+
+  - [ ] Autenticacao permanece responsabilidade do operador
+    blocker: true
+    validacao: "runner nunca le secret, keychain, cookie ou executa login"
+    error_message: "Pre-condicao falhou: fronteira de autenticacao violada"
+```
+
+---
+
+## Post-Conditions
+
+```yaml
+post-conditions:
+  - [ ] Plano executado e exatamente o plano aprovado
+    blocker: true
+    validacao: "execute refaz N0, recompõe o plano e compara plan_ref"
+    error_message: "Post-condicao falhou: drift ou TOCTOU ignorado"
+
+  - [ ] Evidencia permanece por operacao
+    blocker: true
+    validacao: "uma operacao nao promove outra nem amplia permission scope"
+    error_message: "Post-condicao falhou: cobertura global inferida"
+
+  - [ ] Write temporario foi removido e verificado
+    blocker: true
+    validacao: "cleanup roda em finally; residual falha o quality gate"
+    error_message: "Post-condicao falhou: estado residual inseguro"
+
+  - [ ] Output e efemero e sanitizado
+    blocker: true
+    validacao: "persistence=none; nenhum secret, output ilimitado ou path pessoal"
+    error_message: "Post-condicao falhou: output inseguro"
+```
+
+---
+
+## Criterios de Aceite
+
+```yaml
+acceptance-criteria:
+  - [ ] Plan valida e calcula plan_ref sem executar N1 ou N2
+    blocker: true
+    validacao: "probe_execution.attempted=false"
+    error_message: "Criterio nao atendido: plan executou probe"
+
+  - [ ] CLI e MCP usam adapters distintos
+    blocker: true
+    validacao: "CLI usa executable+argv local com shell=false; MCP usa invocador"
+    error_message: "Criterio nao atendido: transports colapsados"
+
+  - [ ] N2 e write exigem aprovacoes proprias
+    blocker: true
+    validacao: "read_probe_authorized e write_probe_authorized sao gates separados"
+    error_message: "Criterio nao atendido: probe executado sem aprovacao"
+
+  - [ ] Schema e administracao permanecem impossiveis na v1
+    blocker: true
+    validacao: "definition schema_or_admin bloqueia; approval deve ser false"
+    error_message: "Criterio nao atendido: escopo estrutural habilitado"
+
+  - [ ] Quality gate nao e sinonimo de operacao bem-sucedida
+    blocker: true
+    validacao: "blocked ou non_operational corretos podem ter gate true"
+    error_message: "Criterio nao atendido: integridade e resultado misturados"
+```
+
+---
+
+## Contrato De Entrada
+
+```yaml
+connection_validation_request:
+  schema_version: "1"
+  system:
+  assessment_ref:
+  installation_ref:
+  selected_surface:
+    surface_id:
+    type: cli | wrapper | sdk | mcp | plugin | bridge
+    runtime:
+    scope:
+    identifiers: []
+    inventory_snapshot_ref:
+  expected_version:
+    value:
+    state: proven | not_applicable
+    evidence: []
+  authorized_operations:
+    - operation_id:
+      requirement: required | optional
+      authorization:
+        state: allowed
+        evidence: []
+  authentication:
+    required:
+    operator_confirmed:
+    confirmation_provenance: user_provided
+    evidence_type:
+    secret_storage_requirement:
+  probes:
+    - probe_id:
+      operation_id:
+      adapter_id:
+      definition_ref:
+      definition_hash:
+      level: n1 | n2
+      mutation: none | temporary_write
+      resource_scope:
+      expected_result:
+        contract: adapter_status
+        success_states: []
+      cleanup_required:
+```
+
+`installation_ref` pode ser omitido para hosted ou preexistente quando o
+inventario prova a identidade. O request nao aceita `argv`, `command`, `shell`,
+`tool_name`, `env`, `payload`, token, secret, password, cookie, session ou
+credential value. Comportamento executavel vive somente na definition local.
+
+---
+
+## Aprovacao
+
+```yaml
+connection_validation_approval:
+  authorized: true
+  approved_by: Nobel
+  approved_at:
+  plan_ref:
+  read_probe_authorized:
+  write_probe_authorized:
+  schema_or_admin_authorized: false
+```
+
+Confirmacao de login nao e aprovacao. Aprovacao nao prova autenticacao.
+`schema_or_admin_authorized` diferente de `false` sempre bloqueia.
+
+---
+
+## Plan E Execute
+
+### Plan
+
+```bash
+node scripts/validar-connection.cjs plan --request "/path/request.json"
+```
+
+Valida input; coleta inventario N0; resolve adapter e definition; verifica
+operacoes, hash, nivel, mutacao, expected result e cleanup; calcula `plan_ref`.
+Nao executa probe.
+
+### Execute
+
+```bash
+node scripts/validar-connection.cjs execute \
+  --request "/path/request.json" \
+  --approval "/path/approval.json"
+```
+
+Refaz inventario e plano imediatamente antes da execucao. Divergencia de
+identidade, versao, runtime, scope, binding, definition ou `plan_ref` bloqueia
+antes do dispatch.
+
+---
+
+## Inventario, Definitions E Adapters
+
+O inventario e sempre `target_specific`, `probe_level=n0` e efemero. Presenca
+ou configuracao nao provam autenticacao nem operacao.
+
+Cada definition declara familia `cli|mcp`, nivel, mutacao, operation ID,
+`schema_or_admin=false`, timeout, output limit, expected result e cleanup. Seu
+hash e SHA-256 da representacao canonica sanitizada.
+
+CLI resolve um path ja evidenciado pelo inventario, usa argumentos apenas da
+definition, ambiente minimo, timeout, output bounded e `shell:false`. MCP exige
+binding explicito e invocador fornecido pelo runtime; tool e argumentos tambem
+vem somente da definition. Adapter desconhecido bloqueia. A v1 nao hardcode
+sistemas externos nem declara adapter N2 produtivo.
+
+---
+
+## Autenticacao E Cobertura
+
+`operator_confirmed`, credential reference e sessao local nao promovem
+autenticacao remota. Sucesso N2 prova apenas o escopo observado; falha tipada
+como auth prova `unauthenticated`; erro ambiguo permanece `unverified`. N1 prova
+somente comportamento local e carrega a limitacao `local_probe_only`.
+
+Cada `operation_id` produz estado independente:
+
+```yaml
+result:
+  state: operational | degraded | non_operational | unverified
+```
+
+Search nao promove outras leituras; read nao promove write; create nao promove
+schema; acesso de workspace nao autoriza administracao.
+
+---
+
+## Write E Cleanup
+
+Write e desabilitado por default. `temporary_write` exige operacao autorizada,
+`write_probe_authorized=true`, recurso explicito, definition e cleanup hashados,
+baseline, mutacao minima e cleanup deterministico.
+
+Sequencia obrigatoria:
+
+```text
+baseline -> temporary write -> validate -> cleanup em finally
+-> verify cleanup -> inventory after
+```
+
+Create sem cleanup, cleanup manual ou recurso nao delimitado bloqueiam. Residual
+produz `quality_gate.passed=false` e handoff `decisao-humana` com
+`unsafe_residual_state`. Schema, usuarios, permissoes administrativas e
+alteracoes estruturais permanecem bloqueados.
+
+---
+
+## Consolidacao E Output
+
+Estados finais: `operational`, `partially_operational`, `degraded`,
+`non_operational`, `blocked`.
+
+- `operational`: todas as operacoes required foram provadas operational.
+- `partially_operational`: uma operacao e operational e outra required nao e.
+- `degraded`: limitacoes conhecidas impedem o contrato integral.
+- `non_operational`: todas as required falharam conclusivamente.
+- `blocked`: gates impediram conclusao suficiente.
+
+Resultados individuais nunca sao apagados. O output inclui
+`connection_validation`, input, approval, inventarios before/after,
+autenticacao, plano, execucao, operacoes, estado, cleanup, drift,
+fatos/inferencias/nao verificado, handoff e quality gate.
+
+O quality gate mede integridade da validacao. Resultado `operational`,
+`non_operational` ou `blocked` pode passar quando a conclusao e correta e
+nenhuma execucao indevida ocorreu.
+
+---
+
+## Handoffs
+
+```yaml
+handoff:
+  next_task: atualizar-connection | remover-connection | decisao-humana | none
+  blockers: []
+  recommendations: []
+```
+
+Residual ou ambiguidade de autorizacao vai para `decisao-humana`. Resultado
+incompleto sem estado inseguro pode seguir para `atualizar-connection`.
+
+---
+
+## Anti-Patterns
+
+- Usar configuracao, login confirmado ou credential ref como prova operacional.
+- Aceitar argv, tool, env, payload ou secret no request.
+- Executar N2 sem aprovacao read ou write correspondente.
+- Inferir cobertura global de um probe.
+- Fazer create sem cleanup automatico e verificavel.
+- Tratar schema/admin como write comum.
+- Persistir output, plano, inventario ou evidencia sensivel.
+- Promover `elpisSpencer` a owner executavel nesta versao.
+
+---
+
+## Fatos, Inferencias E Nao Verificado
+
+`facts` contem apenas inventario e resultados observados. `inferences` explicita
+deducoes limitadas pelo escopo. `unverified` preserva claims sem evidencia
+suficiente. Nenhum dos tres substitui autorizacao.
