@@ -47,6 +47,15 @@ inputs:
     descricao: Raiz do projeto para fontes project-scoped
     validacao: "default cwd; path somente para acesso, nunca identidade"
 
+  - campo: candidate_identifiers
+    tipo: object
+    origem: Sistema
+    obrigatorio: false
+    descricao: Identificadores aprovados para restringir descoberta target-specific
+    validacao: >-
+      canonical_name e binary_names usam nomes simples; package_names aceita
+      somente listas npm e pipx; maximo 16 valores por lista
+
   - campo: timeout_ms
     tipo: number
     origem: Sistema
@@ -201,6 +210,13 @@ acceptance-criteria:
     blocker: true
     validacao: "surfaces=[] pode ter quality_gate.passed=true"
     error_message: "Criterio nao atendido: ausencia tratada como erro"
+
+  - [ ] Identificadores aprovados precedem aliases internos
+    blocker: true
+    validacao: >-
+      binary_names limitam PATH/bins; package_names limitam o manager
+      correspondente; target continua sendo a identidade system
+    error_message: "Criterio nao atendido: candidato explicito ignorado ou identidade alterada"
 ```
 
 ---
@@ -240,6 +256,19 @@ node scripts/inventariar-connections.cjs \
 
 Adicionar `--target "{target}"` quando `mode=target_specific`; omitir a flag em
 `full`.
+
+Quando o chamador possuir candidato aprovado, adicionar flags repetiveis:
+
+```bash
+--candidate-name "{canonical_name}" \
+--candidate-bin "{binary_name}" \
+--candidate-package "npm:{package_name}" \
+--candidate-package "pipx:{package_name}"
+```
+
+Somente emitir flags presentes. Identificadores explicitos precedem aliases
+internos nos coletores de CLI/package. Eles nunca alteram `target`, ampliam o
+scan, executam binarios ou consultam registry/rede.
 
 Nao substituir o script por scan ad hoc. Nao adicionar flags ou comandos que
 instalem, resolvam packages remotamente ou iniciem autenticacao.
@@ -409,6 +438,7 @@ esperado -> probe autorizado -> estado consolidado.
 - Tratar occurrence em config como operacao.
 - Colapsar bindings Claude Code e Codex.
 - Usar substring ampla para matching de target.
+- Tratar identificador candidato como comando, path ou argumento livre.
 - Percorrer `$HOME` ou filesystem inteiro.
 - Ler valor de env, credential store, cookie ou session.
 - Persistir snapshot para habilitar drift prematuramente.
@@ -438,6 +468,8 @@ quality_gate:
     secret_values_read_false:
     personal_paths_sanitized:
     facts_inferences_unverified_separated:
+    candidate_identifiers_bounded:
+    explicit_identifiers_take_precedence:
 ```
 
 O gate mede integridade do inventario. Resultado vazio pode passar. Superficie
@@ -453,6 +485,7 @@ evidencia honesta.
 | Erro | Causa | Resolucao |
 |------|-------|-----------|
 | `INVALID_ARGUMENTS` | Input fora do contrato | Corrigir apenas o argumento |
+| `invalid candidate` | Nome, manager ou limite inseguro | Rejeitar antes da coleta |
 | `collector_failed` | Fonte invalida/indisponivel | Pular fonte e registrar warning |
 | `n1_adapter_not_allowlisted` | Comando sem prova read-only | Nao executar; manter unverified |
 | `n1_side_effect_detected` | Cache, rede ou escrita observada | Interromper probe |
@@ -465,7 +498,7 @@ evidencia honesta.
 
 ```yaml
 task: connections-inventariar-connections
-version: v1
+version: v2
 
 agents:
   - elpisArk

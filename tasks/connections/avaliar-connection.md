@@ -45,7 +45,7 @@ inputs:
     tipo: object
     origem: Sistema
     obrigatorio: false
-    descricao: Snapshot futuro produzido por inventario recorrente
+    descricao: Snapshot opcional produzido pelo inventario canônico
     validacao: "ausente ou source=recurring_inventory"
 
 outputs:
@@ -119,7 +119,7 @@ outputs:
     tipo: object
     destino: Console
     persistido: false
-    descricao: Proximo ativo e somente operacoes autorizadas
+    descricao: Proximo ativo, operacoes autorizadas e candidato CLI instalavel quando comprovado
 
   - campo: facts
     tipo: array
@@ -177,11 +177,11 @@ pre-conditions:
       altera sistema externo ou toca superficie protegida
     error_message: "Pre-condicao falhou: avaliar-connection nao implementa integracao"
 
-  - [ ] Snapshot recebido ou fallback temporario permitido
+  - [ ] Snapshot recebido ou inventario canônico disponivel
     blocker: true
     validacao: >-
-      inventory_snapshot.source=recurring_inventory ou temporary_scan sera
-      target-specific, nao persistido e sem leitura do conteudo de secrets
+      inventory_snapshot.source=recurring_inventory ou a task canônica sera
+      executada target-specific, N0, sem persistencia e sem ler secrets
     error_message: "Pre-condicao falhou: inventario sem origem governada"
 ```
 
@@ -222,6 +222,13 @@ post-conditions:
       toda eligible_operation possui authorization.state=allowed; estados
       approval_required, forbidden e unconfirmed estao excluidos ou bloqueados
     error_message: "Post-condicao falhou: handoff inclui operacao nao autorizada"
+
+  - [ ] Candidato CLI nao concede autorizacao de instalacao
+    blocker: true
+    validacao: >-
+      quando presente, cli_install_candidate deriva apenas da pesquisa e
+      approval_boundaries mantem installation/authentication/probe false
+    error_message: "Post-condicao falhou: handoff CLI implicou autoridade operacional"
 
   - [ ] Nenhuma integracao ou sistema externo foi alterado
     blocker: true
@@ -322,16 +329,17 @@ Nao alterar a KB. Contratos tecnicos permanecem ancorados no repository.
 ### Passo 3: Obter inventario target-specific
 
 Se `inventory_snapshot.source=recurring_inventory` foi recebido, validar sua
-estrutura e consumir sem nova varredura. Enquanto o produtor recorrente nao
-existir, executar um unico `temporary_scan` read-only, target-specific e nao
-persistido. Nao varrer indiscriminadamente dados privados nem ler secrets.
+estrutura e consumir sem nova varredura. Quando ausente, executar uma unica vez
+`tasks/connections/inventariar-connections.md` em `target_specific`, N0 e sem
+persistencia. Nao substituir o produtor canônico por scan ad hoc, varrer
+indiscriminadamente dados privados ou ler secrets.
 
 Para cada candidata, preencher estados independentes:
 
 ```yaml
 surface_inventory:
   snapshot:
-    source: recurring_inventory | temporary_scan
+    source: recurring_inventory
     captured_at:
     snapshot_ref:
   surfaces:
@@ -408,6 +416,17 @@ cli_first_gate:
   official_cli_candidate:
     name:
     status: proven | unverified_candidate | absent
+    binary_names: []
+    package_names: []
+    publisher:
+    official_source:
+    package_registry:
+    repository:
+    license:
+    release_status:
+    version:
+    integrity:
+    installation:
   coverage:
     state: proven | partial | insufficient | unverified
     evidence: []
@@ -517,6 +536,9 @@ implementation_readiness:
 Uma arquitetura selecionada pode ter readiness bloqueada por instalacao,
 autenticacao, autorizacao, cobertura ou ownership. `selected=blocked` pode ser
 conclusao valida e nao faz o quality gate falhar quando estiver bem sustentada.
+Para CLI, evidencia insuficiente de proveniencia, pin, lifecycle scripts,
+manager, escopo ou rollback entra em `implementation_readiness.blockers`; nao
+impede a decisao arquitetural, mas impede handoff executavel.
 
 **Saida esperada:** decisao exclusiva e readiness independente.
 
@@ -550,11 +572,70 @@ handoff:
   prerequisites: []
   blockers: []
   out_of_scope: []
+  approval_boundaries:
+    architecture_approved:
+    installation_authorized: false
+    authentication_authorized: false
+    operational_probe_authorized: false
+  cli_install_candidate:
+    system:
+    assessment_ref:
+    architecture_decision:
+      selected: cli
+      evidence: []
+    cli:
+      canonical_name:
+      binary_names: []
+      package_names: []
+      provenance:
+        state: proven | insufficient
+        publisher:
+        official_source:
+        package_registry:
+        package_name:
+        repository:
+        license:
+        release_status:
+        evidence: []
+      version:
+        policy: exact_pin
+        value:
+        evidence: []
+      integrity:
+        state: proven | registry_managed | unavailable | unverified
+        algorithm:
+        value:
+        evidence: []
+      installation:
+        manager: npm | pipx | unsupported
+        method:
+        scope: user
+        lifecycle_scripts:
+          required:
+          state: disabled | reviewed_and_authorized | unverified
+      runtimes_required: []
+    authorized_operations: []
+    authentication:
+      required:
+      method:
+      performed_by: operator
+      prohibited_fallbacks: []
+    rollback:
+      manager_uninstall_supported:
+      expected_identifiers: []
 ```
 
 Somente operacoes com `authorization.state=allowed` entram em
 `eligible_operations`. Estados `approval_required`, `forbidden` e `unconfirmed`
 ficam excluidos ou bloqueados. Nenhum ativo e criado nesta task.
+
+`cli_install_candidate` so existe quando `architecture_decision.selected=cli`.
+Nao inventar campo ausente: usar `provenance.state=insufficient`, preservar
+integrity honestamente e bloquear readiness. `latest`, range ou tag flutuante,
+terceiro `unverified_candidate`, lifecycle script nao revisado, manager
+unsupported ou rollback indefinido impedem `next_artifact=add-cli`.
+Ausencia de digest nao bloqueia automaticamente package oficial gerenciado por
+registry, mas nunca vira `integrity.state=proven` sem evidencia.
 
 **Saida esperada:** `handoff` sem autoridade implicita.
 
@@ -608,6 +689,8 @@ quality_gate:
     token_economy_honest:
     source_of_truth_preserved:
     handoff_authorized_only:
+    cli_candidate_evidence_bound:
+    approval_boundaries_independent:
 ```
 
 O quality gate avalia integridade da avaliacao, nao readiness. Falha se input
@@ -633,6 +716,8 @@ aprovacao ou o contrato esta incompleto.
 - Tratar decisao arquitetural como readiness.
 - Tratar sistema externo como fonte dos contratos tecnicos sem aprovacao.
 - Incluir operacao nao autorizada no handoff.
+- Transformar candidato CLI incompleto em readiness de instalacao.
+- Tratar decisao CLI como autorizacao para instalar, autenticar ou executar N2.
 - Apresentar estimativa como metrica medida.
 - Instalar, configurar, autenticar, operar ou escrever em sistema externo.
 
@@ -658,12 +743,13 @@ aprovacao ou o contrato esta incompleto.
 
 ```yaml
 task: connections-avaliar-connection
-version: v2
+version: v3
 
 agents:
   - elpisArk
 
-requires_tasks: []
+requires_tasks:
+  - tasks/connections/inventariar-connections.md
 requires_kb:
   - token-economy
 
@@ -676,5 +762,5 @@ tags:
   - read-only
 
 created_at: 2026-07-12
-updated_at: 2026-07-22
+updated_at: 2026-07-23
 ```

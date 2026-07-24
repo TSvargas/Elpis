@@ -1,8 +1,9 @@
 # DEFINE: Criar Connection
 
-> Define o workflow publico `criar-connection`. A v2 produz uma avaliacao
-> fail-closed, separa decisao de readiness e limita o handoff a operacoes
-> autorizadas. Nao implementa nem opera a Connection.
+> Define o workflow publico `criar-connection`. A v3 produz uma avaliacao
+> fail-closed, separa decisao de readiness e transporta um candidato CLI
+> instalavel somente quando sua evidencia estiver completa. Nao implementa nem
+> opera a Connection.
 
 ---
 
@@ -29,10 +30,12 @@ decisao diretamente ao handoff. Isso permitia concluir uma avaliacao mesmo com
 input inferido, credencial ausente, estado operacional nao provado ou autoridade
 nao confirmada.
 
-`criar-connection` v2 corrige o gate sem implementar a integracao: confirma os
+`criar-connection` v3 corrige o gate sem implementar a integracao: confirma os
 quatro inputs obrigatorios, pesquisa CLI-first, mantem estados tecnicos
 independentes, decide uma arquitetura, avalia readiness separadamente e emite
-handoff somente para operacoes autorizadas.
+handoff somente para operacoes autorizadas. Para CLI, transporta identidade,
+proveniencia, pin, manager, lifecycle policy e rollback sem conceder autorizacao
+de instalacao.
 
 ---
 
@@ -61,7 +64,9 @@ handoff somente para operacoes autorizadas.
 | **MUST** | Manter repository como fonte dos contratos tecnicos da Elpis |
 | **MUST** | Exigir aprovacao explicita de Nobel para schema/admin |
 | **MUST** | Emitir handoff somente com operacoes autorizadas |
-| **SHOULD** | Consumir snapshot recorrente quando existir; usar scan temporario enquanto ausente |
+| **MUST** | Emitir candidato CLI executavel somente com proveniencia e exact pin comprovados |
+| **MUST** | Manter arquitetura, instalacao, autenticacao e probe como aprovacoes independentes |
+| **SHOULD** | Consumir snapshot recorrente quando existir; invocar o inventario canônico quando ausente |
 
 ---
 
@@ -77,6 +82,8 @@ handoff somente para operacoes autorizadas.
 - [ ] 0 metricas estimadas apresentadas como medidas.
 - [ ] 0 instalacoes, configuracoes, autenticacoes, operacoes ou escritas externas.
 - [ ] Decisao `blocked` pode passar o quality gate quando a avaliacao e integra.
+- [ ] 0 candidatos CLI executaveis com proveniencia insuficiente, versao flutuante ou lifecycle nao revisado.
+- [ ] 0 handoffs que promovem decisao arquitetural a autorizacao de instalacao.
 
 ---
 
@@ -152,6 +159,27 @@ authorization.state: forbidden
 A operacao permanece fora de `handoff.eligible_operations` e aparece em
 `excluded_operations` ou `blockers`.
 
+### T8 - CLI oficial completa e instalacao ainda nao autorizada
+
+```yaml
+architecture_decision.selected: cli
+handoff.next_artifact: add-cli
+handoff.cli_install_candidate.cli.provenance.state: proven
+handoff.cli_install_candidate.cli.version.policy: exact_pin
+handoff.approval_boundaries.architecture_approved: true
+handoff.approval_boundaries.installation_authorized: false
+handoff.approval_boundaries.authentication_authorized: false
+handoff.approval_boundaries.operational_probe_authorized: false
+```
+
+### T9 - CLI decidida com candidato incompleto
+
+**Esperado:** a decisao CLI pode permanecer valida, mas
+`implementation_readiness.state=blocked`; `next_artifact` nao pode ser
+`add-cli` quando proveniencia, versao exata, manager, lifecycle policy ou
+rollback estiverem insuficientes. Ausencia honesta de digest em package oficial
+de registry nao vira claim `integrity.state=proven`.
+
 ---
 
 ## Out of Scope
@@ -179,6 +207,7 @@ A operacao permanece fora de `handoff.eligible_operations` e aparece em
 | Runtime | Scan temporario e target-specific, read-only e nao persistido | Sem varredura indiscriminada ou secrets |
 | Economia | Medido, estimado e nao verificado sao distintos | Sem falsa precisao quantitativa |
 | Fonte | Contratos tecnicos usam repository | Sistema externo nao substitui fonte sem decisao separada |
+| Handoff CLI | Candidato completo nao concede autoridade | Instalacao exige approval plan-bound posterior |
 
 ---
 
@@ -186,8 +215,8 @@ A operacao permanece fora de `handoff.eligible_operations` e aparece em
 
 | Aspecto | Valor | Nota |
 |---------|-------|------|
-| **Workflow** | `workflows/connections/criar-connection.yaml` v2 | Orquestra input, task, gates e handoff |
-| **Task** | `tasks/connections/avaliar-connection.md` v2 | Contrato decisorio interno e generico |
+| **Workflow** | `workflows/connections/criar-connection.yaml` v3 | Orquestra input, task, gates e handoff |
+| **Task** | `tasks/connections/avaliar-connection.md` v3 | Contrato decisorio interno e generico |
 | **KB primaria** | `kb/token-economy/` | CLI-first, MCP fallback, output e I/O/C/R |
 | **Fonte tecnica** | repository | Contratos e estado local auditavel |
 | **Owner atual** | `elpisArk` | Coordena a avaliacao |
@@ -201,7 +230,7 @@ A operacao permanece fora de `handoff.eligible_operations` e aparece em
 | `avaliar-connection` | Task interna | Workflow interrompe |
 | `token-economy` | Politica local | Workflow interrompe |
 | `convert-claude-commands.cjs` | Gera shims Codex | Paridade deve falhar se derivado faltar |
-| Snapshot recorrente futuro | Inventario reutilizavel | Usar `temporary_scan` governado |
+| `inventariar-connections` | Inventario reutilizavel | Bloquear quando seu quality gate falhar |
 
 ### Dados de Entrada
 
@@ -232,7 +261,7 @@ A operacao permanece fora de `handoff.eligible_operations` e aparece em
 |----|----------|--------|
 | A-001 | A avaliacao deve terminar antes da implementacao | Validada |
 | A-002 | CLI/local precede MCP | Validada |
-| A-003 | O inventario recorrente ainda nao existe | Validada no repo |
+| A-003 | O inventario recorrente e o produtor operacional comum | Validada no repo |
 | A-004 | Owner de cada operacao deve vir de evidencia concreta | Validada |
 | A-005 | `quality_gate` avalia o trabalho de avaliar | Validada |
 
@@ -264,6 +293,7 @@ nao e inventado pela task.
 |--------|------|-------|------------|
 | 1.0 | 2026-07-12 | @elpisArk | Workflow publico inicial para decisao CLI/wrapper/MCP |
 | 2.0 | 2026-07-22 | @elpisArk | Gate fail-closed, estados independentes, readiness e handoff autorizado |
+| 3.0 | 2026-07-23 | @elpisArk | Candidato CLI instalavel e fronteiras de aprovacao independentes |
 
 ---
 

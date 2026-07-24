@@ -9,6 +9,7 @@ const test = require('node:test');
 const {
   collectInventory,
   createSurfaceId,
+  normalizeCandidateIdentifiers,
   normalizeOptions,
   parseArgs,
   runN1Probe,
@@ -439,4 +440,149 @@ withFixture('collector deadline skips remaining sources explicitly', (fixture) =
     result.sources_skipped.some((source) => source.source === 'inventory_deadline'),
   );
   assert.equal(result.quality_gate.passed, true);
+});
+
+withFixture('I11: explicit candidate identifiers take precedence over hardcoded aliases', (fixture) => {
+  executable(path.join(fixture.binRoot, 'ntn'));
+  executable(path.join(fixture.binRoot, 'acme-tool'));
+  const result = inventory(fixture, {
+    candidateIdentifiers: {
+      canonical_name: 'acme-tool',
+      binary_names: ['acme-tool'],
+      package_names: { npm: [], pipx: [] },
+    },
+  });
+  assert.deepEqual(result.surfaces.map((surface) => surface.identifier), ['acme-tool']);
+  assert.ok(result.surfaces.every((surface) => surface.system === 'notion'));
+});
+
+withFixture('I12: approved package and binary are correlated without promoting provenance', (fixture) => {
+  writeJson(path.join(fixture.npmGlobalRoot, 'acme-cli', 'package.json'), {
+    name: 'acme-cli',
+    version: '3.4.5',
+    bin: { 'acme-tool': 'bin/acme.js' },
+  });
+  executable(path.join(fixture.binRoot, 'acme-tool'));
+  const result = inventory(fixture, {
+    target: 'acme-system',
+    candidateIdentifiers: {
+      canonical_name: 'acme-tool',
+      binary_names: ['acme-tool'],
+      package_names: { npm: ['acme-cli'], pipx: [] },
+    },
+  });
+  const pkg = result.surfaces.find((surface) => surface.identifier === 'acme-cli');
+  const binary = result.surfaces.find((surface) => surface.identifier === 'acme-tool');
+  assert.equal(pkg.version.value, '3.4.5');
+  assert.ok(
+    pkg.evidence.some(
+      (item) => item.claim === 'package_declares_binary' && item.location === 'acme-tool',
+    ),
+  );
+  assert.equal(binary.provenance, 'unverified');
+  assert.equal(binary.operation.state, 'unverified');
+});
+
+withFixture('I13: target without internal aliases is discoverable from explicit identifiers', (fixture) => {
+  executable(path.join(fixture.binRoot, 'generic-cli'));
+  const result = inventory(fixture, {
+    target: 'generic-system',
+    candidateIdentifiers: {
+      canonical_name: 'generic-cli',
+      binary_names: ['generic-cli'],
+      package_names: { npm: [], pipx: [] },
+    },
+  });
+  assert.equal(result.surfaces.length, 1);
+  assert.equal(result.surfaces[0].system, 'generic-system');
+  assert.equal(result.surfaces[0].identifier, 'generic-cli');
+});
+
+test('I14: malicious or unsupported candidate identifiers are rejected', () => {
+  assert.throws(
+    () => normalizeCandidateIdentifiers({ binary_names: ['tool;touch-pwned'] }),
+    /invalid candidate binary_name/,
+  );
+  assert.throws(
+    () =>
+      normalizeCandidateIdentifiers({
+        package_names: { npm: ['valid-package'], apt: ['other-package'] },
+      }),
+    /unsupported candidate package manager/,
+  );
+  assert.throws(
+    () => parseArgs(['--target', 'system', '--candidate-package', 'npm:pkg && bad']),
+    /invalid candidate npm_package/,
+  );
+});
+
+withFixture('I15: candidate identifiers never execute a binary or network runner in N0', (fixture) => {
+  executable(path.join(fixture.binRoot, 'generic-cli'));
+  let calls = 0;
+  const result = inventory(
+    fixture,
+    {
+      target: 'generic-system',
+      probeLevel: 'n0',
+      candidateIdentifiers: {
+        canonical_name: 'generic-cli',
+        binary_names: ['generic-cli'],
+        package_names: { npm: ['generic-package'], pipx: [] },
+      },
+    },
+    {
+      runner: () => {
+        calls += 1;
+        return { code: 0, stdout: '', stderr: '' };
+      },
+    },
+  );
+  assert.equal(result.quality_gate.passed, true);
+  assert.equal(calls, 0);
+});
+
+withFixture('I16: pipx metadata proves the exact managed package version', (fixture) => {
+  const venv = path.join(fixture.pipxRoot, 'generic-cli');
+  writeJson(path.join(venv, 'pipx_metadata.json'), {
+    main_package: {
+      package: 'generic-cli',
+      package_version: '1.2.3',
+    },
+  });
+  const result = inventory(fixture, {
+    target: 'generic-system',
+    candidateIdentifiers: {
+      canonical_name: 'generic-cli',
+      binary_names: ['generic-cli'],
+      package_names: { npm: [], pipx: ['generic-cli'] },
+    },
+  });
+  const surface = result.surfaces.find((item) => item.provenance === 'pipx');
+  assert.equal(surface.version.state, 'proven');
+  assert.equal(surface.version.value, '1.2.3');
+});
+
+test('candidate CLI arguments are repeatable and normalized deterministically', () => {
+  const options = parseArgs([
+    '--target',
+    'generic-system',
+    '--candidate-name',
+    'generic-cli',
+    '--candidate-bin',
+    'generic-cli',
+    '--candidate-bin',
+    'generic-helper',
+    '--candidate-package',
+    'npm:@vendor/generic-cli',
+    '--candidate-package',
+    'pipx:generic-cli',
+  ]);
+  assert.deepEqual(options.candidateIdentifiers, {
+    canonical_name: 'generic-cli',
+    binary_names: ['generic-cli', 'generic-helper'],
+    package_names: {
+      npm: ['@vendor/generic-cli'],
+      pipx: ['generic-cli'],
+    },
+  });
 });

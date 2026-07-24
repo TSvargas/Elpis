@@ -1,6 +1,6 @@
 # connections-criar-connection.yaml
 #
-# Workflow publico para avaliar uma Connection antes de implementar. A v2 valida
+# Workflow publico para avaliar uma Connection antes de implementar. A v3 valida
 # inputs de forma fail-closed, separa operacao/capacidade/necessidade/autorizacao/
 # disponibilidade e mantem decisao, readiness e quality gate independentes.
 # Nao instala, configura, autentica, opera ou escreve em sistemas externos.
@@ -8,7 +8,7 @@
 workflow:
   id: "connections-criar-connection"
   name: "Criar Connection"
-  version: "v2"
+  version: "v3"
   type: sequential
   departamento: "connections"
   distrito: "ponto-de-entrada"
@@ -138,7 +138,7 @@ sequence:
         - "nao gravar secrets"
         - "nao escrever em sistema externo"
         - "nao alterar .aiox-core/, hooks, scripts, agents ou configs globais"
-        - "nao ler conteudo de secrets no temporary_scan"
+        - "nao ler conteudo de secrets no inventario N0"
     outputs:
       - fronteira_confirmada
     gate:
@@ -201,6 +201,21 @@ sequence:
         AND authority.schema_or_administrative_changes.approver == 'Nobel'
         AND every(handoff.eligible_operations references operation_matrix entries
                   where authorization.state == 'allowed')
+        AND handoff.approval_boundaries.installation_authorized == false
+        AND handoff.approval_boundaries.authentication_authorized == false
+        AND handoff.approval_boundaries.operational_probe_authorized == false
+        AND (architecture_decision.selected != 'cli'
+             OR (handoff.approval_boundaries.architecture_approved == true
+                 AND handoff.cli_install_candidate.architecture_decision.selected == 'cli'))
+        AND (handoff.next_artifact != 'add-cli'
+             OR (handoff.cli_install_candidate.cli.provenance.state == 'proven'
+                 AND handoff.cli_install_candidate.cli.version.policy == 'exact_pin'
+                 AND handoff.cli_install_candidate.cli.version.value != null
+                 AND handoff.cli_install_candidate.cli.installation.manager in ['npm','pipx']
+                 AND handoff.cli_install_candidate.cli.installation.scope == 'user'
+                 AND handoff.cli_install_candidate.cli.installation.lifecycle_scripts.state
+                     in ['disabled','reviewed_and_authorized']
+                 AND handoff.cli_install_candidate.rollback.manager_uninstall_supported == true))
         AND no_integration_implemented == true
       on_fail: escalate
     next: "validar-output-contract"
@@ -252,6 +267,8 @@ sequence:
         AND gate_workflow.token_economy_honest == true
         AND gate_workflow.source_of_truth_preserved == true
         AND gate_workflow.handoff_authorized_only == true
+        AND gate_workflow.cli_install_candidate_governed == true
+        AND gate_workflow.approval_boundaries_independent == true
         AND gate_workflow.external_write == false
       on_fail: escalate
     next: "emitir-handoff"
@@ -269,7 +286,7 @@ sequence:
       decisao: "{steps.validar-output.outputs.decisao_final}"
       readiness: "{steps.validar-output.outputs.readiness_final}"
       handoff: "{steps.validar-output.outputs.handoff_final}"
-      limite_v2: "avaliacao governada; nenhuma implementacao ou operacao externa"
+      limite_v3: "avaliacao e candidato governados; nenhuma implementacao ou operacao externa"
     outputs:
       - relatorio_final
       - proximo_passo_recomendado
@@ -280,6 +297,9 @@ sequence:
         AND relatorio_final.implementation_readiness.state in ['ready','conditional','blocked']
         AND every(relatorio_final.handoff.eligible_operations references operation_matrix
                   entries where authorization.state == 'allowed')
+        AND relatorio_final.handoff.approval_boundaries.installation_authorized == false
+        AND relatorio_final.handoff.approval_boundaries.authentication_authorized == false
+        AND relatorio_final.handoff.approval_boundaries.operational_probe_authorized == false
         AND relatorio_final.implementation_created == false
         AND relatorio_final.external_write == false
       on_fail: escalate
@@ -290,9 +310,10 @@ sequence:
       id: complete
       action: workflow_complete
       notes: >-
-        Criar Connection v2 concluiu uma avaliacao governada. Decisao blocked e
-        readiness blocked sao resultados validos quando sustentados. Nenhuma
-        integracao foi implementada e nenhuma escrita externa ocorreu.
+        Criar Connection v3 concluiu uma avaliacao governada e, quando CLI foi
+        selecionada, transportou somente evidencia instalavel comprovada.
+        Decisao ou readiness blocked continuam validos. Nenhuma integracao foi
+        implementada e nenhuma escrita externa ocorreu.
 
 completion:
   artifacts:
@@ -314,7 +335,7 @@ completion:
     - quality_gate
     - relatorio_final
   next_steps:
-    - "Se readiness permitir CLI: futura rodada construir add-cli"
+    - "Se readiness permitir CLI: consumir o candidato em adicionar-cli"
     - "Se readiness permitir wrapper: futura rodada construir add-cli com wrapper fino"
     - "Se readiness permitir MCP: futura rodada construir add-mcp"
     - "Se decisao ou readiness estiver blocked: obter somente os blockers declarados"
@@ -369,7 +390,7 @@ resume:
 
 metadata:
   created: "2026-07-12"
-  updated: "2026-07-22"
+  updated: "2026-07-23"
   owner: "@elpisArk"
   future_owner: "elpisSpencer"
   tags:

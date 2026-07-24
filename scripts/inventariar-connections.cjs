@@ -14,6 +14,7 @@ const MAX_EVIDENCE_LENGTH = 320;
 const MODES = new Set(['target_specific', 'full']);
 const PROBE_LEVELS = new Set(['n0', 'n1']);
 const FORMATS = new Set(['json']);
+const CANDIDATE_MANAGERS = new Set(['npm', 'pipx']);
 const SURFACE_TYPES = new Set(['cli', 'wrapper', 'sdk', 'mcp', 'plugin', 'bridge']);
 const RUNTIMES = new Set(['local', 'claude-code', 'codex', 'hosted']);
 const SCOPES = new Set(['system', 'user', 'project', 'hosted', 'unverified']);
@@ -111,6 +112,80 @@ function createSurfaceId({ system, type, runtime, scope, identifier }) {
 function targetAliases(target) {
   const normalized = normalizeComponent(target);
   return new Set([normalized, ...(TARGET_ALIASES[normalized] || [])].map(normalizeComponent));
+}
+
+function uniqueSorted(values) {
+  return [...new Set(values)].sort();
+}
+
+function validateCandidateValue(value, kind) {
+  const text = String(value ?? '');
+  const patterns = {
+    canonical_name: /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,
+    binary_name: /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,
+    npm_package: /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/,
+    pipx_package: /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,
+  };
+  if (!patterns[kind]?.test(text)) {
+    throw new Error(`invalid candidate ${kind}`);
+  }
+  return text;
+}
+
+function normalizeCandidateIdentifiers(input = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error('candidate_identifiers must be an object');
+  }
+  const packages = input.package_names || input.packageNames || {};
+  if (!packages || typeof packages !== 'object' || Array.isArray(packages)) {
+    throw new Error('candidate package_names must be an object');
+  }
+  for (const manager of Object.keys(packages)) {
+    if (!CANDIDATE_MANAGERS.has(manager)) {
+      throw new Error(`unsupported candidate package manager: ${manager}`);
+    }
+  }
+  const canonicalValue = input.canonical_name || input.canonicalName || null;
+  const canonicalName = canonicalValue
+    ? validateCandidateValue(canonicalValue, 'canonical_name')
+    : null;
+  const binaryValues = input.binary_names || input.binaryNames || [];
+  if (!Array.isArray(binaryValues)) throw new Error('candidate binary_names must be an array');
+  const binaryNames = uniqueSorted(
+    binaryValues.map((value) => validateCandidateValue(value, 'binary_name')),
+  );
+  const packageNames = {
+    npm: uniqueSorted(
+      (packages.npm || []).map((value) => validateCandidateValue(value, 'npm_package')),
+    ),
+    pipx: uniqueSorted(
+      (packages.pipx || []).map((value) => validateCandidateValue(value, 'pipx_package')),
+    ),
+  };
+  if (binaryNames.length > 16 || packageNames.npm.length > 16 || packageNames.pipx.length > 16) {
+    throw new Error('candidate identifier limit exceeded');
+  }
+  return {
+    canonical_name: canonicalName,
+    binary_names: binaryNames,
+    package_names: packageNames,
+  };
+}
+
+function explicitCandidateSet(options, kind, manager = null) {
+  const candidates = options.candidateIdentifiers;
+  if (!candidates) return new Set();
+  let values = [];
+  if (kind === 'binary') values = candidates.binary_names;
+  if (kind === 'package' && manager) values = candidates.package_names[manager] || [];
+  if (values.length === 0 && candidates.canonical_name) values = [candidates.canonical_name];
+  return new Set(values.map(normalizeComponent));
+}
+
+function matchesCandidate(value, options, kind, manager = null) {
+  const explicit = explicitCandidateSet(options, kind, manager);
+  if (explicit.size > 0) return explicit.has(normalizeComponent(value));
+  return matchesTarget(value, options.target);
 }
 
 function tokenSet(value) {
@@ -323,9 +398,13 @@ function packageEntries(root, context, fsApi = fs) {
 
 function collectPath(options, deps) {
   const surfaces = [];
-  const targets = options.target
-    ? [...targetAliases(options.target)]
-    : [...new Set(Object.values(TARGET_ALIASES).flat())];
+  const explicit = explicitCandidateSet(options, 'binary');
+  const targets =
+    explicit.size > 0
+      ? [...explicit]
+      : options.target
+        ? [...targetAliases(options.target)]
+        : [...new Set(Object.values(TARGET_ALIASES).flat())];
 
   for (const alias of targets.sort()) {
     const resolved = resolveExecutable(alias, deps.pathValue, deps.fsApi);
@@ -373,7 +452,7 @@ function collectProjectManifests(options, deps) {
   };
   const surfaces = [];
   for (const [name, version] of Object.entries(dependencies)) {
-    if (!matchesTarget(name, options.target)) continue;
+    if (!matchesCandidate(name, options, 'package', 'npm')) continue;
     const installed = safeExists(path.join(deps.projectRoot, 'node_modules', name), deps.fsApi);
     const ev = [
       evidence('project_manifests', 'dependency_declared', '$PROJECT/package.json'),
@@ -396,7 +475,7 @@ function collectProjectManifests(options, deps) {
   }
 
   for (const scriptName of Object.keys(data.scripts || {})) {
-    if (!matchesTarget(scriptName, options.target)) continue;
+    if (!matchesCandidate(scriptName, options, 'binary')) continue;
     const ev = [evidence('project_manifests', 'wrapper_declared', '$PROJECT/package.json')];
     surfaces.push(
       makeSurface({
@@ -423,7 +502,7 @@ function collectProjectBins(options, deps) {
   }
   const surfaces = [];
   for (const name of deps.fsApi.readdirSync(binRoot).sort()) {
-    if (!matchesTarget(name, options.target)) continue;
+    if (!matchesCandidate(name, options, 'binary')) continue;
     const ev = [evidence('project_bins', 'project_binary_present', '$PROJECT/node_modules/.bin')];
     surfaces.push(
       makeSurface({
@@ -450,7 +529,7 @@ function collectNpmGlobal(options, deps) {
   const surfaces = [];
   for (const entry of packageEntries(root, deps.context, deps.fsApi)) {
     const packageName = entry.data.name || entry.name;
-    if (!matchesTarget(packageName, options.target)) continue;
+    if (!matchesCandidate(packageName, options, 'package', 'npm')) continue;
     const type = inferPackageType(packageName, entry.data);
     const binNames =
       typeof entry.data.bin === 'string'
@@ -461,6 +540,7 @@ function collectNpmGlobal(options, deps) {
     );
     const ev = [
       evidence('npm_global', 'package_directory_present', logicalPath(entry.directory, deps.context)),
+      ...binNames.map((name) => evidence('npm_global', 'package_declares_binary', name)),
     ];
     const warnings = [];
     let operationState = 'unverified';
@@ -492,15 +572,31 @@ function collectNpmGlobal(options, deps) {
 
 function collectPipx(options, deps) {
   const root = deps.pipxRoot;
-  if (!root || !safeExists(root, deps.fsApi)) {
+  if (!root) {
     return sourceResult('pipx', 'unsupported', [], ['pipx_home_unavailable']);
+  }
+  if (!safeExists(root, deps.fsApi)) {
+    return sourceResult('pipx', 'checked', [], ['pipx_home_absent']);
   }
   const surfaces = [];
   for (const name of deps.fsApi.readdirSync(root).sort()) {
-    if (!matchesTarget(name, options.target)) continue;
+    if (!matchesCandidate(name, options, 'package', 'pipx')) continue;
     const directory = path.join(root, name);
     if (!deps.fsApi.statSync(directory).isDirectory()) continue;
     const ev = [evidence('pipx', 'venv_present', logicalPath(directory, deps.context))];
+    let packageVersion = null;
+    const metadataPath = path.join(directory, 'pipx_metadata.json');
+    if (safeExists(metadataPath, deps.fsApi)) {
+      try {
+        const metadata = readJsonSanitized(metadataPath, deps.context, deps.fsApi);
+        packageVersion = metadata.main_package?.package_version || null;
+        if (packageVersion) {
+          ev.push(evidence('pipx', 'package_version_recorded', logicalPath(metadataPath, deps.context)));
+        }
+      } catch {
+        // Invalid metadata leaves version unverified without discarding presence evidence.
+      }
+    }
     surfaces.push(
       makeSurface({
         system: options.target || name,
@@ -509,6 +605,9 @@ function collectPipx(options, deps) {
         scope: 'user',
         identifier: name,
         provenance: 'pipx',
+        version: packageVersion
+          ? { value: String(packageVersion), ...state('proven', ev) }
+          : { value: null, ...state('unverified') },
         presence: state('present', ev),
         installation: state('installed', ev),
         evidence: ev,
@@ -1201,6 +1300,9 @@ function collectInventory(rawOptions, overrides = {}) {
 }
 
 function normalizeOptions(options = {}) {
+  const candidateIdentifiers = normalizeCandidateIdentifiers(
+    options.candidateIdentifiers || options.candidate_identifiers || {},
+  );
   const normalized = {
     target: options.target ? normalizeComponent(options.target) : null,
     mode: options.mode || 'target_specific',
@@ -1209,6 +1311,7 @@ function normalizeOptions(options = {}) {
     projectRoot: options.projectRoot || options.project_root || process.cwd(),
     timeoutMs: Number(options.timeoutMs || options.timeout_ms || DEFAULT_TIMEOUT_MS),
     maxSurfaces: Number(options.maxSurfaces || options.max_surfaces || DEFAULT_MAX_SURFACES),
+    candidateIdentifiers,
   };
   const errors = [];
   if (!MODES.has(normalized.mode)) errors.push('invalid mode');
@@ -1232,7 +1335,13 @@ function normalizeOptions(options = {}) {
 }
 
 function parseArgs(argv) {
-  const options = {};
+  const options = {
+    candidateIdentifiers: {
+      canonical_name: null,
+      binary_names: [],
+      package_names: { npm: [], pipx: [] },
+    },
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     if (!flag.startsWith('--')) throw new Error(`unexpected argument: ${flag}`);
@@ -1241,6 +1350,28 @@ function parseArgs(argv) {
     if (!value || value.startsWith('--')) throw new Error(`missing value for --${key}`);
     index += 1;
     if (key === 'target') options.target = value;
+    else if (key === 'candidate-name') {
+      if (
+        options.candidateIdentifiers.canonical_name &&
+        options.candidateIdentifiers.canonical_name !== value
+      ) {
+        throw new Error('candidate-name may not change within one invocation');
+      }
+      options.candidateIdentifiers.canonical_name = value;
+    } else if (key === 'candidate-bin') {
+      options.candidateIdentifiers.binary_names.push(value);
+    } else if (key === 'candidate-package') {
+      const separator = value.indexOf(':');
+      if (separator <= 0 || separator === value.length - 1) {
+        throw new Error('candidate-package must use manager:package');
+      }
+      const manager = value.slice(0, separator);
+      const packageName = value.slice(separator + 1);
+      if (!CANDIDATE_MANAGERS.has(manager)) {
+        throw new Error(`unsupported candidate package manager: ${manager}`);
+      }
+      options.candidateIdentifiers.package_names[manager].push(packageName);
+    }
     else if (key === 'mode') options.mode = value;
     else if (key === 'probe-level') options.probeLevel = value;
     else if (key === 'format') options.format = value;
@@ -1287,6 +1418,8 @@ module.exports = {
   createSurfaceId,
   main,
   matchesTarget,
+  matchesCandidate,
+  normalizeCandidateIdentifiers,
   normalizeComponent,
   normalizeOptions,
   parseArgs,
