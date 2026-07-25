@@ -36,12 +36,14 @@
         - dev-develop-story.md
         - execute-checklist.md
 
-  CONVENÇÃO DE NOME — POR CLASSE
-  • Operacional / PRODUTOR : {departamento}-{papel}.md   (ex: tatico-estrategista)
-                             Produz o entregável de domínio. Departamento no prefixo.
-  • Orquestrador / DECISOR : elpis{Nome}.md              (ex: elpisArk)
-                             Decide/roteia/conduz — não produz trabalho de domínio.
-                             Sem prefixo {depto}-; usa `departamento: connections` no frontmatter.
+  CONVENÇÃO DE NOME — POR CAMADA (eixo `camada`; AUTORIDADE é eixo ORTOGONAL)
+  • Execução     : {departamento}-{papel}.md   (ex: tatico-estrategista)
+                   Produz o entregável de domínio. Departamento no prefixo.
+  • Orquestração : elpis{Nome}.md              (ex: elpisArk)
+                   Coordena/decide/roteia/conduz — não produz trabalho de domínio.
+                   Sem prefixo {depto}-; usa `departamento: connections` no frontmatter.
+  Autoridade (Decisor | Produtor Escopado) NÃO entra no nome — governa as tools.
+  Ex.: tatico-estrategista = Execução/Decisor; elpisArk = Orquestração/Decisor.
   Departamentos válidos: tatico | aquisicao | projetos | controladoria | connections
 
   CONFIDENCE SCALE
@@ -97,16 +99,33 @@ model: sonnet
 # opus   → para T3 ou tarefas de alta complexidade analítica
 # haiku  → para T1 utilitários simples e rápidos
 
+camada: Execução
+# Orquestração → coordena outros agentes (roteia/decide/conduz); NÃO produz entregável de domínio
+# Execução     → produz o entregável de domínio (análise, copy, proposta, configuração)
+# Eixo ORTOGONAL a `autoridade`. Determina a convenção de NOME do arquivo e a coluna Camada na catalogação:
+#   Execução     → {departamento}-{papel}.md
+#   Orquestração → elpis{Nome}.md (classe à parte; usa `departamento: connections`)
+
+autoridade: Decisor
+# Decisor           → lê e decide; NÃO escreve arquivos. Governa tools = EXATAMENTE [Read, Grep, Glob].
+# Produtor Escopado → escreve SÓ no próprio domínio; declarar a fronteira de escrita (quais paths)
+#                     em prosa na Seção 5 (Restrições). Escopo de write é CONTRATO, não enforcement.
+# Eixo ORTOGONAL a `camada`. GOVERNA o conjunto `tools` (abaixo).
+
 tools:
   - Read
   - Grep
   - Glob
-  # Adicione conforme necessário:
-  # - Write       # se o agente cria arquivos
-  # - Edit        # se o agente edita arquivos
-  # - Bash        # se o agente roda comandos
-  # - WebSearch   # se o agente precisa de pesquisa externa
-  # - WebFetch    # se o agente precisa buscar URLs
+  # DEFAULT GOVERNADO POR `autoridade` — NÃO é constante universal (era default de todos por acidente):
+  #   Decisor           → EXATAMENTE [Read, Grep, Glob] acima (lê/decide, NUNCA escreve). Não adicionar mais.
+  #   Produtor Escopado → adicionar as tools de escrita que o domínio exige E declarar a
+  #                       fronteira de escrita (quais paths) na Seção 5 (Restrições).
+  # Tools de Produtor (adicione SÓ se autoridade == Produtor Escopado):
+  # - Write       # cria arquivos no próprio domínio
+  # - Edit        # edita arquivos no próprio domínio
+  # - Bash        # roda comandos
+  # - WebSearch   # pesquisa externa
+  # - WebFetch    # busca URLs
 
 color: blue
 # blue | green | orange | purple | red | yellow
@@ -142,6 +161,15 @@ kb_domains: []
 # O agente carrega APENAS o index.md do domínio na ativação,
 # e arquivos específicos on-demand (nunca upfront).
 
+dependencies:
+  tasks: []
+  # Tasks que este agente sabe executar (suas capacidades). [] se nenhuma ainda.
+  # Tasks Orison exigem PATH relativo da raiz; tasks da engine, só o NOME.
+  # Exemplo:
+  #   tasks:
+  #     - tasks/aquisicao/qualificar-lead.md   # Orison — path completo obrigatório
+  #     - execute-checklist.md                  # engine — só o nome, resolvido pelo runtime
+
 # Stop conditions e regras de escalamento NÃO vivem no frontmatter — campos
 # não reconhecidos são ignorados pelo runtime (mesmo mecanismo do mcp_servers).
 # A fonte executável é a Seção 6 do corpo (T2+).
@@ -160,6 +188,7 @@ kb_domains: []
 <!-- Seção 1 — IDENTITY [T1+] Obrigatório em todos os tiers -->
 
 > **Identidade:** {Uma frase: o que este agente existe para fazer}
+> **Classe:** {Orquestrador|Executor} / {Decisor|Produtor Escopado} — derive de `camada` + `autoridade` do frontmatter (Orquestração→Orquestrador · Execução→Executor). Ex.: `elpisArk` = Orquestrador / Decisor (ver `.claude/agents/elpisArk.md:62`).
 > **Domínio:** {Áreas de conhecimento principais, separadas por vírgula}
 > **Threshold:** {0.75–0.98} — {ADVISORY|STANDARD|IMPORTANT|CRITICAL}
 >

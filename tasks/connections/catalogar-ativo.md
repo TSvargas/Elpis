@@ -138,7 +138,7 @@ acceptance-criteria:
 
   - [ ] Convenções v1 aplicadas às colunas ausentes — SÓ no INSERT
     blocker: true
-    validacao: "INSERT: Status=Ativo default; Camada derivada; Departamento-KB EM BRANCO + pendência (nunca connections falso); Eixo em branco se depto≠connections"
+    validacao: "INSERT: Status=Ativo default; Camada DO CAMPO recebido (fallback derivado + pendência só se ausente); Departamento-KB EM BRANCO + pendência (nunca connections falso); Eixo em branco se depto≠connections"
     error_message: "Critério não atendido: convenção v1 não aplicada no insert"
 
   - [ ] UPDATE não re-deriva — colunas curadas preservadas
@@ -203,8 +203,9 @@ pré-existente: atualizar a primeira, sinalizar as demais para deleção manual.
 **INSERT** → deriva as colunas ausentes por convenção v1 (payload COMPLETO):
 
 - **Status** → default `"Ativo"` (todas as DBs). "Pendente"/"Planejado" NÃO implementado nesta v1 (KB e todo ativo nascem Ativo).
-- **Camada** (só `tipo-ativo==agente`): `departamento=="connections"` → `"Orquestração"`; senão → `"Execução"`.
-  - *Cross-check de convenção:* se (`departamento==connections` E o Nome NÃO começa com `"elpis"`) OU (Nome começa com `"elpis"` E `departamento!=connections`) → **anomalia**: registrar e escalar a Nobel, mas **seguir** (best-effort, não bloqueia).
+- **Camada** (só `tipo-ativo==agente`): **o CAMPO governa**. Se `colunas.Camada` veio no payload (`Orquestração`|`Execução`), **usar o valor recebido — não derivar**. O agente declara `camada:` no frontmatter e o workflow a repassa; a fonte da verdade é o ativo, não uma inferência.
+  - *Fallback legado:* se `Camada` **não** veio (agente criado antes do campo existir no molde), derivar como na v1 — `departamento=="connections"` → `"Orquestração"`; senão → `"Execução"` — **e registrar pendência** (o ativo precisa ganhar `camada:` no frontmatter). Esta derivação classifica **errado** um orquestrador fora de `connections` ou um agente de Execução dentro dela: é rede de segurança para o legado, não regra.
+  - *Cross-check de convenção (mantido):* se (`departamento==connections` E o Nome NÃO começa com `"elpis"`) OU (Nome começa com `"elpis"` E `departamento!=connections`) → **anomalia**: registrar e escalar a Nobel, mas **seguir** (best-effort, não bloqueia). Vale nos dois caminhos (campo e fallback) — é guarda-corpo de nomenclatura, independente da origem da Camada.
 - **Departamento** de `tipo-ativo==kb` → deixar **em branco** + registrar pendência (best-effort). NÃO defaultar `"connections"`: escreveria um dado sabidamente falso numa fonte-da-verdade (ex: `metodologia-orison` pertence a `tatico` via `primary_agent`). Branco é honesto sobre a ignorância; o campo fica vazio e a pendência sinaliza a lacuna.
   - *Débito v1.1 (mora aqui, ao lado da lógica que o resolve):* derivar o Departamento de KB a partir de `agentes_consumidores` (que `criar-kb` elicita) ou do `primary_agent` do `_index.yaml`, substituindo o branco. Enquanto não implementado, branco+pendência é o placeholder honesto.
 - **Eixo** (só `tipo-ativo==workflow`): deixar **em branco** se `departamento!=connections` (Eixo Criação/Atualização/Roteamento só se aplica aos meta-workflows connections).
@@ -214,8 +215,15 @@ pré-existente: atualizar a primeira, sinalizar as demais para deleção manual.
 **UPDATE** → `properties` = **SOMENTE as colunas recebidas em `colunas`** (payload parcial do
 workflow, tipicamente `{Versão}`). **NÃO re-derivar** Status/Camada/Departamento/Eixo — o merge
 nativo do `update_properties` preserva o resto ("omitted properties are left unchanged"),
-inclusive as colunas curadas à mão. Se `colunas` (fora Nome/Path) vier vazio — ex: agente legado
-sem campo de versão — o conjunto mutado é vazio → update no-op (nada muda), comportamento aceito.
+inclusive as colunas curadas à mão.
+
+> **Recebida ≠ re-derivada.** Se `Camada` vier explícita no payload de um UPDATE, ela É gravada —
+> é coluna recebida, e o campo do ativo governa. O que a regra proíbe é a task **inferir** Camada
+> por conta própria no UPDATE (de `departamento`) e sobrescrever com isso um valor curado. Mesma
+> distinção vale para Status/Departamento/Eixo: passar é intencional, inferir é que é proibido.
+
+Se `colunas` (fora Nome/Path) vier vazio — ex: agente legado sem campo de versão — o conjunto
+mutado é vazio → update no-op (nada muda), comportamento aceito.
 
 **Saída esperada:** mapa `properties` — completo (INSERT) ou parcial (UPDATE).
 
@@ -286,5 +294,8 @@ tags:
   - upsert
 
 created_at: 2026-07-02
-updated_at: 2026-07-02
+updated_at: 2026-07-25
+# 2026-07-25 (rodada 3.1b): Camada passa a vir do CAMPO do agente (frontmatter `camada:`),
+# com fallback à derivação por departamento + pendência para agentes legados. Cross-check
+# elpis*↔connections e merge cirúrgico do UPDATE preservados.
 ```

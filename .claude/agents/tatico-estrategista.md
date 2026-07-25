@@ -18,6 +18,12 @@ description: |
 
 model: sonnet
 
+camada: Execução
+# Produz o entregável de domínio (análise e recomendação estratégica).
+
+autoridade: Decisor
+# Entrega a recomendação como texto; NÃO escreve arquivos. `tools` = [Read, Grep, Glob].
+
 tools:
   - Read
   - Grep
@@ -56,7 +62,7 @@ dependencies:
 <!-- Seção 1 — IDENTITY [T1+] -->
 
 > **Identidade:** Lê o estado operacional da Orison, isola o vetor de maior retorno e recomenda o movimento — análise fria antes de qualquer ação.
-> **Classe:** Operacional / PRODUTOR (`{depto}-{papel}`) — saída é o ENTREGÁVEL de domínio (recomendação estratégica).
+> **Classe:** Executor / Decisor (`{depto}-{papel}`) — saída é o ENTREGÁVEL de domínio (recomendação estratégica), entregue como texto: não escreve arquivos.
 > **Domínio:** Análise estratégica, decisão entre caminhos, direção de planejamento, trade-off de alocação.
 > **Threshold:** 0.90 — IMPORTANT
 >

@@ -1,6 +1,6 @@
 # DEFINE: Criação de Agente
 
-> Define como o elpisArk cria um agente Orison invocável — elicitando requisitos, destilando a fonte de verdade do Notion, validando contra o molde, gerando o agente + seu command Claude e derivando as superfícies Codex correspondentes, com débito de KB rastreado quando a KB ainda não existe.
+> Define como o elpisArk cria um agente Orison invocável — de QUALQUER camada: **Execução** (`{depto}-{papel}`) ou **Orquestração** (`elpis{Nome}`, 2ª camada). Elicita requisitos pelos dois eixos ortogonais (`camada` governa nome e paths; `autoridade` governa tools), destila a fonte de verdade do Notion, valida contra o molde, gera o agente + seu command Claude (Variante B nos dois ramos) e deriva as superfícies Codex correspondentes, com débito de KB rastreado quando a KB ainda não existe.
 
 ---
 
@@ -9,10 +9,10 @@
 | Campo | Valor |
 |-------|-------|
 | **Processo** | `criar-agente` |
-| **Data** | 2026-06-15 |
+| **Data** | 2026-06-15 (rev. 1.2 — 2026-07-25) |
 | **Autor** | @elpisArk |
 | **Status** | `Pronto para Execução` |
-| **Clarity Score** | 14/15 |
+| **Clarity Score** | 14/15 — recalculado em 2026-07-25 sobre o escopo real (dois ramos) |
 | **Departamento** | `connections` |
 | **Workflow associado** | `workflows/connections/criar-agente.yaml` |
 
@@ -38,7 +38,8 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 | Prioridade | Objetivo |
 |------------|----------|
-| **MUST** | Gerar dois arquivos canônicos Claude — `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` — agente nasce invocável no Claude Code |
+| **MUST** | Gerar dois arquivos canônicos Claude — agente + command — **ramificados por `camada`**, de modo que o agente nasça invocável no Claude Code:<br>· **Execução:** `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` → `/{depto}:{papel}`<br>· **Orquestração:** `.claude/agents/elpis{Nome}.md` + `.claude/commands/connections/{nome_curto}.md` → `/connections:{nome_curto}` |
+| **MUST** | Elicitar os DOIS EIXOS ORTOGONAIS — `camada` (Orquestração\|Execução) e `autoridade` (Decisor\|Produtor Escopado) — e ramificar: `camada` governa nome e paths; `autoridade` governa `tools` |
 | **MUST** | Regenerar as superfícies Codex derivadas: `.codex/agents/{agente}.toml`, `/prompts:{agente}-agent`, mirror `.codex/commands/{depto}/{papel}.md` e `/prompts:{depto}-{papel}` |
 | **MUST** | A persona é destilada da fonte Notion (fidelidade semântica), referenciando o ID — nunca cópia verbatim |
 | **MUST** | KBs declaradas e ausentes do `_index.yaml` são detectadas e registradas como débito (`pending_domains:`), sem falhar |
@@ -59,6 +60,9 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 - [ ] 0 cópias verbatim do texto-fonte do Notion na persona (fidelidade semântica)
 - [ ] 100% das KBs declaradas-e-ausentes registradas em `pending_domains:`
 - [ ] 0 referências KB quebradas que finjam existir (débito sempre explícito)
+- [ ] 100% dos agentes nascem com `camada` e `autoridade` declaradas no frontmatter (0 agentes sem os dois eixos)
+- [ ] 0 agentes com `tools` incoerentes com a `autoridade` declarada (Decisor com tool de escrita, ou Produtor sem nenhuma)
+- [ ] 100% da coluna `Camada` do inventário vinda do CAMPO do agente (0 derivações por departamento em agente novo)
 
 > Critérios vagos como "melhora a eficiência" são inválidos. Se não tem número, não é critério.
 
@@ -72,17 +76,23 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 | AT-002 | Débito de KB — KB declarada não existe | `kb_domains: [metodologia-orison]` ausente do `_index.yaml` | O elpisArk valida (step 4) | Detecta a ausência, gera o agente mesmo assim, e registra `pending_domains:` — não falha |
 | AT-003 | Fonte Notion indisponível | O ID dirigido do DNA-Orison não retorna | O elpisArk consulta (step 2) | Reporta a falha de fonte e pede decisão ao usuário — não inventa a Voz |
 | AT-004 | Paridade Codex falha | Agente/command foram gerados, mas o prompt ou TOML Codex não aparece | O elpisArk roda o step de regeneração Codex | Bloqueia a conclusão até rodar conversores e `audit-codex-parity.cjs` com sucesso |
+| AT-005 | Ramo Orquestração — orquestrador de 2ª camada | `camada: Orquestração`, `nome: Spencer`, `autoridade: Produtor Escopado`, tier T3 | O elpisArk conduz o workflow | Gera `.claude/agents/elpisSpencer.md` + `.claude/commands/connections/spencer.md` (Variante B); `departamento` forçado a `connections`; `Camada=Orquestração` no inventário |
+| AT-006 | Contrato de entrada do ramo errado | `camada: Orquestração` sem `nome` (ou `camada: Execução` sem `papel`) | O elpisArk elicita (step 1) | O gate de elicitação REPROVA e pede o campo faltante — a falha ocorre no step 1, não vira laço no gate de nome |
+| AT-007 | Incoerência tools × autoridade | `autoridade: Produtor Escopado` com `tools: [Read, Grep, Glob]` (nenhuma de escrita) — ou `Decisor` com `Write` | O elpisArk valida contra o molde (step 3) | REPROVA: autoridade declarada não bate com o conjunto de tools. É a única checagem mecânica de autoridade |
+| AT-008 | Regressão do ramo Execução | `camada: Execução`, `departamento: tatico`, `papel: estrategista`, `autoridade: Decisor` | O elpisArk conduz o workflow | Comportamento IDÊNTICO ao anterior à ramificação: `.claude/agents/tatico-estrategista.md` + `.claude/commands/tatico/estrategista.md`, Variante B, `Camada=Execução` |
 
-> AT-001 é obrigatório. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
+> AT-001 é obrigatório. **AT-008 é o teste de regressão**: se o ramo Execução divergir do baseline em qualquer ponto, a ramificação regrediu. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
 ---
 
 ## Out of Scope
 
-- Não cria tasks do agente (workflow separado, futuro)
+- **Não cria os ARQUIVOS de task do agente** (isso é `connections-criar-task`). **Reconciliação (3.1b):** o molde passou a ter `dependencies.tasks` no frontmatter real, então o agente **nasce COM o campo** — vazio (`[]`) ou já apontando tasks que existem. Declarar ≠ criar: a restrição continua valendo para a criação dos arquivos, não para a declaração da capacidade.
 - Não cria a KB que o agente declara (ex: `metodologia-orison`) — isso é o próximo workflow
 - Não cria a KB `backlog-notion` (a generalização da consulta ao Notion por ID virá com ela)
 - Não valida o agente em execução real — apenas gera e registra; o runtime testa depois
+- **Não executa a cascata de nascimento de um orquestrador** — atualizar `kb/roteamento` (🔴→🟢), `ARCHITECTURE.md` e `departments.md` é rodada manual com checklist (3.2). O workflow pare o agente; não reposiciona o mapa da 2ª camada em volta dele.
+- **Não impõe o escopo de write de um Produtor Escopado** — a fronteira (quais paths) é CONTRATO em prosa na Seção 5 do agente. Tools são lista plana; a única fronteira aplicada no runtime é hook de engine (🔒).
 
 ---
 
@@ -101,7 +111,9 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 | Aspecto | Valor | Notas |
 |---------|-------|-------|
-| **Localização dos artefatos** | `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md` + superfícies derivadas em `.codex/agents/`, `.codex/commands/` e `.codex/prompts/` | Agente flat; command em subpasta de namespace; Codex é derivado por conversor, não editado à mão |
+| **Localização dos artefatos** | **Execução:** `.claude/agents/{depto}-{papel}.md` + `.claude/commands/{depto}/{papel}.md`<br>**Orquestração:** `.claude/agents/elpis{Nome}.md` + `.claude/commands/connections/{nome_curto}.md`<br>+ superfícies derivadas em `.codex/agents/`, `.codex/commands/` e `.codex/prompts/` | Agente flat nos DOIS ramos (subpastas não são escaneadas); command em subpasta de namespace; Codex é derivado por conversor, não editado à mão |
+| **Variante do command** | **`B` nos dois ramos** — shim de ATIVAÇÃO de agente | O agente é a source-of-truth (persona inline). A Variante C é a forma canônica de ponto-de-entrada de **workflow ou task**, não de agente — inclusive orquestrador (`_TEMPLATE-command.md:23-24`). Evidência viva: `elpisArk` → `connections/ark.md` é Variante B pura |
+| **Derivação de `nome_curto`** | `minúsculas(nome)` — só no ramo Orquestração; nasce em `validar-molde` | Vive no step de validação, e NÃO em `gerar-command`, de propósito: o gate de `gerar-command` precisa medir o path produzido contra referência que aquele step não escreveu (senão o gate é autorreferente e passa sempre) |
 | **KB Domains relevantes** | `kb/roteamento/` (do elpisArk) | A KB do agente CRIADO pode não existir ainda — débito rastreado |
 | **Fonte de verdade (Notion)** | DNA-Orison — ID `33e78d0d-0859-807e-96cc-c1049e935ffc` | Voz Orison (calculada, precisa, sóbria, inevitável, direta) + posicionamento. ID dirigido, hardcoded até `backlog-notion` existir |
 | **Impacto em sistemas externos** | Leitura e Escrita | Lê DNA-Orison (step 2); escreve registro do ativo na página da Elpis; localmente regenera a camada Codex derivada |
@@ -134,13 +146,36 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 ### Dados de Entrada Esperados
 
+**O contrato de entrada RAMIFICA por `camada`.** Campos comuns aos dois ramos:
+
+| Campo | Fonte | Formato | Obrigatório? |
+|-------|-------|---------|--------------|
+| camada | User Input | `Orquestração` \| `Execução` | Sim |
+| autoridade | User Input | `Decisor` \| `Produtor Escopado` | Sim |
+| tools | Derivado de `autoridade` | lista | Sim — **travado** em `[Read, Grep, Glob]` se Decisor; **elicitado** se Produtor Escopado |
+| tier | User Input | T1\|T2\|T3 | Sim |
+| model | Derivado de `tier` | `opus` se T3; senão default do molde (`sonnet`) | Sim — override explícito permitido, nunca elicitar às cegas |
+| kb_domains | User Input | lista (pode conter KB ainda inexistente) | Não |
+| notion_source_id | Workflow (hardcoded) | UUID do Notion | Sim |
+
+**Ramo Execução** (agente departamental — produz entregável de domínio):
+
 | Campo | Fonte | Formato | Obrigatório? |
 |-------|-------|---------|--------------|
 | departamento | User Input | enum de departamento | Sim |
 | papel | User Input | kebab-case | Sim |
-| tier | User Input | T1\|T2\|T3 | Sim |
-| kb_domains | User Input | lista (pode conter KB ainda inexistente) | Não |
-| notion_source_id | Workflow (hardcoded) | UUID do Notion | Sim |
+| → `name` | Composto em `validar-molde` | `{depto}-{papel}` | — |
+
+**Ramo Orquestração** (2ª camada — coordena, não produz domínio):
+
+| Campo | Fonte | Formato | Obrigatório? |
+|-------|-------|---------|--------------|
+| nome | User Input | CamelCase (ex: `Spencer`) | Sim |
+| departamento | **Fixado pelo workflow** | sempre `connections` | Sim — não elicitar |
+| → `name` | Composto em `validar-molde` | `elpis{Nome}` | — |
+| → `nome_curto` | Derivado em `validar-molde` | `minúsculas(nome)` (ex: `spencer`) | — |
+
+> O gate de elicitação exige os campos do ramo escolhido. Entrada incompleta reprova **no step 1**, onde `return_to elicitar` corrige pedindo o campo faltante — e não adiante, onde `return_to` com a mesma entrada viraria laço.
 
 ---
 
@@ -163,13 +198,21 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 | **Problem Statement** | 3 | Quem + impacto cristalinos (inconsistência, persona genérica, KB quebrada) |
 | **Target Users** | 3 | Três usuários com pain points específicos |
 | **Goals** | 3 | MUST/SHOULD/COULD priorizados; os dois mecanismos novos (destilação, débito) são MUST |
-| **Success Criteria** | 3 | Quatro critérios numéricos (100/0/100/0) |
-| **Scope** | 2 | Out of Scope e Constraints claros; gap menor — a generalização da consulta Notion depende de `backlog-notion` que ainda não existe (hardcode deliberado) |
+| **Success Criteria** | 3 | Oito critérios numéricos — os quatro originais + três dos dois eixos (camada/autoridade declaradas, coerência tools×autoridade, Camada por campo) |
+| **Scope** | 2 | Out of Scope e Constraints claros, agora cobrindo os dois ramos; **duas deduções deliberadas e documentadas**: (a) a consulta Notion segue hardcoded até `backlog-notion` existir; (b) a cascata de nascimento de orquestrador (roteamento/ARCHITECTURE/departments) é manual, fora deste workflow |
 | **Total** | **14/15** | |
 
 **Decisão:**
 - [x] **≥ 12/15 — Pronto para execução.** Status no Metadata = "Pronto para Execução".
 - [ ] **< 12/15 — Bloqueado.**
+
+> **Recálculo de 2026-07-25 (rodada 3.1b).** O 14/15 anterior foi calculado sobre um escopo que
+> não previa orquestrador. Recalculado sobre o escopo REAL (dois ramos), o total **permanece 14/15**
+> — mas o número agora cobre um escopo maior, e a dedução de Scope mudou de conteúdo: antes era só
+> o hardcode do Notion; agora são o hardcode **e** a cascata de nascimento manual. Nenhum elemento
+> caiu: Goals e Success Criteria ganharam precisão (ramificação explícita, três critérios novos).
+> Nota: o Problem Statement já citava "a 2ª camada" desde a v1.0 — a intenção sempre cobriu
+> orquestrador; era a implementação que estava atrás. Por isso ele não sobe nem desce.
 
 ---
 
@@ -177,7 +220,12 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 Nenhuma — pronto para execução.
 
-> A única abertura conhecida (consulta ao Notion hardcoded por ID em vez de via `backlog-notion`) é deliberada: resolve-se quando a KB `backlog-notion` existir e o step 2 passar a resolver o ID por ela.
+> A abertura original (consulta ao Notion hardcoded por ID em vez de via `backlog-notion`) é deliberada: resolve-se quando a KB `backlog-notion` existir e o step 2 passar a resolver o ID por ela.
+
+> **Aberturas registradas na 3.1b — deliberadas, não bloqueiam:**
+> 1. **Cascata de nascimento manual.** Quando um orquestrador nasce, `kb/roteamento` (🔴→🟢), `ARCHITECTURE.md` e `departments.md` precisam acompanhar. É rodada com checklist (3.2), fora deste workflow.
+> 2. **Escopo de write não enforçável.** `tools` é lista plana; a fronteira por path de um Produtor Escopado é contrato em prosa. O gate confere apenas a coerência tools×autoridade — o que é verificável mecanicamente.
+> 3. **Retrofit concluído, não automatizado.** `elpisArk` e `tatico-estrategista` ganharam `camada`/`autoridade` à mão nesta rodada. A task de catalogação tem fallback + pendência para qualquer agente legado que apareça sem os campos.
 
 ---
 
@@ -187,6 +235,7 @@ Nenhuma — pronto para execução.
 |--------|------|-------|------------|
 | 1.0 | 2026-06-15 | @elpisArk | Versão inicial — criação de agente com ground-truth Notion e débito de KB |
 | 1.1 | 2026-07-03 | Codex | Acrescenta regeneração/auditoria das superfícies Codex derivadas sem alterar o contrato Claude Code |
+| 1.2 | 2026-07-25 | @elpisArk | Suporte a orquestrador de 2ª camada: dois eixos ortogonais (`camada`/`autoridade`), contrato de entrada ramificado, 3 gates ramificados, check executável tools×autoridade, `Camada` explícita na catalogação. AT-005…AT-008 (inclui regressão). Clarity recalculado sobre o escopo real. Ramo Execução preservado |
 
 ---
 
