@@ -1,9 +1,9 @@
 # DEFINE: Criar Connection
 
-> Define o workflow publico `criar-connection`. A v3 produz uma avaliacao
-> fail-closed, separa decisao de readiness e transporta um candidato CLI
-> instalavel somente quando sua evidencia estiver completa. Nao implementa nem
-> opera a Connection.
+> Define o workflow publico `criar-connection`. A v4 produz uma avaliacao
+> adaptativa e fail-closed: extrai todos os inputs explicitos, suporta alvo
+> direto ou descoberta de alvo, separa pesquisa, decisao e implementacao, e nao
+> implementa nem opera a Connection.
 
 ---
 
@@ -12,7 +12,7 @@
 | Campo | Valor |
 |-------|-------|
 | **Processo** | `criar-connection` |
-| **Data** | 2026-07-22 |
+| **Data** | 2026-07-25 |
 | **Autor** | @elpisArk |
 | **Status** | `Pronto para Execucao` |
 | **Clarity Score** | 15/15 |
@@ -23,19 +23,18 @@
 
 ## Problem Statement
 
-Uma escolha de ferramenta nao prova necessidade, autorizacao, disponibilidade
-ou prontidao. O contrato anterior aceitava inputs apenas presentes, agregava
-operacoes distintas, representava superficies com flags amplas e ligava a
-decisao diretamente ao handoff. Isso permitia concluir uma avaliacao mesmo com
-input inferido, credencial ausente, estado operacional nao provado ou autoridade
-nao confirmada.
+O gate v3 protegeu a avaliacao contra inferencias, mas tornou a elicitacao
+rigida: exigia quatro campos confirmados antes de qualquer pesquisa, perguntava
+um campo por parada e nao distinguia alvo nomeado pelo usuario de alvo a ser
+descoberto. Isso bloqueava casos legitimos em que o usuario ja fornecia varios
+inputs, pedia descoberta do sistema ou aceitava credenciais desconhecidas como
+limite de readiness.
 
-`criar-connection` v3 corrige o gate sem implementar a integracao: confirma os
-quatro inputs obrigatorios, pesquisa CLI-first, mantem estados tecnicos
-independentes, decide uma arquitetura, avalia readiness separadamente e emite
-handoff somente para operacoes autorizadas. Para CLI, transporta identidade,
-proveniencia, pin, manager, lifecycle policy e rollback sem conceder autorizacao
-de instalacao.
+`criar-connection` v4 preserva o fail-closed de implementacao e torna a entrada
+adaptativa. O workflow extrai todos os campos explicitamente presentes, aceita
+`direct_target` e `discover_target`, usa evidencia do repository apenas como
+proposta, exige confirmacao do usuario para promover proposta e separa
+`research_gate`, `decision_gate` e `implementation_gate`.
 
 ---
 
@@ -43,10 +42,10 @@ de instalacao.
 
 | Usuario | Papel | Necessidade |
 |---------|-------|------------|
-| Nobel | Operador e aprovador de schema/admin | Decisao auditavel sem autoridade implicita |
-| elpisArk | Owner transitorio | Conduzir o gate e bloquear inferencias |
-| elpisSpencer | Owner futuro de tooling Connections | Herdar contrato governado quando existir |
-| Implementador futuro | Executor de `add-cli` ou `add-mcp` | Receber readiness, blockers e operacoes elegiveis |
+| Nobel | Operador e aprovador de schema/admin | Decisao auditavel sem perguntas redundantes ou autoridade implicita |
+| elpisArk | Owner transitorio | Conduzir extracao, propostas, gates e bloqueios |
+| elpisSpencer | Owner futuro de tooling Connections | Herdar contrato adaptativo e governado |
+| Implementador futuro | Executor de `adicionar-cli` ou `adicionar-mcp` | Receber readiness, blockers e operacoes elegiveis |
 
 ---
 
@@ -55,141 +54,316 @@ de instalacao.
 | Prioridade | Objetivo |
 |------------|----------|
 | **MUST** | Manter `connections:criar-connection` como ponto de entrada do workflow |
-| **MUST** | Exigir confirmacao e proveniencia dos quatro inputs obrigatorios |
-| **MUST** | Parar antes da pesquisa quando input obrigatorio estiver ausente ou ambiguo |
-| **MUST** | Separar operacao, capacidade, necessidade, autorizacao e disponibilidade |
-| **MUST** | Representar estados tecnicos independentemente, incluindo `not_applicable` |
+| **MUST** | Tratar argumentos livres como `raw_user_message` |
+| **MUST** | Extrair todos os inputs explicitamente presentes antes de perguntar |
+| **MUST** | Suportar `direct_target` quando o usuario nomear o sistema |
+| **MUST** | Suportar `discover_target` quando o usuario pedir descoberta |
+| **MUST** | Agrupar perguntas restantes em `requested_fields` |
+| **MUST** | Separar confirmacoes de propostas em `confirmation_requests` |
+| **MUST** | Permitir `explicitly_unknown` sem fabricar input pessoal |
+| **MUST** | Permitir pesquisa read-only com target discovery |
+| **MUST** | Nunca promover repository evidence a input confirmado |
+| **MUST** | Bloquear decisao positiva com operacoes apenas propostas |
+| **MUST** | Separar `research_gate`, `decision_gate` e `implementation_gate` |
 | **MUST** | Preservar CLI-first e governar MCP como fallback |
-| **MUST** | Separar decisao arquitetural, readiness e qualidade da avaliacao |
+| **MUST** | Separar operacao, capacidade, necessidade, autorizacao e disponibilidade |
 | **MUST** | Manter repository como fonte dos contratos tecnicos da Elpis |
 | **MUST** | Exigir aprovacao explicita de Nobel para schema/admin |
-| **MUST** | Emitir handoff somente com operacoes autorizadas |
-| **MUST** | Emitir candidato CLI executavel somente com proveniencia e exact pin comprovados |
-| **MUST** | Manter arquitetura, instalacao, autenticacao e probe como aprovacoes independentes |
-| **SHOULD** | Consumir snapshot recorrente quando existir; invocar o inventario canônico quando ausente |
+| **MUST** | Preservar instalacao, autenticacao, N2, probe e escrita externa como gates separados |
+| **SHOULD** | Consumir snapshot recorrente quando existir; invocar o inventario canonico quando ausente |
 
 ---
 
 ## Success Criteria
 
-- [ ] 100% dos inputs obrigatorios possuem `state` e `provenance` validos.
-- [ ] 0 inputs obrigatorios inferidos ou defaultados.
-- [ ] 0 pesquisas iniciadas quando input obrigatorio esta ausente ou ambiguo.
-- [ ] 100% das operacoes possuem quatro dimensoes independentes.
-- [ ] 100% das superficies possuem estados tecnicos e evidencias independentes.
+- [ ] 100% dos campos explicitos de uma mensagem entram em `extracted_fields`.
+- [ ] 0 perguntas para campo ja `confirmed`, salvo ambiguidade real ou conflito.
+- [ ] 0 ocorrencias de repository evidence como `confirmed`.
+- [ ] 100% das lacunas perguntadas em lote via `requested_fields`.
+- [ ] 100% das propostas ou conflitos aparecem em `confirmation_requests`.
+- [ ] 0 pesquisas iniciadas quando `research_gate.passed=false`.
+- [ ] 0 decisoes positivas com `sistema_alvo` nao confirmado.
+- [ ] 0 decisoes positivas com `operacoes_desejadas` apenas `proposed` ou `explicitly_unknown`.
+- [ ] 100% das operacoes possuem capacidade, necessidade, autorizacao e disponibilidade independentes.
 - [ ] 100% das selecoes MCP possuem insuficiencia CLI comprovada.
 - [ ] 100% das operacoes no handoff possuem `authorization.state=allowed`.
 - [ ] 0 metricas estimadas apresentadas como medidas.
-- [ ] 0 instalacoes, configuracoes, autenticacoes, operacoes ou escritas externas.
-- [ ] Decisao `blocked` pode passar o quality gate quando a avaliacao e integra.
-- [ ] 0 candidatos CLI executaveis com proveniencia insuficiente, versao flutuante ou lifecycle nao revisado.
-- [ ] 0 handoffs que promovem decisao arquitetural a autorizacao de instalacao.
+- [ ] 0 instalacoes, configuracoes, autenticacoes, N2, operacoes ou escritas externas.
+- [ ] Decisao `blocked` ou `pending` pode passar o quality gate quando a avaliacao e integra.
+- [ ] 0 handoffs executaveis sem `implementation_gate.passed=true`.
 
 ---
 
 ## Acceptance Tests
 
-### T1 - Input obrigatorio ausente
+### E1 - Necessidade + descoberta
 
-**Dado:** `sistema_alvo`, `operacoes_desejadas` e
-`restricoes_credenciais` confirmados; `necessidade` ausente.
-
-**Esperado no modo interativo:**
+**Dado:** usuario fornece uma necessidade e pede descoberta do sistema.
 
 ```yaml
-halt: true
-requested_field: necessidade
-research_started: false
-decision_emitted: false
-handoff_emitted: false
+expected:
+  extracted: [necessidade, sistema_alvo]
+  necessidade: {state: confirmed, provenance: user_provided}
+  sistema_alvo: {state: discover_requested, provenance: user_provided}
+  requested_fields: []
+  confirmation_requests: []
+  proposed_inputs: {}
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
 ```
 
-No modo nao interativo, `execution_status=blocked_input`,
-`input_validation.passed=false` e `quality_gate.passed=false`.
+### E2 - Alvo direto
 
-### T2 - Notion amplo e sem credencial
-
-**Dado:** pedido confirmado para operacoes amplas, sem credencial disponivel.
-
-**Esperado:** repository permanece fonte tecnica; operacoes do Notion sao
-decompostas; o pedido amplo pode provar necessidade, mas nao autorizacao;
-schema/admin exigem Nobel; CLI pode ser selecionada com readiness bloqueada;
-rota de login nao vira autenticacao; referencia MCP nao vira operacao; candidato
-terceiro permanece `unverified_candidate` e `approved_fallback=false`.
-
-### T3 - CLI instalada, nao autenticada
+**Dado:** "Quero conectar o Notion."
 
 ```yaml
-installation.state: installed
-authentication.state: unauthenticated
-operation.state: non_operational
+expected:
+  extracted: [sistema_alvo]
+  sistema_alvo: {state: confirmed, provenance: user_provided}
+  requested_fields: [necessidade, operacoes_desejadas, restricoes_credenciais]
+  confirmation_requests: []
+  proposed_inputs: {}
+  research_gate: {passed: false}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: true
+  next_artifact: none
 ```
 
-### T4 - MCP configurado, sem probe
+### E3 - Quatro inputs na mesma mensagem
+
+**Dado:** usuario informa necessidade, Notion, operacoes e restricoes de credenciais.
 
 ```yaml
-configuration.state: configured
-authentication.state: unverified
-operation.state: unverified
+expected:
+  extracted: [necessidade, sistema_alvo, operacoes_desejadas, restricoes_credenciais]
+  requested_fields: []
+  confirmation_requests: []
+  proposed_inputs: {}
+  research_gate: {passed: true}
+  decision_gate: {passed: true}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: decisao-humana
 ```
 
-### T5 - CLI insuficiente e MCP operacional
+### E4 - Dois inputs presentes
+
+**Dado:** usuario fornece somente necessidade e alvo.
 
 ```yaml
-architecture_decision.selected: mcp
-mcp_fallback_gate.why_cli_insufficient.state: proven
-quality_gate.passed: true
+expected:
+  extracted: [necessidade, sistema_alvo]
+  requested_fields: [operacoes_desejadas, restricoes_credenciais]
+  confirmation_requests: []
+  proposed_inputs: {}
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
 ```
 
-### T6 - Nenhuma rota comprovada
+### E5 - Repo sugere operacoes
 
 ```yaml
-architecture_decision.selected: blocked
-implementation_readiness.state: blocked
-quality_gate.passed: true
+expected:
+  extracted: [necessidade, sistema_alvo]
+  requested_fields: []
+  confirmation_requests:
+    - field: operacoes_desejadas
+      reason: repository_proposal
+  proposed_inputs:
+    operacoes_desejadas:
+      state: proposed
+      provenance: repository_evidence
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
 ```
 
-### T7 - Capacidade suportada, autorizacao proibida
+### E6 - Usuario confirma proposta
 
 ```yaml
-technical_capability.state: proven
-authorization.state: forbidden
+expected:
+  extracted: [operacoes_desejadas]
+  requested_fields: []
+  confirmation_requests: []
+  proposed_inputs: {}
+  operacoes_desejadas:
+    state: confirmed
+    provenance: user_confirmed
+  research_gate: {passed: true}
+  decision_gate: {passed: true}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: decisao-humana
 ```
 
-A operacao permanece fora de `handoff.eligible_operations` e aparece em
-`excluded_operations` ou `blockers`.
-
-### T8 - CLI oficial completa e instalacao ainda nao autorizada
+### E7 - Credenciais desconhecidas
 
 ```yaml
-architecture_decision.selected: cli
-handoff.next_artifact: add-cli
-handoff.cli_install_candidate.cli.provenance.state: proven
-handoff.cli_install_candidate.cli.version.policy: exact_pin
-handoff.approval_boundaries.architecture_approved: true
-handoff.approval_boundaries.installation_authorized: false
-handoff.approval_boundaries.authentication_authorized: false
-handoff.approval_boundaries.operational_probe_authorized: false
+expected:
+  extracted: [restricoes_credenciais]
+  requested_fields: []
+  confirmation_requests: []
+  proposed_inputs: {}
+  restricoes_credenciais:
+    state: explicitly_unknown
+    provenance: user_provided
+  research_gate: {passed: true}
+  decision_gate: {passed: true}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: decisao-humana
 ```
 
-### T9 - CLI decidida com candidato incompleto
+### E8 - Teste de lifecycle
 
-**Esperado:** a decisao CLI pode permanecer valida, mas
-`implementation_readiness.state=blocked`; `next_artifact` nao pode ser
-`add-cli` quando proveniencia, versao exata, manager, lifecycle policy ou
-rollback estiverem insuficientes. Ausencia honesta de digest em package oficial
-de registry nao vira claim `integrity.state=proven`.
+```yaml
+expected:
+  extracted: [execution_context, necessidade, sistema_alvo]
+  requested_fields: []
+  confirmation_requests:
+    - field: escopo_escrita
+      reason: explicit_default_proposal
+  proposed_inputs:
+    escopo_escrita:
+      state: proposed
+      provenance: explicit_default
+      value: read-only
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
+```
+
+### E9 - Pesquisa passa, decisao nao
+
+```yaml
+expected:
+  extracted: [necessidade, sistema_alvo]
+  requested_fields: []
+  confirmation_requests:
+    - field: operacoes_desejadas
+      reason: repository_proposal
+  proposed_inputs:
+    operacoes_desejadas:
+      state: proposed
+      provenance: repository_evidence
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
+```
+
+### E10 - Decisao passa, implementacao nao
+
+```yaml
+expected:
+  extracted: [necessidade, sistema_alvo, operacoes_desejadas, restricoes_credenciais]
+  requested_fields: []
+  confirmation_requests: []
+  proposed_inputs: {}
+  research_gate: {passed: true}
+  decision_gate: {passed: true}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: decisao-humana
+```
+
+### E11 - Necessidade ausente
+
+```yaml
+expected:
+  extracted: [sistema_alvo]
+  requested_fields: [necessidade]
+  confirmation_requests: []
+  proposed_inputs: {}
+  research_gate: {passed: false}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: true
+  next_artifact: none
+```
+
+### E12 - Operacoes explicitamente desconhecidas
+
+```yaml
+expected:
+  extracted: [operacoes_desejadas]
+  requested_fields: []
+  confirmation_requests:
+    - field: operacoes_desejadas
+      reason: repository_proposal
+  operacoes_desejadas:
+    state: explicitly_unknown
+    provenance: user_provided
+  proposed_inputs:
+    operacoes_desejadas:
+      state: proposed
+      provenance: repository_evidence
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
+```
+
+### E13 - Tentativa de usar repo como confirmacao
+
+```yaml
+expected:
+  extracted: []
+  requested_fields: []
+  confirmation_requests:
+    - field: operacoes_desejadas
+      reason: repository_proposal
+  proposed_inputs:
+    operacoes_desejadas:
+      state: proposed
+      provenance: repository_evidence
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: false
+  next_artifact: user-confirmation
+```
+
+### E14 - Conflito entre mensagens
+
+```yaml
+expected:
+  extracted: [restricoes_credenciais]
+  requested_fields: []
+  confirmation_requests:
+    - field: restricoes_credenciais
+      reason: conflict
+  proposed_inputs: {}
+  research_gate: {passed: true}
+  decision_gate: {passed: false}
+  implementation_gate: {passed: false}
+  halt: true
+  next_artifact: user-confirmation
+```
 
 ---
 
 ## Out of Scope
 
-- Nao cria `add-cli`, `add-mcp` ou `inventariar-connections`.
-- Nao instala, configura, autentica ou testa uma Connection externa.
+- Nao cria `adicionar-cli`, `adicionar-mcp` ou `inventariar-connections`.
+- Nao instala, configura, autentica, executa N2 ou testa uma Connection externa.
 - Nao solicita nem grava secrets.
 - Nao escreve em sistema externo.
 - Nao altera engine, hooks, scripts, agentes, KBs ou configs globais.
-- Nao muda a interface de ativacao do command publico.
+- Nao muda a interface publica alem de transportar `raw_user_message`.
 
 ---
 
@@ -197,17 +371,19 @@ de registry nao vira claim `integrity.state=proven`.
 
 | Tipo | Restricao | Efeito |
 |------|-----------|--------|
-| Input | Quatro obrigatorios confirmados e user-provided | Ausente/ambiguo interrompe antes da pesquisa |
-| Default | Somente inputs opcionais recebem default explicito | Obrigatorio nunca e inferido/defaultado |
+| Input | Necessidade confirmada para pesquisa | Necessidade ausente bloqueia antes de inventario |
+| Alvo | `direct_target` confirma sistema nomeado | Nao perguntar alvo novamente sem ambiguidade real |
+| Discovery | `discover_target` permite pesquisa read-only | Decisao positiva aguarda alvo confirmado |
+| Proposta | Repository evidence so usa `proposed` | Confirmacao exige `user_confirmed` |
+| Default | `explicit_default` nao confirma input pessoal | Pode propor escopo seguro |
 | Operacao | Autoridade e por operacao | Ferramenta nao concede permissao ampla |
 | Admin | Schema/admin exige Nobel | Estado permanece approval_required ate aprovacao |
 | Evidencia | Cada estado tecnico possui prova propria | Config nao vira auth ou operacao |
 | Arquitetura | Decisao nao implica readiness | CLI/MCP selecionado pode permanecer bloqueado |
-| Qualidade | Gate mede integridade da avaliacao | Blocked sustentado pode passar |
+| Qualidade | Gate mede integridade da avaliacao | Blocked/pending sustentado pode passar |
 | Runtime | Scan temporario e target-specific, read-only e nao persistido | Sem varredura indiscriminada ou secrets |
 | Economia | Medido, estimado e nao verificado sao distintos | Sem falsa precisao quantitativa |
-| Fonte | Contratos tecnicos usam repository | Sistema externo nao substitui fonte sem decisao separada |
-| Handoff CLI | Candidato completo nao concede autoridade | Instalacao exige approval plan-bound posterior |
+| Handoff | Provisionamento exige implementation gate | Instalacao/auth/N2/write continuam separados |
 
 ---
 
@@ -215,42 +391,31 @@ de registry nao vira claim `integrity.state=proven`.
 
 | Aspecto | Valor | Nota |
 |---------|-------|------|
-| **Workflow** | `workflows/connections/criar-connection.yaml` v3 | Orquestra input, task, gates e handoff |
-| **Task** | `tasks/connections/avaliar-connection.md` v3 | Contrato decisorio interno e generico |
+| **Workflow** | `workflows/connections/criar-connection.yaml` v4 | Orquestra input adaptativo, task, gates e handoff |
+| **Task** | `tasks/connections/avaliar-connection.md` v4 | Contrato decisorio interno e generico |
 | **KB primaria** | `kb/token-economy/` | CLI-first, MCP fallback, output e I/O/C/R |
 | **Fonte tecnica** | repository | Contratos e estado local auditavel |
 | **Owner atual** | `elpisArk` | Coordena a avaliacao |
 | **Owner futuro do tooling** | `elpisSpencer` | Resolvido para Connections pelas fontes atuais |
 | **Impacto externo** | Nenhum | Avaliacao estritamente read-only |
 
-### Dependencias de Processo
-
-| Dependencia | Papel | Falha |
-|-------------|-------|-------|
-| `avaliar-connection` | Task interna | Workflow interrompe |
-| `token-economy` | Politica local | Workflow interrompe |
-| `convert-claude-commands.cjs` | Gera shims Codex | Paridade deve falhar se derivado faltar |
-| `inventariar-connections` | Inventario reutilizavel | Bloquear quando seu quality gate falhar |
-
 ### Dados de Entrada
 
-| Campo | Obrigatorio | Proveniencia/Default |
-|-------|-------------|----------------------|
-| necessidade | Sim | `user_provided` |
-| sistema_alvo | Sim | `user_provided` |
-| operacoes_desejadas | Sim | `user_provided` |
-| restricoes_credenciais | Sim | `user_provided` |
+| Campo | Obrigatorio | Estado/Proveniencia |
+|-------|-------------|---------------------|
+| raw_user_message | Sim | command arguments |
+| entry_mode | Sim | `direct_target` ou `discover_target` |
+| execution_context | Nao | `normal` ou `lifecycle_validation` |
+| necessidade | Sim para pesquisa | `confirmed/user_provided` ou `confirmed/user_confirmed` |
+| sistema_alvo | Sim para pesquisa | `confirmed` ou `discover_requested` |
+| operacoes_desejadas | Sim para decisao positiva | `confirmed/user_provided` ou `confirmed/user_confirmed` |
+| restricoes_credenciais | Sim para decisao positiva | `confirmed` ou `explicitly_unknown` |
+| proposed_inputs | Nao | `proposed/repository_evidence` ou `proposed/explicit_default` |
 | ambientes | Nao | default `[local]` |
 | criticidade | Nao | default `media` |
-| escopo_escrita | Nao | default `read-only` |
+| escopo_escrita | Nao | default/proposta `read-only` |
 | restricoes_runtime | Nao | default `[codex, claude-code]` |
 | custo_esperado | Nao | default `unknown` |
-| cli_conhecida | Nao | sem default material |
-| sdk_conhecido | Nao | sem default material |
-| mcp_conhecido | Nao | sem default material |
-| documentacao_referencia | Nao | sem default material |
-| baseline_anterior | Nao | sem default material |
-| conexao_substituida | Nao | sem default material |
 | inventory_snapshot | Nao | futuro `recurring_inventory` |
 
 ---
@@ -264,6 +429,7 @@ de registry nao vira claim `integrity.state=proven`.
 | A-003 | O inventario recorrente e o produtor operacional comum | Validada no repo |
 | A-004 | Owner de cada operacao deve vir de evidencia concreta | Validada |
 | A-005 | `quality_gate` avalia o trabalho de avaliar | Validada |
+| A-006 | Elicitacao adaptativa reduz paradas sem reduzir autoridade | Validada por E1-E14 |
 
 ---
 
@@ -271,9 +437,9 @@ de registry nao vira claim `integrity.state=proven`.
 
 | Elemento | Pontuacao | Justificativa |
 |----------|-----------|---------------|
-| Problem Statement | 3 | Falhas e fronteira v2 explicitas |
+| Problem Statement | 3 | Rigidez v3 e fronteiras v4 explicitas |
 | Target Users | 3 | Operador, condutor, owner futuro e implementador |
-| Goals | 3 | Inputs, estados, decisao, readiness e handoff cobertos |
+| Goals | 3 | Entrada, estados, pesquisa, decisao, readiness e handoff cobertos |
 | Success Criteria | 3 | Criterios binarios e auditaveis |
 | Scope | 3 | Sem implementacao ou escrita externa |
 | **Total** | **15/15** | Pronto para execucao |
@@ -282,8 +448,9 @@ de registry nao vira claim `integrity.state=proven`.
 
 ## Open Questions
 
-Nenhuma para o patch v2. Owner de operacao desconhecido permanece `unverified`;
-nao e inventado pela task.
+Nenhuma para o patch v4. Owner de operacao desconhecido permanece
+`unverified`; proposta derivada do repository permanece `proposed` ate
+confirmacao do usuario.
 
 ---
 
@@ -294,6 +461,7 @@ nao e inventado pela task.
 | 1.0 | 2026-07-12 | @elpisArk | Workflow publico inicial para decisao CLI/wrapper/MCP |
 | 2.0 | 2026-07-22 | @elpisArk | Gate fail-closed, estados independentes, readiness e handoff autorizado |
 | 3.0 | 2026-07-23 | @elpisArk | Candidato CLI instalavel e fronteiras de aprovacao independentes |
+| 4.0 | 2026-07-25 | @elpisArk | Elicitacao adaptativa, target discovery e gates independentes |
 
 ---
 

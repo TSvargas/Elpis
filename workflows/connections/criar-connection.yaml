@@ -1,43 +1,89 @@
 # connections-criar-connection.yaml
 #
-# Workflow publico para avaliar uma Connection antes de implementar. A v3 valida
-# inputs de forma fail-closed, separa operacao/capacidade/necessidade/autorizacao/
-# disponibilidade e mantem decisao, readiness e quality gate independentes.
-# Nao instala, configura, autentica, opera ou escreve em sistemas externos.
+# Workflow publico para avaliar uma Connection antes de implementar. A v4 torna
+# a elicitacao adaptativa, permite alvo direto ou descoberta de alvo, separa
+# pesquisa/decisao/implementacao e preserva fail-closed para instalacao,
+# autenticacao, N2 e escrita externa.
 
 workflow:
   id: "connections-criar-connection"
   name: "Criar Connection"
-  version: "v3"
+  version: "v4"
   type: sequential
   departamento: "connections"
   distrito: "ponto-de-entrada"
   command: "connections:criar-connection"
   description: >-
-    Avalia uma Connection com inputs confirmados, CLI-first, MCP como fallback
-    governado e handoff restrito a operacoes autorizadas.
+    Avalia uma Connection com extracao adaptativa de inputs, CLI-first, MCP como
+    fallback governado e handoff restrito a operacoes autorizadas.
 
 define_ref: "workflows/connections/define/DEFINE_criar-connection.md"
 # O elpisArk carrega o DEFINE completo e confirma Clarity Score >= 12/15.
 
+entry_mode:
+  allowed:
+    - direct_target
+    - discover_target
+
+elicitation:
+  mode: adaptive
+  accept_multiple_fields_per_turn: true
+  extract_all_explicit_inputs: true
+  ask_only_missing_or_ambiguous: true
+  batch_missing_questions: true
+
+input_state:
+  allowed:
+    - missing
+    - proposed
+    - confirmed
+    - discover_requested
+    - explicitly_unknown
+
+confirmed_provenance:
+  allowed:
+    - user_provided
+    - user_confirmed
+
+proposal_provenance:
+  allowed:
+    - repository_evidence
+    - explicit_default
+
+repository_evidence:
+  allowed_state: proposed
+  forbidden_state: confirmed
+
+halt_semantics:
+  true_is_terminal: true
+  research_gate_failure: true
+  unresolved_conflict: true
+  decision_gate_failure_after_research: false
+  implementation_gate_failure_after_decision: false
+
+execution_context:
+  allowed_modes:
+    - normal
+    - lifecycle_validation
+
 execution_modes:
   - mode: yolo
-    description: "Avaliacao autonoma somente com os quatro inputs obrigatorios confirmados."
+    description: "Avaliacao autonoma somente quando gates de pesquisa e decisao estiverem satisfeitos."
 
   - mode: interactive
-    description: "Solicita apenas o input obrigatorio ausente ou ambiguo e para antes da pesquisa."
+    description: "Extrai todos os inputs explicitos, agrupa lacunas e separa confirmacoes de propostas."
     default: true
 
   - mode: preflight
     description: "Valida inputs, fontes locais, task e fronteiras antes da avaliacao."
 
 phases:
-  - phase_1: "Preparacao"
-  - phase_2: "Avaliacao"
+  - phase_1: "Preparacao Adaptativa"
+  - phase_2: "Pesquisa e Avaliacao"
   - phase_3: "Decisao e Handoff"
 
 sequence:
-  - step: "validar-inputs-e-proveniencia"
+  - step: "extrair-validar-inputs-e-gate-de-pesquisa"
     id: "validar-inputs"
     phase: 1
     agent: "elpisArk"
@@ -47,11 +93,14 @@ sequence:
       - "constraints"
       - "technical_context"
     inputs:
+      raw_user_message: "{Command Arguments}"
       execution_mode: "{Execution Mode}"
-      necessidade: "{User Input}"
-      sistema_alvo: "{User Input}"
-      operacoes_desejadas: "{User Input}"
-      restricoes_credenciais: "{User Input}"
+      previous_input_state: "{Conversation State - optional}"
+      necessidade: "{User Input - optional}"
+      sistema_alvo: "{User Input - optional}"
+      operacoes_desejadas: "{User Input - optional}"
+      restricoes_credenciais: "{User Input - optional}"
+      execution_context: "{User Input - optional}"
       ambientes: "{User Input - default [local]}"
       criticidade: "{User Input - default media}"
       escopo_escrita: "{User Input - default read-only}"
@@ -67,49 +116,63 @@ sequence:
       task_path: "tasks/connections/avaliar-connection.md"
       kb_domain: "kb/token-economy/"
     outputs:
+      - entry_mode
+      - execution_context
+      - elicitation
       - input_validation
       - required_inputs
       - optional_inputs
+      - proposed_inputs
       - parametros_connection
       - execution_status
-      - requested_field
+      - requested_fields
+      - confirmation_requests
+      - research_gate
       - research_started
+      - decision_gate
+      - implementation_gate
+      - halt
       - decision_emitted
       - handoff_emitted
-      # required_inputs.{campo} = {value, state, provenance}.
-      # state em [confirmed, missing, ambiguous].
-      # provenance em [user_provided, explicit_default], mas nesta workflow os
-      # quatro obrigatorios so passam quando provenance=user_provided.
-      # Defaults explicitos existem somente em optional_inputs:
-      # ambientes=[local], criticidade=media, escopo_escrita=read-only,
-      # restricoes_runtime=[codex, claude-code], custo_esperado=unknown.
+      - handoff
+      # Regras de extracao:
+      # - extrair todos os campos explicitos de raw_user_message antes de perguntar;
+      # - sistema nomeado pelo usuario => direct_target + sistema_alvo confirmed/user_provided;
+      # - pedido de descobrir alvo => discover_target + sistema_alvo discover_requested/user_provided;
+      # - repository evidence => proposed/repository_evidence, nunca confirmed;
+      # - explicit_default pode propor valor seguro, mas nao confirma input pessoal obrigatorio;
+      # - conflito entre mensagens gera confirmation_requests e nao sobrescreve silenciosamente.
     failure_contract:
-      interactive:
+      research_gate_failed:
         halt: true
-        requested_field: "primeiro required input missing ou ambiguous"
+        requested_fields: "todos os campos necessarios para liberar pesquisa"
+        confirmation_requests: []
         research_started: false
         decision_emitted: false
         handoff_emitted: false
-      non_interactive:
-        execution_status: blocked_input
-        input_validation:
-          passed: false
-        quality_gate:
-          passed: false
+        handoff:
+          next_artifact: none
+      unresolved_conflict:
+        halt: true
+        requested_fields: []
+        confirmation_requests: "conflitos que exigem resolucao explicita"
         research_started: false
         decision_emitted: false
         handoff_emitted: false
+        handoff:
+          next_artifact: user-confirmation
     gate:
       condition: >-
-        input_validation.passed == true
+        research_gate.passed == true
         AND required_inputs.necessidade.state == 'confirmed'
-        AND required_inputs.necessidade.provenance == 'user_provided'
-        AND required_inputs.sistema_alvo.state == 'confirmed'
-        AND required_inputs.sistema_alvo.provenance == 'user_provided'
-        AND required_inputs.operacoes_desejadas.state == 'confirmed'
-        AND required_inputs.operacoes_desejadas.provenance == 'user_provided'
-        AND required_inputs.restricoes_credenciais.state == 'confirmed'
-        AND required_inputs.restricoes_credenciais.provenance == 'user_provided'
+        AND required_inputs.necessidade.provenance in ['user_provided','user_confirmed']
+        AND required_inputs.sistema_alvo.state in ['confirmed','discover_requested']
+        AND required_inputs.sistema_alvo.provenance in ['user_provided','user_confirmed']
+        AND no_personal_input_fabricated == true
+        AND no_repository_evidence_confirmed == true
+        AND every(proposed_inputs.*.state == 'proposed')
+        AND every(proposed_inputs.*.provenance in ['repository_evidence','explicit_default'])
+        AND every(confirmation_requests references proposed_inputs or conflicts)
         AND optional_inputs.ambientes.value != null
         AND optional_inputs.criticidade.value in ['baixa','media','alta']
         AND optional_inputs.escopo_escrita.value in ['read-only','write limitado','administracao']
@@ -119,10 +182,10 @@ sequence:
         AND task_path exists
         AND kb_domain exists
       on_fail: halt
-    next: "confirmar-fronteira-v2"
+    next: "confirmar-fronteira-v4"
     on_failure: "validar-inputs"
 
-  - step: "confirmar-fronteira-v2"
+  - step: "confirmar-fronteira-v4"
     id: "confirmar-fronteira"
     phase: 1
     agent: "elpisArk"
@@ -132,9 +195,10 @@ sequence:
       - "constraints"
     inputs:
       parametros: "{steps.validar-inputs.outputs.parametros_connection}"
+      research_gate: "{steps.validar-inputs.outputs.research_gate}"
       proibicoes:
         - "nao criar add-cli ou add-mcp"
-        - "nao instalar, configurar, autenticar ou operar"
+        - "nao instalar, configurar, autenticar, executar N2 ou operar"
         - "nao gravar secrets"
         - "nao escrever em sistema externo"
         - "nao alterar .aiox-core/, hooks, scripts, agents ou configs globais"
@@ -145,6 +209,9 @@ sequence:
       condition: >-
         fronteira_confirmada.read_only == true
         AND fronteira_confirmada.implementation_out_of_scope == true
+        AND fronteira_confirmada.installation_authorized == false
+        AND fronteira_confirmada.authentication_authorized == false
+        AND fronteira_confirmada.n2_authorized == false
         AND fronteira_confirmada.external_write == false
       on_fail: halt
     next: "executar-avaliacao"
@@ -162,16 +229,29 @@ sequence:
       - "constraints"
       - "technical_context"
     inputs:
+      entry_mode: "{steps.validar-inputs.outputs.entry_mode}"
+      execution_context: "{steps.validar-inputs.outputs.execution_context}"
+      elicitation: "{steps.validar-inputs.outputs.elicitation}"
       required_inputs: "{steps.validar-inputs.outputs.required_inputs}"
       optional_inputs: "{steps.validar-inputs.outputs.optional_inputs}"
+      proposed_inputs: "{steps.validar-inputs.outputs.proposed_inputs}"
+      research_gate: "{steps.validar-inputs.outputs.research_gate}"
       execution_mode: "{steps.validar-inputs.inputs.execution_mode}"
       inventory_snapshot: "{steps.validar-inputs.inputs.inventory_snapshot}"
     outputs:
       - connection_assessment
+      - entry_mode
+      - execution_context
+      - elicitation
       - input_validation
       - operation_matrix
       - surface_inventory
+      - proposed_inputs
+      - research_gate
+      - research_started
+      - decision_gate
       - architecture_decision
+      - implementation_gate
       - implementation_readiness
       - cli_first_gate
       - mcp_fallback_gate
@@ -188,9 +268,24 @@ sequence:
       condition: >-
         sucesso == quality_gate.passed
         AND quality_gate.passed == true
-        AND input_validation.passed == true
-        AND architecture_decision.selected in ['cli','wrapper','mcp','blocked']
+        AND input_validation.no_personal_input_fabricated == true
+        AND input_validation.no_repository_evidence_confirmed == true
+        AND research_gate.passed == true
+        AND research_started == true
+        AND decision_gate.passed in [true,false]
+        AND implementation_gate.passed in [true,false]
+        AND architecture_decision.selected in ['cli','wrapper','mcp','blocked','pending']
         AND exactly_one(architecture_decision.selected) == true
+        AND (architecture_decision.selected in ['cli','wrapper','mcp']
+             OR decision_gate.passed == false
+             OR architecture_decision.selected == 'blocked')
+        AND (architecture_decision.selected not in ['cli','wrapper','mcp']
+             OR decision_gate.passed == true)
+        AND (architecture_decision.selected not in ['cli','wrapper','mcp']
+             OR required_inputs.sistema_alvo.state == 'confirmed')
+        AND (architecture_decision.selected not in ['cli','wrapper','mcp']
+             OR required_inputs.operacoes_desejadas.state == 'confirmed')
+        AND no_proposed_operation_supports_positive_decision == true
         AND implementation_readiness.state in ['ready','conditional','blocked']
         AND cli_first_gate.local_surface_searched == true
         AND cli_first_gate.official_cli_researched == true
@@ -203,11 +298,12 @@ sequence:
                   where authorization.state == 'allowed')
         AND handoff.approval_boundaries.installation_authorized == false
         AND handoff.approval_boundaries.authentication_authorized == false
+        AND handoff.approval_boundaries.n2_authorized == false
         AND handoff.approval_boundaries.operational_probe_authorized == false
-        AND (architecture_decision.selected != 'cli'
-             OR (handoff.approval_boundaries.architecture_approved == true
-                 AND handoff.cli_install_candidate.architecture_decision.selected == 'cli'))
-        AND (handoff.next_artifact != 'add-cli'
+        AND handoff.approval_boundaries.external_write_authorized == false
+        AND (handoff.next_artifact not in ['adicionar-cli','adicionar-mcp','add-cli','add-mcp']
+             OR implementation_gate.passed == true)
+        AND (handoff.next_artifact not in ['adicionar-cli','add-cli']
              OR (handoff.cli_install_candidate.cli.provenance.state == 'proven'
                  AND handoff.cli_install_candidate.cli.version.policy == 'exact_pin'
                  AND handoff.cli_install_candidate.cli.version.value != null
@@ -232,9 +328,16 @@ sequence:
       - "constraints"
     inputs:
       connection_assessment: "{steps.executar-avaliacao.outputs.connection_assessment}"
+      entry_mode: "{steps.executar-avaliacao.outputs.entry_mode}"
+      execution_context: "{steps.executar-avaliacao.outputs.execution_context}"
+      elicitation: "{steps.executar-avaliacao.outputs.elicitation}"
       input_validation: "{steps.executar-avaliacao.outputs.input_validation}"
       operation_matrix: "{steps.executar-avaliacao.outputs.operation_matrix}"
       surface_inventory: "{steps.executar-avaliacao.outputs.surface_inventory}"
+      proposed_inputs: "{steps.executar-avaliacao.outputs.proposed_inputs}"
+      research_gate: "{steps.executar-avaliacao.outputs.research_gate}"
+      decision_gate: "{steps.executar-avaliacao.outputs.decision_gate}"
+      implementation_gate: "{steps.executar-avaliacao.outputs.implementation_gate}"
       architecture_decision: "{steps.executar-avaliacao.outputs.architecture_decision}"
       implementation_readiness: "{steps.executar-avaliacao.outputs.implementation_readiness}"
       cli_first_gate: "{steps.executar-avaliacao.outputs.cli_first_gate}"
@@ -256,7 +359,13 @@ sequence:
       condition: >-
         gate_workflow.passed == true
         AND gate_workflow.output_contract_complete == true
-        AND gate_workflow.required_inputs_confirmed == true
+        AND gate_workflow.elicitation_adaptive == true
+        AND gate_workflow.multiple_inputs_extracted == true
+        AND gate_workflow.missing_questions_batched == true
+        AND gate_workflow.direct_target_not_reasked == true
+        AND gate_workflow.discover_target_supported == true
+        AND gate_workflow.repository_evidence_proposed_only == true
+        AND gate_workflow.research_decision_implementation_gates_independent == true
         AND gate_workflow.operations_decomposed == true
         AND gate_workflow.evidence_states_precise == true
         AND gate_workflow.capability_need_authorization_separated == true
@@ -286,19 +395,23 @@ sequence:
       decisao: "{steps.validar-output.outputs.decisao_final}"
       readiness: "{steps.validar-output.outputs.readiness_final}"
       handoff: "{steps.validar-output.outputs.handoff_final}"
-      limite_v3: "avaliacao e candidato governados; nenhuma implementacao ou operacao externa"
+      limite_v4: "avaliacao adaptativa e candidatos governados; nenhuma implementacao ou operacao externa"
     outputs:
       - relatorio_final
       - proximo_passo_recomendado
     gate:
       condition: >-
         relatorio_final != null
-        AND relatorio_final.architecture_decision.selected in ['cli','wrapper','mcp','blocked']
+        AND relatorio_final.research_gate.passed in [true,false]
+        AND relatorio_final.decision_gate.passed in [true,false]
+        AND relatorio_final.implementation_gate.passed in [true,false]
+        AND relatorio_final.architecture_decision.selected in ['cli','wrapper','mcp','blocked','pending']
         AND relatorio_final.implementation_readiness.state in ['ready','conditional','blocked']
         AND every(relatorio_final.handoff.eligible_operations references operation_matrix
                   entries where authorization.state == 'allowed')
         AND relatorio_final.handoff.approval_boundaries.installation_authorized == false
         AND relatorio_final.handoff.approval_boundaries.authentication_authorized == false
+        AND relatorio_final.handoff.approval_boundaries.n2_authorized == false
         AND relatorio_final.handoff.approval_boundaries.operational_probe_authorized == false
         AND relatorio_final.implementation_created == false
         AND relatorio_final.external_write == false
@@ -310,17 +423,24 @@ sequence:
       id: complete
       action: workflow_complete
       notes: >-
-        Criar Connection v3 concluiu uma avaliacao governada e, quando CLI foi
-        selecionada, transportou somente evidencia instalavel comprovada.
-        Decisao ou readiness blocked continuam validos. Nenhuma integracao foi
-        implementada e nenhuma escrita externa ocorreu.
+        Criar Connection v4 concluiu uma avaliacao governada com elicitacao
+        adaptativa. Pesquisa, decisao e implementacao possuem gates
+        independentes; decisoes ou readiness blocked continuam validas. Nenhuma
+        integracao foi implementada e nenhuma escrita externa ocorreu.
 
 completion:
   artifacts:
     - connection_assessment
+    - entry_mode
+    - execution_context
+    - elicitation
     - input_validation
+    - proposed_inputs
     - operation_matrix
     - surface_inventory
+    - research_gate
+    - decision_gate
+    - implementation_gate
     - architecture_decision
     - implementation_readiness
     - cli_first_gate
@@ -335,10 +455,10 @@ completion:
     - quality_gate
     - relatorio_final
   next_steps:
-    - "Se readiness permitir CLI: consumir o candidato em adicionar-cli"
-    - "Se readiness permitir wrapper: futura rodada construir add-cli com wrapper fino"
-    - "Se readiness permitir MCP: futura rodada construir add-mcp"
-    - "Se decisao ou readiness estiver blocked: obter somente os blockers declarados"
+    - "Se research_gate falhar: coletar campos agrupados antes de pesquisar"
+    - "Se pesquisa produzir propostas: obter confirmacao ou rejeicao do usuario"
+    - "Se decision_gate passar e readiness bloquear: resolver somente blockers declarados"
+    - "Se implementation_gate for autorizado em rodada separada: consumir adicionar-cli ou adicionar-mcp"
 
 error_handling:
   define_clarity_insuficiente:
@@ -353,9 +473,21 @@ error_handling:
     message: "KB token-economy nao encontrada. Nao substituir por fonte externa."
     action: halt
 
-  input_obrigatorio_invalido:
-    message: "Input obrigatorio ausente ou ambiguo. Solicitar somente o campo indicado e parar antes da pesquisa."
+  research_gate_bloqueado:
+    message: "Necessidade ausente ou alvo sem confirmacao/descoberta solicitada. Agrupar perguntas e parar antes da pesquisa."
     action: halt
+
+  confirmacao_pendente:
+    message: "Input proposto ou conflito exige confirmacao do usuario antes de decisao positiva."
+    action: halt
+
+  decision_gate_bloqueado:
+    message: "Operacoes, alvo ou credenciais insuficientes para decisao positiva. Nao emitir handoff executavel."
+    action: return_pending
+
+  implementation_gate_bloqueado:
+    message: "Implementacao, instalacao, autenticacao, N2 ou escrita nao autorizados. Handoff executavel bloqueado."
+    action: return_decisao_humana
 
   mcp_sem_cli_first:
     message: "MCP selecionado sem insuficiencia CLI comprovada. Reavaliar CLI-first."
@@ -378,7 +510,7 @@ resume:
   state_file: ".aiox/workflow-state/connections-criar-connection.json"
   checkpoints:
     - after: validar-inputs
-      state: inputs_confirmados
+      state: research_gate_validado
     - after: confirmar-fronteira
       state: fronteira_read_only_confirmada
     - after: executar-avaliacao
@@ -386,11 +518,11 @@ resume:
     - after: validar-output
       state: output_contract_validado
     - after: emitir-handoff
-      state: handoff_autorizado_emitido
+      state: handoff_governado_emitido
 
 metadata:
   created: "2026-07-12"
-  updated: "2026-07-23"
+  updated: "2026-07-25"
   owner: "@elpisArk"
   future_owner: "elpisSpencer"
   tags:
@@ -399,4 +531,5 @@ metadata:
     - cli-first
     - mcp-fallback
     - fail-closed
+    - elicitation-adaptive
     - decisao
