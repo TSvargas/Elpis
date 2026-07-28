@@ -63,6 +63,8 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 - [ ] 100% dos agentes nascem com `camada` e `autoridade` declaradas no frontmatter (0 agentes sem os dois eixos)
 - [ ] 0 agentes com `tools` incoerentes com a `autoridade` declarada (Decisor com tool de escrita, ou Produtor sem nenhuma)
 - [ ] 100% da coluna `Camada` do inventário vinda do CAMPO do agente (0 derivações por departamento em agente novo)
+- [ ] 100% dos agentes nascem com o campo `dependencies.tasks:` **presente** no frontmatter (`[]` é válido; ausente não é)
+- [ ] 0 tasks declaradas em `dependencies.tasks` que não existam em disco (declarar capacidade sobre task inexistente é fingir, não é débito)
 
 > Critérios vagos como "melhora a eficiência" são inválidos. Se não tem número, não é critério.
 
@@ -80,6 +82,8 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 | AT-006 | Contrato de entrada do ramo errado | `camada: Orquestração` sem `nome` (ou `camada: Execução` sem `papel`) | O elpisArk elicita (step 1) | O gate de elicitação REPROVA e pede o campo faltante — a falha ocorre no step 1, não vira laço no gate de nome |
 | AT-007 | Incoerência tools × autoridade | `autoridade: Produtor Escopado` com `tools: [Read, Grep, Glob]` (nenhuma de escrita) — ou `Decisor` com `Write` | O elpisArk valida contra o molde (step 3) | REPROVA: autoridade declarada não bate com o conjunto de tools. É a única checagem mecânica de autoridade |
 | AT-008 | Regressão do ramo Execução | `camada: Execução`, `departamento: tatico`, `papel: estrategista`, `autoridade: Decisor` | O elpisArk conduz o workflow | Comportamento IDÊNTICO ao anterior à ramificação: `.claude/agents/tatico-estrategista.md` + `.claude/commands/tatico/estrategista.md`, Variante B, `Camada=Execução` |
+| AT-009 | `dependencies_tasks` ausente | Requisitos completos **sem** `dependencies_tasks` (qualquer ramo) | O elpisArk elicita (step 1) | O gate de elicitação **PASSA** — o campo é opcional. O agente é gerado com `dependencies: tasks: []`. Nenhuma regressão do ramo Execução |
+| AT-010 | `dependencies_tasks` populado | `dependencies_tasks` com N paths de tasks que existem em disco | O elpisArk gera o agente (step 5) | O frontmatter sai com as N tasks sob `dependencies.tasks:`, cada uma em path relativo da raiz; 0 paths inexistentes |
 
 > AT-001 é obrigatório. **AT-008 é o teste de regressão**: se o ramo Execução divergir do baseline em qualquer ponto, a ramificação regrediu. O agente orquestrador usa estes testes para verificar se cada step foi concluído corretamente.
 
@@ -87,11 +91,12 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 
 ## Out of Scope
 
-- **Não cria os ARQUIVOS de task do agente** (isso é `connections-criar-task`). **Reconciliação (3.1b):** o molde passou a ter `dependencies.tasks` no frontmatter real, então o agente **nasce COM o campo** — vazio (`[]`) ou já apontando tasks que existem. Declarar ≠ criar: a restrição continua valendo para a criação dos arquivos, não para a declaração da capacidade.
+- **Não cria os ARQUIVOS de task do agente** (isso é `connections-criar-task`). **Reconciliação (3.2b):** o molde tem `dependencies.tasks` no frontmatter real e o workflow agora **elicita** `dependencies_tasks` (opcional, default `[]`), então o agente nasce com o campo **preenchível** — vazio ou já apontando tasks que existem. Declarar ≠ criar: a restrição continua valendo para a criação dos arquivos, não para a declaração da capacidade.
 - Não cria a KB que o agente declara (ex: `metodologia-orison`) — isso é o próximo workflow
 - Não cria a KB `backlog-notion` (a generalização da consulta ao Notion por ID virá com ela)
 - Não valida o agente em execução real — apenas gera e registra; o runtime testa depois
-- **Não executa a cascata de nascimento de um orquestrador** — atualizar `kb/roteamento` (🔴→🟢), `ARCHITECTURE.md` e `departments.md` é rodada manual com checklist (3.2). O workflow pare o agente; não reposiciona o mapa da 2ª camada em volta dele.
+- **Não executa a cascata de nascimento de um orquestrador** — atualizar `kb/roteamento` (🔴→🟢), `ARCHITECTURE.md` e `departments.md` é rodada manual com checklist (3.2c). O workflow pare o agente; não reposiciona o mapa da 2ª camada em volta dele.
+- **Não transfere titularidade de ativos ao agente criado.** Um orquestrador que nasce como owner **designado** de ativos já existentes NÃO os herda por nascer. A transferência toca quatro superfícies distintas — `responsavel:` no frontmatter das tasks · `metadata.owner` / `metadata.future_owner` nos workflows · a prosa de "owner transitório/designado" nas KBs · `primary_agent` em `kb/_index.yaml` — e é **rodada manual dedicada (3.2c)**, não efeito colateral do `criar-agente`. Enquanto não corre, a guarda transitória do owner atual permanece **válida e literal**: o repo continua dizendo a verdade. Criar o agente ≠ mover a propriedade.
 - **Não impõe o escopo de write de um Produtor Escopado** — a fronteira (quais paths) é CONTRATO em prosa na Seção 5 do agente. Tools são lista plana; a única fronteira aplicada no runtime é hook de engine (🔒).
 
 ---
@@ -156,7 +161,10 @@ A Elpis precisa criar agentes operacionais reais (a 2ª camada e os especialista
 | tier | User Input | T1\|T2\|T3 | Sim |
 | model | Derivado de `tier` | `opus` se T3; senão default do molde (`sonnet`) | Sim — override explícito permitido, nunca elicitar às cegas |
 | kb_domains | User Input | lista (pode conter KB ainda inexistente) | Não |
+| dependencies_tasks | User Input | lista de paths de task (default `[]`) | Não — **fora do gate de elicitação** |
 | notion_source_id | Workflow (hardcoded) | UUID do Notion | Sim |
+
+> **`dependencies_tasks` é opcional por desenho.** O campo popula `dependencies.tasks:` no frontmatter — a declaração das capacidades do agente sobre tasks que **já existem**. Exigi-lo no gate regrediria o ramo Execução: o `tatico-estrategista` nasceu legitimamente com `tasks: []`. Ausente ou vazio → o arquivo sai com `tasks: []`; o campo sempre existe, o conteúdo é que varia.
 
 **Ramo Execução** (agente departamental — produz entregável de domínio):
 

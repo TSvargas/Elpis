@@ -107,6 +107,13 @@ sequence:
         {DERIVADO de tier: T3 → opus; T1/T2 → default do molde (sonnet).
          Override explícito do usuário é permitido — mas nunca elicitar às cegas.}
       kb_domains: "{User Input — lista, pode conter KB inexistente}"
+      dependencies_tasks: >-
+        {User Input — OPCIONAL, default []. Lista de tasks Orison que o agente sabe executar
+         (suas capacidades). Path relativo da raiz obrigatório para tasks Orison
+         (ex: tasks/connections/avaliar-connection.md); tasks da engine, só o nome.
+         NÃO entra no gate: um agente pode legitimamente nascer sem tasks próprias
+         (evidência: tatico-estrategista tem `tasks: []`). Declarar ≠ criar — este campo
+         DECLARA capacidade sobre task existente; criar o ARQUIVO da task é connections-criar-task.}
       persona_desejada: "{User Input — direção de persona}"
     outputs:
       - requisitos_agente
@@ -241,6 +248,10 @@ sequence:
     inputs:
       requisitos: "{steps.validar-molde.outputs.requisitos_validados}"
       voz: "{steps.consultar-notion.outputs.voz_orison_destilada}"
+      dependencies_tasks: "{steps.elicitar.outputs.requisitos_agente.dependencies_tasks}"
+      # Popula `dependencies.tasks:` no frontmatter. Ausente ou vazio → escrever `tasks: []`
+      # (o campo SEMPRE existe no arquivo; o que varia é o conteúdo). Lido do CRU porque
+      # validar-molde não transforma este campo — não há derivação a consolidar.
       molde: "artefatos/templates/_TEMPLATE-agente.md"
       exemplar: >-
         {SE requisitos.camada == 'Orquestração' → '.claude/agents/elpisArk.md'; SENÃO → null}
