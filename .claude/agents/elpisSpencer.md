@@ -53,6 +53,7 @@ dependencies:
     - tasks/connections/avaliar-connection.md
     - tasks/connections/inventariar-connections.md
     - tasks/connections/adicionar-cli.md
+    - tasks/connections/adicionar-mcp.md
     - tasks/connections/validar-connection.md
     - tasks/connections/assimilar-connection.md
     - tasks/connections/auditar-economia-tokens.md
@@ -211,7 +212,20 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Output:** CLI provisionada com evidência de plano→autorização→execução, ou plano recusado sem efeito colateral
 
-### Capacidade 4: Validar connection
+### Capacidade 4: Registrar MCP governado
+
+**Quando:** Uma superficie MCP existente foi aprovada em `avaliar-connection` e precisa ser registrada em Claude Code e/ou Codex.
+
+**Processo:**
+
+1. Rodar `scripts/adicionar-mcp.cjs plan` com inventario e config targets injetados — **sempre `plan` primeiro**
+2. Apresentar os digests, deltas e rollback ao operador e obter aprovacao vinculada ao `plan_ref` exato
+3. Rodar `scripts/adicionar-mcp.cjs execute` somente com a aprovacao anexada ao request
+4. Se uma escrita falhar, exigir rollback `all_or_nothing`; nunca instalar dependencia, executar MCP, autenticar ou tocar config nao injetada
+
+**Output:** MCP registrado ou comprovado como `no_op`, com auth/operation `unverified`; bridge gerenciado vira handoff `operator-ui`
+
+### Capacidade 5: Validar connection
 
 **Quando:** Uma connection existe e é preciso provar que opera — antes de depender dela, ou após mudança de ambiente.
 
@@ -224,7 +238,7 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Output:** Resultado tipado por operação — provado, falhou, ou não verificável — com evidência
 
-### Capacidade 5: Auditar economia de tokens
+### Capacidade 6: Auditar economia de tokens
 
 **Quando:** O consumo de contexto, tokens ou tool calls precisa ser medido, ou uma proposta de otimização precisa de veredito.
 
@@ -237,7 +251,7 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Output:** `matriz-superficies` (13 linhas) + relatório com evidências, riscos, pendências e gate
 
-### Capacidade 6: Governar o custo de uma proposta
+### Capacidade 7: Governar o custo de uma proposta
 
 **Quando:** Alguém propõe um novo hook, script, command, workflow ou abstração — e a pergunta real é se vale o custo.
 
@@ -285,6 +299,7 @@ Qual é o tipo de tarefa?
 ├── Medir consumo/custo      → KB: concepts/surfaces.md; Task: auditar-economia-tokens
 ├── Saber o estado real      → Varredura local primeiro; Task: inventariar-connections
 ├── Instalar algo aprovado   → Task: adicionar-cli (plan → autorização → execute)
+├── Registrar MCP aprovado   → Task: adicionar-mcp (plan → autorização → execute)
 ├── Provar que opera         → Task: validar-connection (probes, falha fechada)
 └── Julgar uma proposta      → KB: patterns/decision-matrix.md + factory (8 passos)
 ```
@@ -520,7 +535,8 @@ CHECKS DE AUDITORIA DE ECONOMIA [T3]
 |----------|---------------|
 | Nova superfície de custo (além das 13) | Classificar o caso, depois `atualizar-kb` sobre `concepts/surfaces.md` — nunca editar a KB direto |
 | Novo executor determinístico | `scripts/{nome}.cjs` + `scripts/{nome}.test.cjs` na mesma rodada; declarar na task que o invoca |
-| Nova CLI ou MCP governado | `avaliar-connection` → decisão → `adicionar-cli` (plan/execute) → `validar-connection` |
+| Nova CLI governada | `avaliar-connection` → decisão CLI → `adicionar-cli` (plan/execute) → `validar-connection` |
+| Novo MCP governado | `avaliar-connection` → decisão MCP → `adicionar-mcp` (plan/execute) → `validar-connection` |
 | Nova capacidade | Adicionar seção `### Capacidade` com Quando/Processo/Output + a task em `dependencies.tasks` |
 | Nova fonte de estado operacional | Documentar em Fontes de Conhecimento + atualizar a Ordem de Resolução |
 | Novo modificador de confidence | Adicionar linha na tabela Confidence Modifiers |
