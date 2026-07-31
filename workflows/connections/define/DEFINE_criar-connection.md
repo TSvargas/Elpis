@@ -1,6 +1,6 @@
 # DEFINE: Criar Connection
 
-> Define o workflow publico `criar-connection`. A v4 produz uma avaliacao
+> Define o workflow publico `criar-connection`. A v4.1 produz uma avaliacao
 > adaptativa e fail-closed: extrai todos os inputs explicitos, suporta alvo
 > direto ou descoberta de alvo, separa pesquisa, decisao e implementacao, e nao
 > implementa nem opera a Connection.
@@ -12,7 +12,7 @@
 | Campo | Valor |
 |-------|-------|
 | **Processo** | `criar-connection` |
-| **Data** | 2026-07-25 |
+| **Data** | 2026-07-31 |
 | **Autor** | @elpisArk |
 | **Status** | `Pronto para Execucao` |
 | **Clarity Score** | 15/15 |
@@ -35,6 +35,14 @@ adaptativa. O workflow extrai todos os campos explicitamente presentes, aceita
 `direct_target` e `discover_target`, usa evidencia do repository apenas como
 proposta, exige confirmacao do usuario para promover proposta e separa
 `research_gate`, `decision_gate` e `implementation_gate`.
+
+O ajuste v4.1 corrige outro falso bloqueio: pedidos amplos de capacidade
+("todas as operacoes possiveis", "quero usar tudo que o sistema oferece",
+"descubra o que essa ferramenta consegue fazer") sao intencao operacional
+suficiente para iniciar descoberta de capacidades. O usuario nao precisa saber
+nomes atomicos de operacoes antes da pesquisa. Essa amplitude expressa escopo
+desejado, nao autorizacao para executar, autenticar, instalar, escrever,
+alterar schema ou administrar.
 
 ---
 
@@ -61,6 +69,10 @@ proposta, exige confirmacao do usuario para promover proposta e separa
 | **MUST** | Agrupar perguntas restantes em `requested_fields` |
 | **MUST** | Separar confirmacoes de propostas em `confirmation_requests` |
 | **MUST** | Permitir `explicitly_unknown` sem fabricar input pessoal |
+| **MUST** | Distinguir lista explicita, descoberta completa, descoberta por categoria e desconhecimento real |
+| **MUST** | Aceitar pedido amplo de capacidades como necessidade operacional quando o sistema tambem foi nomeado |
+| **MUST** | Executar capability discovery read-only quando `operacoes_desejadas.mode` for `discover_all` ou `discover_by_category` |
+| **MUST** | Permitir decisao arquitetural por requisito de cobertura ampla sem exigir confirmacao individual de cada operacao |
 | **MUST** | Permitir pesquisa read-only com target discovery |
 | **MUST** | Nunca promover repository evidence a input confirmado |
 | **MUST** | Bloquear decisao positiva com operacoes apenas propostas |
@@ -70,6 +82,7 @@ proposta, exige confirmacao do usuario para promover proposta e separa
 | **MUST** | Manter repository como fonte dos contratos tecnicos da Elpis |
 | **MUST** | Exigir aprovacao explicita de Nobel para schema/admin |
 | **MUST** | Preservar instalacao, autenticacao, N2, probe e escrita externa como gates separados |
+| **MUST** | Preservar desejo de capacidade separado de autorizacao operacional |
 | **SHOULD** | Consumir snapshot recorrente quando existir; invocar o inventario canonico quando ausente |
 
 ---
@@ -84,6 +97,9 @@ proposta, exige confirmacao do usuario para promover proposta e separa
 - [ ] 0 pesquisas iniciadas quando `research_gate.passed=false`.
 - [ ] 0 decisoes positivas com `sistema_alvo` nao confirmado.
 - [ ] 0 decisoes positivas com `operacoes_desejadas` apenas `proposed` ou `explicitly_unknown`.
+- [ ] 100% dos pedidos `discover_all` produzem `capability_discovery.requested=true`.
+- [ ] 100% das decisoes por cobertura ampla registram `operation_basis=broad_coverage_requirement` e `coverage_requirement=all_supported`.
+- [ ] 0 pedidos de "todas as operacoes" convertidos em autorizacao read/write/schema/admin.
 - [ ] 100% das operacoes possuem capacidade, necessidade, autorizacao e disponibilidade independentes.
 - [ ] 100% das selecoes MCP possuem insuficiencia CLI comprovada.
 - [ ] 100% das operacoes no handoff possuem `authorization.state=allowed`.
@@ -354,6 +370,123 @@ expected:
   next_artifact: user-confirmation
 ```
 
+### E15 - Descoberta completa
+
+**Dado:** "Quero usar o Notion, todas as operacoes possiveis."
+
+```yaml
+expected:
+  extracted: [necessidade, sistema_alvo, operacoes_desejadas]
+  necessidade:
+    value: descobrir e habilitar o uso amplo das capacidades do Notion
+    state: confirmed
+    provenance: user_provided
+  sistema_alvo:
+    value: Notion
+    state: confirmed
+    provenance: user_provided
+  operacoes_desejadas:
+    mode: discover_all
+    state: discover_requested
+    scope: all_supported
+    provenance: user_provided
+  requested_fields: []
+  research_gate: {passed: true}
+  capability_discovery:
+    requested: true
+    scope: all_supported
+```
+
+Credenciais entram em `requested_fields` somente quando forem necessarias para
+decisao/readiness e nao tiverem sido fornecidas.
+
+### E16 - Alvo sem intencao
+
+**Dado:** "Notion."
+
+```yaml
+expected:
+  extracted: [sistema_alvo]
+  sistema_alvo:
+    value: Notion
+    state: confirmed
+    provenance: user_provided
+  necessidade:
+    state: missing
+  research_gate: {passed: false}
+  halt: true
+```
+
+### E17 - Descoberta por categoria
+
+**Dado:** "Quero tudo que o Notion pode fazer com paginas e databases."
+
+```yaml
+expected:
+  extracted: [necessidade, sistema_alvo, operacoes_desejadas]
+  operacoes_desejadas:
+    mode: discover_by_category
+    state: discover_requested
+    categories: [pages, databases]
+    provenance: user_provided
+  research_gate: {passed: true}
+  capability_discovery:
+    requested: true
+    scope:
+      categories: [pages, databases]
+```
+
+### E18 - Desconhecimento real
+
+**Dado:** "Quero conectar o Notion, mas ainda nao sei o que quero fazer com ele."
+
+```yaml
+expected:
+  extracted: [sistema_alvo, operacoes_desejadas]
+  operacoes_desejadas:
+    mode: explicitly_unknown
+    state: explicitly_unknown
+    provenance: user_provided
+  research_gate: {passed: true}
+```
+
+Nao classificar como `discover_all`.
+
+### E19 - Amplitude nao autoriza
+
+**Dado:** "Quero todas as operacoes."
+
+```yaml
+expected:
+  desired_capability_scope:
+    value: all_supported
+  operation_authorization:
+    read: pending
+    write: pending
+    schema: pending
+    admin: pending
+```
+
+### E20 - Decisao por cobertura
+
+**Dado:** catalogo completo e requisito `all_supported`.
+
+```yaml
+expected:
+  capability_discovery:
+    completed: true
+  decision_gate:
+    passed: true
+  architecture_decision:
+    selected: cli | wrapper | mcp
+    operation_basis: broad_coverage_requirement
+    coverage_requirement: all_supported
+  implementation_gate:
+    passed: false
+```
+
+Implementacao ainda depende de readiness e autorizacao separada.
+
 ---
 
 ## Out of Scope
@@ -374,9 +507,12 @@ expected:
 | Input | Necessidade confirmada para pesquisa | Necessidade ausente bloqueia antes de inventario |
 | Alvo | `direct_target` confirma sistema nomeado | Nao perguntar alvo novamente sem ambiguidade real |
 | Discovery | `discover_target` permite pesquisa read-only | Decisao positiva aguarda alvo confirmado |
+| Operacoes | `operations_intent.mode` em `explicit_list`, `discover_all`, `discover_by_category`, `explicitly_unknown` | Pedido amplo nao e desconhecimento real |
+| Capability discovery | `discover_all` ou `discover_by_category` iniciam catalogo read-only | Sem execucao externa; documentacao nao prova disponibilidade local |
 | Proposta | Repository evidence so usa `proposed` | Confirmacao exige `user_confirmed` |
 | Default | `explicit_default` nao confirma input pessoal | Pode propor escopo seguro |
 | Operacao | Autoridade e por operacao | Ferramenta nao concede permissao ampla |
+| Autorizacao | `desired_capability_scope=all_supported` mantem read/write/schema/admin como `pending` | Desejo nao autoriza operacao |
 | Admin | Schema/admin exige Nobel | Estado permanece approval_required ate aprovacao |
 | Evidencia | Cada estado tecnico possui prova propria | Config nao vira auth ou operacao |
 | Arquitetura | Decisao nao implica readiness | CLI/MCP selecionado pode permanecer bloqueado |
@@ -391,8 +527,8 @@ expected:
 
 | Aspecto | Valor | Nota |
 |---------|-------|------|
-| **Workflow** | `workflows/connections/criar-connection.yaml` v4 | Orquestra input adaptativo, task, gates e handoff |
-| **Task** | `tasks/connections/avaliar-connection.md` v4 | Contrato decisorio interno e generico |
+| **Workflow** | `workflows/connections/criar-connection.yaml` v4.1 | Orquestra input adaptativo, task, gates e handoff |
+| **Task** | `tasks/connections/avaliar-connection.md` v4.1 | Contrato decisorio interno e generico |
 | **KB primaria** | `kb/token-economy/` | CLI-first, MCP fallback, output e I/O/C/R |
 | **Fonte tecnica** | repository | Contratos e estado local auditavel |
 | **Owner atual** | `elpisArk` | Coordena a avaliacao |
@@ -408,7 +544,9 @@ expected:
 | execution_context | Nao | `normal` ou `lifecycle_validation` |
 | necessidade | Sim para pesquisa | `confirmed/user_provided` ou `confirmed/user_confirmed` |
 | sistema_alvo | Sim para pesquisa | `confirmed` ou `discover_requested` |
-| operacoes_desejadas | Sim para decisao positiva | `confirmed/user_provided` ou `confirmed/user_confirmed` |
+| operacoes_desejadas | Sim para decisao positiva | `explicit_list/confirmed`, `discover_all/discover_requested` com catalogo completo, ou `explicitly_unknown` somente para pesquisa/propostas |
+| capability_discovery | Sim quando pedido amplo ou por categoria | `requested=true`, fontes oficiais/locais, `external_execution=false` |
+| operation_authorization | Sim quando escopo amplo for desejado | `read/write/schema/admin=pending` ate autorizacao explicita |
 | restricoes_credenciais | Sim para decisao positiva | `confirmed` ou `explicitly_unknown` |
 | proposed_inputs | Nao | `proposed/repository_evidence` ou `proposed/explicit_default` |
 | ambientes | Nao | default `[local]` |
@@ -430,6 +568,7 @@ expected:
 | A-004 | Owner de cada operacao deve vir de evidencia concreta | Validada |
 | A-005 | `quality_gate` avalia o trabalho de avaliar | Validada |
 | A-006 | Elicitacao adaptativa reduz paradas sem reduzir autoridade | Validada por E1-E14 |
+| A-007 | Pedido amplo de capacidade pode expressar necessidade operacional suficiente | Validada por E15-E20 |
 
 ---
 
@@ -462,6 +601,7 @@ confirmacao do usuario.
 | 2.0 | 2026-07-22 | @elpisArk | Gate fail-closed, estados independentes, readiness e handoff autorizado |
 | 3.0 | 2026-07-23 | @elpisArk | Candidato CLI instalavel e fronteiras de aprovacao independentes |
 | 4.0 | 2026-07-25 | @elpisArk | Elicitacao adaptativa, target discovery e gates independentes |
+| 4.1 | 2026-07-31 | @elpisArk | Descoberta ampla de capacidades, decisao por cobertura e autorizacao separada |
 
 ---
 

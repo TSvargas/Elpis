@@ -7,10 +7,10 @@ description: "Avalia a estrategia tecnica de uma Connection com elicitacao adapt
 
 Ativa o elpisArk como **condutor** do workflow publico de criacao de Connection:
 avalia e seleciona a melhor estrategia tecnica, seguindo CLI-first e MCP apenas
-como fallback justificado. A v4 produz decisao, evidencia e handoff explicito.
+como fallback justificado. A v4.1 produz decisao, evidencia e handoff explicito.
 
 > Use quando uma nova Connection precisar ser planejada antes de implementacao.
-> A v4 nao instala, nao configura, nao autentica, nao executa N2 e nao cria a integracao.
+> A v4.1 nao instala, nao configura, nao autentica, nao executa N2 e nao cria a integracao.
 > O owner futuro desta capacidade e `elpisSpencer`.
 
 ---
@@ -27,6 +27,14 @@ Antes de perguntar qualquer coisa, extraia todos os inputs explicitamente
 presentes em `raw_user_message`. O workflow suporta alvo direto e descoberta de
 alvo, aceita multiplos campos na mesma mensagem, agrupa perguntas restantes e
 separa confirmacoes de propostas derivadas do repository.
+
+Pedidos amplos de capacidade tambem sao inputs operacionais validos. Frases
+como "todas as operacoes possiveis", "tudo que o sistema oferece", "descubra o
+que essa ferramenta consegue fazer" ou "tudo relacionado a paginas e databases"
+devem preencher `operacoes_desejadas.mode` como `discover_all` ou
+`discover_by_category`, nao como desconhecimento real. Reserve
+`explicitly_unknown` para quando o usuario declarar que ainda nao sabe o que
+quer fazer.
 
 Nao inferir intencao pessoal, autorizacao, disponibilidade de credencial ou
 operacao confirmada a partir de evidencia do repository. Evidencia local pode

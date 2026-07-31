@@ -46,8 +46,18 @@ inputs:
     descricao: Necessidade, sistema alvo, operacoes desejadas e restricoes de credenciais
     validacao: >-
       cada campo contem value, state em [missing, proposed, confirmed,
-      discover_requested, explicitly_unknown] e provenance coerente; repository
-      evidence pode produzir proposed, nunca confirmed
+      discover_requested, explicitly_unknown] e provenance coerente;
+      operacoes_desejadas tambem pode conter mode em [explicit_list,
+      discover_all, discover_by_category, explicitly_unknown], scope,
+      categories e values; repository evidence pode produzir proposed, nunca
+      confirmed
+
+  - campo: operations_intent
+    tipo: object
+    origem: Workflow
+    obrigatorio: false
+    descricao: Classificacao normalizada da intencao operacional do usuario
+    validacao: "mode em [explicit_list, discover_all, discover_by_category, explicitly_unknown]"
 
   - campo: optional_inputs
     tipo: object
@@ -103,6 +113,12 @@ outputs:
     persistido: false
     descricao: Capacidade, necessidade, autorizacao e disponibilidade por operacao
 
+  - campo: capability_discovery
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Catalogo de capacidades quando o usuario pediu descoberta ampla ou por categoria
+
   - campo: surface_inventory
     tipo: object
     destino: Console
@@ -132,6 +148,18 @@ outputs:
     destino: Console
     persistido: false
     descricao: Exatamente uma estrategia entre cli, wrapper, mcp, blocked ou pending
+
+  - campo: desired_capability_scope
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Escopo de capacidade desejado sem autoridade operacional implicita
+
+  - campo: operation_authorization
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Autorizacoes operacionais separadas para leitura, escrita, schema e admin
 
   - campo: implementation_readiness
     tipo: object
@@ -230,6 +258,8 @@ pre-conditions:
     validacao: >-
       research_gate.passed=true exige necessidade.state=confirmed,
       sistema_alvo.state em [confirmed, discover_requested] e
+      operacoes_desejadas.state em [missing, confirmed, discover_requested,
+      explicitly_unknown] quando informado, e
       input_validation.no_personal_input_fabricated=true
     error_message: "Pre-condicao falhou: pesquisa nao autorizada pelos inputs"
 
@@ -287,10 +317,18 @@ post-conditions:
   - [ ] Decisao positiva exige alvo e operacoes confirmados
     blocker: true
     validacao: >-
-      selected em [cli, wrapper, mcp] exige decision_gate.passed=true,
-      sistema_alvo.state=confirmed, operacoes_desejadas.state=confirmed e
-      provenance em [user_provided, user_confirmed]
+      selected em [cli, wrapper, mcp] exige decision_gate.passed=true e
+      sistema_alvo.state=confirmed; a base da decisao deve ser
+      explicit_operations_confirmed ou broad_coverage_requirement_confirmed
     error_message: "Post-condicao falhou: decisao positiva sem intencao confirmada"
+
+  - [ ] Pedido amplo nao vira autorizacao
+    blocker: true
+    validacao: >-
+      desired_capability_scope.value=all_supported exige
+      operation_authorization read/write/schema/admin todos pending ate
+      autorizacao explicita separada
+    error_message: "Post-condicao falhou: escopo desejado virou autorizacao"
 
   - [ ] Readiness foi avaliada separadamente
     blocker: true
@@ -404,8 +442,9 @@ acceptance-criteria:
 ### Passo 1: Validar o envelope adaptativo
 
 Receber `entry_mode`, `execution_context`, `elicitation`, `required_inputs`,
-`optional_inputs`, `proposed_inputs` e `research_gate`. Confirmar que a
-elicitacao extraiu todos os campos explicitamente presentes antes de perguntar.
+`optional_inputs`, `proposed_inputs`, `operations_intent` e `research_gate`.
+Confirmar que a elicitacao extraiu todos os campos explicitamente presentes
+antes de perguntar.
 
 Estados permitidos:
 
@@ -429,6 +468,78 @@ proposal_provenance:
 `explicit_default` pode produzir proposta segura documentada, mas nao confirma
 input pessoal obrigatorio. `repository_evidence` sempre fica em `proposed`.
 
+Classificar `operacoes_desejadas` por intencao operacional:
+
+```yaml
+operations_intent:
+  allowed_modes:
+    - explicit_list
+    - discover_all
+    - discover_by_category
+    - explicitly_unknown
+```
+
+`explicit_list` ocorre quando o usuario fornece acoes concretas:
+
+```yaml
+operacoes_desejadas:
+  mode: explicit_list
+  state: confirmed
+  provenance: user_provided
+  values: []
+```
+
+`discover_all` ocorre quando o usuario pede "todas as operacoes possiveis",
+"tudo que ele suporta", "todas as capacidades", "uso completo" ou "explorar
+tudo":
+
+```yaml
+operacoes_desejadas:
+  mode: discover_all
+  state: discover_requested
+  provenance: user_provided
+  scope: all_supported
+```
+
+`discover_by_category` ocorre quando o usuario pede descoberta ampla em
+categorias nomeadas, por exemplo paginas e databases:
+
+```yaml
+operacoes_desejadas:
+  mode: discover_by_category
+  state: discover_requested
+  provenance: user_provided
+  categories:
+    - pages
+    - databases
+```
+
+`explicitly_unknown` fica reservado a desconhecimento real, como "ainda nao sei
+o que quero fazer". Nao classificar pedido amplo como desconhecimento.
+
+Quando o usuario nomear o sistema e pedir descoberta ampla de capacidades,
+aceitar essa frase como necessidade operacional suficiente. Exemplo:
+
+```yaml
+necessidade:
+  value: descobrir e habilitar o uso amplo das capacidades do Notion
+  state: confirmed
+  provenance: user_provided
+sistema_alvo:
+  value: Notion
+  state: confirmed
+  provenance: user_provided
+operacoes_desejadas:
+  mode: discover_all
+  state: discover_requested
+  scope: all_supported
+  provenance: user_provided
+```
+
+Essa normalizacao e parafrase fiel de uma intencao explicita. Nao aplicar
+quando o usuario apenas nomear o sistema sem expressar uso, exploracao ou
+resultado.
+
 **Saida esperada:** `input_validation` com lacunas, conflitos, propostas e flags
 `no_personal_input_fabricated` e `no_repository_evidence_confirmed`.
 
@@ -444,6 +555,8 @@ Passa somente quando:
 
 - `necessidade.state=confirmed`;
 - `sistema_alvo.state` esta em `[confirmed, discover_requested]`;
+- `operacoes_desejadas.state` esta em `[confirmed, discover_requested,
+  explicitly_unknown]` quando o campo foi informado explicitamente;
 - `no_personal_input_fabricated=true`.
 
 Quando falhar, `halt=true`, `research_started=false`, `decision_emitted=false`,
@@ -453,6 +566,12 @@ pesquisa CLI/MCP ou decomposicao derivada ocorre.
 Quando passar, iniciar somente pesquisa read-only. `sistema_alvo.discover_requested`
 autoriza descobrir candidatos, mas nao permite decisao positiva ate o alvo ser
 confirmado.
+
+`operacoes_desejadas.discover_requested` inicia `capability_discovery`. Um
+pedido amplo ou por categoria e suficiente para pesquisar capacidades, mas nao
+autoriza executar, autenticar, instalar, escrever, alterar schema ou administrar
+workspace/usuarios. `explicitly_unknown` tambem permite pesquisa para gerar
+propostas quando a necessidade fornecer direcao suficiente.
 
 `halt=true` e terminal: nenhum step posterior pode executar. Decision gate ou
 implementation gate bloqueados depois de pesquisa valida usam `halt=false` e
@@ -520,18 +639,62 @@ Referencia em arquivo nao prova instalacao; instalacao nao prova configuracao;
 configuracao nao prova autenticacao; autenticacao nao prova operacao; operacao
 nao prova autorizacao. Rota de autenticacao nao prova credencial disponivel.
 
-### Passo 5: Decompor ou propor operacoes
+### Passo 5: Descobrir, decompor ou propor operacoes
 
-Converter `operacoes_desejadas` em entradas atomicas apenas quando o usuario as
-confirmou. Para pedido amplo ou operacoes desconhecidas, usar pesquisa
-target-specific para gerar `proposed_inputs.operacoes_desejadas` e pedir
-confirmacao. O pedido pode provar necessidade, mas nunca autorizacao.
+Converter `operacoes_desejadas` em entradas atomicas quando o usuario forneceu
+uma lista explicita. Para `discover_all` ou `discover_by_category`, executar
+capability discovery read-only e normalizar um catalogo de capacidades antes da
+decisao. Para `explicitly_unknown`, usar pesquisa target-specific para gerar
+`proposed_inputs.operacoes_desejadas` e pedir confirmacao. O pedido amplo pode
+provar necessidade de cobertura, mas nunca autorizacao.
+
+```yaml
+capability_discovery:
+  requested: true
+  scope:
+  sources:
+    - local_inventory
+    - official_metadata
+    - official_documentation
+  depth:
+    level_0: complete_index
+    level_1: normalized_summary
+    level_2: selective_deep_read
+  external_execution: false
+  completed:
+  catalog_ref:
+  evidence: []
+```
+
+Regras de economia:
+
+- enumerar primeiro nomes e categorias;
+- normalizar contratos resumidos;
+- ler documentacao detalhada somente para operacoes candidatas a decisao,
+  solicitadas pelo usuario, ambiguas, mutaveis ou administrativas;
+- nao executar operacoes para descobrir capacidades;
+- nao tratar documentacao como prova de disponibilidade local ou operacao.
+
+Cada capacidade deve separar:
+
+```yaml
+capability:
+  operation_id:
+  category:
+  description:
+  mutation:
+  auth_required:
+  documented_support:
+  local_availability:
+  validation_state:
+```
 
 ```yaml
 operation_matrix:
   - operation_id:
     description:
-    source_input_state: confirmed | proposed | explicitly_unknown
+    source_input_state: confirmed | proposed | discover_requested | explicitly_unknown
+    source_input_mode: explicit_list | discover_all | discover_by_category | explicitly_unknown
     technical_capability:
       state: proven | unsupported | unverified
       evidence: []
@@ -550,6 +713,22 @@ Operacoes de schema ou administrativas sempre recebem
 `authorization.state=approval_required` e `approver=Nobel` ate aprovacao
 explicita. Capacidade comprovada e ferramenta selecionada nao concedem
 autoridade.
+
+Quando `operacoes_desejadas.mode=discover_all`, preencher:
+
+```yaml
+desired_capability_scope:
+  value: all_supported
+
+operation_authorization:
+  read: pending
+  write: pending
+  schema: pending
+  admin: pending
+```
+
+O mesmo principio vale para `discover_by_category`, com o escopo limitado as
+categorias solicitadas. Desejo de capacidade nao e autorizacao operacional.
 
 ### Passo 6: Aplicar CLI-first
 
@@ -669,20 +848,50 @@ decision_gate:
 Para selecionar positivamente `cli`, `wrapper` ou `mcp`, exigir:
 
 - `sistema_alvo.state=confirmed`;
-- `operacoes_desejadas.state=confirmed`;
-- `operacoes_desejadas.provenance` em `[user_provided, user_confirmed]`;
+- `operation_basis=explicit_operations_confirmed` quando
+  `operacoes_desejadas.state=confirmed` e `operacoes_desejadas.provenance` em
+  `[user_provided, user_confirmed]`; ou
+- `operation_basis=broad_coverage_requirement_confirmed` quando
+  `operacoes_desejadas.mode=discover_all`,
+  `operacoes_desejadas.state=discover_requested`,
+  `operacoes_desejadas.scope=all_supported`,
+  `operacoes_desejadas.provenance=user_provided` e
+  `capability_discovery.completed=true`;
 - `restricoes_credenciais.state` em `[confirmed, explicitly_unknown]`;
 - nenhuma operacao `proposed` sustentando a selecao.
 
 Quando operacoes permanecerem `explicitly_unknown` ou apenas `proposed`, nao
-selecionar positivamente. Manter `architecture_decision.selected=pending` ou
-`blocked` e pedir confirmacao de escopo proposto.
+selecionar positivamente. `discover_by_category` permite pesquisa e proposta de
+catalogo, mas so vira decisao positiva quando a categoria cobrir uma exigencia
+confirmada ou o usuario confirmar o escopo resultante. Manter
+`architecture_decision.selected=pending` ou `blocked` e pedir confirmacao de
+escopo proposto.
+
+```yaml
+operation_basis:
+  one_of:
+    - explicit_operations_confirmed
+    - broad_coverage_requirement_confirmed
+```
+
+No caminho de cobertura ampla:
+
+```yaml
+architecture_decision:
+  operation_basis: broad_coverage_requirement
+  coverage_requirement: all_supported
+```
+
+Nao exigir que o usuario confirme individualmente cada operacao para escolher
+CLI, MCP ou wrapper com base em cobertura ampla comprovada.
 
 ### Passo 10: Emitir decisao e readiness independentes
 
 ```yaml
 architecture_decision:
   selected: cli | wrapper | mcp | blocked | pending
+  operation_basis:
+  coverage_requirement:
   rationale:
   confidence:
   evidence: []
@@ -815,6 +1024,14 @@ elicitation:
   requested_fields: []
   confirmation_requests: []
 
+operacoes_desejadas:
+  mode:
+  state:
+  scope:
+  categories:
+  values:
+  provenance:
+
 input_validation:
   passed:
   no_personal_input_fabricated:
@@ -822,7 +1039,7 @@ input_validation:
   required_inputs:
     necessidade: {value:, state: missing | proposed | confirmed | discover_requested | explicitly_unknown, provenance: user_provided | user_confirmed | repository_evidence | explicit_default}
     sistema_alvo: {value:, state: missing | proposed | confirmed | discover_requested | explicitly_unknown, provenance: user_provided | user_confirmed | repository_evidence | explicit_default}
-    operacoes_desejadas: {value:, state: missing | proposed | confirmed | discover_requested | explicitly_unknown, provenance: user_provided | user_confirmed | repository_evidence | explicit_default}
+    operacoes_desejadas: {value:, mode:, state: missing | proposed | confirmed | discover_requested | explicitly_unknown, scope:, categories:, values:, provenance: user_provided | user_confirmed | repository_evidence | explicit_default}
     restricoes_credenciais: {value:, state: missing | proposed | confirmed | discover_requested | explicitly_unknown, provenance: user_provided | user_confirmed | repository_evidence | explicit_default}
   missing_inputs: []
   ambiguous_inputs: []
@@ -830,12 +1047,28 @@ input_validation:
 
 proposed_inputs: {}
 research_gate: {passed:, failures: []}
+capability_discovery:
+  requested:
+  scope:
+  completed:
+  catalog_ref:
+  depth:
+  evidence: []
 research_started:
 decision_gate: {passed:, failures: []}
 implementation_gate: {passed:, failures: []}
 operation_matrix: []
 surface_inventory: {}
-architecture_decision: {}
+architecture_decision:
+  operation_basis:
+  coverage_requirement:
+desired_capability_scope:
+  value:
+operation_authorization:
+  read: pending
+  write: pending
+  schema: pending
+  admin: pending
 implementation_readiness: {}
 cli_first_gate: {}
 mcp_fallback_gate: {}
@@ -866,8 +1099,10 @@ quality_gate:
     repository_evidence_proposed_only:
     research_decision_implementation_gates_independent:
     operations_decomposed:
+    capability_discovery_contract_complete:
     evidence_states_precise:
     capability_need_authorization_separated:
+    broad_capability_need_authorization_separated:
     architecture_decision_exclusive:
     readiness_independent:
     cli_first_preserved:
@@ -900,6 +1135,9 @@ incompleto.
 - Converter proposta em confirmacao sem aceite do usuario.
 - Silenciar conflito entre mensagens.
 - Tratar "uso amplo" como lista precisa de operacoes.
+- Classificar "todas as capacidades" como desconhecimento real.
+- Converter descoberta ampla em autorizacao de leitura, escrita, schema ou admin.
+- Exigir que o usuario conheca nomes atomicos quando pediu discovery completo.
 - Agrupar operacoes diferentes em um unico envelope de autoridade.
 - Confundir capacidade, necessidade, autorizacao e disponibilidade.
 - Tratar referencia em config como instalacao, autenticacao ou operacao.
@@ -926,6 +1164,8 @@ incompleto.
 | Alvo ausente sem pedido de descoberta | Parar antes da pesquisa; perguntar alvo ou se deseja descoberta |
 | Repository evidence marcado como confirmed | Rebaixar para proposed ou falhar o contrato |
 | Operacoes propostas ou desconhecidas | Permitir pesquisa/propostas; bloquear decisao positiva ate confirmacao |
+| Pedido amplo de capacidades | Executar capability discovery read-only; permitir decisao por cobertura quando catalogo completo; manter autorizacoes pending |
+| Amplitude tratada como autorizacao | Rebaixar autorizacoes para pending ou falhar o contrato |
 | Conflito entre mensagens | Solicitar resolucao explicita; nao escolher silenciosamente |
 | KB primaria ausente | Abort; nao substituir por fonte externa nem inventar politica |
 | Evidencia externa indisponivel | Marcar `unverified`; reduzir confidence ou selecionar blocked |
@@ -941,7 +1181,7 @@ incompleto.
 
 ```yaml
 task: connections-avaliar-connection
-version: v4
+version: v4.1
 
 agents:
   - elpisArk
@@ -961,5 +1201,5 @@ tags:
   - elicitation-adaptive
 
 created_at: 2026-07-12
-updated_at: 2026-07-25
+updated_at: 2026-07-31
 ```

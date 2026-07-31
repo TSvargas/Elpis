@@ -1,14 +1,15 @@
 # connections-criar-connection.yaml
 #
-# Workflow publico para avaliar uma Connection antes de implementar. A v4 torna
+# Workflow publico para avaliar uma Connection antes de implementar. A v4.1 torna
 # a elicitacao adaptativa, permite alvo direto ou descoberta de alvo, separa
 # pesquisa/decisao/implementacao e preserva fail-closed para instalacao,
-# autenticacao, N2 e escrita externa.
+# autenticacao, N2 e escrita externa. Tambem reconhece descoberta ampla de
+# capacidades sem converter desejo em autorizacao.
 
 workflow:
   id: "connections-criar-connection"
   name: "Criar Connection"
-  version: "v4"
+  version: "v4.1"
   type: sequential
   departamento: "connections"
   distrito: "ponto-de-entrada"
@@ -39,6 +40,32 @@ input_state:
     - confirmed
     - discover_requested
     - explicitly_unknown
+
+operations_intent:
+  allowed_modes:
+    - explicit_list
+    - discover_all
+    - discover_by_category
+    - explicitly_unknown
+  classification:
+    explicit_list:
+      description: "Usuario fornece acoes concretas."
+      state: confirmed
+      provenance: user_provided
+    discover_all:
+      description: "Usuario pede todas as operacoes, capacidades ou uso completo suportado."
+      state: discover_requested
+      provenance: user_provided
+      scope: all_supported
+    discover_by_category:
+      description: "Usuario pede descoberta ampla dentro de categorias nomeadas."
+      state: discover_requested
+      provenance: user_provided
+      categories_required: true
+    explicitly_unknown:
+      description: "Usuario declara desconhecimento real do que quer fazer."
+      state: explicitly_unknown
+      provenance: user_provided
 
 confirmed_provenance:
   allowed:
@@ -99,6 +126,7 @@ sequence:
       necessidade: "{User Input - optional}"
       sistema_alvo: "{User Input - optional}"
       operacoes_desejadas: "{User Input - optional}"
+      operations_intent: "{Derived Input - optional}"
       restricoes_credenciais: "{User Input - optional}"
       execution_context: "{User Input - optional}"
       ambientes: "{User Input - default [local]}"
@@ -119,6 +147,7 @@ sequence:
       - entry_mode
       - execution_context
       - elicitation
+      - operations_intent
       - input_validation
       - required_inputs
       - optional_inputs
@@ -128,9 +157,12 @@ sequence:
       - requested_fields
       - confirmation_requests
       - research_gate
+      - capability_discovery
       - research_started
       - decision_gate
       - implementation_gate
+      - desired_capability_scope
+      - operation_authorization
       - halt
       - decision_emitted
       - handoff_emitted
@@ -139,6 +171,9 @@ sequence:
       # - extrair todos os campos explicitos de raw_user_message antes de perguntar;
       # - sistema nomeado pelo usuario => direct_target + sistema_alvo confirmed/user_provided;
       # - pedido de descobrir alvo => discover_target + sistema_alvo discover_requested/user_provided;
+      # - pedido amplo de capacidades => operacoes_desejadas discover_requested/user_provided
+      #   com mode discover_all ou discover_by_category;
+      # - desconhecimento real => operacoes_desejadas explicitly_unknown, nunca discover_all;
       # - repository evidence => proposed/repository_evidence, nunca confirmed;
       # - explicit_default pode propor valor seguro, mas nao confirma input pessoal obrigatorio;
       # - conflito entre mensagens gera confirmation_requests e nao sobrescreve silenciosamente.
@@ -168,6 +203,8 @@ sequence:
         AND required_inputs.necessidade.provenance in ['user_provided','user_confirmed']
         AND required_inputs.sistema_alvo.state in ['confirmed','discover_requested']
         AND required_inputs.sistema_alvo.provenance in ['user_provided','user_confirmed']
+        AND required_inputs.operacoes_desejadas.state in ['missing','confirmed','discover_requested','explicitly_unknown']
+        AND required_inputs.operacoes_desejadas.provenance in [null,'user_provided','user_confirmed']
         AND no_personal_input_fabricated == true
         AND no_repository_evidence_confirmed == true
         AND every(proposed_inputs.*.state == 'proposed')
@@ -232,6 +269,7 @@ sequence:
       entry_mode: "{steps.validar-inputs.outputs.entry_mode}"
       execution_context: "{steps.validar-inputs.outputs.execution_context}"
       elicitation: "{steps.validar-inputs.outputs.elicitation}"
+      operations_intent: "{steps.validar-inputs.outputs.operations_intent}"
       required_inputs: "{steps.validar-inputs.outputs.required_inputs}"
       optional_inputs: "{steps.validar-inputs.outputs.optional_inputs}"
       proposed_inputs: "{steps.validar-inputs.outputs.proposed_inputs}"
@@ -244,13 +282,17 @@ sequence:
       - execution_context
       - elicitation
       - input_validation
+      - operations_intent
       - operation_matrix
+      - capability_discovery
       - surface_inventory
       - proposed_inputs
       - research_gate
       - research_started
       - decision_gate
       - architecture_decision
+      - desired_capability_scope
+      - operation_authorization
       - implementation_gate
       - implementation_readiness
       - cli_first_gate
@@ -284,8 +326,19 @@ sequence:
         AND (architecture_decision.selected not in ['cli','wrapper','mcp']
              OR required_inputs.sistema_alvo.state == 'confirmed')
         AND (architecture_decision.selected not in ['cli','wrapper','mcp']
-             OR required_inputs.operacoes_desejadas.state == 'confirmed')
+             OR required_inputs.operacoes_desejadas.state == 'confirmed'
+             OR (required_inputs.operacoes_desejadas.mode == 'discover_all'
+                 AND required_inputs.operacoes_desejadas.state == 'discover_requested'
+                 AND required_inputs.operacoes_desejadas.scope == 'all_supported'
+                 AND capability_discovery.completed == true
+                 AND architecture_decision.operation_basis == 'broad_coverage_requirement'))
+        AND (architecture_decision.operation_basis != 'broad_coverage_requirement'
+             OR architecture_decision.coverage_requirement == 'all_supported')
         AND no_proposed_operation_supports_positive_decision == true
+        AND operation_authorization.read == 'pending'
+        AND operation_authorization.write == 'pending'
+        AND operation_authorization.schema == 'pending'
+        AND operation_authorization.admin == 'pending'
         AND implementation_readiness.state in ['ready','conditional','blocked']
         AND cli_first_gate.local_surface_searched == true
         AND cli_first_gate.official_cli_researched == true
@@ -331,14 +384,18 @@ sequence:
       entry_mode: "{steps.executar-avaliacao.outputs.entry_mode}"
       execution_context: "{steps.executar-avaliacao.outputs.execution_context}"
       elicitation: "{steps.executar-avaliacao.outputs.elicitation}"
+      operations_intent: "{steps.executar-avaliacao.outputs.operations_intent}"
       input_validation: "{steps.executar-avaliacao.outputs.input_validation}"
       operation_matrix: "{steps.executar-avaliacao.outputs.operation_matrix}"
+      capability_discovery: "{steps.executar-avaliacao.outputs.capability_discovery}"
       surface_inventory: "{steps.executar-avaliacao.outputs.surface_inventory}"
       proposed_inputs: "{steps.executar-avaliacao.outputs.proposed_inputs}"
       research_gate: "{steps.executar-avaliacao.outputs.research_gate}"
       decision_gate: "{steps.executar-avaliacao.outputs.decision_gate}"
       implementation_gate: "{steps.executar-avaliacao.outputs.implementation_gate}"
       architecture_decision: "{steps.executar-avaliacao.outputs.architecture_decision}"
+      desired_capability_scope: "{steps.executar-avaliacao.outputs.desired_capability_scope}"
+      operation_authorization: "{steps.executar-avaliacao.outputs.operation_authorization}"
       implementation_readiness: "{steps.executar-avaliacao.outputs.implementation_readiness}"
       cli_first_gate: "{steps.executar-avaliacao.outputs.cli_first_gate}"
       mcp_fallback_gate: "{steps.executar-avaliacao.outputs.mcp_fallback_gate}"
@@ -367,8 +424,10 @@ sequence:
         AND gate_workflow.repository_evidence_proposed_only == true
         AND gate_workflow.research_decision_implementation_gates_independent == true
         AND gate_workflow.operations_decomposed == true
+        AND gate_workflow.capability_discovery_contract_complete == true
         AND gate_workflow.evidence_states_precise == true
         AND gate_workflow.capability_need_authorization_separated == true
+        AND gate_workflow.broad_capability_need_authorization_separated == true
         AND gate_workflow.architecture_decision_exclusive == true
         AND gate_workflow.readiness_independent == true
         AND gate_workflow.cli_first_preserved == true
@@ -434,14 +493,18 @@ completion:
     - entry_mode
     - execution_context
     - elicitation
+    - operations_intent
     - input_validation
     - proposed_inputs
+    - capability_discovery
     - operation_matrix
     - surface_inventory
     - research_gate
     - decision_gate
     - implementation_gate
     - architecture_decision
+    - desired_capability_scope
+    - operation_authorization
     - implementation_readiness
     - cli_first_gate
     - mcp_fallback_gate
@@ -482,7 +545,7 @@ error_handling:
     action: halt
 
   decision_gate_bloqueado:
-    message: "Operacoes, alvo ou credenciais insuficientes para decisao positiva. Nao emitir handoff executavel."
+    message: "Operacoes, cobertura ampla, alvo ou credenciais insuficientes para decisao positiva. Nao emitir handoff executavel."
     action: return_pending
 
   implementation_gate_bloqueado:
@@ -522,7 +585,7 @@ resume:
 
 metadata:
   created: "2026-07-12"
-  updated: "2026-07-25"
+  updated: "2026-07-31"
   owner: "@elpisArk"
   future_owner: "elpisSpencer"
   tags:
