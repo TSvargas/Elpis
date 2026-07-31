@@ -1,10 +1,26 @@
 #!/usr/bin/env node
 'use strict';
 
-const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const {
+  ContractError,
+  assertNoLiteralSecret,
+  atomicWriteFile,
+  canonicalStringify,
+  compareTargetConfiguration,
+  executeTargetTransaction,
+  fingerprint,
+  parseCodexTable,
+  readTarget,
+  renderCodexTable,
+  resolveConfigTargets,
+  sameFingerprint,
+  sanitizeErrorMessage,
+  sha256,
+  snapshotRef,
+} = require('./connection-mcp-transaction.cjs');
 
 const SCHEMA_VERSION = '1';
 const ALLOWED_RUNTIMES = new Set(['claude-code', 'codex']);
@@ -29,18 +45,7 @@ const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const REFERENCE_PATTERN = /^[A-Z][A-Z0-9_]{0,127}$/;
 const HEADER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,127}$/;
 const REF_VALUE_PATTERN = /^\$\{([A-Z][A-Z0-9_]{0,127})\}$/;
-const SENSITIVE_FRAGMENT_PATTERN = /(bearer\s+|(?:token|secret|password|passwd|api[_-]?key|client[_-]?secret)\s*[:=])/i;
-const OPAQUE_SECRET_PATTERN = /[A-Za-z0-9_-]{32,}/;
 const MAX_INPUT_SIZE = 1024 * 1024;
-let temporaryCounter = 0;
-
-class ContractError extends Error {
-  constructor(code, message) {
-    super(message);
-    this.name = 'ContractError';
-    this.code = code;
-  }
-}
 
 function assert(condition, code, message) {
   if (!condition) throw new ContractError(code, message);
@@ -61,22 +66,6 @@ function assertKeys(value, allowed, field) {
   }
 }
 
-function canonicalize(value) {
-  if (Array.isArray(value)) return value.map(canonicalize);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalize(value[key])]));
-  }
-  return value;
-}
-
-function canonicalStringify(value) {
-  return JSON.stringify(canonicalize(value));
-}
-
-function sha256(value) {
-  return `sha256:${crypto.createHash('sha256').update(value).digest('hex')}`;
-}
-
 function uniqueSorted(values) {
   return [...new Set(values)].sort();
 }
@@ -87,12 +76,6 @@ function normalizeReference(value, field) {
   const normalized = wrapped ? wrapped[1] : value;
   assert(REFERENCE_PATTERN.test(normalized), 'SECRET_INPUT_FORBIDDEN', `${field} must be an environment reference name`);
   return normalized;
-}
-
-function assertNoLiteralSecret(value, field) {
-  assert(typeof value === 'string', 'INVALID_REQUEST', `${field} must be a string`);
-  assert(!SENSITIVE_FRAGMENT_PATTERN.test(value), 'SECRET_INPUT_FORBIDDEN', `${field} contains a forbidden literal`);
-  assert(!OPAQUE_SECRET_PATTERN.test(value), 'SECRET_INPUT_FORBIDDEN', `${field} contains an opaque literal`);
 }
 
 function normalizeReferences(values, field) {
@@ -236,61 +219,9 @@ function createContext(deps = {}) {
   };
 }
 
-function normalizedPath(file, context, deps = {}) {
-  if (typeof deps.pathNormalizer === 'function') return deps.pathNormalizer(file);
-  const resolved = path.resolve(file);
-  if (resolved === context.projectRoot || resolved.startsWith(`${context.projectRoot}${path.sep}`)) {
-    return `$PROJECT${resolved.slice(context.projectRoot.length)}`;
-  }
-  if (resolved === context.homeDir || resolved.startsWith(`${context.homeDir}${path.sep}`)) {
-    return `$HOME${resolved.slice(context.homeDir.length)}`;
-  }
-  return resolved.split(path.sep).join('/');
-}
-
 function resolveTargets(request, deps, context) {
   if (request.surface_path.type === 'managed_bridge') return [];
-  assertObject(deps.configTargets, 'configTargets');
-  return request.runtime_targets.map((runtime) => {
-    const raw = deps.configTargets[runtime];
-    const file = typeof raw === 'string' ? raw : raw?.path;
-    assertString(file, `configTargets.${runtime}`);
-    const format = runtime === 'claude-code' ? 'json' : 'toml';
-    if (raw && typeof raw === 'object' && raw.format) {
-      assert(raw.format === format, 'CONFIG_TARGET_FORMAT_MISMATCH', 'config target format does not match runtime');
-    }
-    return {
-      runtime,
-      path: path.resolve(file),
-      format,
-      target_ref: sha256(normalizedPath(file, context, deps)),
-    };
-  });
-}
-
-function readTarget(target, fsApi = fs) {
-  try {
-    const stat = fsApi.statSync(target.path);
-    assert(stat.isFile(), 'CONFIG_TARGET_INVALID', 'config target must be a file');
-    const bytes = fsApi.readFileSync(target.path);
-    return {
-      ...target,
-      exists: true,
-      bytes,
-      mode: stat.mode & 0o777,
-      content_digest: sha256(bytes),
-    };
-  } catch (error) {
-    if (error instanceof ContractError) throw error;
-    if (error.code !== 'ENOENT') throw new ContractError('CONFIG_TARGET_UNREADABLE', 'config target is unreadable');
-    return {
-      ...target,
-      exists: false,
-      bytes: Buffer.alloc(0),
-      mode: null,
-      content_digest: sha256(Buffer.alloc(0)),
-    };
-  }
+  return resolveConfigTargets(request.runtime_targets, deps.configTargets, context, deps);
 }
 
 function inventoryForLocal(request, deps) {
@@ -356,133 +287,16 @@ function desiredCodexConfig(request) {
   };
 }
 
-function renderTomlValue(value) {
-  if (typeof value === 'string') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map((item) => JSON.stringify(item)).join(', ')}]`;
-  if (value && typeof value === 'object') {
-    return `{ ${Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => `${JSON.stringify(key)} = ${JSON.stringify(child)}`).join(', ')} }`;
-  }
-  throw new ContractError('TOML_VALUE_UNSUPPORTED', 'unsupported TOML value');
-}
-
-function renderCodexTable(serverName, config) {
-  const lines = [`[mcp_servers.${JSON.stringify(serverName)}]`];
-  for (const [key, value] of Object.entries(config)) lines.push(`${key} = ${renderTomlValue(value)}`);
-  return `${lines.join('\n')}\n`;
-}
-
-function stripTomlComment(line) {
-  let quoted = false;
-  let escaped = false;
-  for (let index = 0; index < line.length; index += 1) {
-    const char = line[index];
-    if (escaped) { escaped = false; continue; }
-    if (char === '\\' && quoted) { escaped = true; continue; }
-    if (char === '"') quoted = !quoted;
-    if (char === '#' && !quoted) return line.slice(0, index).trim();
-  }
-  return line.trim();
-}
-
-function parseTomlValue(raw) {
-  const value = raw.trim();
-  if (value.startsWith('{') && value.endsWith('}')) {
-    const body = value.slice(1, -1).trim();
-    if (!body) return {};
-    const output = {};
-    for (const part of body.split(',')) {
-      const match = part.trim().match(/^("(?:[^"\\]|\\.)*")\s*=\s*("(?:[^"\\]|\\.)*")$/);
-      if (!match) throw new ContractError('TOML_EXISTING_UNSUPPORTED', 'existing MCP table uses unsupported inline TOML');
-      output[JSON.parse(match[1])] = JSON.parse(match[2]);
-    }
-    return output;
-  }
-  try {
-    return JSON.parse(value);
-  } catch {
-    throw new ContractError('TOML_EXISTING_UNSUPPORTED', 'existing MCP table uses unsupported TOML');
-  }
-}
-
-function tableNameFromHeader(line) {
-  const match = line.trim().match(/^\[mcp_servers\.(.+)]$/);
-  if (!match) return null;
-  const raw = match[1].trim();
-  if (raw.startsWith('"')) {
-    try { return JSON.parse(raw); } catch { return null; }
-  }
-  return IDENTIFIER_PATTERN.test(raw) ? raw : null;
-}
-
-function parseCodexTable(content, serverName) {
-  const lines = String(content).split(/\r?\n/);
-  let start = -1;
-  let end = lines.length;
-  for (let index = 0; index < lines.length; index += 1) {
-    const name = tableNameFromHeader(lines[index]);
-    if (name === serverName) { start = index; continue; }
-    if (start >= 0 && /^\s*\[.*]\s*$/.test(lines[index])) { end = index; break; }
-  }
-  if (start < 0) return null;
-  const config = {};
-  for (const rawLine of lines.slice(start + 1, end)) {
-    const line = stripTomlComment(rawLine);
-    if (!line) continue;
-    const match = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
-    if (!match) throw new ContractError('TOML_EXISTING_UNSUPPORTED', 'existing MCP table cannot be compared safely');
-    config[match[1]] = parseTomlValue(match[2]);
-  }
-  return config;
-}
-
 function inspectTarget(state, request) {
   const expected = state.runtime === 'claude-code' ? desiredClaudeConfig(request) : desiredCodexConfig(request);
-  if (state.runtime === 'claude-code') {
-    let parsed = {};
-    if (state.exists && state.bytes.length) {
-      try { parsed = JSON.parse(state.bytes.toString('utf8')); }
-      catch { return { action: 'blocked', blocker: 'configuration_target_invalid', expected }; }
-    }
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { action: 'blocked', blocker: 'configuration_target_invalid', expected };
-    const current = parsed.mcpServers?.[request.connection.name];
-    if (current !== undefined) {
-      return canonicalStringify(current) === canonicalStringify(expected)
-        ? { action: 'no_op', blocker: null, expected }
-        : { action: 'blocked', blocker: 'configuration_divergent', expected };
-    }
-    const next = structuredClone(parsed);
-    if (next.mcpServers === undefined) next.mcpServers = {};
-    if (!next.mcpServers || typeof next.mcpServers !== 'object' || Array.isArray(next.mcpServers)) {
-      return { action: 'blocked', blocker: 'configuration_target_invalid', expected };
-    }
-    next.mcpServers[request.connection.name] = expected;
-    return { action: 'add', blocker: null, expected, afterBytes: Buffer.from(`${JSON.stringify(next, null, 2)}\n`) };
+  const comparison = compareTargetConfiguration(state, request.connection.name, expected);
+  if (comparison.comparison === 'equivalent') {
+    return { action: 'no_op', blocker: null, expected };
   }
-
-  let current;
-  try { current = parseCodexTable(state.bytes.toString('utf8'), request.connection.name); }
-  catch (error) { return { action: 'blocked', blocker: error.code || 'configuration_target_invalid', expected }; }
-  if (current) {
-    return canonicalStringify(current) === canonicalStringify(expected)
-      ? { action: 'no_op', blocker: null, expected }
-      : { action: 'blocked', blocker: 'configuration_divergent', expected };
+  if (comparison.comparison === 'absent') {
+    return { action: 'add', blocker: null, expected, afterBytes: comparison.afterBytes };
   }
-  const original = state.bytes.toString('utf8');
-  const separator = original.length === 0 ? '' : original.endsWith('\n\n') ? '' : original.endsWith('\n') ? '\n' : '\n\n';
-  return {
-    action: 'add',
-    blocker: null,
-    expected,
-    afterBytes: Buffer.from(`${original}${separator}${renderCodexTable(request.connection.name, expected)}`),
-  };
-}
-
-function fingerprint(state) {
-  return { exists: state.exists, content_digest: state.content_digest, mode: state.mode };
-}
-
-function sameFingerprint(left, right) {
-  return canonicalStringify(fingerprint(left)) === canonicalStringify(fingerprint(right));
+  return { action: 'blocked', blocker: comparison.blocker, expected };
 }
 
 function buildPlan(rawRequest, deps = {}) {
@@ -534,7 +348,7 @@ function buildPlan(rawRequest, deps = {}) {
     content_digest: state.content_digest,
     mode: state.mode,
   }));
-  const snapshotBeforeRef = sha256(canonicalStringify(configDigests));
+  const snapshotBeforeRef = snapshotRef(configDigests, (item) => item);
   const expectedDelta = {
     transaction: 'all_or_nothing',
     runtimes: runtimeDeltas.map((delta) => ({ runtime: delta.runtime, action: delta.action, after_digest: delta.after_digest })),
@@ -618,33 +432,6 @@ function planAddition(rawRequest, deps = {}) {
   return outputFor(plan);
 }
 
-function atomicWriteFile(file, bytes, mode, fsApi = fs) {
-  const directory = path.dirname(file);
-  const temporary = path.join(directory, `.adicionar-mcp-${process.pid}-${temporaryCounter += 1}.tmp`);
-  let created = false;
-  try {
-    fsApi.writeFileSync(temporary, bytes, { flag: 'wx', mode });
-    created = true;
-    fsApi.chmodSync(temporary, mode);
-    fsApi.renameSync(temporary, file);
-    created = false;
-  } finally {
-    if (created) {
-      try { fsApi.unlinkSync(temporary); } catch { /* Best-effort cleanup of an unpublished temp file. */ }
-    }
-  }
-}
-
-function restoreState(state, deps = {}) {
-  const fsApi = deps.fsApi || fs;
-  if (typeof deps.rollbackWriter === 'function') return deps.rollbackWriter(state, () => restoreState(state, { ...deps, rollbackWriter: null }));
-  if (state.exists) {
-    atomicWriteFile(state.path, state.bytes, state.mode, fsApi);
-    return;
-  }
-  try { fsApi.unlinkSync(state.path); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-}
-
 function executeAddition(rawRequest, deps = {}) {
   const built = buildPlan(rawRequest, deps);
   const { request, plan, states, inspections } = built;
@@ -666,58 +453,41 @@ function executeAddition(rawRequest, deps = {}) {
       passed: stable,
       failures,
       expected_delta_proven: stable,
-      snapshot_after_ref: sha256(canonicalStringify(afterStates.map(fingerprint))),
+      snapshot_after_ref: snapshotRef(afterStates, fingerprint),
       runtime_results: afterStates.map((state) => ({ runtime: state.runtime, action: stable ? 'no_op' : 'blocked', target_ref: state.target_ref })),
       handoff: stable ? handoffFor('no_op') : handoffFor('blocked', failures),
     });
   }
 
-  const changed = [];
-  const runtimeResults = [];
-  let executionFailure = null;
-  try {
-    for (let index = 0; index < states.length; index += 1) {
-      const state = states[index];
-      const inspection = inspections[index];
-      if (inspection.action === 'no_op') {
-        runtimeResults.push({ runtime: state.runtime, action: 'no_op', target_ref: state.target_ref });
-        continue;
-      }
-      if (typeof deps.beforeWrite === 'function') deps.beforeWrite({ runtime: state.runtime, index, target_ref: state.target_ref });
-      const immediate = readTarget(state, deps.fsApi || fs);
-      if (!sameFingerprint(immediate, state)) throw new ContractError('CONFIG_TARGET_DIGEST_MISMATCH', 'config target changed after approval');
-      const mode = state.mode ?? 0o600;
-      if (typeof deps.atomicWriter === 'function') deps.atomicWriter(state, inspection.afterBytes, mode, () => atomicWriteFile(state.path, inspection.afterBytes, mode, deps.fsApi || fs));
-      else atomicWriteFile(state.path, inspection.afterBytes, mode, deps.fsApi || fs);
-      changed.push(state);
-      const after = readTarget(state, deps.fsApi || fs);
-      if (after.mode !== mode || inspectTarget(after, request).action !== 'no_op') {
-        throw new ContractError('EXPECTED_DELTA_NOT_PROVEN', 'written configuration did not match the plan');
-      }
-      runtimeResults.push({ runtime: state.runtime, action: 'added', target_ref: state.target_ref, snapshot_after_ref: sha256(canonicalStringify(fingerprint(after))) });
-    }
-  } catch (error) {
-    executionFailure = error;
-  }
+  const transaction = executeTargetTransaction(
+    states,
+    inspections.map((inspection) => ({
+      skip: inspection.action === 'no_op',
+      afterBytes: inspection.afterBytes,
+    })),
+    {
+      ...deps,
+      verifyTarget: (after) => inspectTarget(after, request).action === 'no_op',
+    },
+  );
+  const runtimeResults = transaction.results.map((result) => ({
+    runtime: result.state.runtime,
+    action: result.changed ? 'added' : 'no_op',
+    target_ref: result.state.target_ref,
+    ...(result.changed
+      ? { snapshot_after_ref: sha256(canonicalStringify(fingerprint(result.after))) }
+      : {}),
+  }));
 
-  if (executionFailure) {
-    const rollbackFailures = [];
-    for (const state of [...changed].reverse()) {
-      try {
-        restoreState(state, deps);
-        const restored = readTarget(state, deps.fsApi || fs);
-        if (!sameFingerprint(restored, state)) rollbackFailures.push(`rollback_incomplete:${state.runtime}`);
-      } catch {
-        rollbackFailures.push(`rollback_incomplete:${state.runtime}`);
-      }
-    }
-    const rollbackComplete = rollbackFailures.length === 0;
+  if (!transaction.completed) {
+    const rollbackFailures = transaction.rollback.failures;
+    const rollbackComplete = transaction.rollback.complete;
     const executionFailures = uniqueSorted([
-      executionFailure.code === 'CONFIG_TARGET_DIGEST_MISMATCH' ? 'config_target_digest_mismatch' : 'configuration_write_failed',
+      transaction.error.code === 'CONFIG_TARGET_DIGEST_MISMATCH' ? 'config_target_digest_mismatch' : 'configuration_write_failed',
       ...rollbackFailures,
       ...(rollbackComplete ? [] : ['unsafe_residual_state']),
     ]);
-    const safelyRolledBack = rollbackComplete && changed.length > 0;
+    const safelyRolledBack = rollbackComplete && transaction.changed.length > 0;
     return outputFor(plan, {
       status: safelyRolledBack ? 'rolled_back' : 'blocked',
       passed: safelyRolledBack,
@@ -730,8 +500,8 @@ function executeAddition(rawRequest, deps = {}) {
       }],
       rollback: {
         required: true,
-        attempted: changed.length > 0,
-        status: rollbackComplete ? (changed.length ? 'complete' : 'not_required') : 'unsafe_residual_state',
+        attempted: transaction.rollback.attempted,
+        status: rollbackComplete ? (transaction.changed.length ? 'complete' : 'not_required') : 'unsafe_residual_state',
       },
       handoff: handoffFor('blocked', executionFailures),
     });
@@ -739,7 +509,11 @@ function executeAddition(rawRequest, deps = {}) {
 
   const afterStates = states.map((state) => readTarget(state, deps.fsApi || fs));
   const proven = afterStates.every((state) => inspectTarget(state, request).action === 'no_op');
-  const afterRef = sha256(canonicalStringify(afterStates.map((state) => ({ runtime: state.runtime, target_ref: state.target_ref, ...fingerprint(state) }))));
+  const afterRef = snapshotRef(afterStates, (state) => ({
+    runtime: state.runtime,
+    target_ref: state.target_ref,
+    ...fingerprint(state),
+  }));
   return outputFor(plan, {
     status: proven ? 'added' : 'blocked',
     passed: proven,
@@ -775,7 +549,10 @@ function readJsonFile(file, fsApi = fs) {
 }
 
 function sanitizedError(error) {
-  return { error: error.code || 'INVALID_REQUEST', message: String(error.message || 'request failed').replace(/[\r\n\t]+/g, ' ').slice(0, 512) };
+  return {
+    error: error.code || 'INVALID_REQUEST',
+    message: sanitizeErrorMessage(error.message),
+  };
 }
 
 function main(argv = process.argv.slice(2), deps = {}) {

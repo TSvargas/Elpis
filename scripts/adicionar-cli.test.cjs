@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -257,6 +258,15 @@ function approval(planRef, overrides = {}) {
 function planFor(req, before, overrides = {}) {
   return planInstallation(req, deps(queueInventory(before), overrides));
 }
+
+test('public plan refs and serialized outputs remain byte-equivalent to the pre-refactor baseline', () => {
+  const install = planFor(request(), inventory());
+  const noOp = planFor(request(), exactInventory());
+  assert.equal(install.installation_plan.plan_ref, 'sha256:12bf99c89f35148122b1d31e3ee68f6a9985a9c94f74992d4cad9db651892a5e');
+  assert.equal(noOp.installation_plan.plan_ref, 'sha256:0213f199eacc9beb0ba4a2c90fb7e6a162a435917321dc8bf5017a19c9e99967');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(install)).digest('hex'), '5773a60cc8faab446c9bb60b39deb4917e1477476672d9f4ff3c7e988d5480a3');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(noOp)).digest('hex'), 'a12b4baca62bf419ca645b5ac32af4d73317ee64e61f81d9376450363c850841');
+});
 
 test('C1: architecture decision other than CLI is rejected before inventory', () => {
   let inventoryCalls = 0;

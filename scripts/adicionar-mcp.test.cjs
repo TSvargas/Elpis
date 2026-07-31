@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -116,6 +117,17 @@ function planRef(request, deps) {
 function expectContractError(fn, code) {
   assert.throws(fn, (error) => error instanceof ContractError && error.code === code);
 }
+
+test('public plan refs and serialized outputs remain byte-equivalent to the pre-refactor baseline', (t) => {
+  const localFixture = fixture(t);
+  const local = planAddition(requestFor('local_process'), depsFor(localFixture));
+  const remoteFixture = fixture(t);
+  const remote = planAddition(requestFor('remote_endpoint'), depsFor(remoteFixture));
+  assert.equal(local.mcp_addition.plan_ref, 'mcp-addition-plan:sha256:0335b9cfb2d0d11b765778a618f49a29d52d20e7458f504cfe89f77283588c93');
+  assert.equal(remote.mcp_addition.plan_ref, 'mcp-addition-plan:sha256:3df21c330e905ce267efc4ecb690608eed3a5d5fd41a1c254f9fab9da777b9b7');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(local)).digest('hex'), '8b7703d1537cf96cdde3b2c501ac8242c0722681ec38f3bae3400d7fde9bc3de');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(remote)).digest('hex'), '7d226771214d1ae53a87cbb085221b602e96ed3ed0c2fc3e58995fd5a244d51c');
+});
 
 test('M1: plan add performs zero writes before approval', (t) => {
   const fx = fixture(t);
