@@ -54,6 +54,7 @@ dependencies:
     - tasks/connections/inventariar-connections.md
     - tasks/connections/adicionar-cli.md
     - tasks/connections/validar-connection.md
+    - tasks/connections/assimilar-connection.md
     - tasks/connections/auditar-economia-tokens.md
 
 # Stop conditions e regras de escalamento NÃO vivem no frontmatter — campos
