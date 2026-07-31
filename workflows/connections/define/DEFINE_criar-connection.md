@@ -1,6 +1,6 @@
 # DEFINE: Criar Connection
 
-> Define o workflow publico `criar-connection`. A v4.1 produz uma avaliacao
+> Define o workflow publico `criar-connection`. A v4.2 produz uma avaliacao
 > adaptativa e fail-closed: extrai todos os inputs explicitos, suporta alvo
 > direto ou descoberta de alvo, separa pesquisa, decisao e implementacao, e nao
 > implementa nem opera a Connection.
@@ -44,6 +44,12 @@ nomes atomicos de operacoes antes da pesquisa. Essa amplitude expressa escopo
 desejado, nao autorizacao para executar, autenticar, instalar, escrever,
 alterar schema ou administrar.
 
+O ajuste v4.2 fecha o lifecycle: bridge N0 nao prova autenticacao ou operacao;
+`elpisSpencer` e owner funcional atual de Connections; `elpisArk` conduz o
+workflow e mudancas de inteligencia; `adicionar-cli` ja existe como ativo
+downstream; e capability discovery concluida exige referencia efemera, hashes,
+escopo e profundidade auditaveis.
+
 ---
 
 ## Target Users
@@ -51,8 +57,8 @@ alterar schema ou administrar.
 | Usuario | Papel | Necessidade |
 |---------|-------|------------|
 | Nobel | Operador e aprovador de schema/admin | Decisao auditavel sem perguntas redundantes ou autoridade implicita |
-| elpisArk | Owner transitorio | Conduzir extracao, propostas, gates e bloqueios |
-| elpisSpencer | Owner futuro de tooling Connections | Herdar contrato adaptativo e governado |
+| elpisArk | Condutor do workflow e das mudancas de inteligencia | Conduzir extracao, propostas, gates e bloqueios |
+| elpisSpencer | Owner funcional de Connections | Responder por avaliacao tecnica, inventario, superficies e lifecycle operacional |
 | Implementador futuro | Executor de `adicionar-cli` ou `adicionar-mcp` | Receber readiness, blockers e operacoes elegiveis |
 
 ---
@@ -99,7 +105,11 @@ alterar schema ou administrar.
 - [ ] 0 decisoes positivas com `operacoes_desejadas` apenas `proposed` ou `explicitly_unknown`.
 - [ ] 100% dos pedidos `discover_all` produzem `capability_discovery.requested=true`.
 - [ ] 100% das decisoes por cobertura ampla registram `operation_basis=broad_coverage_requirement` e `coverage_requirement=all_supported`.
+- [ ] 0 decisoes por cobertura ampla com `capability_discovery.completed=true` sem `catalog_ref`, `catalog_digest`, `source_digest`, `coverage_scope` e `depth` suficientes.
 - [ ] 0 pedidos de "todas as operacoes" convertidos em autorizacao read/write/schema/admin.
+- [ ] 0 bridges N0 promovidos para `authentication=authenticated` ou `operation=operational`.
+- [ ] 100% dos outputs registram `ownership.functional_owner=elpisSpencer` e `ownership.workflow_conductor=elpisArk`.
+- [ ] 100% dos outputs reconhecem `downstream_assets.adicionar_cli.exists=true`.
 - [ ] 100% das operacoes possuem capacidade, necessidade, autorizacao e disponibilidade independentes.
 - [ ] 100% das selecoes MCP possuem insuficiencia CLI comprovada.
 - [ ] 100% das operacoes no handoff possuem `authorization.state=allowed`.
@@ -487,11 +497,152 @@ expected:
 
 Implementacao ainda depende de readiness e autorizacao separada.
 
+### E21 - Bridge N0 presente
+
+**Dado:** inventario N0 com bridge presente e configurada.
+
+```yaml
+input:
+  type: bridge
+  presence: present
+  configuration: configured
+  authentication: unverified
+  operation: unverified
+  probe_level: n0
+expected:
+  authentication: unverified
+  operation: unverified
+  quality_gate: {passed: true}
+```
+
+### E22 - Promocao indevida em N0
+
+**Dado:** inventario N0 tenta promover bridge.
+
+```yaml
+input:
+  type: bridge
+  authentication: authenticated
+  operation: operational
+  probe_level: n0
+expected:
+  authentication: unverified
+  operation: unverified
+  quality_gate:
+    passed: false | true
+    note: normalizacao para unverified ou reprova; nunca aceitar a promocao
+```
+
+### E23 - Tools visiveis sem probe
+
+**Dado:** tools do bridge estao expostas no runtime, sem probe autorizado.
+
+```yaml
+expected:
+  authentication: unverified
+  operation: unverified
+```
+
+### E24 - Ownership
+
+```yaml
+expected:
+  ownership:
+    functional_owner: elpisSpencer
+    workflow_conductor: elpisArk
+```
+
+Nenhum contrato ativo deve tratar Spencer como titularidade pendente.
+
+### E25 - adicionar-cli existe, sem autorizacao
+
+```yaml
+expected:
+  downstream_assets:
+    adicionar_cli:
+      exists: true
+      task: tasks/connections/adicionar-cli.md
+      executor: scripts/adicionar-cli.cjs
+      tests: scripts/adicionar-cli.test.cjs
+  handoff:
+    next_artifact: decisao-humana
+```
+
+### E26 - adicionar-cli elegivel
+
+**Dado:** decisao CLI, readiness e autorizacao de instalacao aprovadas.
+
+```yaml
+expected:
+  cli_handoff:
+    next_artifact: adicionar-cli
+```
+
+### E27 - Catalogo sem ref
+
+**Dado:** `completed=true`, mas `catalog_ref` ausente.
+
+```yaml
+expected:
+  capability_discovery:
+    completed: false
+  decision_gate:
+    passed: false
+```
+
+### E28 - Catalogo sem digest
+
+**Dado:** digest ausente ou invalido.
+
+```yaml
+expected:
+  capability_discovery:
+    completed: false
+  decision_gate:
+    passed: false
+```
+
+### E29 - Escopo incompativel
+
+**Dado:** pedido `all_supported`, catalogo `category_subset`.
+
+```yaml
+expected:
+  capability_discovery:
+    coverage_scope_matches_request: false
+    completed: false
+  decision_gate:
+    passed: false
+```
+
+### E30 - Catalogo auditavel valido
+
+**Dado:** ref, hashes, escopo e profundidade validos.
+
+```yaml
+expected:
+  capability_discovery:
+    requested: true
+    completed: true
+    coverage_scope: all_supported
+    catalog_ref: ephemeral:capability-catalog:<digest-prefix>
+    catalog_digest: sha256:<hash>
+    source_digest: sha256:<hash>
+    depth:
+      level_0: complete_index
+      level_1: normalized_summary
+      level_2: selective_deep_read | not_required
+  architecture_decision:
+    operation_basis: broad_coverage_requirement
+  implementation_gate:
+    passed: false
+```
+
 ---
 
 ## Out of Scope
 
-- Nao cria `adicionar-cli`, `adicionar-mcp` ou `inventariar-connections`.
+- Nao cria `adicionar-cli`, `adicionar-mcp` ou `inventariar-connections`; `adicionar-cli` ja existe e pode ser consumido em rodada downstream governada.
 - Nao instala, configura, autentica, executa N2 ou testa uma Connection externa.
 - Nao solicita nem grava secrets.
 - Nao escreve em sistema externo.
@@ -509,6 +660,8 @@ Implementacao ainda depende de readiness e autorizacao separada.
 | Discovery | `discover_target` permite pesquisa read-only | Decisao positiva aguarda alvo confirmado |
 | Operacoes | `operations_intent.mode` em `explicit_list`, `discover_all`, `discover_by_category`, `explicitly_unknown` | Pedido amplo nao e desconhecimento real |
 | Capability discovery | `discover_all` ou `discover_by_category` iniciam catalogo read-only | Sem execucao externa; documentacao nao prova disponibilidade local |
+| Catalogo auditavel | `completed=true` exige ref, digests, scope e depth | Sem catalogo auditavel, decisao por cobertura bloqueia |
+| Bridge N0 | `authentication` e `operation` permanecem `unverified` | Tools visiveis ou config nao provam auth/operação |
 | Proposta | Repository evidence so usa `proposed` | Confirmacao exige `user_confirmed` |
 | Default | `explicit_default` nao confirma input pessoal | Pode propor escopo seguro |
 | Operacao | Autoridade e por operacao | Ferramenta nao concede permissao ampla |
@@ -520,6 +673,7 @@ Implementacao ainda depende de readiness e autorizacao separada.
 | Runtime | Scan temporario e target-specific, read-only e nao persistido | Sem varredura indiscriminada ou secrets |
 | Economia | Medido, estimado e nao verificado sao distintos | Sem falsa precisao quantitativa |
 | Handoff | Provisionamento exige implementation gate | Instalacao/auth/N2/write continuam separados |
+| Downstream | `adicionar-cli` existe | Existencia nao autoriza execucao |
 
 ---
 
@@ -527,12 +681,13 @@ Implementacao ainda depende de readiness e autorizacao separada.
 
 | Aspecto | Valor | Nota |
 |---------|-------|------|
-| **Workflow** | `workflows/connections/criar-connection.yaml` v4.1 | Orquestra input adaptativo, task, gates e handoff |
-| **Task** | `tasks/connections/avaliar-connection.md` v4.1 | Contrato decisorio interno e generico |
+| **Workflow** | `workflows/connections/criar-connection.yaml` v4.2 | Orquestra input adaptativo, task, gates e handoff |
+| **Task** | `tasks/connections/avaliar-connection.md` v4.2 | Contrato decisorio interno e generico |
 | **KB primaria** | `kb/token-economy/` | CLI-first, MCP fallback, output e I/O/C/R |
 | **Fonte tecnica** | repository | Contratos e estado local auditavel |
-| **Owner atual** | `elpisArk` | Coordena a avaliacao |
-| **Owner futuro do tooling** | `elpisSpencer` | Resolvido para Connections pelas fontes atuais |
+| **Owner funcional** | `elpisSpencer` | Responsavel por avaliacao tecnica, inventario, superficies e lifecycle operacional |
+| **Condutor do workflow** | `elpisArk` | Conduz command, workflow macro e mudancas de inteligencia |
+| **Downstream CLI** | `adicionar-cli` existente | Task, executor e testes existem; execucao exige readiness e autorizacao |
 | **Impacto externo** | Nenhum | Avaliacao estritamente read-only |
 
 ### Dados de Entrada
@@ -545,7 +700,9 @@ Implementacao ainda depende de readiness e autorizacao separada.
 | necessidade | Sim para pesquisa | `confirmed/user_provided` ou `confirmed/user_confirmed` |
 | sistema_alvo | Sim para pesquisa | `confirmed` ou `discover_requested` |
 | operacoes_desejadas | Sim para decisao positiva | `explicit_list/confirmed`, `discover_all/discover_requested` com catalogo completo, ou `explicitly_unknown` somente para pesquisa/propostas |
-| capability_discovery | Sim quando pedido amplo ou por categoria | `requested=true`, fontes oficiais/locais, `external_execution=false` |
+| capability_discovery | Sim quando pedido amplo ou por categoria | `requested=true`, fontes oficiais/locais, `external_execution=false`; `completed=true` exige `catalog_ref`, `catalog_digest`, `source_digest`, `coverage_scope` e `depth` |
+| ownership | Sim | `functional_owner=elpisSpencer`, `workflow_conductor=elpisArk` |
+| downstream_assets | Sim | `adicionar_cli.exists=true` com task, executor e tests |
 | operation_authorization | Sim quando escopo amplo for desejado | `read/write/schema/admin=pending` ate autorizacao explicita |
 | restricoes_credenciais | Sim para decisao positiva | `confirmed` ou `explicitly_unknown` |
 | proposed_inputs | Nao | `proposed/repository_evidence` ou `proposed/explicit_default` |
@@ -569,6 +726,7 @@ Implementacao ainda depende de readiness e autorizacao separada.
 | A-005 | `quality_gate` avalia o trabalho de avaliar | Validada |
 | A-006 | Elicitacao adaptativa reduz paradas sem reduzir autoridade | Validada por E1-E14 |
 | A-007 | Pedido amplo de capacidade pode expressar necessidade operacional suficiente | Validada por E15-E20 |
+| A-008 | Lifecycle exige owner funcional, downstream existente e catalogo auditavel | Validada por E21-E30 |
 
 ---
 
@@ -577,7 +735,7 @@ Implementacao ainda depende de readiness e autorizacao separada.
 | Elemento | Pontuacao | Justificativa |
 |----------|-----------|---------------|
 | Problem Statement | 3 | Rigidez v3 e fronteiras v4 explicitas |
-| Target Users | 3 | Operador, condutor, owner futuro e implementador |
+| Target Users | 3 | Operador, condutor, owner funcional e implementador |
 | Goals | 3 | Entrada, estados, pesquisa, decisao, readiness e handoff cobertos |
 | Success Criteria | 3 | Criterios binarios e auditaveis |
 | Scope | 3 | Sem implementacao ou escrita externa |
@@ -587,7 +745,7 @@ Implementacao ainda depende de readiness e autorizacao separada.
 
 ## Open Questions
 
-Nenhuma para o patch v4. Owner de operacao desconhecido permanece
+Nenhuma para o patch v4.2. Owner de operacao desconhecido permanece
 `unverified`; proposta derivada do repository permanece `proposed` ate
 confirmacao do usuario.
 
@@ -602,6 +760,7 @@ confirmacao do usuario.
 | 3.0 | 2026-07-23 | @elpisArk | Candidato CLI instalavel e fronteiras de aprovacao independentes |
 | 4.0 | 2026-07-25 | @elpisArk | Elicitacao adaptativa, target discovery e gates independentes |
 | 4.1 | 2026-07-31 | @elpisArk | Descoberta ampla de capacidades, decisao por cobertura e autorizacao separada |
+| 4.2 | 2026-07-31 | @elpisArk | Bridge N0 fail-closed, owner funcional Spencer, downstream CLI existente e catalogo auditavel |
 
 ---
 

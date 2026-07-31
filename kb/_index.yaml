@@ -161,8 +161,8 @@ domains:
     name: Token Economy
     description: "Governança de consumo de terminal, contexto, MCP/tool calls, outputs, cache/snapshots e telemetry"
     path: token-economy/
-    version: "v2"          # v2 (2026-07-24): revoga a guarda circular que vetava o nascimento do elpisSpencer; owner designado pela doutrina dos 5 pilares
-    primary_agent: elpisArk
+    version: "v2"          # v2 (2026-07-24): revoga a guarda circular; owner funcional atual e elpisSpencer, com elpisArk como condutor de inteligencia
+    primary_agent: elpisSpencer
     validated: "2026-07-24"
     entry_points:
       index: index.md

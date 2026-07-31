@@ -1,6 +1,6 @@
 # connections-criar-connection.yaml
 #
-# Workflow publico para avaliar uma Connection antes de implementar. A v4.1 torna
+# Workflow publico para avaliar uma Connection antes de implementar. A v4.2 torna
 # a elicitacao adaptativa, permite alvo direto ou descoberta de alvo, separa
 # pesquisa/decisao/implementacao e preserva fail-closed para instalacao,
 # autenticacao, N2 e escrita externa. Tambem reconhece descoberta ampla de
@@ -9,7 +9,7 @@
 workflow:
   id: "connections-criar-connection"
   name: "Criar Connection"
-  version: "v4.1"
+  version: "v4.2"
   type: sequential
   departamento: "connections"
   distrito: "ponto-de-entrada"
@@ -80,6 +80,35 @@ proposal_provenance:
 repository_evidence:
   allowed_state: proposed
   forbidden_state: confirmed
+
+surface_evidence_rules:
+  n0_bridge:
+    presence:
+      allowed:
+        - present
+        - unverified
+    installation:
+      allowed:
+        - not_applicable
+        - unverified
+    configuration:
+      allowed:
+        - configured
+        - unverified
+    authentication: unverified
+    operation: unverified
+    rejects_promotions_without_probe: true
+
+ownership:
+  functional_owner: "elpisSpencer"
+  workflow_conductor: "elpisArk"
+
+downstream_assets:
+  adicionar_cli:
+    exists: true
+    task: "tasks/connections/adicionar-cli.md"
+    executor: "scripts/adicionar-cli.cjs"
+    tests: "scripts/adicionar-cli.test.cjs"
 
 halt_semantics:
   true_is_terminal: true
@@ -158,11 +187,14 @@ sequence:
       - confirmation_requests
       - research_gate
       - capability_discovery
+      - downstream_assets
+      - ownership
       - research_started
       - decision_gate
       - implementation_gate
       - desired_capability_scope
       - operation_authorization
+      - surface_evidence_rules
       - halt
       - decision_emitted
       - handoff_emitted
@@ -274,6 +306,9 @@ sequence:
       optional_inputs: "{steps.validar-inputs.outputs.optional_inputs}"
       proposed_inputs: "{steps.validar-inputs.outputs.proposed_inputs}"
       research_gate: "{steps.validar-inputs.outputs.research_gate}"
+      surface_evidence_rules: "{steps.validar-inputs.outputs.surface_evidence_rules}"
+      downstream_assets: "{steps.validar-inputs.outputs.downstream_assets}"
+      ownership: "{steps.validar-inputs.outputs.ownership}"
       execution_mode: "{steps.validar-inputs.inputs.execution_mode}"
       inventory_snapshot: "{steps.validar-inputs.inputs.inventory_snapshot}"
     outputs:
@@ -285,6 +320,8 @@ sequence:
       - operations_intent
       - operation_matrix
       - capability_discovery
+      - downstream_assets
+      - ownership
       - surface_inventory
       - proposed_inputs
       - research_gate
@@ -334,6 +371,20 @@ sequence:
                  AND architecture_decision.operation_basis == 'broad_coverage_requirement'))
         AND (architecture_decision.operation_basis != 'broad_coverage_requirement'
              OR architecture_decision.coverage_requirement == 'all_supported')
+        AND (architecture_decision.operation_basis != 'broad_coverage_requirement'
+             OR (capability_discovery.requested == true
+                 AND capability_discovery.completed == true
+                 AND capability_discovery.catalog_ref_present == true
+                 AND capability_discovery.catalog_digest_valid_sha256 == true
+                 AND capability_discovery.source_digest_valid_sha256 == true
+                 AND capability_discovery.coverage_scope_matches_request == true
+                 AND capability_discovery.depth_sufficient == true))
+        AND every(surface_inventory.surfaces where type == 'bridge' and probe_level == 'n0'
+                  has authentication.state == 'unverified'
+                  and operation.state == 'unverified')
+        AND ownership.functional_owner == 'elpisSpencer'
+        AND ownership.workflow_conductor == 'elpisArk'
+        AND downstream_assets.adicionar_cli.exists == true
         AND no_proposed_operation_supports_positive_decision == true
         AND operation_authorization.read == 'pending'
         AND operation_authorization.write == 'pending'
@@ -388,6 +439,8 @@ sequence:
       input_validation: "{steps.executar-avaliacao.outputs.input_validation}"
       operation_matrix: "{steps.executar-avaliacao.outputs.operation_matrix}"
       capability_discovery: "{steps.executar-avaliacao.outputs.capability_discovery}"
+      downstream_assets: "{steps.executar-avaliacao.outputs.downstream_assets}"
+      ownership: "{steps.executar-avaliacao.outputs.ownership}"
       surface_inventory: "{steps.executar-avaliacao.outputs.surface_inventory}"
       proposed_inputs: "{steps.executar-avaliacao.outputs.proposed_inputs}"
       research_gate: "{steps.executar-avaliacao.outputs.research_gate}"
@@ -425,6 +478,10 @@ sequence:
         AND gate_workflow.research_decision_implementation_gates_independent == true
         AND gate_workflow.operations_decomposed == true
         AND gate_workflow.capability_discovery_contract_complete == true
+        AND gate_workflow.capability_catalog_auditable == true
+        AND gate_workflow.n0_bridge_evidence_rules_enforced == true
+        AND gate_workflow.ownership_contract_current == true
+        AND gate_workflow.downstream_assets_known == true
         AND gate_workflow.evidence_states_precise == true
         AND gate_workflow.capability_need_authorization_separated == true
         AND gate_workflow.broad_capability_need_authorization_separated == true
@@ -482,7 +539,7 @@ sequence:
       id: complete
       action: workflow_complete
       notes: >-
-        Criar Connection v4 concluiu uma avaliacao governada com elicitacao
+        Criar Connection v4.2 concluiu uma avaliacao governada com elicitacao
         adaptativa. Pesquisa, decisao e implementacao possuem gates
         independentes; decisoes ou readiness blocked continuam validas. Nenhuma
         integracao foi implementada e nenhuma escrita externa ocorreu.
@@ -496,7 +553,10 @@ completion:
     - operations_intent
     - input_validation
     - proposed_inputs
+    - surface_evidence_rules
     - capability_discovery
+    - downstream_assets
+    - ownership
     - operation_matrix
     - surface_inventory
     - research_gate
@@ -521,7 +581,7 @@ completion:
     - "Se research_gate falhar: coletar campos agrupados antes de pesquisar"
     - "Se pesquisa produzir propostas: obter confirmacao ou rejeicao do usuario"
     - "Se decision_gate passar e readiness bloquear: resolver somente blockers declarados"
-    - "Se implementation_gate for autorizado em rodada separada: consumir adicionar-cli ou adicionar-mcp"
+    - "Se implementation_gate for autorizado em rodada separada: consumir o ativo existente adicionar-cli ou adicionar-mcp"
 
 error_handling:
   define_clarity_insuficiente:
@@ -586,8 +646,8 @@ resume:
 metadata:
   created: "2026-07-12"
   updated: "2026-07-31"
-  owner: "@elpisArk"
-  future_owner: "elpisSpencer"
+  workflow_conductor: "elpisArk"
+  functional_owner: "elpisSpencer"
   tags:
     - connections
     - connection

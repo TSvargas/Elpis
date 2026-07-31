@@ -80,6 +80,27 @@ inputs:
     descricao: Gate que controla se pesquisa read-only pode iniciar
     validacao: "passed boolean e failures array"
 
+  - campo: surface_evidence_rules
+    tipo: object
+    origem: Workflow
+    obrigatorio: true
+    descricao: Regras de consumo de evidencias do inventario, incluindo bridge N0
+    validacao: "n0_bridge.authentication=unverified e n0_bridge.operation=unverified"
+
+  - campo: downstream_assets
+    tipo: object
+    origem: Repository
+    obrigatorio: true
+    descricao: Ativos downstream existentes que podem ser consumidos por handoff governado
+    validacao: "adicionar_cli.exists=true com task, executor e tests declarados"
+
+  - campo: ownership
+    tipo: object
+    origem: Workflow
+    obrigatorio: true
+    descricao: Separacao entre owner funcional e condutor do workflow
+    validacao: "functional_owner=elpisSpencer e workflow_conductor=elpisArk"
+
   - campo: execution_mode
     tipo: string
     origem: Sistema
@@ -117,7 +138,19 @@ outputs:
     tipo: object
     destino: Console
     persistido: false
-    descricao: Catalogo de capacidades quando o usuario pediu descoberta ampla ou por categoria
+    descricao: Catalogo auditavel de capacidades quando o usuario pediu descoberta ampla ou por categoria
+
+  - campo: downstream_assets
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Ativos downstream existentes reconhecidos pela avaliacao
+
+  - campo: ownership
+    tipo: object
+    destino: Console
+    persistido: false
+    descricao: Owner funcional atual e condutor do workflow
 
   - campo: surface_inventory
     tipo: object
@@ -356,6 +389,27 @@ post-conditions:
       quando presente, cli_install_candidate deriva apenas da pesquisa e
       approval_boundaries mantem installation/authentication/N2/probe false
     error_message: "Post-condicao falhou: handoff CLI implicou autoridade operacional"
+
+  - [ ] Bridge N0 nao promove autenticacao ou operacao
+    blocker: true
+    validacao: >-
+      qualquer surface type=bridge com probe_level=n0 mantem
+      authentication.state=unverified e operation.state=unverified, ou reprova
+      quality_gate quando o input tentar promover authenticated/operational
+    error_message: "Post-condicao falhou: bridge N0 promoveu estado sem probe"
+
+  - [ ] Ownership operacional esta atual
+    blocker: true
+    validacao: "ownership.functional_owner=elpisSpencer e ownership.workflow_conductor=elpisArk"
+    error_message: "Post-condicao falhou: ownership funcional stale"
+
+  - [ ] Downstream adicionar-cli existe mas permanece governado
+    blocker: true
+    validacao: >-
+      downstream_assets.adicionar_cli.exists=true; next_artifact=adicionar-cli
+      somente quando decisao CLI, readiness e autorizacao explicita de
+      instalacao passarem
+    error_message: "Post-condicao falhou: adicionar-cli ausente ou handoff liberado cedo"
 
   - [ ] Nenhuma integracao ou sistema externo foi alterado
     blocker: true
@@ -639,6 +693,37 @@ Referencia em arquivo nao prova instalacao; instalacao nao prova configuracao;
 configuracao nao prova autenticacao; autenticacao nao prova operacao; operacao
 nao prova autorizacao. Rota de autenticacao nao prova credencial disponivel.
 
+Aplicar regras adicionais para bridge N0:
+
+```yaml
+surface_evidence_rules:
+  n0_bridge:
+    presence:
+      allowed:
+        - present
+        - unverified
+    installation:
+      allowed:
+        - not_applicable
+        - unverified
+    configuration:
+      allowed:
+        - configured
+        - unverified
+    authentication: unverified
+    operation: unverified
+```
+
+Presenca de bridge, tool schemas visiveis no runtime, ausencia em lista de
+autenticacoes pendentes, referencia em configuracao ou rota de login nao provam
+autenticacao. Configuracao nao prova operacao. N0 nunca promove
+`authentication` ou `operation`: se o consumidor receber `authenticated` ou
+`operational` com `probe_level=n0`, deve normalizar para `unverified` ou
+reprovar o quality gate. Autenticacao so pode ser promovida por evidencia
+explicita adequada. Operacao so pode ser promovida por probe autorizado e
+especifico; probe remoto read-only bem-sucedido prova somente a operacao
+efetivamente sondada, nao todas as demais.
+
 ### Passo 5: Descobrir, decompor ou propor operacoes
 
 Converter `operacoes_desejadas` em entradas atomicas quando o usuario forneceu
@@ -651,7 +736,8 @@ provar necessidade de cobertura, mas nunca autorizacao.
 ```yaml
 capability_discovery:
   requested: true
-  scope:
+  completed:
+  coverage_scope:
   sources:
     - local_inventory
     - official_metadata
@@ -661,10 +747,34 @@ capability_discovery:
     level_1: normalized_summary
     level_2: selective_deep_read
   external_execution: false
-  completed:
   catalog_ref:
+  catalog_digest:
+  source_digest:
   evidence: []
 ```
+
+`catalog_ref` usa referencia efemera auditavel sem persistencia:
+`ephemeral:capability-catalog:<digest-prefix>`. `catalog_digest` e SHA-256 do
+catalogo normalizado e canonicalizado. O payload minimo do digest inclui
+`system`, `requested_scope`, `categories`, `capabilities` com `operation_id`,
+`category`, `mutation`, `auth_required`, `documented_support`, `source_refs` e
+`depth`. Ordenar listas deterministicamente antes do hash.
+
+`source_digest` e SHA-256 da lista canonicalizada de fontes efetivamente usadas,
+com `source`, `location_or_ref`, `publisher`, `version_or_date` e
+`retrieval_state` quando disponiveis. Nao incluir secrets, tokens, conteudo
+pessoal ou output operacional.
+
+`coverage_scope` deve ser compativel com a solicitacao:
+
+```yaml
+coverage_scope: all_supported | category_subset | explicit_operations
+```
+
+Para `discover_all`, exigir `coverage_scope=all_supported`. `completed=true`
+exige no minimo `depth.level_0=complete_index` e
+`depth.level_1=normalized_summary`; `level_2` pode ser `not_required` quando
+nenhuma operacao exige leitura profunda para a decisao atual.
 
 Regras de economia:
 
@@ -829,6 +939,9 @@ authority:
   ownership:
     resolved_by_operation: true
     defaults_applied: false
+  lifecycle_ownership:
+    functional_owner: elpisSpencer
+    workflow_conductor: elpisArk
   schema_or_administrative_changes:
     authorization: approval_required
     approver: Nobel
@@ -836,6 +949,8 @@ authority:
 
 Sistema externo nao substitui o repository como fonte dos contratos tecnicos sem
 decisao arquitetural separada e aprovacao de Nobel.
+`elpisSpencer` responde funcionalmente por Connections; `elpisArk` conduz o
+command, o workflow macro e mudancas nos ativos de inteligencia.
 
 ### Passo 9: Aplicar decision gate
 
@@ -856,7 +971,8 @@ Para selecionar positivamente `cli`, `wrapper` ou `mcp`, exigir:
   `operacoes_desejadas.state=discover_requested`,
   `operacoes_desejadas.scope=all_supported`,
   `operacoes_desejadas.provenance=user_provided` e
-  `capability_discovery.completed=true`;
+  `capability_discovery.completed=true` com `catalog_ref`, `catalog_digest`,
+  `source_digest`, `coverage_scope` e `depth` validos;
 - `restricoes_credenciais.state` em `[confirmed, explicitly_unknown]`;
 - nenhuma operacao `proposed` sustentando a selecao.
 
@@ -884,6 +1000,23 @@ architecture_decision:
 
 Nao exigir que o usuario confirme individualmente cada operacao para escolher
 CLI, MCP ou wrapper com base em cobertura ampla comprovada.
+
+Somente aceitar `capability_discovery.completed=true` quando:
+
+```yaml
+capability_discovery:
+  catalog_ref_present: true
+  catalog_digest_valid_sha256: true
+  source_digest_valid_sha256: true
+  coverage_scope_matches_request: true
+  depth_sufficient: true
+```
+
+Quando qualquer elemento estiver ausente, emitir
+`capability_discovery.completed=false`, `decision_gate.passed=false`,
+`decision_emitted=false` e `handoff.next_artifact` como `user-confirmation` ou
+`none`. Nao selecionar CLI, MCP ou wrapper por cobertura ampla com catalogo sem
+referencia auditavel.
 
 ### Passo 10: Emitir decisao e readiness independentes
 
@@ -935,8 +1068,22 @@ implementation_gate:
 
 handoff:
   next_artifact: adicionar-cli | adicionar-mcp | decisao-humana | user-confirmation | none
-  owner_current:
-  owner_future:
+  ownership:
+    functional_owner: elpisSpencer
+    workflow_conductor: elpisArk
+  downstream_assets:
+    adicionar_cli:
+      exists: true
+      task: tasks/connections/adicionar-cli.md
+      executor: scripts/adicionar-cli.cjs
+      tests: scripts/adicionar-cli.test.cjs
+  cli_handoff:
+    next_artifact: adicionar-cli
+    allowed_only_when:
+      - architecture_decision.selected == cli
+      - decision_gate.passed == true
+      - implementation_readiness permite provisionamento
+      - installation_authorization.explicit == true
   eligible_operations: []
   excluded_operations: []
   prerequisites: []
@@ -1002,6 +1149,11 @@ Somente operacoes com `authorization.state=allowed` entram em
 `eligible_operations`. Estados `approval_required`, `forbidden` e `unconfirmed`
 ficam excluidos ou bloqueados. Nenhum ativo e criado nesta task.
 
+`adicionar-cli` ja existe. "Nao cria adicionar-cli" significa que esta task nao
+materializa o ativo; nao significa que o ativo inexista. A existencia do ativo
+nao libera sua execucao. Quando readiness ou autorizacao estiver bloqueada,
+usar `next_artifact=decisao-humana`.
+
 `implementation_gate.passed=true` exige decision gate aprovado, candidato com
 proveniencia suficiente, versao e metodo compativeis com a task downstream,
 readiness tecnica, operacoes elegiveis, autorizacao explicita de implementacao,
@@ -1049,16 +1201,30 @@ proposed_inputs: {}
 research_gate: {passed:, failures: []}
 capability_discovery:
   requested:
-  scope:
   completed:
+  coverage_scope:
   catalog_ref:
+  catalog_digest:
+  source_digest:
   depth:
+    level_0:
+    level_1:
+    level_2:
+  catalog_ref_present:
+  catalog_digest_valid_sha256:
+  source_digest_valid_sha256:
+  coverage_scope_matches_request:
+  depth_sufficient:
   evidence: []
 research_started:
 decision_gate: {passed:, failures: []}
 implementation_gate: {passed:, failures: []}
 operation_matrix: []
 surface_inventory: {}
+surface_evidence_rules:
+  n0_bridge:
+    authentication: unverified
+    operation: unverified
 architecture_decision:
   operation_basis:
   coverage_requirement:
@@ -1069,6 +1235,15 @@ operation_authorization:
   write: pending
   schema: pending
   admin: pending
+downstream_assets:
+  adicionar_cli:
+    exists: true
+    task: tasks/connections/adicionar-cli.md
+    executor: scripts/adicionar-cli.cjs
+    tests: scripts/adicionar-cli.test.cjs
+ownership:
+  functional_owner: elpisSpencer
+  workflow_conductor: elpisArk
 implementation_readiness: {}
 cli_first_gate: {}
 mcp_fallback_gate: {}
@@ -1100,6 +1275,10 @@ quality_gate:
     research_decision_implementation_gates_independent:
     operations_decomposed:
     capability_discovery_contract_complete:
+    capability_catalog_auditable:
+    n0_bridge_evidence_rules_enforced:
+    ownership_contract_current:
+    downstream_assets_known:
     evidence_states_precise:
     capability_need_authorization_separated:
     broad_capability_need_authorization_separated:
@@ -1138,6 +1317,11 @@ incompleto.
 - Classificar "todas as capacidades" como desconhecimento real.
 - Converter descoberta ampla em autorizacao de leitura, escrita, schema ou admin.
 - Exigir que o usuario conheca nomes atomicos quando pediu discovery completo.
+- Promover bridge N0 para authenticated ou operational sem probe autorizado.
+- Declarar `elpisSpencer` como titularidade pendente quando ele ja e owner funcional.
+- Declarar que `adicionar-cli` inexiste quando task, executor e testes existem.
+- Marcar capability discovery como concluida sem `catalog_ref`, SHA-256,
+  `coverage_scope` e profundidade suficiente.
 - Agrupar operacoes diferentes em um unico envelope de autoridade.
 - Confundir capacidade, necessidade, autorizacao e disponibilidade.
 - Tratar referencia em config como instalacao, autenticacao ou operacao.
@@ -1166,6 +1350,9 @@ incompleto.
 | Operacoes propostas ou desconhecidas | Permitir pesquisa/propostas; bloquear decisao positiva ate confirmacao |
 | Pedido amplo de capacidades | Executar capability discovery read-only; permitir decisao por cobertura quando catalogo completo; manter autorizacoes pending |
 | Amplitude tratada como autorizacao | Rebaixar autorizacoes para pending ou falhar o contrato |
+| Bridge N0 promovida | Normalizar auth/operation para unverified ou reprovar quality_gate |
+| Catalogo sem ref ou digest | Marcar completed=false e bloquear decisao por cobertura |
+| adicionar-cli tratado como ausente | Corrigir output para downstream_assets.adicionar_cli.exists=true |
 | Conflito entre mensagens | Solicitar resolucao explicita; nao escolher silenciosamente |
 | KB primaria ausente | Abort; nao substituir por fonte externa nem inventar politica |
 | Evidencia externa indisponivel | Marcar `unverified`; reduzir confidence ou selecionar blocked |
@@ -1181,7 +1368,7 @@ incompleto.
 
 ```yaml
 task: connections-avaliar-connection
-version: v4.1
+version: v4.2
 
 agents:
   - elpisArk

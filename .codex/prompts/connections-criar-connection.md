@@ -10,11 +10,11 @@ Prefer native Codex skills for reusable workflows; this prompt is a compatibilit
 
 Ativa o elpisArk como **condutor** do workflow publico de criacao de Connection:
 avalia e seleciona a melhor estrategia tecnica, seguindo CLI-first e MCP apenas
-como fallback justificado. A v4.1 produz decisao, evidencia e handoff explicito.
+como fallback justificado. A v4.2 produz decisao, evidencia e handoff explicito.
 
 > Use quando uma nova Connection precisar ser planejada antes de implementacao.
-> A v4.1 nao instala, nao configura, nao autentica, nao executa N2 e nao cria a integracao.
-> O owner futuro desta capacidade e `elpisSpencer`.
+> A v4.2 nao instala, nao configura, nao autentica, nao executa N2 e nao cria a integracao.
+> elpisArk esta ativo como condutor do workflow; elpisSpencer e o owner funcional de Connections.
 
 ---
 
