@@ -22,7 +22,7 @@ const {
   snapshotRef,
 } = require('./connection-mcp-transaction.cjs');
 
-const SCHEMA_VERSION = '1';
+const SCHEMA_VERSION = '2';
 const ALLOWED_RUNTIMES = new Set(['claude-code', 'codex']);
 const ALLOWED_PATHS = new Set(['local_process', 'remote_endpoint', 'managed_bridge']);
 const ALLOWED_TRANSPORTS = new Set(['stdio', 'http', 'sse']);
@@ -45,6 +45,9 @@ const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const REFERENCE_PATTERN = /^[A-Z][A-Z0-9_]{0,127}$/;
 const HEADER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{0,127}$/;
 const REF_VALUE_PATTERN = /^\$\{([A-Z][A-Z0-9_]{0,127})\}$/;
+const EVIDENCE_STATES = new Set(['installed_exact', 'installed_unverified', 'missing']);
+const IDENTITY_DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
+const EVIDENCE_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._/-]{0,255}$/;
 const MAX_INPUT_SIZE = 1024 * 1024;
 
 function assert(condition, code, message) {
@@ -108,6 +111,58 @@ function normalizeExecutable(value) {
   return value;
 }
 
+function dynamicRunnerInInvocation(executable, args = []) {
+  const invocation = [executable, ...args].map((value) => String(value).toLowerCase()).join(' ');
+  const patterns = [
+    /(?:^|[\s;&|=])npx(?:$|[\s;&|])/,
+    /(?:^|[\s;&|=])npm\s+exec(?:$|[\s;&|])/,
+    /(?:^|[\s;&|=])pnpm\s+dlx(?:$|[\s;&|])/,
+    /(?:^|[\s;&|=])yarn\s+dlx(?:$|[\s;&|])/,
+    /(?:^|[\s;&|=])bunx(?:$|[\s;&|])/,
+  ];
+  return patterns.some((pattern) => pattern.test(invocation));
+}
+
+function isExactVersion(value) {
+  return typeof value === 'string' &&
+    value.length <= 128 &&
+    /^v?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?$/.test(value);
+}
+
+function normalizeDependencyEvidence(value, executableIdentifier, field) {
+  assertObject(value, field);
+  assertKeys(value, [
+    'state', 'executable_identifier', 'exact_version', 'manager_or_origin',
+    'identity_digest', 'receipt_ref',
+  ], field);
+  assert(EVIDENCE_STATES.has(value.state), 'INVALID_REQUEST', `${field}.state is invalid`);
+  assertString(value.executable_identifier, `${field}.executable_identifier`, IDENTIFIER_PATTERN);
+  const normalized = {
+    state: value.state,
+    executable_identifier: value.executable_identifier,
+    exact_version: value.exact_version ?? null,
+    manager_or_origin: value.manager_or_origin ?? null,
+    identity_digest: value.identity_digest ?? null,
+    receipt_ref: value.receipt_ref ?? null,
+  };
+  assert(
+    normalized.executable_identifier === executableIdentifier,
+    'DEPENDENCY_EVIDENCE_MISMATCH',
+    `${field}.executable_identifier does not match local_process.executable_identifier`,
+  );
+  if (normalized.state === 'installed_exact') {
+    assert(isExactVersion(normalized.exact_version), 'DEPENDENCY_EVIDENCE_UNVERIFIED', `${field}.exact_version must be exact`);
+    assertString(normalized.manager_or_origin, `${field}.manager_or_origin`, EVIDENCE_REF_PATTERN);
+    assert(IDENTITY_DIGEST_PATTERN.test(normalized.identity_digest), 'DEPENDENCY_EVIDENCE_UNVERIFIED', `${field}.identity_digest must be sha256`);
+    assertString(normalized.receipt_ref, `${field}.receipt_ref`, EVIDENCE_REF_PATTERN);
+  } else {
+    for (const key of ['exact_version', 'manager_or_origin', 'identity_digest', 'receipt_ref']) {
+      assert(normalized[key] === null, 'DEPENDENCY_EVIDENCE_UNVERIFIED', `${field}.${key} must be null when evidence is not exact`);
+    }
+  }
+  return normalized;
+}
+
 function validateEndpoint(value, localFixtureAllowed) {
   assertString(value, 'remote_endpoint.endpoint_reference');
   assertNoLiteralSecret(value, 'remote_endpoint.endpoint_reference');
@@ -133,7 +188,7 @@ function validateRequest(rawRequest, deps = {}) {
     'runtime_targets', 'surface_path', 'connection', 'local_process',
     'remote_endpoint', 'managed_bridge', 'approval', 'rollback_required',
   ], 'mcp_addition_request');
-  assert(rawRequest.schema_version === SCHEMA_VERSION, 'INVALID_REQUEST', 'schema_version must be "1"');
+  assert(rawRequest.schema_version === SCHEMA_VERSION, 'INVALID_REQUEST', 'schema_version must be "2"');
   for (const field of ['system', 'candidate_ref', 'assessment_ref', 'surface_id']) {
     assertString(rawRequest[field], field, /^[A-Za-z0-9][A-Za-z0-9:._/-]{0,255}$/);
     assertNoLiteralSecret(rawRequest[field], field);
@@ -173,14 +228,23 @@ function validateRequest(rawRequest, deps = {}) {
     assert(normalized.connection.transport === 'stdio', 'TRANSPORT_PATH_MISMATCH', 'local_process requires stdio');
     assert(normalized.connection.scope !== 'hosted', 'SCOPE_PATH_MISMATCH', 'local_process cannot use hosted scope');
     assertObject(normalized.local_process, 'local_process');
-    assertKeys(normalized.local_process, ['executable_identifier', 'arguments', 'dependency_ref', 'environment_references'], 'local_process');
+    assertKeys(normalized.local_process, ['executable_identifier', 'arguments', 'environment_references', 'dependency_evidence'], 'local_process');
     normalized.local_process.executable_identifier = normalizeExecutable(normalized.local_process.executable_identifier);
     assert(Array.isArray(normalized.local_process.arguments) && normalized.local_process.arguments.length <= 64, 'INVALID_REQUEST', 'local_process.arguments must be bounded');
     normalized.local_process.arguments.forEach((argument, index) => {
       assertNoLiteralSecret(argument, `local_process.arguments[${index}]`);
       assert(argument.length <= 512, 'INVALID_REQUEST', 'local_process argument is too long');
     });
-    assertString(normalized.local_process.dependency_ref, 'local_process.dependency_ref');
+    assert(
+      !dynamicRunnerInInvocation(normalized.local_process.executable_identifier, normalized.local_process.arguments),
+      'DYNAMIC_RUNNER_FORBIDDEN',
+      'local_process invocation contains a forbidden dynamic runner',
+    );
+    normalized.local_process.dependency_evidence = normalizeDependencyEvidence(
+      normalized.local_process.dependency_evidence,
+      normalized.local_process.executable_identifier,
+      'local_process.dependency_evidence',
+    );
     normalized.local_process.environment_references = normalizeReferences(normalized.local_process.environment_references, 'local_process.environment_references');
     assert(normalized.remote_endpoint == null && normalized.managed_bridge == null, 'INVALID_REQUEST', 'inactive surface path payloads must be absent');
   }
@@ -224,29 +288,47 @@ function resolveTargets(request, deps, context) {
   return resolveConfigTargets(request.runtime_targets, deps.configTargets, context, deps);
 }
 
-function inventoryForLocal(request, deps) {
-  assert(deps.inventory, 'INVENTORY_DEPENDENCY_REQUIRED', 'local_process requires injected inventory');
-  const raw = typeof deps.inventory === 'function' ? deps.inventory({
-    target: request.system,
-    mode: 'target_specific',
-    probeLevel: 'n0',
-    candidateIdentifiers: { binary_names: [request.local_process.executable_identifier] },
-  }) : deps.inventory;
-  const inventory = raw?.surface_inventory || raw;
-  assertObject(inventory, 'surface_inventory');
-  if (inventory.quality_gate?.passed !== true || inventory.security?.secret_values_read !== false) {
-    return { present: false, blocker: 'inventory_dependency_unproven' };
+function resolveLocalDependency(request, deps) {
+  const fallback = {
+    state: 'installed_unverified',
+    executable_identifier: request.local_process.executable_identifier,
+    exact_version: null,
+    manager_or_origin: null,
+    identity_digest: null,
+    receipt_ref: null,
+  };
+  if (typeof deps.resolveDependencyEvidence !== 'function') {
+    return { evidence: fallback, blocker: 'dependency_evidence_unverified' };
   }
-  const surface = (inventory.surfaces || []).find((item) =>
-    item.surface_id === request.local_process.dependency_ref &&
-    item.type === 'cli' &&
-    item.runtime === 'local' &&
-    item.identifier === request.local_process.executable_identifier &&
-    item.presence?.state === 'present' &&
-    item.installation?.state === 'installed' &&
-    (item.evidence || []).some((evidence) => evidence.source === 'path'),
-  );
-  return surface ? { present: true, blocker: null } : { present: false, blocker: 'dependency_missing' };
+  let resolved;
+  try {
+    resolved = normalizeDependencyEvidence(
+      deps.resolveDependencyEvidence({
+        system: request.system,
+        executable_identifier: request.local_process.executable_identifier,
+        connection_source: request.connection.source,
+        connection_publisher: request.connection.publisher,
+      }),
+      request.local_process.executable_identifier,
+      'resolved_dependency_evidence',
+    );
+  } catch (error) {
+    if (error.code === 'DEPENDENCY_EVIDENCE_MISMATCH') {
+      return { evidence: fallback, blocker: 'dependency_evidence_mismatch' };
+    }
+    if (error.code === 'DEPENDENCY_EVIDENCE_UNVERIFIED' || error.code === 'INVALID_REQUEST') {
+      return { evidence: fallback, blocker: 'dependency_evidence_unverified' };
+    }
+    throw error;
+  }
+  if (resolved.state === 'missing') return { evidence: resolved, blocker: 'dependency_missing' };
+  if (resolved.state === 'installed_unverified') {
+    return { evidence: resolved, blocker: 'dependency_evidence_unverified' };
+  }
+  if (canonicalStringify(resolved) !== canonicalStringify(request.local_process.dependency_evidence)) {
+    return { evidence: resolved, blocker: 'dependency_evidence_mismatch' };
+  }
+  return { evidence: resolved, blocker: null };
 }
 
 function desiredClaudeConfig(request) {
@@ -326,7 +408,9 @@ function buildPlan(rawRequest, deps = {}) {
     return { request, states: [], inspections: [], plan: { plan_ref: `mcp-addition-plan:${hash}`, plan_hash: hash, ...core } };
   }
 
-  const dependency = request.surface_path.type === 'local_process' ? inventoryForLocal(request, deps) : { present: true, blocker: null };
+  const dependency = request.surface_path.type === 'local_process'
+    ? resolveLocalDependency(request, deps)
+    : { evidence: null, blocker: null };
   const states = resolveTargets(request, deps, context).map((target) => readTarget(target, deps.fsApi || fs));
   const inspections = states.map((state) => inspectTarget(state, request));
   const blockers = uniqueSorted([
@@ -369,6 +453,7 @@ function buildPlan(rawRequest, deps = {}) {
     auth_reference_names: request.remote_endpoint?.auth_reference_names || request.local_process?.environment_references || [],
     header_auth_references: request.remote_endpoint?.headers_or_auth_references || [],
     scope: request.connection.scope,
+    ...(dependency.evidence ? { dependency_evidence: dependency.evidence } : {}),
     expected_delta: expectedDelta,
     rollback: rollbackPlan,
   };
@@ -386,6 +471,7 @@ function buildPlan(rawRequest, deps = {}) {
       config_target_digests: configDigests,
       snapshot_before_ref: snapshotBeforeRef,
       expected_delta: expectedDelta,
+      ...(dependency.evidence ? { dependency_evidence: dependency.evidence } : {}),
       rollback_plan: rollbackPlan,
       blockers,
     },
@@ -394,8 +480,11 @@ function buildPlan(rawRequest, deps = {}) {
 
 function handoffFor(action, blockers = []) {
   if (action === 'operator_handoff') return { next_artifact: 'operator-ui', resume_artifact: null };
-  if (blockers.includes('dependency_missing') || blockers.includes('inventory_dependency_unproven')) {
+  if (blockers.includes('dependency_missing')) {
     return { next_artifact: 'adicionar-cli', resume_artifact: 'adicionar-mcp' };
+  }
+  if (blockers.includes('dependency_evidence_unverified') || blockers.includes('dependency_evidence_mismatch')) {
+    return { next_artifact: 'decisao-humana', resume_artifact: 'adicionar-mcp' };
   }
   if (blockers.includes('configuration_divergent')) return { next_artifact: 'atualizar-connection', resume_artifact: null };
   if (blockers.some((item) => item.startsWith('approval_'))) return { next_artifact: 'decisao-humana', resume_artifact: 'adicionar-mcp' };

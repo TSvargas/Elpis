@@ -30,6 +30,17 @@ function executable(file) {
   fs.chmodSync(file, 0o755);
 }
 
+function exactEvidence(executableIdentifier = 'notion-mcp') {
+  return {
+    state: 'installed_exact',
+    executable_identifier: executableIdentifier,
+    exact_version: '1.2.3',
+    manager_or_origin: 'fixture-manager',
+    identity_digest: `sha256:${'b'.repeat(64)}`,
+    receipt_ref: `receipt:${executableIdentifier}:1.2.3`,
+  };
+}
+
 function createFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'connection-inventory-'));
   const homeDir = path.join(root, 'private-user-home');
@@ -111,7 +122,7 @@ function withFixture(name, fn) {
 withFixture('I1: empty inventory is valid', (fixture) => {
   const result = inventory(fixture);
   assert.equal(result.surfaces.length, 0);
-  assert.equal(result.quality_gate.passed, true);
+  assert.deepEqual(result.quality_gate.failures, []);
 });
 
 withFixture('I2: CLI on PATH proves presence and installation only', (fixture) => {
@@ -213,6 +224,7 @@ withFixture('I7: credential reference is recorded without its value', (fixture) 
   const mcp = output.surface_inventory.surfaces.find((surface) => surface.type === 'mcp');
   assert.equal(mcp.credential_reference.present, true);
   assert.equal(mcp.credential_reference.mechanism, 'environment_variable');
+  assert.deepEqual(mcp.credential_reference.reference_names, ['NOTION_TOKEN']);
   assert.equal(serialized.includes(secret), false);
 });
 
@@ -402,7 +414,7 @@ withFixture('primary output is valid JSON with only surface_inventory schema', (
   const parsed = JSON.parse(JSON.stringify(output));
   assert.deepEqual(Object.keys(parsed), ['surface_inventory']);
   assert.equal(parsed.connection_inventory, undefined);
-  assert.equal(parsed.surface_inventory.schema_version, '1');
+  assert.equal(parsed.surface_inventory.schema_version, '2');
   assert.equal(parsed.surface_inventory.snapshot.persistence, 'none');
 });
 
@@ -537,7 +549,7 @@ withFixture('I15: candidate identifiers never execute a binary or network runner
       },
     },
   );
-  assert.equal(result.quality_gate.passed, true);
+  assert.deepEqual(result.quality_gate.failures, []);
   assert.equal(calls, 0);
 });
 
@@ -585,4 +597,132 @@ test('candidate CLI arguments are repeatable and normalized deterministically', 
       pipx: ['generic-cli'],
     },
   });
+});
+
+withFixture('I17: npx Asaas is legacy, floating, drifted, and never executed', (fixture) => {
+  writeJson(fixture.claudeConfigPath, {
+    mcpServers: {
+      asaas: { command: 'npx', args: ['@codespar/mcp-asaas'] },
+    },
+  });
+  const before = fs.readFileSync(fixture.claudeConfigPath);
+  let calls = 0;
+  const result = inventory(fixture, { target: 'asaas' }, {
+    runner: () => { calls += 1; throw new Error('must not execute'); },
+  });
+  const mcp = result.surfaces.find((surface) => surface.type === 'mcp');
+  assert.equal(mcp.presence.state, 'present');
+  assert.equal(mcp.configuration.state, 'configured');
+  assert.equal(mcp.authentication.state, 'unverified');
+  assert.equal(mcp.operation.state, 'unverified');
+  assert.equal(mcp.compliance_state, 'legacy_dynamic_runner');
+  assert.equal(mcp.update_candidate, true);
+  assert.deepEqual(mcp.drift, {
+    state: 'drifted',
+    evidence: [],
+    reason: 'legacy_dynamic_runner',
+  });
+  assert.equal(mcp.mcp_binding.package_reference, '@codespar/mcp-asaas');
+  assert.equal(mcp.mcp_binding.floating_package_reference, true);
+  assert(mcp.warnings.includes('floating_package_reference'));
+  assert.equal(calls, 0);
+  assert.deepEqual(fs.readFileSync(fixture.claudeConfigPath), before);
+});
+
+withFixture('I18: Cal.com @latest is legacy and floating in Codex TOML', (fixture) => {
+  writeText(
+    fixture.codexConfigPath,
+    '[mcp_servers.calcom]\ncommand = "npx"\nargs = ["@calcom/cal-mcp@latest"]\n',
+  );
+  const before = fs.readFileSync(fixture.codexConfigPath);
+  const result = inventory(fixture, { target: 'calcom' });
+  const mcp = result.surfaces.find((surface) => surface.type === 'mcp');
+  assert.equal(mcp.compliance_state, 'legacy_dynamic_runner');
+  assert.equal(mcp.mcp_binding.package_reference, '@calcom/cal-mcp@latest');
+  assert.equal(mcp.mcp_binding.floating_package_reference, true);
+  assert.equal(mcp.drift.reason, 'legacy_dynamic_runner');
+  assert.deepEqual(fs.readFileSync(fixture.codexConfigPath), before);
+});
+
+withFixture('I19: npm exec, pnpm dlx, yarn dlx, and bunx are legacy without execution', (fixture) => {
+  const invocations = [
+    { command: 'npm', args: ['exec', '@vendor/mcp'], runner: 'npm exec' },
+    { command: 'pnpm', args: ['dlx', '@vendor/mcp'], runner: 'pnpm dlx' },
+    { command: 'yarn', args: ['dlx', '@vendor/mcp'], runner: 'yarn dlx' },
+    { command: 'bunx', args: ['@vendor/mcp'], runner: 'bunx' },
+  ];
+  let calls = 0;
+  for (const invocation of invocations) {
+    writeJson(fixture.claudeConfigPath, {
+      mcpServers: { notion: { command: invocation.command, args: invocation.args } },
+    });
+    const result = inventory(fixture, {}, {
+      runner: () => { calls += 1; throw new Error('must not execute'); },
+    });
+    const mcp = result.surfaces.find((surface) => surface.type === 'mcp');
+    assert.equal(mcp.compliance_state, 'legacy_dynamic_runner');
+    assert.equal(mcp.mcp_binding.dynamic_runner, invocation.runner);
+  }
+  assert.equal(calls, 0);
+});
+
+withFixture('I20: direct executable is compliant only with exact resolved evidence', (fixture) => {
+  writeJson(fixture.claudeConfigPath, {
+    mcpServers: { notion: { command: 'notion-mcp', env: { NOTION_TOKEN: '${NOTION_TOKEN}' } } },
+  });
+  const result = inventory(fixture, {}, {
+    resolveDependencyEvidence: () => exactEvidence(),
+  });
+  const mcp = result.surfaces.find((surface) => surface.type === 'mcp');
+  assert.equal(mcp.compliance_state, 'compliant');
+  assert.equal(mcp.update_candidate, false);
+  assert.equal(mcp.drift.state, 'aligned');
+  assert.equal(mcp.drift.reason, 'exact_dependency_evidence');
+  assert.deepEqual(mcp.dependency_evidence, exactEvidence());
+  assert.equal(mcp.authentication.state, 'unverified');
+  assert.equal(mcp.operation.state, 'unverified');
+});
+
+withFixture('I21: executable on PATH without receipt remains unverified', (fixture) => {
+  executable(path.join(fixture.binRoot, 'notion-mcp'));
+  writeJson(fixture.claudeConfigPath, {
+    mcpServers: { notion: { command: 'notion-mcp' } },
+  });
+  const result = inventory(fixture, {
+    candidateIdentifiers: {
+      canonical_name: 'notion-mcp',
+      binary_names: ['notion-mcp'],
+      package_names: { npm: [], pipx: [] },
+    },
+  });
+  const mcp = result.surfaces.find((surface) => surface.type === 'mcp');
+  assert.equal(mcp.compliance_state, 'unverified');
+  assert.equal(mcp.update_candidate, true);
+  assert.equal(mcp.drift.reason, 'exact_dependency_evidence_missing');
+});
+
+withFixture('I22: managed bridge is external and not applicable', (fixture) => {
+  writeJson(fixture.claudeConfigPath, {
+    claudeAiMcpEverConnected: ['notion'],
+  });
+  const result = inventory(fixture);
+  const bridge = result.surfaces.find((surface) => surface.type === 'bridge');
+  assert.equal(bridge.installation.state, 'not_applicable');
+  assert.equal(bridge.configuration.state, 'not_applicable');
+  assert.equal(bridge.compliance_state, 'not_applicable');
+  assert.equal(bridge.update_candidate, false);
+  assert.equal(bridge.drift.state, 'aligned');
+  assert.equal(bridge.drift.reason, 'managed_bridge_external');
+  assert.equal(bridge.handoff, 'operator-ui');
+});
+
+withFixture('I23: compliance changes alter the snapshot digest', (fixture) => {
+  writeJson(fixture.claudeConfigPath, {
+    mcpServers: { notion: { command: 'notion-mcp' } },
+  });
+  const unverified = inventory(fixture);
+  const compliant = inventory(fixture, {}, {
+    resolveDependencyEvidence: () => exactEvidence(),
+  });
+  assert.notEqual(unverified.snapshot.snapshot_ref, compliant.snapshot.snapshot_ref);
 });

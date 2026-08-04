@@ -4,7 +4,7 @@
 ```yaml
 task: inventariarConnections()
 
-responsavel: elpisArk
+responsavel: elpisSpencer
 departamento: connections
 distrito: interno
 
@@ -75,7 +75,7 @@ outputs:
     tipo: object
     destino: Console
     persistido: false
-    descricao: Snapshot sanitizado schema_version 1
+    descricao: Snapshot sanitizado schema_version 2 com compliance MCP
 
   - campo: sucesso
     tipo: boolean
@@ -135,7 +135,7 @@ nenhum snapshot parcial em stdout.
 post-conditions:
   - [ ] Output primario e somente surface_inventory
     blocker: true
-    validacao: "schema_version=1 e connection_inventory nao existe"
+    validacao: "schema_version=2 e connection_inventory nao existe"
     error_message: "Post-condicao falhou: schema paralelo ou wrapper incorreto"
 
   - [ ] Snapshot permanece efemero
@@ -146,8 +146,8 @@ post-conditions:
   - [ ] Estados tecnicos permanecem independentes
     blocker: true
     validacao: >-
-      presence, installation, configuration, authentication, operation e drift
-      usam enums proprios e evidencia por claim
+      presence, installation, configuration, authentication, operation,
+      compliance_state, update_candidate e drift usam contratos proprios
     error_message: "Post-condicao falhou: claim excedeu evidencia"
 
   - [ ] Seguranca foi preservada
@@ -210,6 +210,20 @@ acceptance-criteria:
     blocker: true
     validacao: "surfaces=[] pode ter quality_gate.passed=true"
     error_message: "Criterio nao atendido: ausencia tratada como erro"
+
+  - [ ] Compliance MCP e derivada sem execucao
+    blocker: true
+    validacao: >-
+      runner dinamico vira legacy_dynamic_runner; executavel direto exige
+      evidencia installed_exact; PATH isolado permanece unverified
+    error_message: "Criterio nao atendido: compliance excedeu evidencia"
+
+  - [ ] Bridge permanece externo
+    blocker: true
+    validacao: >-
+      compliance_state=not_applicable; update_candidate=false;
+      drift=aligned/managed_bridge_external; handoff=operator-ui
+    error_message: "Criterio nao atendido: bridge tratado como config local"
 
   - [ ] Identificadores aprovados precedem aliases internos
     blocker: true
@@ -290,6 +304,20 @@ Uma fonte falha ou insegura entra em `sources_skipped`; claims das demais fontes
 nao sao promovidas. Referencia estrutural prova apenas presenca/configuracao.
 Configuracao nao prova autenticacao, e autenticacao nao prova operacao.
 
+Para MCP local, interpretar passivamente `command` e argv do JSON/TOML:
+
+- `npx`, `npm exec`, `pnpm dlx`, `yarn dlx` e `bunx` produzem
+  `compliance_state=legacy_dynamic_runner`, `update_candidate=true` e
+  `drift={state: drifted, reason: legacy_dynamic_runner}`;
+- package sem versao exata ou com `@latest` adiciona
+  `floating_package_reference`, sem inferir versao desejada;
+- executavel direto so produz `compliant` quando o resolver injetado retorna
+  executavel, versao exata, manager/origem, identity digest e receipt ref;
+- PATH, configuracao ou request isolados mantem `unverified`,
+  `update_candidate=true` e reason `exact_dependency_evidence_missing`.
+
+Nenhum runner ou executavel e invocado durante essa classificacao.
+
 Hosted pode usar `installation.state=not_applicable`. `authorization` nao
 pertence ao inventario e sera resolvida pelo avaliador por operacao.
 
@@ -324,7 +352,7 @@ Contrato canônico resumido:
 
 ```yaml
 surface_inventory:
-  schema_version: "1"
+  schema_version: "2"
   snapshot:
     source: recurring_inventory
     captured_at:
@@ -352,11 +380,30 @@ surface_inventory:
       configuration: {}
       authentication: {}
       operation: {}
-      drift: {}
+      compliance_state: compliant | legacy_dynamic_runner | unverified | not_applicable
+      update_candidate: true | false
+      drift:
+        state: aligned | drifted | unverified
+        reason:
       probe_required:
       credential_reference:
         present:
         mechanism: environment_variable | keychain | file_reference | unverified
+        reference_names: []
+      mcp_binding:
+        transport:
+        executable_identifier:
+        dynamic_runner:
+        package_reference:
+        floating_package_reference:
+      dependency_evidence:
+        state: installed_exact | installed_unverified
+        executable_identifier:
+        exact_version:
+        manager_or_origin:
+        identity_digest:
+        receipt_ref:
+      handoff: operator-ui
       evidence: []
       warnings: []
   facts: []
@@ -382,6 +429,8 @@ O `surface_id` e diretamente compativel com `avaliar-connection` v2. Nao existe
 - Nunca ler history, logs privados, keychain ou arquivos de credenciais.
 - Nunca emitir token, secret, password, API key, cookie, session, credential,
   authorization, bearer, private key ou client secret.
+- Emitir somente identificador de comando, package sanitizado, transport,
+  endpoint sanitizado, nomes de referencias e digests/receipts sem valores.
 - Ler somente estrutura allowlisted de configs/manifests necessarios ao target.
 - Registrar referencia de credencial sem valor.
 - Substituir home por `$HOME` e project root por `$PROJECT`.
@@ -436,6 +485,8 @@ esperado -> probe autorizado -> estado consolidado.
 - Executar binario em N0.
 - Usar `npx`, `npm exec`, `pnpm dlx`, `yarn dlx`, `bunx` ou `uvx`.
 - Tratar occurrence em config como operacao.
+- Tratar PATH ou request como evidencia exata de dependencia.
+- Executar runner dinamico para classifica-lo.
 - Colapsar bindings Claude Code e Codex.
 - Usar substring ampla para matching de target.
 - Tratar identificador candidato como comando, path ou argumento livre.
@@ -462,6 +513,9 @@ quality_gate:
     n2_forbidden:
     remote_runners_forbidden:
     independent_states:
+    governed_mcp_compliance:
+    exact_dependency_evidence_required:
+    managed_bridge_external:
     surface_id_stable:
     runtime_bindings_distinct:
     snapshot_ephemeral:
@@ -498,11 +552,10 @@ evidencia honesta.
 
 ```yaml
 task: connections-inventariar-connections
-version: v2
+version: v3
 
 agents:
-  - elpisArk
-  # Owner futuro: elpisSpencer quando existir.
+  - elpisSpencer
 
 requires_tasks: []
 requires_kb: []
@@ -515,5 +568,5 @@ tags:
   - cli-first
 
 created_at: 2026-07-23
-updated_at: 2026-07-23
+updated_at: 2026-08-04
 ```

@@ -32,6 +32,14 @@ const STATE_ENUMS = Object.freeze({
   operation: new Set(['operational', 'degraded', 'non_operational', 'unverified']),
   drift: new Set(['aligned', 'drifted', 'unverified']),
 });
+const COMPLIANCE_STATES = new Set([
+  'compliant',
+  'legacy_dynamic_runner',
+  'unverified',
+  'not_applicable',
+]);
+const IDENTITY_DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
+const SAFE_EVIDENCE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9:._/-]{0,255}$/;
 
 const SENSITIVE_KEY_PATTERN =
   /(token|secret|password|passwd|api[_-]?key|apikey|cookie|session|credential|authorization|bearer|private[_-]?key|client[_-]?secret)/i;
@@ -315,7 +323,12 @@ function makeSurface(input) {
     configuration: input.configuration || state('unverified'),
     authentication: input.authentication || state('unverified'),
     operation: input.operation || state('unverified'),
-    drift: input.drift || state('unverified'),
+    compliance_state: input.compliance_state || 'unverified',
+    update_candidate: input.update_candidate ?? false,
+    drift: {
+      ...(input.drift || state('unverified')),
+      reason: input.drift?.reason || 'compliance_not_evaluated',
+    },
     probe_required: input.probe_required ?? true,
     credential_reference: input.credential_reference || {
       present: false,
@@ -323,6 +336,9 @@ function makeSurface(input) {
     },
     evidence: input.evidence || [],
     warnings: input.warnings || [],
+    ...(input.mcp_binding ? { mcp_binding: input.mcp_binding } : {}),
+    ...(input.dependency_evidence ? { dependency_evidence: input.dependency_evidence } : {}),
+    ...(input.handoff ? { handoff: input.handoff } : {}),
   };
 }
 
@@ -667,9 +683,77 @@ function collectDpkg(options, deps) {
   return sourceResult('dpkg', 'checked', surfaces);
 }
 
+function invocationTokens(command, args = []) {
+  return [command, ...(Array.isArray(args) ? args : [])]
+    .map((value) => String(value || '').toLowerCase())
+    .join(' ')
+    .replace(/["'`]/g, ' ')
+    .split(/[\s;&|=]+/)
+    .filter(Boolean);
+}
+
+function dynamicRunnerDetails(command, args = []) {
+  const tokens = invocationTokens(command, args);
+  const definitions = [
+    { runner: 'npx', sequence: ['npx'] },
+    { runner: 'npm exec', sequence: ['npm', 'exec'] },
+    { runner: 'pnpm dlx', sequence: ['pnpm', 'dlx'] },
+    { runner: 'yarn dlx', sequence: ['yarn', 'dlx'] },
+    { runner: 'bunx', sequence: ['bunx'] },
+  ];
+  for (const definition of definitions) {
+    for (let index = 0; index <= tokens.length - definition.sequence.length; index += 1) {
+      if (!definition.sequence.every((token, offset) => tokens[index + offset] === token)) continue;
+      const packageReference = tokens
+        .slice(index + definition.sequence.length)
+        .find((token) => !token.startsWith('-') && /^(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*(?:@[a-z0-9._+-]+)?$/i.test(token));
+      return {
+        runner: definition.runner,
+        package_reference: packageReference || null,
+      };
+    }
+  }
+  return null;
+}
+
+function packageReferenceIsFloating(value) {
+  if (!value) return false;
+  let version = null;
+  if (value.startsWith('@')) {
+    const separator = value.lastIndexOf('@');
+    if (separator > value.indexOf('/')) version = value.slice(separator + 1);
+  } else {
+    const separator = value.lastIndexOf('@');
+    if (separator > 0) version = value.slice(separator + 1);
+  }
+  if (!version) return true;
+  return version.toLowerCase() === 'latest' || !/^v?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?$/.test(version);
+}
+
+function commandIdentifier(value) {
+  if (typeof value !== 'string' || value.length === 0) return null;
+  const basename = path.basename(value.trim());
+  return basename.length <= 128 && /^[A-Za-z0-9][A-Za-z0-9._ -]*$/.test(basename)
+    ? basename
+    : null;
+}
+
+function mcpBinding(config, hosted) {
+  const safeConfig = config && typeof config === 'object' && !Array.isArray(config) ? config : {};
+  const executableIdentifier = hosted ? null : commandIdentifier(safeConfig.command);
+  const runner = hosted ? null : dynamicRunnerDetails(safeConfig.command, safeConfig.args);
+  return {
+    transport: hosted ? (safeConfig.type || 'http') : 'stdio',
+    executable_identifier: executableIdentifier,
+    ...(runner ? { dynamic_runner: runner.runner } : {}),
+    ...(runner?.package_reference ? { package_reference: runner.package_reference } : {}),
+    floating_package_reference: Boolean(runner?.package_reference && packageReferenceIsFloating(runner.package_reference)),
+  };
+}
+
 function credentialReference(config) {
   if (!config || typeof config !== 'object') {
-    return { present: false, mechanism: 'unverified' };
+    return { present: false, mechanism: 'unverified', reference_names: [] };
   }
   const keys = Object.keys(config);
   const hasEnv = keys.some((key) => key === 'env') || keys.some((key) => /env/i.test(key));
@@ -679,9 +763,22 @@ function credentialReference(config) {
       ([key, child]) => SENSITIVE_KEY_PATTERN.test(key) || findSensitiveKey(child),
     );
   })(config);
+  const references = new Set();
+  if (config.env && typeof config.env === 'object' && !Array.isArray(config.env)) {
+    Object.keys(config.env).forEach((key) => references.add(key));
+  }
+  if (Array.isArray(config.env_vars)) config.env_vars.forEach((name) => references.add(name));
+  if (typeof config.bearer_token_env_var === 'string') references.add(config.bearer_token_env_var);
+  if (config.env_http_headers && typeof config.env_http_headers === 'object') {
+    Object.values(config.env_http_headers).forEach((name) => references.add(name));
+  }
+  const referenceNames = [...references]
+    .filter((name) => /^[A-Z][A-Z0-9_]{0,127}$/.test(name))
+    .sort();
   return {
     present: hasEnv || hasCredentialKey,
     mechanism: hasEnv ? 'environment_variable' : hasCredentialKey ? 'unverified' : 'unverified',
+    reference_names: referenceNames,
   };
 }
 
@@ -689,7 +786,7 @@ function surfacesFromMcpMap(mcpMap, source, runtime, scope, target) {
   const surfaces = [];
   for (const [name, config] of Object.entries(mcpMap || {})) {
     if (target && !matchesTarget(name, target)) continue;
-    const hosted = Boolean(config && (Object.hasOwn(config, 'url') || config.type === 'http'));
+    const hosted = Boolean(config && (Object.hasOwn(config, 'url') || ['http', 'sse'].includes(config.type)));
     const ev = [evidence(source, 'mcp_registered', source)];
     surfaces.push(
       makeSurface({
@@ -705,6 +802,7 @@ function surfacesFromMcpMap(mcpMap, source, runtime, scope, target) {
         authentication: state('unverified'),
         operation: state('unverified'),
         credential_reference: credentialReference(config),
+        mcp_binding: mcpBinding(config, hosted),
         evidence: ev,
         warnings: ['configuration_does_not_prove_operation'],
       }),
@@ -754,9 +852,13 @@ function collectClaudeConfig(options, deps) {
         provenance: 'claude_ai_bridge_history',
         presence: state('present', ev),
         installation: state('not_applicable', ev),
-        configuration: state('unverified', ev),
+        configuration: state('not_applicable', ev),
         authentication: state('unverified'),
         operation: state('unverified'),
+        compliance_state: 'not_applicable',
+        update_candidate: false,
+        drift: { ...state('aligned', ev), reason: 'managed_bridge_external' },
+        handoff: 'operator-ui',
         evidence: ev,
         warnings: ['historical_bridge_reference_not_operational_probe'],
       }),
@@ -796,20 +898,46 @@ function collectClaudeConfig(options, deps) {
   return sourceResult('claude_config', 'checked', surfaces);
 }
 
+function tomlValueForInventory(raw) {
+  const value = String(raw).trim();
+  try {
+    return JSON.parse(value);
+  } catch {
+    const singleQuoted = value.match(/^'([^']*)'$/);
+    return singleQuoted ? singleQuoted[1] : null;
+  }
+}
+
+function stripTomlInventoryComment(raw) {
+  let quoted = false;
+  let escaped = false;
+  for (let index = 0; index < raw.length; index += 1) {
+    const char = raw[index];
+    if (escaped) { escaped = false; continue; }
+    if (char === '\\' && quoted) { escaped = true; continue; }
+    if (char === '"') quoted = !quoted;
+    if (char === '#' && !quoted) return raw.slice(0, index).trim();
+  }
+  return raw.trim();
+}
+
 function parseTomlStructure(content) {
   const sections = [];
   let current = null;
   for (const rawLine of String(content).split(/\r?\n/)) {
-    const line = rawLine.trim();
+    const line = stripTomlInventoryComment(rawLine);
     if (!line || line.startsWith('#')) continue;
     const table = line.match(/^\[([^\]]+)\]$/);
     if (table) {
-      current = { table: table[1], keys: new Set() };
+      current = { table: table[1], keys: new Set(), values: {} };
       sections.push(current);
       continue;
     }
-    const key = line.match(/^([A-Za-z0-9_-]+)\s*=/);
-    if (key && current) current.keys.add(key[1]);
+    const key = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.+)$/);
+    if (key && current) {
+      current.keys.add(key[1]);
+      current.values[key[1]] = tomlValueForInventory(key[2]);
+    }
   }
   return sections;
 }
@@ -829,6 +957,7 @@ function surfacesFromCodexToml(content, source, scope, target) {
     if (mcpName && (!target || matchesTarget(mcpName, target))) {
       const hosted = section.keys.has('url');
       const ev = [evidence(source, 'mcp_table_present', source)];
+      const config = section.values;
       surfaces.push(
         makeSurface({
           system: target || mcpName,
@@ -842,6 +971,8 @@ function surfacesFromCodexToml(content, source, scope, target) {
           configuration: state('configured', ev),
           authentication: state('unverified'),
           operation: state('unverified'),
+          credential_reference: credentialReference(config),
+          mcp_binding: mcpBinding(config, hosted),
           evidence: ev,
         }),
       );
@@ -1057,6 +1188,93 @@ function mergeSurfaces(surfaces) {
     .sort((a, b) => a.surface_id.localeCompare(b.surface_id));
 }
 
+function unverifiedDependencyEvidence(executableIdentifier) {
+  return {
+    state: 'installed_unverified',
+    executable_identifier: executableIdentifier,
+    exact_version: null,
+    manager_or_origin: null,
+    identity_digest: null,
+    receipt_ref: null,
+  };
+}
+
+function exactDependencyEvidence(value, executableIdentifier) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (value.state !== 'installed_exact') return null;
+  if (value.executable_identifier !== executableIdentifier) return null;
+  if (!/^v?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?$/.test(value.exact_version || '')) return null;
+  if (!SAFE_EVIDENCE_PATTERN.test(value.manager_or_origin || '')) return null;
+  if (!IDENTITY_DIGEST_PATTERN.test(value.identity_digest || '')) return null;
+  if (!SAFE_EVIDENCE_PATTERN.test(value.receipt_ref || '')) return null;
+  return {
+    state: 'installed_exact',
+    executable_identifier: value.executable_identifier,
+    exact_version: value.exact_version,
+    manager_or_origin: value.manager_or_origin,
+    identity_digest: value.identity_digest,
+    receipt_ref: value.receipt_ref,
+  };
+}
+
+function classifySurfaceCompliance(surface, deps) {
+  if (surface.type === 'bridge') {
+    surface.compliance_state = 'not_applicable';
+    surface.update_candidate = false;
+    surface.drift = { ...state('aligned', surface.drift.evidence || []), reason: 'managed_bridge_external' };
+    surface.handoff = 'operator-ui';
+    return surface;
+  }
+  if (surface.type !== 'mcp') return surface;
+  if (surface.scope === 'hosted') {
+    surface.compliance_state = 'unverified';
+    surface.update_candidate = false;
+    surface.drift = { ...state('unverified'), reason: 'remote_endpoint_compliance_unverified' };
+    return surface;
+  }
+  if (surface.mcp_binding?.dynamic_runner) {
+    surface.compliance_state = 'legacy_dynamic_runner';
+    surface.update_candidate = true;
+    surface.drift = { ...state('drifted'), reason: 'legacy_dynamic_runner' };
+    surface.warnings.push('legacy_dynamic_runner');
+    if (surface.mcp_binding.floating_package_reference) {
+      surface.warnings.push('floating_package_reference');
+    }
+    return surface;
+  }
+
+  const executableIdentifier = surface.mcp_binding?.executable_identifier;
+  let resolved = null;
+  if (executableIdentifier && typeof deps.resolveDependencyEvidence === 'function') {
+    try {
+      resolved = exactDependencyEvidence(
+        deps.resolveDependencyEvidence({
+          system: surface.system,
+          surface_id: surface.surface_id,
+          executable_identifier: executableIdentifier,
+          runtime: surface.runtime,
+          scope: surface.scope,
+        }),
+        executableIdentifier,
+      );
+    } catch {
+      resolved = null;
+    }
+  }
+  surface.dependency_evidence = resolved || unverifiedDependencyEvidence(executableIdentifier);
+  if (resolved) {
+    surface.compliance_state = 'compliant';
+    surface.update_candidate = false;
+    surface.drift = { ...state('aligned'), reason: 'exact_dependency_evidence' };
+  } else {
+    surface.compliance_state = 'unverified';
+    surface.update_candidate = true;
+    surface.drift = { ...state('unverified'), reason: 'exact_dependency_evidence_missing' };
+    surface.warnings.push('exact_dependency_evidence_missing');
+  }
+  return surface;
+}
+
 function deriveNpmGlobalRoot(execPath) {
   const binDirectory = path.dirname(execPath);
   return path.resolve(binDirectory, '..', 'lib', 'node_modules');
@@ -1098,6 +1316,7 @@ function buildDeps(options, overrides = {}) {
         ? null
         : overrides.codexConfigPath || path.join(homeDir, '.codex', 'config.toml'),
     runner: overrides.runner || defaultRunner,
+    resolveDependencyEvidence: overrides.resolveDependencyEvidence,
     timeoutMs: options.timeoutMs,
     clock: overrides.clock || Date.now,
     now: overrides.now || (() => new Date().toISOString()),
@@ -1131,6 +1350,9 @@ function validateInventory(inventory, maxSurfaces) {
     if (!SURFACE_TYPES.has(surface.type)) failures.push('invalid_surface_type');
     if (!RUNTIMES.has(surface.runtime)) failures.push('invalid_runtime');
     if (!SCOPES.has(surface.scope)) failures.push('invalid_scope');
+    if (!COMPLIANCE_STATES.has(surface.compliance_state)) failures.push('invalid_compliance_state');
+    if (typeof surface.update_candidate !== 'boolean') failures.push('invalid_update_candidate');
+    if (typeof surface.drift?.reason !== 'string' || !surface.drift.reason) failures.push('invalid_drift_reason');
     for (const [field, accepted] of Object.entries(STATE_ENUMS)) {
       if (!accepted.has(surface[field]?.state)) failures.push(`invalid_${field}_state`);
       if (!Array.isArray(surface[field]?.evidence)) failures.push(`invalid_${field}_evidence`);
@@ -1175,7 +1397,8 @@ function collectInventory(rawOptions, overrides = {}) {
     }
   }
 
-  let surfaces = mergeSurfaces(results.flatMap((result) => result.surfaces));
+  let surfaces = mergeSurfaces(results.flatMap((result) => result.surfaces))
+    .map((surface) => classifySurfaceCompliance(surface, deps));
   const sourcesSkipped = results
     .filter((result) => result.status !== 'checked')
     .map((result) => ({
@@ -1215,7 +1438,7 @@ function collectInventory(rawOptions, overrides = {}) {
   }
 
   const inventory = {
-    schema_version: '1',
+    schema_version: '2',
     snapshot: {
       source: 'recurring_inventory',
       captured_at: deps.now(),

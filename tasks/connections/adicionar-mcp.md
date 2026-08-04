@@ -12,7 +12,7 @@ atomic_layer: Infrastructure
 # Registra uma superficie MCP existente; nao cria servidor nem instala dependencia.
 
 source_mode: local_operational_sources
-# Handoff, inventario N0 e targets injetados sao as unicas fontes operacionais.
+# Handoff, resolver de evidencia e targets injetados sao as fontes operacionais.
 
 elicit: false
 # Plan e execute usam request estruturado e falham fechados.
@@ -22,9 +22,9 @@ inputs:
     tipo: object
     origem: Agente
     obrigatorio: true
-    descricao: Superficie MCP aprovada e referencias sanitizadas
+    descricao: Superficie MCP aprovada, referencias e evidencia sanitizadas
     validacao: >-
-      schema_version=1; surface_path em local_process, remote_endpoint ou
+      schema_version=2; surface_path em local_process, remote_endpoint ou
       managed_bridge; runtime_targets suportados; rollback_required=true
 
   - campo: config_targets
@@ -33,6 +33,15 @@ inputs:
     obrigatorio: true
     descricao: Paths JSON/TOML injetados fora do request e ocultos no output
     validacao: "um target por runtime, com digest SHA-256 do path normalizado"
+
+  - campo: dependency_evidence_resolver
+    tipo: function
+    origem: Sistema
+    obrigatorio: false
+    descricao: Resolver deterministico injetado para local_process
+    validacao: >-
+      obrigatorio para prosseguir com local_process; retorna somente evidencia
+      sanitizada e nunca executa binario, manager ou installer
 
 outputs:
   - campo: mcp_addition
@@ -56,9 +65,9 @@ Registrar ou comprovar uma configuracao MCP previamente aprovada em Claude Code
 e/ou Codex. A task nao decide entre CLI e MCP, nao cria servidor MCP, nao
 instala executavel, nao autentica e nao executa probe operacional.
 
-O executor deterministico e `scripts/adicionar-mcp.cjs`. Ele recebe inventario,
-filesystem e config targets por dependencia injetada. `plan` apenas le e
-calcula; `execute` recalcula o mesmo plano, valida aprovacao exata e aplica uma
+O executor deterministico e `scripts/adicionar-mcp.cjs`. Ele recebe resolver de
+evidencia, filesystem e config targets por dependencia injetada. `plan` apenas
+le e calcula; `execute` recalcula o mesmo plano, valida aprovacao exata e aplica uma
 transacao `all_or_nothing` sobre fixtures ou targets deliberadamente injetados.
 
 ---
@@ -72,10 +81,10 @@ pre-conditions:
     validacao: "system, candidate_ref, assessment_ref e surface_id presentes"
     error_message: "Pre-condicao falhou: handoff de avaliar-connection incompleto"
 
-  - [ ] Surface path pertence a v1
+  - [ ] Surface path pertence a v2
     blocker: true
     validacao: "type em [local_process,remote_endpoint,managed_bridge]"
-    error_message: "Pre-condicao falhou: surface path fora da v1"
+    error_message: "Pre-condicao falhou: surface path fora da v2"
 
   - [ ] Request contem somente referencias de credencial
     blocker: true
@@ -90,16 +99,18 @@ pre-conditions:
 
 ---
 
-## Superficies V1
+## Superficies V2
 
 ### local_process
 
-Aceita somente `transport=stdio`, escopo `user|project` e executavel previamente
-instalado. O inventario injetado deve provar a mesma `dependency_ref`,
-`type=cli`, `runtime=local`, `presence=present`, `installation=installed` e
-evidencia `source=path`. A task nunca resolve ou executa o binario.
+Aceita somente `transport=stdio`, escopo `user|project` e executavel direto
+previamente instalado. Estar no PATH nao prova conformidade. O request declara
+`dependency_evidence`, mas nao serve como prova: um resolver injetado precisa
+retornar a mesma evidencia exata e sanitizada. A task nunca executa o binario,
+manager, runner ou installer.
 
-Sao proibidos como `executable_identifier`, inclusive formas com espaco:
+Sao proibidos como comando efetivo, inclusive quando aparecem em argv ou sob
+shell wrapper:
 
 ```text
 npx
@@ -113,7 +124,21 @@ bash
 sh
 ```
 
-Dependencia ausente ou inventario inconclusivo produz:
+Evidencia `installed_exact` exige correspondencia integral de:
+
+```yaml
+dependency_evidence:
+  state: installed_exact
+  executable_identifier:
+  exact_version:
+  manager_or_origin:
+  identity_digest: sha256:<digest>
+  receipt_ref:
+```
+
+Versao flutuante, evidencia para outro executavel, resolver ausente ou
+`installed_unverified` bloqueiam para `decisao-humana`. Dependencia `missing`
+produz:
 
 ```yaml
 action: blocked
@@ -154,7 +179,7 @@ e config target desta task.
 
 ```yaml
 mcp_addition_request:
-  schema_version: "1"
+  schema_version: "2"
   system:
   candidate_ref:
   assessment_ref:
@@ -177,8 +202,14 @@ mcp_addition_request:
   local_process:
     executable_identifier:
     arguments: []
-    dependency_ref:
     environment_references: []
+    dependency_evidence:
+      state: installed_exact | installed_unverified | missing
+      executable_identifier:
+      exact_version:
+      manager_or_origin:
+      identity_digest:
+      receipt_ref:
 
   remote_endpoint:
     endpoint_reference:
@@ -234,11 +265,12 @@ path normalizado e emitido.
 
 ## Plan
 
-### 1. Validar request e dependencia local
+### 1. Validar request e evidencia local
 
-Aplicar schema fechado, allowlists de runtime/transport/scope e gramatica de
-referencias. Para `local_process`, provar a dependencia pelo inventario N0
-injetado. Nenhum processo, MCP, autenticacao ou instalador pode executar.
+Aplicar schema v2 fechado, allowlists de runtime/transport/scope e gramatica de
+referencias. Para `local_process`, comparar a evidencia declarada com o resolver
+injetado. Somente `installed_exact` identico prossegue. Nenhum processo, MCP,
+autenticacao, runner ou instalador pode executar.
 
 ### 2. Ler e classificar targets
 
@@ -260,6 +292,7 @@ mcp_addition_plan:
   snapshot_before_ref:
   expected_delta:
     transaction: all_or_nothing
+  dependency_evidence: {}
   rollback_plan:
     required: true
     transaction: all_or_nothing
@@ -269,6 +302,7 @@ mcp_addition_plan:
 
 O hash vincula runtimes, target refs e digests de conteudo, server identifier,
 transport, executable/argv ou endpoint, nomes de auth/header refs, scope,
+evidencia exata resolvida para local_process,
 expected delta e rollback. Nao inclui timestamp, approval, path pessoal, valor
 secreto ou output volatil.
 
@@ -284,8 +318,9 @@ plano recalculado.
 
 ### 1. Recalcular e validar aprovacao
 
-Revalidar request, inventario e targets. Mudanca em runtime, target, bytes,
-mode, argv, endpoint, transport, auth refs ou scope muda `plan_ref` e bloqueia.
+Revalidar request, evidencia resolvida e targets. Mudanca em runtime, target,
+bytes, mode, argv, endpoint, transport, auth refs, scope ou evidencia exata muda
+`plan_ref` e bloqueia.
 A aprovacao e excluida do hash e valida apenas o hash exato.
 
 ### 2. Aplicar fingerprint imediato
@@ -386,6 +421,8 @@ Handoffs obrigatorios:
 |---|---|---|
 | `added` ou `no_op` | `validar-connection` | `null` |
 | dependencia ausente | `adicionar-cli` | `adicionar-mcp` |
+| dependencia instalada sem evidencia exata | `decisao-humana` | `adicionar-mcp` |
+| evidencia divergente | `decisao-humana` | `adicionar-mcp` |
 | config divergente | `atualizar-connection` | `null` |
 | bridge gerenciado | `operator-ui` | `null` |
 | aprovacao ausente/invalida | `decisao-humana` | `adicionar-mcp` |
@@ -423,6 +460,13 @@ Handoffs obrigatorios:
 | M23 | dois runtimes, segundo falha | bytes e mode restaurados |
 | M24 | TOML com comentarios | bytes anteriores preservados |
 | M25 | literal em env/header/URL/argv | rejeitado sem disclosure |
+| M26 | dependencia installed_unverified | decisao-humana |
+| M27 | request exato sem resolver | bloqueado |
+| M28 | evidencia de outro executavel | bloqueada |
+| M29 | versao resolvida flutuante | bloqueada |
+| M30 | runner oculto em argv/wrapper | rejeitado, zero processo |
+| M31 | request schema v1 | rejeitado sem fallback PATH |
+| M32 | evidencia exata muda | plan_hash muda |
 
 ---
 
@@ -430,13 +474,12 @@ Handoffs obrigatorios:
 
 ```yaml
 quality-gate:
-  - [ ] M1-M25 passam com filesystem e paths temporarios
+  - [ ] M1-M32 passam com filesystem e paths temporarios
   - [ ] node --check passa no executor e na suite
   - [ ] regressao de inventariar-connections passa
   - [ ] regressao de adicionar-cli passa
   - [ ] regressao de validar-connection passa
-  - [ ] prompt Codex foi gerado pelo mecanismo canonico
-  - [ ] geracao e paridade sao idempotentes
+  - [ ] auditor Codex passa e os shims genericos permanecem sem diff
   - [ ] nenhum workflow, command, KB, manifest, hook ou engine foi alterado
   - [ ] nenhuma config real, rede, MCP, auth, processo ou secret foi acessado
 ```
@@ -449,6 +492,8 @@ quality-gate:
 |---|---|---|
 | request invalido ou literal sensivel | falhar antes do plano | decisao-humana |
 | dependencia local ausente | bloquear sem instalar | adicionar-cli |
+| dependencia instalada sem prova exata | bloquear | decisao-humana |
+| evidencia divergente ou flutuante | bloquear | decisao-humana |
 | target invalido/incomparavel | bloquear sem escrever | decisao-humana |
 | config divergente | bloquear update | atualizar-connection |
 | approval ausente ou stale | bloquear | decisao-humana |

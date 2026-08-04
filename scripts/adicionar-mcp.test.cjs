@@ -34,30 +34,21 @@ function fixture(t, options = {}) {
   };
 }
 
-function localInventory(options = {}) {
-  const surface = {
-    surface_id: options.surfaceId || 'fixture:cli:local:user:fixture-mcp',
-    system: 'fixture-system',
-    type: 'cli',
-    runtime: 'local',
-    scope: 'user',
-    identifier: options.executable || 'fixture-mcp',
-    presence: { state: options.present === false ? 'absent' : 'present' },
-    installation: { state: options.present === false ? 'absent' : 'installed' },
-    evidence: [{ source: 'path', claim: 'binary_resolved' }],
-  };
+function exactEvidence(overrides = {}) {
   return {
-    surface_inventory: {
-      surfaces: options.present === false ? [] : [surface],
-      security: { secret_values_read: false },
-      quality_gate: { passed: options.qualityPassed !== false, failures: [] },
-    },
+    state: 'installed_exact',
+    executable_identifier: 'fixture-mcp',
+    exact_version: '1.2.3',
+    manager_or_origin: 'fixture-manager',
+    identity_digest: `sha256:${'a'.repeat(64)}`,
+    receipt_ref: 'receipt:fixture-mcp:1.2.3',
+    ...overrides,
   };
 }
 
 function requestFor(type = 'local_process', overrides = {}) {
   const request = {
-    schema_version: '1',
+    schema_version: '2',
     system: 'fixture-system',
     candidate_ref: 'candidate:fixture',
     assessment_ref: 'assessment:fixture',
@@ -74,8 +65,8 @@ function requestFor(type = 'local_process', overrides = {}) {
     local_process: type === 'local_process' ? {
       executable_identifier: 'fixture-mcp',
       arguments: ['--stdio'],
-      dependency_ref: 'fixture:cli:local:user:fixture-mcp',
       environment_references: ['FIXTURE_TOKEN'],
+      dependency_evidence: exactEvidence(),
     } : undefined,
     remote_endpoint: type === 'remote_endpoint' ? {
       endpoint_reference: 'https://mcp.fixture.invalid/v1',
@@ -98,7 +89,7 @@ function depsFor(fx, overrides = {}) {
     projectRoot: fx.root,
     homeDir: path.join(fx.root, 'home'),
     configTargets: fx.targets,
-    inventory: localInventory(),
+    resolveDependencyEvidence: () => exactEvidence(),
     pathNormalizer: (file) => `$FIXTURE/${path.basename(file)}`,
     ...overrides,
   };
@@ -118,14 +109,14 @@ function expectContractError(fn, code) {
   assert.throws(fn, (error) => error instanceof ContractError && error.code === code);
 }
 
-test('public plan refs and serialized outputs remain byte-equivalent to the pre-refactor baseline', (t) => {
+test('public plan refs and serialized outputs remain stable for governed v2 fixtures', (t) => {
   const localFixture = fixture(t);
   const local = planAddition(requestFor('local_process'), depsFor(localFixture));
   const remoteFixture = fixture(t);
   const remote = planAddition(requestFor('remote_endpoint'), depsFor(remoteFixture));
-  assert.equal(local.mcp_addition.plan_ref, 'mcp-addition-plan:sha256:0335b9cfb2d0d11b765778a618f49a29d52d20e7458f504cfe89f77283588c93');
+  assert.equal(local.mcp_addition.plan_ref, 'mcp-addition-plan:sha256:5dbb9148e9300af31b3033578c5d39bf518eb03086287763b5e8adda1178d704');
   assert.equal(remote.mcp_addition.plan_ref, 'mcp-addition-plan:sha256:3df21c330e905ce267efc4ecb690608eed3a5d5fd41a1c254f9fab9da777b9b7');
-  assert.equal(crypto.createHash('sha256').update(JSON.stringify(local)).digest('hex'), '8b7703d1537cf96cdde3b2c501ac8242c0722681ec38f3bae3400d7fde9bc3de');
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(local)).digest('hex'), 'd89186ea98812696427fda8b744925f4c659debbc4a225ba3bb7caa4bf52295c');
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(remote)).digest('hex'), '7d226771214d1ae53a87cbb085221b602e96ed3ed0c2fc3e58995fd5a244d51c');
 });
 
@@ -143,14 +134,26 @@ test('M2: exact plan-bound approval writes the planned Claude node', (t) => {
   const request = requestFor();
   const deps = depsFor(fx);
   const output = executeAddition(approve(request, planRef(request, deps)), deps);
+  const config = JSON.parse(fs.readFileSync(fx.claude));
   assert.equal(output.mcp_addition.status, 'added');
-  assert.equal(JSON.parse(fs.readFileSync(fx.claude)).unrelated.keep, true);
-  assert.equal(JSON.parse(fs.readFileSync(fx.claude)).mcpServers['fixture-server'].command, 'fixture-mcp');
+  assert.equal(config.unrelated.keep, true);
+  assert.equal(config.mcpServers['fixture-server'].command, 'fixture-mcp');
+  assert.deepEqual(config.mcpServers['fixture-server'].env, {
+    FIXTURE_TOKEN: '${FIXTURE_TOKEN}',
+  });
 });
 
 test('M3: missing local dependency hands off to adicionar-cli with resume', (t) => {
   const fx = fixture(t);
-  const output = planAddition(requestFor(), depsFor(fx, { inventory: localInventory({ present: false }) }));
+  const output = planAddition(requestFor(), depsFor(fx, {
+    resolveDependencyEvidence: () => exactEvidence({
+      state: 'missing',
+      exact_version: null,
+      manager_or_origin: null,
+      identity_digest: null,
+      receipt_ref: null,
+    }),
+  }));
   assert.equal(output.mcp_addition.action, 'blocked');
   assert.equal(output.mcp_addition.handoff.next_artifact, 'adicionar-cli');
   assert.equal(output.mcp_addition.handoff.resume_artifact, 'adicionar-mcp');
@@ -401,4 +404,96 @@ test('M25: literal secrets in env, header, URL, or argv are rejected without dis
     assert(captured instanceof ContractError);
     assert(!JSON.stringify({ code: captured.code, message: captured.message }).includes(literal));
   }
+});
+
+test('M26: installed but unverified dependency hands off to decisao-humana', (t) => {
+  const fx = fixture(t);
+  const output = planAddition(requestFor(), depsFor(fx, {
+    resolveDependencyEvidence: () => exactEvidence({
+      state: 'installed_unverified',
+      exact_version: null,
+      manager_or_origin: null,
+      identity_digest: null,
+      receipt_ref: null,
+    }),
+  }));
+  assert.equal(output.mcp_addition.action, 'blocked');
+  assert.equal(output.mcp_addition.handoff.next_artifact, 'decisao-humana');
+  assert(output.mcp_addition.quality_gate.failures.includes('dependency_evidence_unverified'));
+});
+
+test('M27: exact request evidence is insufficient without an injected resolver', (t) => {
+  const fx = fixture(t);
+  const output = planAddition(requestFor(), depsFor(fx, { resolveDependencyEvidence: undefined }));
+  assert.equal(output.mcp_addition.action, 'blocked');
+  assert.equal(output.mcp_addition.handoff.next_artifact, 'decisao-humana');
+});
+
+test('M28: evidence resolved for another executable is blocked', (t) => {
+  const fx = fixture(t);
+  const output = planAddition(requestFor(), depsFor(fx, {
+    resolveDependencyEvidence: () => exactEvidence({ executable_identifier: 'other-mcp' }),
+  }));
+  assert.equal(output.mcp_addition.action, 'blocked');
+  assert(output.mcp_addition.quality_gate.failures.includes('dependency_evidence_mismatch'));
+});
+
+test('M29: non-exact resolved version is blocked as unverified', (t) => {
+  const fx = fixture(t);
+  const output = planAddition(requestFor(), depsFor(fx, {
+    resolveDependencyEvidence: () => exactEvidence({ exact_version: 'latest' }),
+  }));
+  assert.equal(output.mcp_addition.action, 'blocked');
+  assert(output.mcp_addition.quality_gate.failures.includes('dependency_evidence_unverified'));
+});
+
+test('M30: dynamic runner hidden in argv or a shell wrapper is rejected without execution', (t) => {
+  const fx = fixture(t);
+  let processExecuted = false;
+  const invocations = [
+    { executable: 'env', arguments: ['npx', '@vendor/mcp'] },
+    { executable: 'env', arguments: ['npm', 'exec', '@vendor/mcp'] },
+    { executable: 'env', arguments: ['pnpm dlx @vendor/mcp'] },
+    { executable: 'env', arguments: ['yarn dlx @vendor/mcp'] },
+    { executable: 'env', arguments: ['bunx @vendor/mcp'] },
+    { executable: 'sh', arguments: ['-c', 'npx @vendor/mcp'] },
+  ];
+  for (const invocation of invocations) {
+    const request = requestFor();
+    request.local_process.executable_identifier = invocation.executable;
+    request.local_process.arguments = invocation.arguments;
+    request.local_process.dependency_evidence = exactEvidence({
+      executable_identifier: invocation.executable,
+    });
+    expectContractError(
+      () => planAddition(request, depsFor(fx, { runner: () => { processExecuted = true; } })),
+      'DYNAMIC_RUNNER_FORBIDDEN',
+    );
+  }
+  assert.equal(processExecuted, false);
+});
+
+test('M31: legacy schema v1 cannot silently omit exact dependency evidence', (t) => {
+  const fx = fixture(t);
+  const request = requestFor();
+  request.schema_version = '1';
+  delete request.local_process.dependency_evidence;
+  expectContractError(() => planAddition(request, depsFor(fx)), 'INVALID_REQUEST');
+});
+
+test('M32: resolved exact evidence is bound to the public plan hash', (t) => {
+  const fx = fixture(t);
+  const request = requestFor();
+  const first = planAddition(request, depsFor(fx));
+  const changed = exactEvidence({
+    exact_version: '1.2.4',
+    receipt_ref: 'receipt:fixture-mcp:1.2.4',
+  });
+  const changedRequest = requestFor();
+  changedRequest.local_process.dependency_evidence = changed;
+  const second = planAddition(changedRequest, depsFor(fx, {
+    resolveDependencyEvidence: () => changed,
+  }));
+  assert.notEqual(first.mcp_addition.plan_ref, second.mcp_addition.plan_ref);
+  assert.deepEqual(first.mcp_addition.mcp_addition_plan.dependency_evidence, exactEvidence());
 });
