@@ -211,7 +211,7 @@ O distrito protege o namespace de `/`: só vira comando Claude o que é gesto de
 
 ### 5.6 A Cadeia de Orquestração
 
-O elpisArk é a raiz: roteia demandas, governa autoridade, delega. Abaixo dele, uma 2ª camada de orquestradores por departamento (planejada), e abaixo destes os agentes departamentais que executam o trabalho de domínio.
+O elpisArk é a raiz: roteia demandas, governa autoridade, delega. Abaixo dele, uma 2ª camada de orquestradores por função (parcialmente ativa), e abaixo destes os agentes departamentais que executam o trabalho de domínio.
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -224,12 +224,12 @@ O elpisArk é a raiz: roteia demandas, governa autoridade, delega. Abaixo dele, 
 │                       └─────────┬────────┘                               │
 │                                 │  roteia · governa · delega             │
 │         ┌───────────────┬───────┴───────┬───────────────┐               │
-│         ╎               ╎               ╎               ╎               │
-│   ┌┄┄┄┄┄┴┄┄┄┄┐   ┌┄┄┄┄┄┴┄┄┄┄┄┐  ┌┄┄┄┄┄┴┄┄┄┄┄┐  ┌┄┄┄┄┄┴┄┄┄┄┄┐         │
-│   ┊ elpisZeno┊   ┊elpisWesker┊  ┊elpisSpencer┊  ┊elpisAlfred┊  2ª CAMADA│
-│   ┊ Tático   ┊   ┊ Aquisição ┊  ┊  Projetos  ┊  ┊Controlad. ┊ planejada │
-│   └┄┄┄┄┄┬┄┄┄┄┘   └┄┄┄┄┄┄┄┄┄┄┄┘  └┄┄┄┄┄┄┄┄┄┄┄┘  └┄┄┄┄┄┄┄┄┄┄┄┘         │
-│         │ (hold: a raiz executa a função até a 2ª camada nascer)         │
+│         ╎               ╎               │               ╎               │
+│   ┌┄┄┄┄┄┴┄┄┄┄┐   ┌┄┄┄┄┄┴┄┄┄┄┄┐  ┌─────┴─────┐  ┌┄┄┄┄┄┴┄┄┄┄┄┐         │
+│   ┊ elpisZeno┊   ┊elpisWesker┊  │elpisSpencer│  ┊elpisAlfred┊  2ª CAMADA│
+│   ┊ Projetar ┊   ┊ Governar  ┊  │ Conectar ✓ │  ┊ Lembrar  ┊  por função│
+│   └┄┄┄┄┄┬┄┄┄┄┘   └┄┄┄┄┄┄┄┄┄┄┄┘  └───────────┘  └┄┄┄┄┄┄┄┄┄┄┄┘         │
+│         │ (hold apenas nas funções cujos pilares ainda não nasceram)     │
 │         ▼                                                                │
 │   ┌──────────────────┐   ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐                   │
 │   │tatico-           │   ┊ agentes de Aquisição,      ┊  AGENTES         │
@@ -237,12 +237,12 @@ O elpisArk é a raiz: roteia demandas, governa autoridade, delega. Abaixo dele, 
 │   │      (T2)        │   └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘  (planejados)     │
 │   └──────────────────┘                                                   │
 │                                                                          │
-│   Ativos hoje: elpisArk (raiz, T3) · tatico-estrategista (Tático, T2).   │
+│   Ativos: elpisArk · elpisSpencer · tatico-estrategista.                 │
 │   Atualizar o mapa = trocar tracejado por sólido quando um agente nasce. │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-Enquanto a 2ª camada não existe, a raiz segura ("hold") a função de orquestração departamental diretamente. A regra de decisão completa (delegar / hold / executor temporário) vive na KB `roteamento`.
+Enquanto um pilar da 2ª camada não existe, a raiz segura ("hold") somente essa função. A regra de decisão completa (delegar / hold / executor temporário) vive na KB `roteamento`.
 
 ---
 
@@ -287,16 +287,37 @@ Hooks interceptam o fluxo automaticamente em eventos, sem invocação explícita
 
 ### MCPs e CLIs 🔒
 
-**Hierarquia de configuração (3 níveis + 4ª camada implícita):**
+O estado operacional de uma configuração MCP não é Source of Truth deste
+documento. Presença, autenticação e operação são sempre provadas pelo lifecycle
+de Connections; documentação histórica não autoriza afirmar que uma entrada
+continua configurada ou funcional.
 
-| Nível | Arquivo | Estado |
-|---|---|---|
-| Global | `~/.claude.json` → `mcpServers` | Vazio (`{}`) |
-| Instância | `.claude/settings.json` do path `Elpis` | Asaas (24 tools) + Cal.com (9 tools) |
-| Bridge | `~/.claude.json` → `claudeAiMcpEverConnected` (UI web) | 11 conectados (Notion, tldraw, Miro, Gmail, Drive, etc.) |
-| Docker Gateway (4ª) | `mcpServers["docker-gateway"]` | **Não configurado** (`mcp.enabled: false`) |
+**Taxonomia de superfícies MCP:**
 
-Precedência: Bridge > Instância > Global. Aditivo por escopo; conflito no mesmo nível → local sobrepõe global.
+| Superfície | Instalação local | Configuração local | Governança |
+|---|---|---|---|
+| MCP local por processo | Executável direto instalado e versão exata provada | Target Claude/Codex injetado | `elpisSpencer` |
+| MCP remoto | `not_applicable` | Endpoint fixo aprovado | `elpisSpencer` |
+| Managed bridge | `not_applicable` | `not_applicable` | Externo; handoff `operator-ui` |
+| Plugin que expõe MCP | Contrato próprio do plugin | Distinto de MCP e bridge | Avaliação por superfície |
+
+`npx`, `npm exec`, `pnpm dlx`, `yarn dlx` e `bunx` são dynamic runners
+proibidos para MCP local novo. Dependência ausente segue para `adicionar-cli`;
+instalação existente sem prova exata segue para `decisao-humana`. Evidência
+exata válida pode ter outra origem governada: não precisa ter sido produzida
+necessariamente por `adicionar-cli`.
+
+**Lifecycle governado:**
+
+```text
+avaliar-connection -> inventariar-connections -> adicionar-cli quando ausente
+-> adicionar-mcp -> validar-connection -> assimilar-connection quando aplicável
+```
+
+O `elpisSpencer` é owner funcional desse lifecycle. O `elpisArk` conduz
+mudanças de inteligência e meta-workflows. DevOps conserva ownership apenas de
+infraestrutura AIOX/Docker aplicável; não é owner automático de uma Connection
+Orison.
 
 **CLIs:**
 
@@ -308,13 +329,13 @@ Precedência: Bridge > Instância > Global. Aditivo por escopo; conflito no mesm
 **Como a Inteligência consome MCP:** depende do mundo:
 
 - **Mundo AIOX (Docker Gateway):** binding agente→MCP via `tool-registry.yaml` (campo `mcp_server:` por ferramenta). Tool Mesh de 3 tiers (Tier 1 nativo, Tier 2 deferred, Tier 3 via tool_search). ADR-3: MCPs fora de blocos PTC/batch.
-- **Mundo real da operação (Asaas, Cal.com, Notion — bridge):** consumo documentado no *corpo* do agente (seção "Ferramentas MCP" opcional). Ativação via `~/.claude.json`. `tool-registry.yaml` não é envolvido — decisão (10/06/2026) confirmada empiricamente: `mcp_servers` no frontmatter é ignorado pelo runtime.
+- **Mundo Orison:** MCP local, MCP remoto, managed bridge e plugin são superfícies distintas. O consumo é documentado no *corpo* do agente (seção "Ferramentas MCP" opcional); `mcp_servers` no frontmatter continua ignorado pelo runtime.
 
 Tasks não chamam MCP direto no YAML — acessam via prefixo `mcp__*` como qualquer tool, em ambos os mundos.
 
 **Codex na prática:** o Codex não deve presumir acesso aos MCPs bridge do Claude.ai. A resolução correta é KB-first e arquivo-first; se um workflow exigir Notion ou outra fonte externa, o Codex usa apenas connectors/tools/MCPs explicitamente disponíveis na sessão atual. Se a fonte for obrigatória e indisponível, o runtime deve bloquear explicitamente em vez de inventar conteúdo.
 
-**As 6 tasks de gestão de MCP (exclusivas @devops):**
+**As 6 tasks AIOX/Docker de MCP (exclusivas @devops nesse escopo):**
 
 | Task | O que faz |
 |---|---|
@@ -325,12 +346,24 @@ Tasks não chamam MCP direto no YAML — acessam via prefixo `mcp__*` como qualq
 | `*remove-mcp` | Remove servidor com confirmação |
 | `*mcp-workflow` | Cria Code Mode workflows JS no sandbox Docker (~98.7% economia de tokens) |
 
-**Os dois mundos de MCP (lacuna estratégica registrada):**
+As orientações AIOX/Docker acima não governam o lifecycle Orison. Regras atuais
+em `.claude/rules/` e `.codex/rules/` prevalecem quando houver instrução legada
+divergente em `.aiox-core/`; a engine não é modificada.
 
-- **Mundo AIOX** (Docker Gateway + 6 tasks): programático, poderoso, mas desligado. Voltado a MCPs de desenvolvimento (context7, exa, playwright, postgres). É o que o elpisArk herdaria.
-- **Mundo real da operação** (bridge Claude.ai: Notion, tldraw, Asaas, Cal.com): onde o trabalho acontece de fato, mas gerenciado pela UI web, fora do controle de qualquer agente. Nenhuma task AIOX cria/configura bridge MCPs. Questão para o elpisArk: qual mundo ele gerencia?
+**Candidatos legados documentados:** Asaas (`npx @codespar/mcp-asaas`, ref
+`ASAAS_API_KEY`) e Cal.com (`npx @calcom/cal-mcp@latest`, ref `CAL_API_KEY`)
+são apenas formas históricas conhecidas. O estado real é `unverified`. Quando
+observada, a configuração dinâmica é `configured` e
+`legacy_dynamic_runner`, com autenticação/operação `unverified` e
+`update_candidate=true`. A migração volta primeiro para
+`avaliar-connection`; package direto, binário e versão desejada não são
+inferidos.
 
-**Segurança:** Asaas e Cal.com usam Windows User Environment Variable + `${VAR}` no `~/.claude.json`. Chave nunca em texto plano no arquivo. Convenção documentada em `.claude/rules/mcp-secrets.md`.
+**Segurança:** o operador gerencia os valores. Configs e documentação usam
+somente nomes/referências `${VAR}`. A convenção plaintext atual em
+`~/.config/elpis/mcp-secrets.env` exige `chmod 600`, não equivale a vault e
+nunca autoriza o agente a ler o valor. Token literal é proibido inclusive como
+workaround Docker. Contrato completo em `.claude/rules/mcp-secrets.md`.
 
 ---
 

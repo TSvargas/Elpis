@@ -1,46 +1,80 @@
----
----
+# MCP Secrets - Convencao de Seguranca da Elpis
 
-# MCP Secrets — Convenção de Segurança (Elpis)
+## Contrato Ratificado
 
-## Mecanismo adotado
+```yaml
+secret_handling:
+  owner: operator
+  literal_value_in_config: forbidden
+  environment_reference_allowed: true
+  agent_reads_secret_value: false
+  plaintext_env_file:
+    status: accepted_current_convention
+    protection: chmod_600
+    limitation: not_an_encrypted_vault
+```
 
-MCPs não-bridge da Elpis usam **Windows User Environment Variable + `${VAR}` no `~/.claude.json`**.
+Agentes podem manipular somente o nome de uma referencia, como `ASAAS_API_KEY`,
+ou o placeholder `${ASAAS_API_KEY}`. Nunca leem, pedem, registram, validam ou
+repetem o valor correspondente. A existencia da referencia nao prova
+autenticacao nem operacao.
 
-O Claude Code expande `${NOME_VAR}` lendo do ambiente do processo que iniciou o Claude Code.
-A chave nunca fica em texto plano no `~/.claude.json`.
+## Armazenamento Operacional
 
-## Servidores configurados (path: /home/nobelhenrique/Orison/Elpis)
+No Ubuntu, a convencao atual aceita `~/.config/elpis/mcp-secrets.env`, protegido
+com mode `0600` e carregado no ambiente do processo pelo operador. O arquivo e
+plaintext e nao equivale a vault criptografado.
 
-| Servidor | Pacote | Env Var |
-|----------|--------|---------|
-| `asaas` | `npx @codespar/mcp-asaas` | `ASAAS_API_KEY` |
-| `calcom` | `cmd /c npx @calcom/cal-mcp@latest` | `CAL_API_KEY` |
+O operador e o unico responsavel por criar, alterar, carregar ou inspecionar
+esse arquivo. Agentes nao executam `cat`, `source`, leitura de environment,
+credential store ou qualquer comando equivalente para descobrir valores.
 
-## O que NÃO entra aqui
+Configs MCP locais usam somente referencias `${VAR}`. Valor literal em
+`~/.claude.json`, config Codex, catalogo Docker ou arquivo versionado e
+proibido, inclusive como workaround temporario.
 
-MCPs bridge (Notion, Gmail, Google Calendar, etc.) são gerenciados pela UI web do Claude.ai — fora da config local.
+## MCP Local Novo
 
-## Replicar em outra máquina
+Um MCP local novo exige executavel direto previamente instalado e evidencia
+sanitizada de versao exata, manager ou origem, identidade/fingerprint e
+receipt/evidence ref. `npx`, `npm exec`, `pnpm dlx`, `yarn dlx` e `bunx` sao
+proibidos.
 
-1. Setar as variáveis de ambiente no nível do usuário Windows:
-   ```powershell
-   setx ASAAS_API_KEY "<chave>"
-   setx CAL_API_KEY "<chave>"
-   ```
-2. Adicionar os `mcpServers` ao `~/.claude.json` no path do projeto com referências `${VAR}`.
-3. Fechar e reabrir o Claude Code (necessário para herdar as novas env vars).
+Dependencia ausente segue para `adicionar-cli`. Instalacao existente sem prova
+exata segue para `decisao-humana`. Uma instalacao exata pode ser aceita por
+evidencia valida mesmo quando nao tiver sido produzida por `adicionar-cli`.
 
-## Regra de adição de novos MCPs
+## Candidatos Legados Conhecidos
 
-Ao adicionar um novo MCP não-bridge:
-- A chave vai em `setx NOME_VAR "<chave>"` (executado pelo operador, nunca pelo agente)
-- O `env` no `~/.claude.json` usa `"NOME_VAR": "${NOME_VAR}"`
-- Nunca escrever o valor real em arquivo nenhum
+As entradas abaixo sao apenas formas historicamente documentadas. Esta regra
+nao afirma que continuam presentes, autenticadas ou operacionais.
 
-## Limitação conhecida
+```yaml
+documented_legacy_candidates:
+  asaas:
+    legacy_shape: "npx @codespar/mcp-asaas"
+    auth_reference_name: ASAAS_API_KEY
 
-A variável fica no registro do Windows (HKCU\Environment) em texto plano — não criptografada.
-É uma melhoria sobre ter a chave no `~/.claude.json`, mas não equivale a um vault.
-O Windows Credential Manager (via `tengu_windows_credman`) oferecerá criptografia DPAPI
-quando a feature flag for ativada pelo Anthropic — sem mudança de estrutura necessária.
+  calcom:
+    legacy_shape: "npx @calcom/cal-mcp@latest"
+    auth_reference_name: CAL_API_KEY
+
+  observed_real_state: unverified
+
+  classification_when_observed:
+    configuration_state: configured
+    compliance_state: legacy_dynamic_runner
+    authentication: unverified
+    operation: unverified
+    update_candidate: true
+```
+
+Uma futura migracao volta primeiro para `avaliar-connection`. Nao inferir
+package direto substituto, nome de binario ou versao desejada a partir da forma
+legada.
+
+## Bridges e Plugins
+
+Managed bridges sao gerenciados externamente: instalacao e configuracao locais
+sao `not_applicable`, com handoff `operator-ui`. Plugin e uma superficie
+distinta de MCP e bridge, ainda que exponha ferramentas MCP.

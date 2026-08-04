@@ -1,8 +1,8 @@
 # Tabela de Roteamento
 
 > **Propósito**: Mapeamento operacional demanda→executor sob o modelo dos 5 pilares. Dois eixos: demanda de **domínio** → agente departamental (Execução); demanda de **função de orquestração** → orquestrador de 2ª camada, por função.
-> **Confiança**: 0.85 — ancorado na doutrina ratificada (Notion "Elpis Connections") + estrutura departamental Orison; 2ª camada ainda não construída em disco
-> **Validado em**: 2026-07-24
+> **Confiança**: 0.85 — ancorado na doutrina ratificada (Notion "Elpis Connections") + estrutura departamental Orison; `elpisSpencer` ativo e demais pilares ainda sujeitos aos estados abaixo
+> **Validado em**: 2026-08-04
 
 ---
 
@@ -32,7 +32,7 @@ O antigo modelo (departamento → 1 orquestrador-chefe) está **obsoleto**. O co
 | tatico | `tatico-estrategista` | 🟢 ativo |
 | aquisicao | (a criar) | 🔴 não existe → **hold** (raiz executa) |
 | projetos | (a criar) | 🔴 não existe → **hold** (raiz executa) |
-| controladoria | (a criar) | 🔴 não existe → **hold** (raiz executa); push/MCP via `@devops` |
+| controladoria | (a criar) | 🔴 não existe → **hold** (raiz executa); push via `@devops`, lifecycle de Connections via `elpisSpencer` |
 
 O antigo mapeamento "projetos → `elpisSpencer`" era resíduo do modelo 1-por-departamento e foi **removido**: os departamentos são servidos por agentes departamentais de Execução, não pelos pilares de orquestração.
 
@@ -43,7 +43,7 @@ O antigo mapeamento "projetos → `elpisSpencer`" era resíduo do modelo 1-por-d
 | Função | Pilar | Orquestrador | Estado atual |
 |--------|-------|--------------|--------------|
 | Roteamento + ciclo de vida dos ativos | rotear | `elpisArk` (a própria raiz) | 🟢 ativo — núcleo permanente |
-| Tooling, economia, CLI/MCP, higiene de runtime/engine | conectar | `elpisSpencer` | 🔴 não existe em disco → **hold**; porém **designado** — vivo de facto (Token Economy sob guarda do Ark). Nasce após o gate técnico do `criar-agente` (3.1b) |
+| Tooling, economia, CLI/MCP, higiene de runtime/engine | conectar | `elpisSpencer` | 🟢 ativo — owner funcional do lifecycle de Connections; mudanças de inteligência continuam conduzidas pelo `elpisArk` |
 | Qualidade, drift, maturidade da inteligência | governar | `elpisWesker` | 🔴 não existe → **hold**; `@qa` cobre a auditoria |
 | Memória, inventário, catalogação | lembrar | `elpisAlfred` | 🔴 não existe → **hold**; sessão-topo executa a `catalogar-ativo` |
 | Entregáveis, destilação, projeção externa | projetar | `elpisZeno` | 🔴 não existe → **hold** (raiz executa) |
@@ -51,7 +51,7 @@ O antigo mapeamento "projetos → `elpisSpencer`" era resíduo do modelo 1-por-d
 <!-- PONTO DE MIGRAÇÃO FUTURA:
      O mecanismo é o mesmo do modelo antigo — quando um pilar nasce, trocar a coluna
      "Estado atual" de 🔴 hold para 🟢 ativo e o roteamento passa a delegar de fato,
-     SEM mudar o mecanismo, só o alvo. O `elpisSpencer` herda tooling/MCP/runtime, mas
+     SEM mudar o mecanismo, só o alvo. O `elpisSpencer` governa tooling/MCP/runtime, mas
      NÃO a autoridade de git: push é do Nobel (hook), commit é da sessão executora,
      `@devops` é engine. Nenhum orquestrador herda autoridade sobre o estado publicado
      do repo — ver [regra de autoridade](../concepts/regra-de-autoridade.md). -->
@@ -89,9 +89,10 @@ Demanda recebida: *"Adiciona o MCP do Asaas e ajusta o CLI-first pra essa rotina
 
 1. Não é entregável de domínio — é **função de orquestração**: tooling/MCP/CLI.
 2. Função → *conectar* → `elpisSpencer` (Eixo 2).
-3. Estado → 🔴 não existe em disco (designado, mas gated no `criar-agente` 3.1b) → **hold**.
-4. Saída → a raiz conduz por ora (ou `@devops` para o add-MCP, que é autoridade), registrando dívida do `elpisSpencer`.
-5. Registro: `{demanda: add-mcp-asaas, eixo: função/conectar, alvo: elpisSpencer, estado: hold, saida: raiz+@devops}`.
+3. Estado → 🟢 ativo; `elpisSpencer` assume o lifecycle funcional da Connection.
+4. Como Asaas é somente candidato legado documentado, a migração começa em `avaliar-connection`; nenhuma forma `npx`, package direto, binário ou versão desejada é presumida.
+5. `elpisArk` conduz apenas eventual mudança de inteligência; `@devops` entra somente se houver infraestrutura AIOX/Docker aplicável.
+6. Registro: `{demanda: add-mcp-asaas, eixo: função/conectar, alvo: elpisSpencer, estado: ativo, saida: avaliar-connection}`.
 
 ---
 

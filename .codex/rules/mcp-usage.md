@@ -2,27 +2,55 @@
 paths: **/*
 ---
 
-# MCP Server Usage Rules - AIOX Architecture
+# MCP Server Usage Rules - Elpis
 
 ## MCP Governance
 
-**IMPORTANT:** All MCP infrastructure management is handled EXCLUSIVELY by the **DevOps Agent (@devops / Gage)**.
+O lifecycle de Connections da Orison tem owner funcional `elpisSpencer` e e
+conduzido pelo `elpisArk` quando a operacao altera inteligencia ou exige
+orquestracao. DevOps governa somente infraestrutura AIOX/Docker aplicavel; nao
+e owner automatico de avaliar, inventariar, adicionar, atualizar, validar ou
+assimilar uma Connection da Orison.
 
-| Operation | Agent | Command |
-|-----------|-------|---------|
-| Search MCP catalog | DevOps | `*search-mcp` |
-| Add MCP server | DevOps | `*add-mcp` |
-| List enabled MCPs | DevOps | `*list-mcps` |
-| Remove MCP server | DevOps | `*remove-mcp` |
-| Setup Docker MCP | DevOps | `*setup-mcp-docker` |
+| Operacao Orison | Owner/Handoff |
+|-----------------|---------------|
+| Avaliar superficie | `elpisSpencer` / `avaliar-connection` |
+| Inventariar estado | `elpisSpencer` / `inventariar-connections` |
+| Instalar dependencia ausente | `adicionar-cli` |
+| Registrar MCP aprovado | `adicionar-mcp` |
+| Validar Connection | `validar-connection` |
+| Mudanca de inteligencia | `elpisArk` conduz o meta-workflow aplicavel |
+| Infraestrutura AIOX ou Docker | `@devops` |
 
-Other agents (Dev, Architect, etc.) are MCP **consumers**, not administrators. If MCP management is needed, delegate to @devops.
+As regras Orison atuais prevalecem para o lifecycle da Elpis quando houver
+orientacao legada divergente em `.aiox-core/`. A engine permanece intocada.
+
+## Tipos de Superficie
+
+| Tipo | Contrato |
+|------|----------|
+| MCP local por processo | Executavel direto instalado; dynamic runners proibidos |
+| MCP remoto | Endpoint fixo aprovado; sem instalacao local |
+| Managed bridge | Gerenciado externamente; install/config local `not_applicable`; handoff `operator-ui` |
+| Plugin que expoe MCP | Superficie `plugin`, distinta de MCP e bridge |
+
+Um MCP local novo nao usa `npx`, `npm exec`, `pnpm dlx`, `yarn dlx` ou
+`bunx`. A dependencia precisa de evidencia sanitizada de executavel, versao
+exata, manager/origem, identidade/fingerprint e receipt/evidence ref.
+Dependencia ausente segue para `adicionar-cli`; instalacao existente sem prova
+exata segue para `decisao-humana`. Evidencia exata valida nao precisa ter sido
+produzida necessariamente por `adicionar-cli`.
+
+Somente nomes de referencias `${VAR}` entram em configs e planos. O operador
+gerencia o valor; agentes nunca o leem. Referencia presente mantem
+`authentication=unverified` e `operation=unverified` ate validacao propria.
 
 ---
 
 ## MCP Configuration Architecture
 
-AIOX uses Docker MCP Toolkit as the primary MCP infrastructure:
+No mundo AIOX, Docker MCP Toolkit permanece infraestrutura de responsabilidade
+do DevOps. Isso nao redefine o lifecycle de Connections da Orison.
 
 ### Direct in Claude Code (global ~/.claude.json)
 | MCP | Purpose |
@@ -161,16 +189,31 @@ mcp__docker-gateway__fetch-apify-docs              # Fetch documentation page
 - MCP server starts but fails authentication
 - Verbose output shows `-e ENV_VAR` without values
 
-**Workaround:** Edit `~/.docker/mcp/catalogs/docker-mcp.yaml` directly with hardcoded env values:
-```yaml
-{mcp-name}:
-  env:
-    - name: API_TOKEN
-      value: 'actual-token-value'
-```
+**Tratamento governado:** bloquear a ativacao autenticada enquanto o mecanismo
+seguro estiver indisponivel. Nao gravar token literal em catalogo, config,
+arquivo versionado ou comando, nem mesmo como workaround temporario. O
+operador decide uma alternativa segura fora da execucao do agente.
 
 **Affected MCPs:** Any MCP requiring authentication (Apify, Notion, Slack, etc.)
 
 **Working MCPs:** EXA works because its key is in `~/.docker/mcp/config.yaml` under `apiKeys`
 
-For detailed instructions, see `*add-mcp` task or ask @devops for assistance.
+Para Connections Orison, seguir `avaliar-connection`, `adicionar-cli` e
+`adicionar-mcp`. Para falha estritamente AIOX/Docker, escalar ao `@devops` sem
+transferir a ele ownership funcional da Connection.
+
+### Notion (claude_ai_Notion) — title/text properties parse Markdown on write (Jul 2026)
+
+**Issue:** Ao gravar propriedades `title`/`text` via `notion-create-pages`/`notion-update-page`
+no bridge `claude_ai_Notion`, o valor é interpretado como Notion-flavored Markdown. Pares
+de marcação são consumidos: `__texto__` → **negrito** (os `__` somem); `*texto*` / `_texto_` → itálico.
+
+**Sintoma:** gravar Path `__REACH_TEST__/delete-me` armazena `REACH_TEST/delete-me` — o
+upsert-por-Path passa a NÃO bater no valor original (query pelo path bruto retorna vazio).
+
+**Workaround:** escapar caracteres de marcação pareados (`__`, `*`, `` ` ``) ANTES de gravar
+E antes de comparar na query, para o upsert-por-Path continuar coerente. Paths reais são em
+geral seguros — o risco é só `__` pareado ou `*`; underscore isolado (`kb/_index.yaml`) é preservado.
+
+**Afeta:** `tasks/connections/catalogar-ativo.md` (upsert nas 5 databases de inventário).
+Descoberto no reach-test da construção de catalogação automática.

@@ -1,54 +1,80 @@
----
----
+# MCP Secrets - Convencao de Seguranca da Elpis
 
-# MCP Secrets — Convenção de Segurança (Elpis / Ubuntu 26.04)
+## Contrato Ratificado
 
-## Mecanismo adotado
+```yaml
+secret_handling:
+  owner: operator
+  literal_value_in_config: forbidden
+  environment_reference_allowed: true
+  agent_reads_secret_value: false
+  plaintext_env_file:
+    status: accepted_current_convention
+    protection: chmod_600
+    limitation: not_an_encrypted_vault
+```
 
-MCPs não-bridge da Elpis usam **variável de ambiente do usuário + `${VAR}` no `~/.claude.json`**.
+Agentes podem manipular somente o nome de uma referencia, como `ASAAS_API_KEY`,
+ou o placeholder `${ASAAS_API_KEY}`. Nunca leem, pedem, registram, validam ou
+repetem o valor correspondente. A existencia da referencia nao prova
+autenticacao nem operacao.
 
-O Claude Code expande `${VAR}` lendo do ambiente do processo (herdado do shell zsh).
-A chave nunca fica em texto plano no `~/.claude.json`.
+## Armazenamento Operacional
 
-## Onde vivem os segredos
+No Ubuntu, a convencao atual aceita `~/.config/elpis/mcp-secrets.env`, protegido
+com mode `0600` e carregado no ambiente do processo pelo operador. O arquivo e
+plaintext e nao equivale a vault criptografado.
 
-`~/.config/elpis/mcp-secrets.env` (chmod 600), linhas `export VAR="<chave>"`,
-carregado via `source` no `~/.zshenv` (lido por todo shell zsh).
+O operador e o unico responsavel por criar, alterar, carregar ou inspecionar
+esse arquivo. Agentes nao executam `cat`, `source`, leitura de environment,
+credential store ou qualquer comando equivalente para descobrir valores.
 
-## Servidores configurados (path: /home/nobelhenrique/Orison/Elpis)
+Configs MCP locais usam somente referencias `${VAR}`. Valor literal em
+`~/.claude.json`, config Codex, catalogo Docker ou arquivo versionado e
+proibido, inclusive como workaround temporario.
 
-| Servidor | Pacote | Env Var |
-|----------|--------|---------|
-| `asaas` | `npx @codespar/mcp-asaas` | `ASAAS_API_KEY` |
-| `calcom` | `npx @calcom/cal-mcp@latest` | `CAL_API_KEY` |
+## MCP Local Novo
 
-(No Linux o `calcom` roda `npx` direto — sem o `cmd /c` do Windows.)
+Um MCP local novo exige executavel direto previamente instalado e evidencia
+sanitizada de versao exata, manager ou origem, identidade/fingerprint e
+receipt/evidence ref. `npx`, `npm exec`, `pnpm dlx`, `yarn dlx` e `bunx` sao
+proibidos.
 
-## O que NÃO entra aqui
+Dependencia ausente segue para `adicionar-cli`. Instalacao existente sem prova
+exata segue para `decisao-humana`. Uma instalacao exata pode ser aceita por
+evidencia valida mesmo quando nao tiver sido produzida por `adicionar-cli`.
 
-MCPs bridge (Notion, Gmail, Google Calendar, etc.) são gerenciados pela UI web do Claude.ai — fora da config local.
+## Candidatos Legados Conhecidos
 
-## Replicar em outra máquina
+As entradas abaixo sao apenas formas historicamente documentadas. Esta regra
+nao afirma que continuam presentes, autenticadas ou operacionais.
 
-1. Setar as variáveis em `~/.config/elpis/mcp-secrets.env` (operador, nunca o agente), uma por linha:
-   ```bash
-   export ASAAS_API_KEY="<chave>"
-   export CAL_API_KEY="<chave>"
-   ```
-   Aplicar `chmod 600 ~/.config/elpis/mcp-secrets.env`.
-2. Garantir o `source ~/.config/elpis/mcp-secrets.env` no `~/.zshenv`.
-3. Adicionar os `mcpServers` ao `~/.claude.json` no path do projeto com referências `${VAR}`.
-4. `source ~/.zshenv` + reabrir o Claude Code (necessário para herdar as novas env vars).
+```yaml
+documented_legacy_candidates:
+  asaas:
+    legacy_shape: "npx @codespar/mcp-asaas"
+    auth_reference_name: ASAAS_API_KEY
 
-## Regra de adição de novos MCPs
+  calcom:
+    legacy_shape: "npx @calcom/cal-mcp@latest"
+    auth_reference_name: CAL_API_KEY
 
-Ao adicionar um novo MCP não-bridge:
-- A chave vai em `export NOME_VAR="<chave>"` no `~/.config/elpis/mcp-secrets.env` (executado pelo operador, nunca pelo agente); `chmod 600`.
-- O `env` no `~/.claude.json` usa `"NOME_VAR": "${NOME_VAR}"`.
-- Nunca escrever o valor real em arquivo versionado.
+  observed_real_state: unverified
 
-## Limitação conhecida
+  classification_when_observed:
+    configuration_state: configured
+    compliance_state: legacy_dynamic_runner
+    authentication: unverified
+    operation: unverified
+    update_candidate: true
+```
 
-O arquivo `~/.config/elpis/mcp-secrets.env` é texto plano protegido por `chmod 600` — não é vault.
-É uma melhoria sobre ter a chave no `~/.claude.json`, mas não equivale a um cofre criptografado.
-`pass`/`gpg` ou o keyring do sistema seria o próximo nível, sem mudar a estrutura desta convenção.
+Uma futura migracao volta primeiro para `avaliar-connection`. Nao inferir
+package direto substituto, nome de binario ou versao desejada a partir da forma
+legada.
+
+## Bridges e Plugins
+
+Managed bridges sao gerenciados externamente: instalacao e configuracao locais
+sao `not_applicable`, com handoff `operator-ui`. Plugin e uma superficie
+distinta de MCP e bridge, ainda que exponha ferramentas MCP.
