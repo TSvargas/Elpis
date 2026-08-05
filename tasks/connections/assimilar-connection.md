@@ -91,7 +91,7 @@ outputs:
     tipo: object
     destino: Console
     persistido: false
-    descricao: Propostas e handoffs governados para Ark decidir
+    descricao: Propostas, impacto de remocao em refresh e handoffs governados para Ark decidir
 
   - campo: quality_gate
     tipo: object
@@ -112,6 +112,7 @@ Esta task **nao altera ativos**. Ela produz somente:
 - shortlist de ativos candidatos;
 - revisoes secundarias bounded;
 - propostas de `no_change`, `update`, `create` ou `reject`;
+- `removal_impact` calculado quando `refresh` observa capacidades removidas;
 - handoffs para meta-workflows reais conduzidos pelo `elpisArk`;
 - fatos, inferencias e itens nao verificados.
 
@@ -204,6 +205,13 @@ post-conditions:
     validacao: "ark_handoffs.*.status=proposed e nenhum meta_workflow foi executado"
     error_message: "Post-condicao falhou: handoff executado ou promovido"
 
+  - [ ] Impacto de remocao foi calculado internamente
+    blocker: true
+    validacao: >-
+      em refresh com capacidade removida, gate deriva de consumidores,
+      criticidade, fallback, completude e frescor; status externo nao e aceito
+    error_message: "Post-condicao falhou: gate de impacto confiou em declaracao externa"
+
   - [ ] Output e sanitizado
     blocker: true
     validacao: "digests nao incluem secrets, output pessoal ou conteudo operacional bruto"
@@ -255,6 +263,20 @@ acceptance-criteria:
     blocker: true
     validacao: "meta_workflow pertence a allowlist desta task"
     error_message: "Criterio nao atendido: meta-workflow inexistente"
+
+  - [ ] Removal impact falha fechado
+    blocker: true
+    validacao: >-
+      inventario incompleto, evidencia stale, criticidade unknown ou fallback
+      diferente de verified produzem gate blocked
+    error_message: "Criterio nao atendido: remocao insegura foi liberada"
+
+  - [ ] Impact digest cobre todo o gate
+    blocker: true
+    validacao: >-
+      digest canonicalizado cobre connection, capabilities, consumidores,
+      criticidade, fallback, evidencia sanitizada, handoffs e gate
+    error_message: "Criterio nao atendido: impacto nao esta integralmente vinculado"
 ```
 
 ---
@@ -517,6 +539,93 @@ ark_handoffs:
 
 Nao chamar, simular, conduzir ou marcar meta-workflow como executado.
 
+### Impacto de remocao no refresh
+
+Quando `assimilation_mode=refresh` e a validacao atual classifica uma ou mais
+capacidades como removidas ou `unavailable`, produzir `removal_impact`. O gate
+e calculado por esta task; o request nao aceita `gate.status`, criticidade ou
+fallback como conclusao confiavel sem evidencia local.
+
+```yaml
+removal_impact:
+  impact_ref:
+  impact_digest:
+  connection_ref:
+  capability_ids: []
+
+  consumers:
+    - asset_ref:
+      asset_type: task | workflow | agent | kb
+      capability_ids: []
+      criticality: critical | important | optional | unknown
+      fallback:
+        state: verified | proposed | absent | unknown
+        capability_ref:
+      evidence: []
+
+  inventory_complete:
+  evidence_fresh:
+
+  ark_handoffs:
+    - status: proposed
+
+  gate:
+    status: safe | conditional | blocked
+    conditions: []
+    blockers: []
+```
+
+Consumidor e ativo cuja execucao, contrato, dependencies ou failure behavior
+depende de uma capability removida. Criticidade exige evidencia no proprio
+ativo ou em contrato canonico; sem ela, usar `unknown`. Fallback so e
+`verified` quando uma capability alternativa continua validada, autorizada e
+compativel segundo revisao secundaria. Proposta de update/create e somente
+`proposed`; texto sem prova e `unknown`; ausencia comprovada e `absent`.
+
+`inventory_complete=true` exige cobertura integral do `asset_scope` bounded e
+nenhuma revisao relevante interrompida por budget. `evidence_fresh=true` exige
+catalogo, validacao e inventario correspondentes ao estado corrente da mesma
+`connection_ref`.
+
+Regras deterministicas do gate:
+
+Aplicar em precedencia `blocked` -> `conditional` -> `safe`; uma condicao
+blocked nunca e reduzida por `consumers=[]`.
+
+```yaml
+safe:
+  - consumers vazio
+  - todos os consumidores optional com fallback verified
+
+conditional:
+  - todos os fallbacks verified
+  - nenhuma criticality unknown
+  - existe consumidor important ou critical
+
+blocked:
+  - inventory_complete false
+  - evidence_fresh false
+  - existe criticality unknown
+  - existe fallback proposed, absent ou unknown
+  - existe consumidor critical sem fallback verified
+```
+
+`conditional` registra em `conditions` os consumidores `important|critical` e
+os handoffs propostos relacionados. `blockers` usa codigos estaveis, ordenados
+e sem conteudo bruto.
+
+O `impact_digest` e SHA-256 da representacao canonicalizada e sanitizada de
+`connection_ref`, `capability_ids`, `consumers`, `inventory_complete`,
+`evidence_fresh`, `ark_handoffs` e `gate`. Arrays sem ordem semantica sao
+ordenados antes do hash. `impact_ref`, `impact_digest` e timestamps ficam fora
+do payload. `impact_digest` usa
+`sha256:<64-hex>` e `impact_ref` usa
+`ephemeral:removal-impact:<mesmos-64-hex>`. Excluir secrets, paths pessoais,
+conteudo integral dos ativos e output externo bruto.
+
+Todos os `ark_handoffs` permanecem `status=proposed`. A task nao altera o
+consumidor, aplica fallback nem executa meta-workflow.
+
 ---
 
 ## Passos de Implementacao
@@ -625,7 +734,21 @@ Para cada capability:
 
 **Saida esperada:** propostas existentes e novas sem mutacao.
 
-### Passo 7: Preparar handoffs propostos
+### Passo 7: Calcular impacto de remocao no refresh
+
+Quando o modo for `refresh` e houver capability removida ou `unavailable`,
+projetar os consumidores a partir de `primary_matches`, `secondary_reviews` e
+dependencias declaradas. Classificar criticidade e fallback somente por
+evidencia, calcular completude/frescor, derivar o gate e gerar
+`impact_ref`/`impact_digest` canonicamente.
+
+Nao aceitar gate pronto do chamador. Evidencia insuficiente vira `unknown` e
+bloqueia.
+
+**Saida esperada:** `removal_impact` completo, sanitizado e fail-closed; `null`
+em `initial` ou refresh sem capacidade removida.
+
+### Passo 8: Preparar handoffs propostos
 
 Converter somente propostas `create`/`update` aprovadas pelo quality gate em
 `ark_handoffs`, usando a allowlist real. `reject`, `no_change` e propostas
@@ -633,7 +756,7 @@ bloqueadas nao geram handoff executavel.
 
 **Saida esperada:** `ark_handoffs` com `status=proposed`.
 
-### Passo 8: Fechar output e quality gate
+### Passo 9: Fechar output e quality gate
 
 Contrato final:
 
@@ -650,6 +773,8 @@ assimilation_result:
 
   primary_matches: []
   secondary_reviews: []
+
+  removal_impact: null | object
 
   existing_asset_proposals: []
   new_asset_proposals: []
@@ -717,12 +842,30 @@ A16_handoff_proposed:
   expected: "ark_handoffs.*.status=proposed; nenhum meta-workflow executado"
 A17_refresh_remove_capability:
   expected: "assimilation_mode=refresh identifica afetados e proposta update/bloqueio"
-A18_impact_analysis_futuro:
-  expected: "remocao critica vira unverified ou proposta futura, nao escopo v1"
+A18_refresh_sem_consumidores:
+  expected: "removal_impact.consumers=[]; gate.status=safe"
 A19_hash_sanitizado:
   expected: "digests excluem secrets, outputs pessoais e conteudo bruto"
 A20_budget_respeitado:
   expected: "deep_read_budget limita max_assets e max_total_bytes_or_tokens"
+A21_opcionais_com_fallback:
+  expected: "todos optional e fallback verified; gate.status=safe"
+A22_important_com_fallback:
+  expected: "fallback verified e criticality=important; gate.status=conditional"
+A23_critical_sem_fallback:
+  expected: "fallback absent; gate.status=blocked"
+A24_fallback_proposed:
+  expected: "fallback proposed; gate.status=blocked"
+A25_criticidade_unknown:
+  expected: "criticality unknown; gate.status=blocked"
+A26_inventario_incompleto:
+  expected: "inventory_complete=false; gate.status=blocked"
+A27_evidencia_stale:
+  expected: "evidence_fresh=false; gate.status=blocked"
+A28_consumidor_muda_digest:
+  expected: "alterar consumidor ou evidencia altera impact_digest"
+A29_handoff_de_remocao_proposto:
+  expected: "removal_impact.ark_handoffs.*.status=proposed; nenhum ativo alterado"
 ```
 
 ---
@@ -761,6 +904,8 @@ degradar para `insufficient_evidence` quando a evidencia e incompleta mas segura
 | `asset_scope_unbounded` | Bloquear antes do inventario |
 | `deep_read_budget_exceeded` | Parar leitura profunda; marcar pendentes `insufficient_evidence` |
 | `meta_workflow_unknown` | Falhar gate; usar somente allowlist real |
+| `removal_impact_evidence_incomplete` | Gate de impacto `blocked`; preservar unknowns |
+| `removal_impact_external_gate` | Rejeitar status fornecido; recalcular pela task |
 | `sensitive_output_detected` | Falhar gate e remover item sensivel do output |
 
 ---
@@ -790,5 +935,5 @@ tags:
   - internal
 
 created_at: 2026-07-31
-updated_at: 2026-07-31
+updated_at: 2026-08-05
 ```

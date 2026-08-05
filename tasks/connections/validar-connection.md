@@ -22,8 +22,10 @@ inputs:
     tipo: object
     origem: Agente
     obrigatorio: true
-    descricao: Superficie selecionada, operacoes autorizadas e probes declarativos
-    validacao: "schema_version=1; sem comando, payload ou secret executavel"
+    descricao: Superficie selecionada e modo standard ou prove_absence
+    validacao: >-
+      schema_version=1; validation_mode em [standard, prove_absence];
+      sem comando, payload ou secret executavel
 
   - campo: connection_validation_approval
     tipo: object
@@ -58,9 +60,11 @@ outputs:
 ## Proposito
 
 Validar uma connection selecionada sem confundir configuracao, autenticacao,
-autorizacao e operacao. O script `scripts/connections/validar-connection.cjs` e o unico
-produtor de plano, hash, dispatch, cleanup, consolidacao e JSON. Esta task
-governa o contrato e os gates; nao reimplementa o runner em linguagem natural.
+autorizacao e operacao. Em `prove_absence`, provar somente a ausencia tecnica
+por inventario N0. O script `scripts/connections/validar-connection.cjs` e o
+unico produtor de plano, hash, dispatch, cleanup, consolidacao e JSON. Esta
+task governa o contrato e os gates; nao reimplementa o runner em linguagem
+natural.
 
 A task e interna, sem workflow ou command publico. O owner executavel da v1 e
 `elpisArk`.
@@ -76,14 +80,18 @@ pre-conditions:
     validacao: "surface_id, type, runtime, scope, identifiers e snapshot_ref existem"
     error_message: "Pre-condicao falhou: identidade operacional ausente"
 
-  - [ ] Operacoes possuem autorizacao explicita e independente
+  - [ ] Operacoes standard possuem autorizacao explicita e independente
     blocker: true
-    validacao: "cada operation_id tem state=allowed e evidencia"
+    validacao: >-
+      em standard, cada operation_id tem state=allowed e evidencia;
+      em prove_absence, operacoes nao sao aceitas
     error_message: "Pre-condicao falhou: operacao nao autorizada"
 
-  - [ ] Probes referenciam definitions locais imutaveis
+  - [ ] Probes standard referenciam definitions locais imutaveis
     blocker: true
-    validacao: "adapter_id + definition_ref + SHA-256 resolvem no registry local"
+    validacao: >-
+      em standard, adapter_id + definition_ref + SHA-256 resolvem no registry
+      local; em prove_absence, probes nao sao aceitos
     error_message: "Pre-condicao falhou: probe nao confiavel"
 
   - [ ] Autenticacao permanece responsabilidade do operador
@@ -117,6 +125,13 @@ post-conditions:
     blocker: true
     validacao: "persistence=none; nenhum secret, output ilimitado ou path pessoal"
     error_message: "Post-condicao falhou: output inseguro"
+
+  - [ ] Prova de ausencia permaneceu N0
+    blocker: true
+    validacao: >-
+      prove_absence nao resolveu adapter/definition, nao autenticou, nao executou
+      probe e manteve operation=unverified
+    error_message: "Post-condicao falhou: ausencia foi inferida por operacao externa"
 ```
 
 ---
@@ -149,6 +164,18 @@ acceptance-criteria:
     blocker: true
     validacao: "blocked ou non_operational corretos podem ter gate true"
     error_message: "Criterio nao atendido: integridade e resultado misturados"
+
+  - [ ] Prove absence falha fechado
+    blocker: true
+    validacao: >-
+      superficie remanescente, snapshot divergente, inventario inseguro ou gate
+      de inventario falso produzem absence_proven=false e quality gate falso
+    error_message: "Criterio nao atendido: ausencia nao comprovada foi promovida"
+
+  - [ ] Standard permanece compativel
+    blocker: true
+    validacao: "validation_mode ausente equivale byte a byte a standard explicito"
+    error_message: "Criterio nao atendido: contrato anterior sofreu regressao"
 ```
 
 ---
@@ -158,6 +185,7 @@ acceptance-criteria:
 ```yaml
 connection_validation_request:
   schema_version: "1"
+  validation_mode: standard
   system:
   assessment_ref:
   installation_ref:
@@ -199,6 +227,26 @@ connection_validation_request:
       cleanup_required:
 ```
 
+`validation_mode` ausente normaliza para `standard` sem alterar plano, hash ou
+output publico anterior. `prove_absence` usa envelope reduzido e nao aceita
+versao esperada, operacoes, autenticacao ou probes:
+
+```yaml
+connection_validation_request:
+  schema_version: "1"
+  validation_mode: prove_absence
+  system:
+  assessment_ref:
+  installation_ref:
+  selected_surface:
+    surface_id:
+    type: cli | mcp
+    runtime:
+    scope:
+    identifiers: []
+    inventory_snapshot_ref:
+```
+
 `installation_ref` pode ser omitido para hosted ou preexistente quando o
 inventario prova a identidade. O request nao aceita `argv`, `command`, `shell`,
 `tool_name`, `env`, `payload`, token, secret, password, cookie, session ou
@@ -236,6 +284,10 @@ Valida input; coleta inventario N0; resolve adapter e definition; verifica
 operacoes, hash, nivel, mutacao, expected result e cleanup; calcula `plan_ref`.
 Nao executa probe.
 
+Em `prove_absence`, `plan` e a operacao final: coleta apenas inventario N0,
+calcula `absence-validation:<sha256>` e retorna a prova ou o bloqueio. Nao
+resolve adapter/definition e nao requer `execute` ou approval.
+
 ### Execute
 
 ```bash
@@ -247,6 +299,55 @@ node scripts/connections/validar-connection.cjs execute \
 Refaz inventario e plano imediatamente antes da execucao. Divergencia de
 identidade, versao, runtime, scope, binding, definition ou `plan_ref` bloqueia
 antes do dispatch.
+
+---
+
+## Prove Absence
+
+`prove_absence` suporta somente CLI e MCP. A evidencia e fresca apenas quando o
+snapshot observado corresponde a `selected_surface.inventory_snapshot_ref`, o
+inventario e `target_specific` para o mesmo system, ao menos uma fonte N0 foi
+`checked`, o quality gate passou e `secret_values_read=false`. A cobertura de
+fontes checked/skipped participa do fingerprint da prova.
+
+Ausencia e comprovada quando nao existe superficie relevante ou quando todas as
+superficies relevantes carregam explicitamente os estados de ausencia exigidos:
+
+```yaml
+cli:
+  presence: absent
+  installation: absent
+  configuration: not_applicable
+  authentication: not_applicable
+  operation: unverified
+
+mcp:
+  presence: absent
+  installation: not_applicable
+  configuration: absent
+  authentication: not_applicable
+  operation: unverified
+```
+
+`unavailable` nao e estado operacional e nao deve ser introduzido. Nenhuma
+evidencia N0 promove autenticacao ou operacao.
+
+```yaml
+absence_proven:
+quality_gate:
+  passed:
+  failures: []
+handoff:
+  next_artifact: assimilar-connection | decisao-humana
+  assimilation_mode: refresh | null
+  blockers: []
+  recommendations: []
+```
+
+Superficie ainda presente, snapshot divergente, inventario com gate falso ou
+politica de secrets nao comprovada resultam em `absence_proven=false`, gate
+falso e handoff para `decisao-humana`. Nesses casos, `presence` e o estado
+tecnico aplicavel permanecem `unverified`; o output nao declara ausencia.
 
 ---
 
@@ -340,6 +441,11 @@ handoff:
 Residual ou ambiguidade de autorizacao vai para `decisao-humana`. Resultado
 incompleto sem estado inseguro pode seguir para `atualizar-connection`.
 
+Em `prove_absence`, ausencia comprovada produz `next_artifact=assimilar-connection`
+com `assimilation_mode=refresh`. Qualquer evidencia remanescente ou inventario
+inconclusivo produz `next_artifact=decisao-humana`. O handoff nao executa a
+assimilacao.
+
 ---
 
 ## Anti-Patterns
@@ -351,6 +457,8 @@ incompleto sem estado inseguro pode seguir para `atualizar-connection`.
 - Fazer create sem cleanup automatico e verificavel.
 - Tratar schema/admin como write comum.
 - Persistir output, plano, inventario ou evidencia sensivel.
+- Usar adapter, autenticacao, N1, N2 ou rede para provar ausencia.
+- Emitir `unavailable` como estado operacional.
 - Promover `elpisSpencer` a owner executavel nesta versao.
 
 ---

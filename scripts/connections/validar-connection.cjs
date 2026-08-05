@@ -17,6 +17,7 @@ const MAX_INPUT_BYTES = 1024 * 1024;
 const MAX_OUTPUT_LIMIT = 4096;
 const DEFAULT_TIMEOUT_MS = 5000;
 const SURFACE_TYPES = new Set(['cli', 'wrapper', 'sdk', 'mcp', 'plugin', 'bridge']);
+const VALIDATION_MODES = new Set(['standard', 'prove_absence']);
 const REQUIREMENTS = new Set(['required', 'optional']);
 const LEVELS = new Set(['n1', 'n2']);
 const MUTATIONS = new Set(['none', 'temporary_write']);
@@ -190,27 +191,7 @@ function validateExpectedResult(value, field) {
   };
 }
 
-function validateRequest(rawRequest) {
-  assertObject(rawRequest, 'connection_validation_request');
-  rejectUnsafeInput(rawRequest);
-  assertAllowedKeys(rawRequest, new Set([
-    'schema_version',
-    'system',
-    'assessment_ref',
-    'installation_ref',
-    'selected_surface',
-    'expected_version',
-    'authorized_operations',
-    'authentication',
-    'probes',
-  ]), 'connection_validation_request');
-  assert(rawRequest.schema_version === SCHEMA_VERSION, 'INVALID_REQUEST', 'schema_version must be "1"');
-  assertString(rawRequest.system, 'system');
-  assert(IDENTIFIER.test(rawRequest.system), 'INVALID_REQUEST', 'system is invalid');
-  assertString(rawRequest.assessment_ref, 'assessment_ref');
-  if (rawRequest.installation_ref !== undefined) assertString(rawRequest.installation_ref, 'installation_ref');
-
-  const surface = rawRequest.selected_surface;
+function normalizeSelectedSurface(surface) {
   assertObject(surface, 'selected_surface');
   assertAllowedKeys(surface, new Set([
     'surface_id',
@@ -229,6 +210,59 @@ function validateRequest(rawRequest) {
   for (const identifier of surface.identifiers) {
     assert(typeof identifier === 'string' && IDENTIFIER.test(identifier), 'INVALID_REQUEST', 'selected_surface identifier is invalid');
   }
+  return {
+    ...structuredClone(surface),
+    identifiers: uniqueSorted(surface.identifiers),
+  };
+}
+
+function validateAbsenceRequest(rawRequest) {
+  assertAllowedKeys(rawRequest, new Set([
+    'schema_version',
+    'validation_mode',
+    'system',
+    'assessment_ref',
+    'installation_ref',
+    'selected_surface',
+  ]), 'connection_validation_request');
+  assert(rawRequest.schema_version === SCHEMA_VERSION, 'INVALID_REQUEST', 'schema_version must be "1"');
+  assert(rawRequest.validation_mode === 'prove_absence', 'INVALID_REQUEST', 'validation_mode must be prove_absence');
+  assertString(rawRequest.system, 'system');
+  assert(IDENTIFIER.test(rawRequest.system), 'INVALID_REQUEST', 'system is invalid');
+  assertString(rawRequest.assessment_ref, 'assessment_ref');
+  if (rawRequest.installation_ref !== undefined) assertString(rawRequest.installation_ref, 'installation_ref');
+  const selectedSurface = normalizeSelectedSurface(rawRequest.selected_surface);
+  assert(['cli', 'mcp'].includes(selectedSurface.type), 'INVALID_REQUEST', 'prove_absence supports only cli or mcp');
+  return {
+    ...structuredClone(rawRequest),
+    selected_surface: selectedSurface,
+  };
+}
+
+function validateRequest(rawRequest) {
+  assertObject(rawRequest, 'connection_validation_request');
+  rejectUnsafeInput(rawRequest);
+  const validationMode = rawRequest.validation_mode || 'standard';
+  assert(VALIDATION_MODES.has(validationMode), 'INVALID_REQUEST', 'validation_mode is invalid');
+  if (validationMode === 'prove_absence') return validateAbsenceRequest(rawRequest);
+  assertAllowedKeys(rawRequest, new Set([
+    'schema_version',
+    'validation_mode',
+    'system',
+    'assessment_ref',
+    'installation_ref',
+    'selected_surface',
+    'expected_version',
+    'authorized_operations',
+    'authentication',
+    'probes',
+  ]), 'connection_validation_request');
+  assert(rawRequest.schema_version === SCHEMA_VERSION, 'INVALID_REQUEST', 'schema_version must be "1"');
+  assertString(rawRequest.system, 'system');
+  assert(IDENTIFIER.test(rawRequest.system), 'INVALID_REQUEST', 'system is invalid');
+  assertString(rawRequest.assessment_ref, 'assessment_ref');
+  if (rawRequest.installation_ref !== undefined) assertString(rawRequest.installation_ref, 'installation_ref');
+  const surface = normalizeSelectedSurface(rawRequest.selected_surface);
 
   const version = rawRequest.expected_version;
   assertObject(version, 'expected_version');
@@ -311,10 +345,7 @@ function validateRequest(rawRequest) {
 
   return {
     ...structuredClone(rawRequest),
-    selected_surface: {
-      ...structuredClone(surface),
-      identifiers: uniqueSorted(surface.identifiers),
-    },
+    selected_surface: surface,
     authorized_operations: operations.sort((a, b) => a.operation_id.localeCompare(b.operation_id)),
     probes: probes.sort((a, b) => a.probe_id.localeCompare(b.probe_id)),
   };
@@ -641,6 +672,157 @@ function analyzeInventory(inventory, request) {
   return { blockers: uniqueSorted(blockers), relevant, surface };
 }
 
+function absenceState(surfaceType, absenceProven) {
+  if (!absenceProven) {
+    return surfaceType === 'cli'
+      ? {
+          presence: 'unverified',
+          installation: 'unverified',
+          configuration: 'not_applicable',
+          authentication: 'unverified',
+          operation: 'unverified',
+        }
+      : {
+          presence: 'unverified',
+          installation: 'not_applicable',
+          configuration: 'unverified',
+          authentication: 'unverified',
+          operation: 'unverified',
+        };
+  }
+  return surfaceType === 'cli'
+    ? {
+        presence: 'absent',
+        installation: 'absent',
+        configuration: 'not_applicable',
+        authentication: 'not_applicable',
+        operation: 'unverified',
+      }
+    : {
+        presence: 'absent',
+        installation: 'not_applicable',
+        configuration: 'absent',
+        authentication: 'not_applicable',
+        operation: 'unverified',
+      };
+}
+
+function surfaceProvesAbsent(surface, surfaceType) {
+  if (surfaceType === 'cli') {
+    return surface.presence?.state === 'absent' && surface.installation?.state === 'absent';
+  }
+  return surface.presence?.state === 'absent' && surface.configuration?.state === 'absent';
+}
+
+function analyzeAbsenceInventory(inventory, request) {
+  const blockers = [];
+  if (inventory.quality_gate?.passed !== true) blockers.push('inventory_quality_gate_failed');
+  if (inventory.security?.secret_values_read !== false) blockers.push('inventory_secret_policy_failed');
+  if (inventory.capture_mode !== 'target_specific') blockers.push('inventory_capture_mode_invalid');
+  if (inventory.target !== normalizeComponent(request.system)) blockers.push('inventory_target_mismatch');
+  if (!Array.isArray(inventory.sources_checked) || inventory.sources_checked.length === 0) {
+    blockers.push('inventory_sources_unverified');
+  }
+  if (request.selected_surface.inventory_snapshot_ref !== inventory.snapshot?.snapshot_ref) {
+    blockers.push('inventory_snapshot_drift');
+  }
+  const relevant = relevantSurfaces(inventory, request);
+  const remaining = relevant.filter(
+    (surface) => !surfaceProvesAbsent(surface, request.selected_surface.type),
+  );
+  if (remaining.length > 0) blockers.push('selected_surface_still_present');
+  return {
+    absenceProven: blockers.length === 0,
+    blockers: uniqueSorted(blockers),
+    relevant,
+    remaining,
+  };
+}
+
+function materialAbsenceInventoryFingerprint(inventory, request) {
+  const sourceProjection = (items) => (items || [])
+    .map((item) => ({
+      source: item.source || null,
+      status: item.status || null,
+    }))
+    .sort((left, right) => canonicalStringify(left).localeCompare(canonicalStringify(right)));
+  return `inventory:${sha256(canonicalStringify({
+    material_inventory_fingerprint: materialInventoryFingerprint(inventory, request),
+    sources_checked: sourceProjection(inventory.sources_checked),
+    sources_skipped: sourceProjection(inventory.sources_skipped),
+  })).slice(0, 24)}`;
+}
+
+function proveAbsenceValidation(request, deps = {}) {
+  const context = createContext(deps);
+  const inventory = runInventory(request, deps);
+  const analysis = analyzeAbsenceInventory(inventory, request);
+  const inventoryFingerprint = materialAbsenceInventoryFingerprint(inventory, request);
+  const planRef = `absence-validation:${sha256(canonicalStringify({
+    schema_version: SCHEMA_VERSION,
+    validation_mode: 'prove_absence',
+    system: normalizeComponent(request.system),
+    selected_surface: request.selected_surface,
+    inventory_fingerprint: inventoryFingerprint,
+  }))}`;
+  const state = absenceState(request.selected_surface.type, analysis.absenceProven);
+  const output = {
+    connection_validation: {
+      schema_version: SCHEMA_VERSION,
+      validation_mode: 'prove_absence',
+      system: normalizeComponent(request.system),
+      surface_id: request.selected_surface.surface_id,
+      validation_result: analysis.absenceProven ? 'absent' : 'blocked',
+    },
+    absence_proven: analysis.absenceProven,
+    input_validation: { passed: true, failures: [] },
+    inventory_before: {
+      snapshot_ref: inventory.snapshot?.snapshot_ref || null,
+      inventory_fingerprint: inventoryFingerprint,
+      relevant_surfaces: analysis.relevant,
+    },
+    authentication_validation: {
+      required: false,
+      operator_confirmed: false,
+      remote_probe_attempted: false,
+      state: analysis.absenceProven ? 'not_applicable' : 'unverified',
+      evidence: [],
+    },
+    probe_plan: {
+      plan_ref: planRef,
+      probes: [],
+      blockers: analysis.blockers,
+    },
+    probe_execution: {
+      attempted: false,
+      results: [],
+      sensitive_values_redacted: true,
+    },
+    operation_validation: [],
+    connection_state: state,
+    secret_values_read: false,
+    facts: [
+      { claim: 'n0_inventory_captured', evidence: inventory.snapshot?.snapshot_ref || null },
+      ...(analysis.absenceProven
+        ? [{ claim: 'selected_surface_absent', evidence: inventoryFingerprint }]
+        : []),
+    ],
+    inferences: [],
+    unverified: analysis.blockers,
+    handoff: {
+      next_artifact: analysis.absenceProven ? 'assimilar-connection' : 'decisao-humana',
+      assimilation_mode: analysis.absenceProven ? 'refresh' : null,
+      blockers: analysis.blockers,
+      recommendations: [],
+    },
+    quality_gate: {
+      passed: analysis.absenceProven,
+      failures: analysis.blockers,
+    },
+  };
+  return sanitizeForOutput(output, context);
+}
+
 function resolveProbes(request, deps, adapters) {
   const definitions = definitionRegistry(deps);
   const blockers = [];
@@ -893,6 +1075,9 @@ function outputBase(request, inventory, built) {
 
 function planValidation(rawRequest, deps = {}) {
   const request = validateRequest(rawRequest);
+  if (request.validation_mode === 'prove_absence') {
+    return proveAbsenceValidation(request, deps);
+  }
   const inventory = runInventory(request, deps);
   const built = buildPlan(request, inventory, deps);
   return sanitizeForOutput(outputBase(request, inventory, built), built.context);
@@ -1090,6 +1275,9 @@ function executeWriteProbe(adapter, probe, request, surface, output, context) {
 
 function executeValidation(rawRequest, rawApproval, deps = {}) {
   const request = validateRequest(rawRequest);
+  if (request.validation_mode === 'prove_absence') {
+    return proveAbsenceValidation(request, deps);
+  }
   const inventoryBefore = runInventory(request, deps);
   const built = buildPlan(request, inventoryBefore, deps);
   const output = outputBase(request, inventoryBefore, built);

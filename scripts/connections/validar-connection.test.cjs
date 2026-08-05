@@ -187,6 +187,27 @@ function request(options = {}) {
   return merge(value, options.overrides || {});
 }
 
+function absenceRequest(surfaceType, overrides = {}) {
+  const cli = surfaceType === 'cli';
+  return merge({
+    schema_version: '1',
+    validation_mode: 'prove_absence',
+    system: 'generic-system',
+    assessment_ref: 'assessment:generic-system:removal',
+    installation_ref: 'removal:generic-system:1',
+    selected_surface: {
+      surface_id: cli
+        ? 'generic-system:cli:local:user:generic-cli'
+        : SURFACE_ID,
+      type: surfaceType,
+      runtime: cli ? 'local' : 'codex',
+      scope: cli ? 'user' : 'hosted',
+      identifiers: [cli ? 'generic-cli' : 'generic-binding'],
+      inventory_snapshot_ref: SNAPSHOT,
+    },
+  }, overrides);
+}
+
 function approval(planRef, overrides = {}) {
   return {
     authorized: true,
@@ -1011,4 +1032,116 @@ test('all fixtures use injected runners and no external runner is called', () =>
   });
   assert.equal(calls, 1);
   assert.equal(output.probe_execution.results.length, 1);
+});
+
+test('PA1: prove_absence confirms a missing CLI with the removal state contract', () => {
+  const output = planValidation(
+    absenceRequest('cli'),
+    deps({ inventory: queueInventory(inventory([])) }),
+  );
+  assert.equal(output.absence_proven, true);
+  assert.deepEqual(output.connection_state, {
+    presence: 'absent',
+    installation: 'absent',
+    configuration: 'not_applicable',
+    authentication: 'not_applicable',
+    operation: 'unverified',
+  });
+  assert.equal(output.handoff.next_artifact, 'assimilar-connection');
+  assert.equal(output.handoff.assimilation_mode, 'refresh');
+  assert.equal(output.quality_gate.passed, true);
+});
+
+test('PA2: prove_absence confirms a missing MCP entry', () => {
+  const output = planValidation(
+    absenceRequest('mcp'),
+    deps({ inventory: queueInventory(inventory([])) }),
+  );
+  assert.equal(output.absence_proven, true);
+  assert.deepEqual(output.connection_state, {
+    presence: 'absent',
+    installation: 'not_applicable',
+    configuration: 'absent',
+    authentication: 'not_applicable',
+    operation: 'unverified',
+  });
+  assert.equal(output.connection_validation.validation_result, 'absent');
+});
+
+test('PA3: prove_absence fails closed while the selected surface remains', () => {
+  const output = planValidation(absenceRequest('mcp'), deps());
+  assert.equal(output.absence_proven, false);
+  assert.equal(output.quality_gate.passed, false);
+  assert.ok(output.quality_gate.failures.includes('selected_surface_still_present'));
+  assert.equal(output.connection_state.presence, 'unverified');
+  assert.equal(output.connection_state.configuration, 'unverified');
+  assert.equal(output.handoff.next_artifact, 'decisao-humana');
+  assert.equal(output.handoff.assimilation_mode, null);
+});
+
+test('PA4: prove_absence never resolves or executes N2 adapters and does not promote auth or operation', () => {
+  let calls = 0;
+  const output = executeValidation(
+    absenceRequest('mcp'),
+    null,
+    deps({
+      inventory: queueInventory(inventory([])),
+      adapters: {
+        'fixture-mcp': {
+          family: 'mcp',
+          execute: () => {
+            calls += 1;
+            return { state: 'success' };
+          },
+        },
+      },
+    }),
+  );
+  assert.equal(calls, 0);
+  assert.equal(output.probe_execution.attempted, false);
+  assert.deepEqual(output.probe_execution.results, []);
+  assert.equal(output.authentication_validation.state, 'not_applicable');
+  assert.equal(output.connection_state.operation, 'unverified');
+});
+
+test('PA5: explicit standard mode preserves the prior validation plan', () => {
+  const implicit = planFor(request());
+  const explicit = planFor(request({ overrides: { validation_mode: 'standard' } }));
+  assert.deepEqual(explicit, implicit);
+});
+
+test('PA6: incomplete or stale N0 inventory cannot prove absence', () => {
+  const incomplete = planValidation(
+    absenceRequest('mcp'),
+    deps({
+      inventory: queueInventory(inventory([], {
+        sources_checked: [],
+        quality_gate: { passed: false, failures: ['fixture_incomplete'] },
+      })),
+    }),
+  );
+  assert.equal(incomplete.absence_proven, false);
+  assert.ok(incomplete.quality_gate.failures.includes('inventory_quality_gate_failed'));
+  assert.ok(incomplete.quality_gate.failures.includes('inventory_sources_unverified'));
+
+  const stale = planValidation(
+    absenceRequest('mcp', {
+      selected_surface: { inventory_snapshot_ref: 'ephemeral:stale-fixture' },
+    }),
+    deps({ inventory: queueInventory(inventory([])) }),
+  );
+  assert.equal(stale.absence_proven, false);
+  assert.ok(stale.quality_gate.failures.includes('inventory_snapshot_drift'));
+});
+
+test('PA7: prove_absence rejects authentication, operations, and probes in its request', () => {
+  for (const [field, value] of [
+    ['authentication', { required: false }],
+    ['authorized_operations', []],
+    ['probes', []],
+  ]) {
+    const req = absenceRequest('mcp');
+    req[field] = value;
+    assert.throws(() => validateRequest(req), /not allowed/);
+  }
 });
