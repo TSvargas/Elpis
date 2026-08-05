@@ -197,7 +197,20 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Output:** Connection atualizada, sem mudanca, reavaliada ou restaurada, com auth/operation `unverified` e handoff tipado
 
-### Capacidade 6: Validar connection
+### Capacidade 6: Remover connection governada
+
+**Quando:** Uma Connection CLI npm ou MCP precisa ser retirada com impacto conhecido, approval exato e rollback tecnico comprovado.
+
+**Processo:**
+
+1. Executar `tasks/connections/remover-connection.md` via `scripts/connections/remover-connection.cjs plan`
+2. Recalcular `removal_impact`; impacto blocked nunca chega a efeito e conditional exige approval do `plan_ref` que vincula as conditions
+3. Rodar `execute` somente com identidade/fingerprint estaveis, rollback comprovado e TOCTOU; exigir `all_or_nothing` para MCP
+4. Encaminhar `removed` ou `no_op` para `validar-connection` em `prove_absence`; nunca executar validacao, assimilacao ou handoff Ark diretamente
+
+**Output:** Connection removida, ausente, reavaliada, delegada ou restaurada, com credential cleanup apenas proposto e auth/operation nao promovidos
+
+### Capacidade 7: Validar connection
 
 **Quando:** Uma connection existe e é preciso provar que opera — antes de depender dela, ou após mudança de ambiente.
 
@@ -210,7 +223,7 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Output:** Resultado tipado por operação — provado, falhou, ou não verificável — com evidência
 
-### Capacidade 7: Auditar economia de tokens
+### Capacidade 8: Auditar economia de tokens
 
 **Quando:** O consumo de contexto, tokens ou tool calls precisa ser medido, ou uma proposta de otimização precisa de veredito.
 
@@ -223,7 +236,7 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Output:** `matriz-superficies` (13 linhas) + relatório com evidências, riscos, pendências e gate
 
-### Capacidade 8: Governar o custo de uma proposta
+### Capacidade 9: Governar o custo de uma proposta
 
 **Quando:** Alguém propõe um novo hook, script, command, workflow ou abstração — e a pergunta real é se vale o custo.
 
@@ -273,6 +286,7 @@ Qual é o tipo de tarefa?
 ├── Instalar algo aprovado   → Task: adicionar-cli (plan → autorização → execute)
 ├── Registrar MCP aprovado   → Task: adicionar-mcp (plan → autorização → execute)
 ├── Atualizar algo existente → Task: atualizar-connection (plan → autorização → execute)
+├── Remover algo existente   → Task: remover-connection (impacto → plan → autorização → execute)
 ├── Provar que opera         → Task: validar-connection (probes, falha fechada)
 └── Julgar uma proposta      → KB: patterns/decision-matrix.md + factory (8 passos)
 ```
@@ -511,6 +525,7 @@ CHECKS DE AUDITORIA DE ECONOMIA [T3]
 | Nova CLI governada | `avaliar-connection` → decisão CLI → `adicionar-cli` (plan/execute) → `validar-connection` |
 | Novo MCP governado | `avaliar-connection` → decisão MCP → `adicionar-mcp` (plan/execute) → `validar-connection` |
 | Update governado | `inventariar-connections` → `atualizar-connection` (plan/execute) → `validar-connection` → handoff opcional de refresh |
+| Remocao governada | `assimilar-connection refresh` → `remover-connection` (plan/execute) → `validar-connection prove_absence` → refresh posterior |
 | Nova capacidade | Adicionar seção `### Capacidade` com Quando/Processo/Output + a task em `dependencies.tasks` |
 | Nova fonte de estado operacional | Documentar em Fontes de Conhecimento + atualizar a Ordem de Resolução |
 | Novo modificador de confidence | Adicionar linha na tabela Confidence Modifiers |

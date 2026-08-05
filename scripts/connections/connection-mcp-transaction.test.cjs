@@ -12,6 +12,7 @@ const {
   compareTargetConfiguration,
   executeTargetTransaction,
   fingerprint,
+  prepareTargetRemoval,
   prepareTargetMutation,
   readTarget,
   resolveConfigTargets,
@@ -70,6 +71,47 @@ test('prepares replacement bytes for existing JSON and TOML targets', (t) => {
     assert.equal(compareTargetConfiguration(replacementState, 'fixture-server', desired).comparison, 'equivalent');
     fs.unlinkSync(temporary);
   }
+});
+
+test('prepares exact JSON and TOML removal while preserving unrelated content', (t) => {
+  const fx = fixture(t);
+  const expected = { command: 'fixture-mcp', args: ['--stdio'] };
+  const states = fx.targets.map((target) => readTarget(target));
+  const additions = states.map((state) => compareTargetConfiguration(state, 'fixture-server', expected));
+  fs.writeFileSync(fx.claude, additions[0].afterBytes, { mode: states[0].mode });
+  fs.writeFileSync(fx.codex, additions[1].afterBytes, { mode: states[1].mode });
+
+  const configured = fx.targets.map((target) => readTarget(target));
+  const removals = configured.map((state) => prepareTargetRemoval(state, 'fixture-server', expected));
+  assert.equal(removals.every((item) => item.comparison === 'equivalent' && item.blocker === null), true);
+
+  fs.writeFileSync(fx.claude, removals[0].afterBytes, { mode: configured[0].mode });
+  fs.writeFileSync(fx.codex, removals[1].afterBytes, { mode: configured[1].mode });
+  assert.deepEqual(JSON.parse(fs.readFileSync(fx.claude, 'utf8')), {
+    unrelated: true,
+    mcpServers: {},
+  });
+  assert.equal(fs.readFileSync(fx.codex, 'utf8'), 'model = "fixture"\n');
+  assert.equal(compareTargetConfiguration(readTarget(fx.targets[0]), 'fixture-server', expected).comparison, 'absent');
+  assert.equal(compareTargetConfiguration(readTarget(fx.targets[1]), 'fixture-server', expected).comparison, 'absent');
+});
+
+test('refuses divergent removal and treats an absent entry as no-op', (t) => {
+  const fx = fixture(t);
+  const expected = { command: 'fixture-mcp', args: [] };
+  const absent = prepareTargetRemoval(readTarget(fx.targets[0]), 'fixture-server', expected);
+  assert.equal(absent.comparison, 'absent');
+  assert.equal(absent.afterBytes, undefined);
+
+  const addition = compareTargetConfiguration(readTarget(fx.targets[0]), 'fixture-server', {
+    command: 'different-mcp',
+    args: [],
+  });
+  fs.writeFileSync(fx.claude, addition.afterBytes, { mode: 0o640 });
+  const divergent = prepareTargetRemoval(readTarget(fx.targets[0]), 'fixture-server', expected);
+  assert.equal(divergent.comparison, 'divergent');
+  assert.equal(divergent.blocker, 'configuration_divergent');
+  assert.equal(divergent.afterBytes, undefined);
 });
 
 test('rolls back all changed targets byte-for-byte when a later write fails', (t) => {

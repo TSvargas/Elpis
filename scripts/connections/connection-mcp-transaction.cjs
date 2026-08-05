@@ -196,6 +196,13 @@ function replaceCodexTable(content, serverName, expected) {
   return Buffer.from([...lines.slice(0, start), ...replacement, ...lines.slice(end)].join('\n'));
 }
 
+function removeCodexTable(content, serverName) {
+  const lines = String(content).split(/\r?\n/);
+  const { start, end } = codexTableBounds(lines, serverName);
+  if (start < 0) return null;
+  return Buffer.from([...lines.slice(0, start), ...lines.slice(end)].join('\n'));
+}
+
 function compareTargetConfiguration(state, serverName, expected) {
   if (state.runtime === 'claude-code') {
     let parsed = {};
@@ -270,6 +277,32 @@ function prepareTargetMutation(state, serverName, expected, options = {}) {
   const afterBytes = replaceCodexTable(state.bytes.toString('utf8'), serverName, expected);
   return afterBytes
     ? { comparison: 'divergent', blocker: null, afterBytes }
+    : { comparison: 'absent', blocker: null };
+}
+
+function prepareTargetRemoval(state, serverName, expected) {
+  const comparison = compareTargetConfiguration(state, serverName, expected);
+  if (comparison.comparison !== 'equivalent') {
+    return { comparison: comparison.comparison, blocker: comparison.blocker };
+  }
+  if (state.runtime === 'claude-code') {
+    let parsed;
+    try { parsed = JSON.parse(state.bytes.toString('utf8')); }
+    catch { return { comparison: 'invalid', blocker: 'configuration_target_invalid' }; }
+    if (!parsed?.mcpServers || typeof parsed.mcpServers !== 'object' || Array.isArray(parsed.mcpServers)) {
+      return { comparison: 'invalid', blocker: 'configuration_target_invalid' };
+    }
+    const next = structuredClone(parsed);
+    delete next.mcpServers[serverName];
+    return {
+      comparison: 'equivalent',
+      blocker: null,
+      afterBytes: Buffer.from(`${JSON.stringify(next, null, 2)}\n`),
+    };
+  }
+  const afterBytes = removeCodexTable(state.bytes.toString('utf8'), serverName);
+  return afterBytes
+    ? { comparison: 'equivalent', blocker: null, afterBytes }
     : { comparison: 'absent', blocker: null };
 }
 
@@ -386,6 +419,7 @@ module.exports = {
   executeTargetTransaction,
   fingerprint,
   parseCodexTable,
+  prepareTargetRemoval,
   prepareTargetMutation,
   readTarget,
   renderCodexTable,
