@@ -58,7 +58,7 @@ outputs:
 ## Proposito
 
 Validar uma connection selecionada sem confundir configuracao, autenticacao,
-autorizacao e operacao. O script `scripts/validar-connection.cjs` e o unico
+autorizacao e operacao. O script `scripts/connections/validar-connection.cjs` e o unico
 produtor de plano, hash, dispatch, cleanup, consolidacao e JSON. Esta task
 governa o contrato e os gates; nao reimplementa o runner em linguagem natural.
 
@@ -229,7 +229,7 @@ Confirmacao de login nao e aprovacao. Aprovacao nao prova autenticacao.
 ### Plan
 
 ```bash
-node scripts/validar-connection.cjs plan --request "/path/request.json"
+node scripts/connections/validar-connection.cjs plan --request "/path/request.json"
 ```
 
 Valida input; coleta inventario N0; resolve adapter e definition; verifica
@@ -239,7 +239,7 @@ Nao executa probe.
 ### Execute
 
 ```bash
-node scripts/validar-connection.cjs execute \
+node scripts/connections/validar-connection.cjs execute \
   --request "/path/request.json" \
   --approval "/path/approval.json"
 ```

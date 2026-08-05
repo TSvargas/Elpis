@@ -562,8 +562,8 @@ expected:
     adicionar_cli:
       exists: true
       task: tasks/connections/adicionar-cli.md
-      executor: scripts/adicionar-cli.cjs
-      tests: scripts/adicionar-cli.test.cjs
+      executor: scripts/connections/adicionar-cli.cjs
+      tests: scripts/connections/adicionar-cli.test.cjs
   handoff:
     next_artifact: decisao-humana
 ```

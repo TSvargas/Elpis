@@ -89,7 +89,7 @@ outputs:
 ## Proposito
 
 Produzir a fonte operacional comum do lifecycle de Connections. O script
-`scripts/inventariar-connections.cjs` e o unico produtor da varredura,
+`scripts/connections/inventariar-connections.cjs` e o unico produtor da varredura,
 normalizacao, redaction, identidade e JSON. Esta task governa inputs, fronteiras,
 interpretacao e gates; nao reimplementa coletores em linguagem natural.
 
@@ -259,7 +259,7 @@ continua bounded pelas fontes governadas, timeout e limite de superficies.
 Comando canônico:
 
 ```bash
-node scripts/inventariar-connections.cjs \
+node scripts/connections/inventariar-connections.cjs \
   --mode "{mode}" \
   --probe-level "{probe_level}" \
   --format json \

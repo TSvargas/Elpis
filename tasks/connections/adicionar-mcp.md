@@ -65,7 +65,7 @@ Registrar ou comprovar uma configuracao MCP previamente aprovada em Claude Code
 e/ou Codex. A task nao decide entre CLI e MCP, nao cria servidor MCP, nao
 instala executavel, nao autentica e nao executa probe operacional.
 
-O executor deterministico e `scripts/adicionar-mcp.cjs`. Ele recebe resolver de
+O executor deterministico e `scripts/connections/adicionar-mcp.cjs`. Ele recebe resolver de
 evidencia, filesystem e config targets por dependencia injetada. `plan` apenas
 le e calcula; `execute` recalcula o mesmo plano, valida aprovacao exata e aplica uma
 transacao `all_or_nothing` sobre fixtures ou targets deliberadamente injetados.
@@ -239,11 +239,11 @@ request, plano, hash, log ou output.
 ## Interfaces
 
 ```bash
-node scripts/adicionar-mcp.cjs plan \
+node scripts/connections/adicionar-mcp.cjs plan \
   --request "/path/request.json" \
   --targets "/path/config-targets.json"
 
-node scripts/adicionar-mcp.cjs execute \
+node scripts/connections/adicionar-mcp.cjs execute \
   --request "/path/approved-request.json" \
   --targets "/path/config-targets.json"
 ```
@@ -431,7 +431,7 @@ Handoffs obrigatorios:
 
 ## Matriz De Testes
 
-`scripts/adicionar-mcp.test.cjs` cobre:
+`scripts/connections/adicionar-mcp.test.cjs` cobre:
 
 | ID | Cenario | Resultado |
 |---|---|---|

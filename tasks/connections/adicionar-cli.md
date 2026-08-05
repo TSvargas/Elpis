@@ -106,8 +106,8 @@ outputs:
 Consumir um candidato CLI produzido por `avaliar-connection`, provar o estado
 before, construir um plano imutavel, exigir autorizacao vinculada ao hash e
 executar somente npm ou pipx user-scope. O produtor operacional continua sendo
-`scripts/inventariar-connections.cjs`; o executor
-`scripts/adicionar-cli.cjs` governa plano, adapter, delta e rollback.
+`scripts/connections/inventariar-connections.cjs`; o executor
+`scripts/connections/adicionar-cli.cjs` governa plano, adapter, delta e rollback.
 
 A v1 suporta `install` e `no_op`. Update, repair, troca de versao, migracao de
 manager ou mudanca de escopo sao bloqueados e delegados para futura
@@ -281,10 +281,10 @@ manager; nenhum fragmento de shell e permitido.
 ## Interfaces
 
 ```bash
-node scripts/adicionar-cli.cjs plan \
+node scripts/connections/adicionar-cli.cjs plan \
   --request "/path/request.json"
 
-node scripts/adicionar-cli.cjs execute \
+node scripts/connections/adicionar-cli.cjs execute \
   --request "/path/request.json" \
   --approval "/path/approval.json"
 ```

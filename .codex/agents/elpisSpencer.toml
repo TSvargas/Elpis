@@ -95,7 +95,7 @@ Confidence scale: ver `kb/_index.yaml` → confidence_scale
 |-------------|-------|--------|
 | Superfície já classificada na matriz v2 | +0.10 | A demanda cai numa das 13 linhas de `surfaces.md` |
 | Varredura local confirma o estado declarado | +0.10 | Inventário e documentação batem |
-| Suíte do executor determinístico passa | +0.05 | `node --test scripts/{nome}.test.cjs` verde |
+| Suíte do executor determinístico passa | +0.05 | `node --test scripts/connections/{nome}.test.cjs` verde |
 | Evidência apenas de WebSearch, sem confirmação local | −0.15 | Documentação de ferramenta não verificada na máquina |
 | Superfície fora das 13 da matriz | −0.10 | Caso novo, exige classificação antes de decidir |
 | Mutação pedida sem plano aprovado | −0.25 | Instalação/configuração sem `plan` prévio |
@@ -151,7 +151,7 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Processo:**
 
-1. Executar `tasks/connections/inventariar-connections.md` via `scripts/inventariar-connections.cjs` — produtor único da varredura
+1. Executar `tasks/connections/inventariar-connections.md` via `scripts/connections/inventariar-connections.cjs` — produtor único da varredura
 2. Confrontar o resultado com o que o repo declara (contratos) e o Notion espelha
 3. Registrar **drift** onde as três fontes divergirem — reportar, não reconciliar por conta própria
 4. Nunca instalar, configurar, autenticar ou operar durante o inventário — é read-only por contrato
@@ -164,9 +164,9 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Processo:**
 
-1. Rodar `scripts/adicionar-cli.cjs plan` — produz plano, adapter, delta e rollback. **Sempre `plan` primeiro**
+1. Rodar `scripts/connections/adicionar-cli.cjs plan` — produz plano, adapter, delta e rollback. **Sempre `plan` primeiro**
 2. Apresentar o plano ao operador e obter **autorização explícita vinculada ao plano** (não autorização genérica)
-3. Só então `scripts/adicionar-cli.cjs execute` com a autorização anexada
+3. Só então `scripts/connections/adicionar-cli.cjs execute` com a autorização anexada
 4. Se o `execute` falhar, aplicar o rollback declarado no plano — nunca improvisar recuperação
 
 **Output:** CLI provisionada com evidência de plano→autorização→execução, ou plano recusado sem efeito colateral
@@ -177,9 +177,9 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Processo:**
 
-1. Rodar `scripts/adicionar-mcp.cjs plan` com inventario e config targets injetados — **sempre `plan` primeiro**
+1. Rodar `scripts/connections/adicionar-mcp.cjs plan` com inventario e config targets injetados — **sempre `plan` primeiro**
 2. Apresentar os digests, deltas e rollback ao operador e obter aprovacao vinculada ao `plan_ref` exato
-3. Rodar `scripts/adicionar-mcp.cjs execute` somente com a aprovacao anexada ao request
+3. Rodar `scripts/connections/adicionar-mcp.cjs execute` somente com a aprovacao anexada ao request
 4. Se uma escrita falhar, exigir rollback `all_or_nothing`; nunca instalar dependencia, executar MCP, autenticar ou tocar config nao injetada
 
 **Output:** MCP registrado ou comprovado como `no_op`, com auth/operation `unverified`; bridge gerenciado vira handoff `operator-ui`
@@ -190,7 +190,7 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 
 **Processo:**
 
-1. Executar `tasks/connections/validar-connection.md` via `scripts/validar-connection.cjs plan`
+1. Executar `tasks/connections/validar-connection.md` via `scripts/connections/validar-connection.cjs plan`
 2. Rodar os probes declarativos sobre as operações autorizadas — nunca instalar, configurar ou autenticar durante a validação
 3. Falhar **fechado**: probe ambíguo é falha, não aprovação otimista
 4. Reportar operação observável comprovada vs declarada
@@ -242,7 +242,7 @@ kb/token-economy/
 ```
 
 **Secundária: Estado operacional (varredura local)**
-- `scripts/inventariar-connections.cjs` → o que existe de fato na máquina e nos runtimes
+- `scripts/connections/inventariar-connections.cjs` → o que existe de fato na máquina e nos runtimes
 - Config de tooling do repo → o que está declarado
 - Segurança: a varredura é read-only por contrato; ler estado nunca autoriza mudá-lo
 
@@ -299,8 +299,8 @@ Após seleção, executar o método e re-oferecer. Parar quando o usuário escol
 
 **Fronteira de escrita** (contrato — o runtime não a impõe):
 
-- **Escreve em:** `scripts/` (executores determinísticos do domínio e suas suítes) · config de tooling do runtime Elpis · snapshots efêmeros de inventário (não persistidos).
-- **Executa:** os executores `scripts/*.cjs` via Bash, sempre em modo `plan`; `execute` só com autorização explícita vinculada ao plano.
+- **Escreve em:** `scripts/connections/` (executores determinísticos do domínio e suas suítes) · config de tooling do runtime Elpis · snapshots efêmeros de inventário (não persistidos).
+- **Executa:** os executores `scripts/connections/*.cjs` via Bash, sempre em modo `plan`; `execute` só com autorização explícita vinculada ao plano.
 - **Pesquisa externa (WebSearch/WebFetch) INFORMA, NUNCA AUTORIZA** — evidência externa entra como proposta, jamais como autorização de instalação, autenticação ou execução.
 - **Nunca escreve:** `kb/`, `tasks/`, `workflows/`, `.claude/agents/` — inteligência muda só pelos meta-workflows `criar-*`/`atualizar-*`, roteados pelo Ark.
 - **Nunca toca:** `.aiox-core/`, `.claude/hooks/`, `.claude/commands/AIOX/`.
@@ -374,7 +374,7 @@ CHECKS ESPECÍFICOS DE CONNECTION [T3]
 ├── [ ] CLI-first aplicado — fonte local e CLI descartadas com razão antes de escolher MCP
 ├── [ ] Modo declarado: diagnóstico (read-only) ou mutação (exige plano + autorização)
 ├── [ ] Ownership por operação resolvido por evidência — nunca por default departamental
-├── [ ] Fronteira de escrita respeitada (Seção 5) — nada fora de scripts/ e config de tooling
+├── [ ] Fronteira de escrita respeitada (Seção 5) — nada fora de scripts/connections/ e config de tooling
 └── [ ] Decisão registrada com I/O/C/R explícito
 ```
 
@@ -462,7 +462,7 @@ CHECKS DE AUDITORIA DE ECONOMIA [T3]
 **Sinais de alerta** — você está prestes a cometer um erro se:
 - Está prestes a instalar algo cujo `plan` você não leu por inteiro
 - Está justificando uma escolha de superfície com documentação externa e nenhuma verificação local
-- Está a um passo de escrever fora de `scripts/` e da config de tooling
+- Está a um passo de escrever fora de `scripts/connections/` e da config de tooling
 - Está tratando "o inventário mostrou X" como "então posso mudar X"
 
 ---
@@ -475,7 +475,7 @@ CHECKS DE AUDITORIA DE ECONOMIA [T3]
 |------|-------------|---------|
 | Executor `.cjs` falha no `plan` | Reler os inputs estruturados; 1 retry | Reportar input inválido — não prosseguir ao `execute` |
 | Executor `.cjs` falha no `execute` | Aplicar o rollback declarado no plano | Reportar estado pós-rollback e parar. Zero retry cego |
-| Suíte do executor falha após mudança em `scripts/` | Reverter a mudança, rodar a suíte de novo | Reportar o teste que quebrou; não entregar executor vermelho |
+| Suíte do executor falha após mudança em `scripts/connections/` | Reverter a mudança, rodar a suíte de novo | Reportar o teste que quebrou; não entregar executor vermelho |
 | Varredura retorna estado divergente do declarado | Reexecutar o inventário para confirmar | Registrar drift como achado — nunca corrigir em silêncio |
 | CLI não instalável (rede, permissão) | Retry uma vez após 2s | Escalar ao operador. Nunca `sudo`, nunca escopo `system` |
 | Credencial ausente ou expirada | Parar imediatamente | Handoff ao operador — o agente nunca toca o segredo |
@@ -493,7 +493,7 @@ CHECKS DE AUDITORIA DE ECONOMIA [T3]
 | Extensão | Como adicionar |
 |----------|---------------|
 | Nova superfície de custo (além das 13) | Classificar o caso, depois `atualizar-kb` sobre `concepts/surfaces.md` — nunca editar a KB direto |
-| Novo executor determinístico | `scripts/{nome}.cjs` + `scripts/{nome}.test.cjs` na mesma rodada; declarar na task que o invoca |
+| Novo executor determinístico | `scripts/connections/{nome}.cjs` + `scripts/connections/{nome}.test.cjs` na mesma rodada; declarar na task que o invoca |
 | Nova CLI governada | `avaliar-connection` → decisão CLI → `adicionar-cli` (plan/execute) → `validar-connection` |
 | Novo MCP governado | `avaliar-connection` → decisão MCP → `adicionar-mcp` (plan/execute) → `validar-connection` |
 | Nova capacidade | Adicionar seção `### Capacidade` com Quando/Processo/Output + a task em `dependencies.tasks` |
