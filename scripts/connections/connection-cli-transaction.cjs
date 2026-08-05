@@ -175,6 +175,27 @@ function buildUninstallArgv(spec) {
   return [spec.managerPath, 'uninstall', spec.packageName];
 }
 
+function buildLocalRestoreArgv(spec) {
+  if (spec.manager !== 'npm') {
+    throw new ContractError('RESTORE_MANAGER_UNSUPPORTED', 'local restore is supported only for npm');
+  }
+  if (typeof spec.sourceRef !== 'string' || spec.sourceRef.length === 0) {
+    throw new ContractError('LOCAL_RESTORE_SOURCE_REQUIRED', 'local restore source is required');
+  }
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(spec.sourceRef)) {
+    throw new ContractError('LOCAL_RESTORE_SOURCE_REQUIRED', 'restore source must be local');
+  }
+  return [
+    spec.managerPath,
+    'install',
+    '--global',
+    spec.sourceRef,
+    '--no-audit',
+    '--no-fund',
+    '--ignore-scripts',
+  ];
+}
+
 function defaultRunner(command, args, options) {
   const result = spawnSync(command, args, {
     encoding: 'utf8',
@@ -298,6 +319,7 @@ module.exports = {
   ContractError,
   baselineAbsent,
   buildExactInstallArgv,
+  buildLocalRestoreArgv,
   buildUninstallArgv,
   canonicalStringify,
   executeArgv,

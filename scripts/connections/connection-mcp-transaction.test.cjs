@@ -12,6 +12,7 @@ const {
   compareTargetConfiguration,
   executeTargetTransaction,
   fingerprint,
+  prepareTargetMutation,
   readTarget,
   resolveConfigTargets,
   sameFingerprint,
@@ -47,6 +48,28 @@ test('reads targets, preserves mode and classifies absent/equivalent/divergent',
   assert.equal(compareTargetConfiguration(configured, 'fixture-server', expected).comparison, 'equivalent');
   assert.equal(compareTargetConfiguration(configured, 'fixture-server', { ...expected, args: [] }).comparison, 'divergent');
   assert.match(snapshotRef([configured], fingerprint), /^sha256:[0-9a-f]{64}$/);
+});
+
+test('prepares replacement bytes for existing JSON and TOML targets', (t) => {
+  const fx = fixture(t);
+  const initial = { command: 'legacy-runner', args: ['fixture-server'] };
+  const desired = { command: 'fixture-mcp', args: ['--stdio'] };
+  const states = fx.targets.map((target) => readTarget(target));
+  const additions = states.map((state) => compareTargetConfiguration(state, 'fixture-server', initial));
+  fs.writeFileSync(fx.claude, additions[0].afterBytes, { mode: states[0].mode });
+  fs.writeFileSync(fx.codex, additions[1].afterBytes, { mode: states[1].mode });
+  const configured = fx.targets.map((target) => readTarget(target));
+  for (const state of configured) {
+    const mutation = prepareTargetMutation(state, 'fixture-server', desired, { allowReplace: true });
+    assert.equal(mutation.comparison, 'divergent');
+    assert.equal(mutation.blocker, null);
+    assert(Buffer.isBuffer(mutation.afterBytes));
+    const temporary = `${state.path}.replacement`;
+    fs.writeFileSync(temporary, mutation.afterBytes, { mode: state.mode });
+    const replacementState = readTarget({ ...state, path: temporary });
+    assert.equal(compareTargetConfiguration(replacementState, 'fixture-server', desired).comparison, 'equivalent');
+    fs.unlinkSync(temporary);
+  }
 });
 
 test('rolls back all changed targets byte-for-byte when a later write fails', (t) => {

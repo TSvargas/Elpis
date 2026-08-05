@@ -162,8 +162,7 @@ function tableNameFromHeader(line) {
   return IDENTIFIER_PATTERN.test(raw) ? raw : null;
 }
 
-function parseCodexTable(content, serverName) {
-  const lines = String(content).split(/\r?\n/);
+function codexTableBounds(lines, serverName) {
   let start = -1;
   let end = lines.length;
   for (let index = 0; index < lines.length; index += 1) {
@@ -171,6 +170,12 @@ function parseCodexTable(content, serverName) {
     if (name === serverName) { start = index; continue; }
     if (start >= 0 && /^\s*\[.*]\s*$/.test(lines[index])) { end = index; break; }
   }
+  return { start, end };
+}
+
+function parseCodexTable(content, serverName) {
+  const lines = String(content).split(/\r?\n/);
+  const { start, end } = codexTableBounds(lines, serverName);
   if (start < 0) return null;
   const config = {};
   for (const rawLine of lines.slice(start + 1, end)) {
@@ -181,6 +186,14 @@ function parseCodexTable(content, serverName) {
     config[match[1]] = parseTomlValue(match[2]);
   }
   return config;
+}
+
+function replaceCodexTable(content, serverName, expected) {
+  const lines = String(content).split(/\r?\n/);
+  const { start, end } = codexTableBounds(lines, serverName);
+  if (start < 0) return null;
+  const replacement = renderCodexTable(serverName, expected).trimEnd().split('\n');
+  return Buffer.from([...lines.slice(0, start), ...replacement, ...lines.slice(end)].join('\n'));
 }
 
 function compareTargetConfiguration(state, serverName, expected) {
@@ -232,6 +245,32 @@ function compareTargetConfiguration(state, serverName, expected) {
     blocker: null,
     afterBytes: Buffer.from(`${original}${separator}${renderCodexTable(serverName, expected)}`),
   };
+}
+
+function prepareTargetMutation(state, serverName, expected, options = {}) {
+  const comparison = compareTargetConfiguration(state, serverName, expected);
+  if (comparison.comparison !== 'divergent' || options.allowReplace !== true) {
+    return comparison;
+  }
+  if (state.runtime === 'claude-code') {
+    let parsed;
+    try { parsed = JSON.parse(state.bytes.toString('utf8')); }
+    catch { return { comparison: 'invalid', blocker: 'configuration_target_invalid' }; }
+    if (!parsed?.mcpServers || typeof parsed.mcpServers !== 'object' || Array.isArray(parsed.mcpServers)) {
+      return { comparison: 'invalid', blocker: 'configuration_target_invalid' };
+    }
+    const next = structuredClone(parsed);
+    next.mcpServers[serverName] = expected;
+    return {
+      comparison: 'divergent',
+      blocker: null,
+      afterBytes: Buffer.from(`${JSON.stringify(next, null, 2)}\n`),
+    };
+  }
+  const afterBytes = replaceCodexTable(state.bytes.toString('utf8'), serverName, expected);
+  return afterBytes
+    ? { comparison: 'divergent', blocker: null, afterBytes }
+    : { comparison: 'absent', blocker: null };
 }
 
 function fingerprint(state) {
@@ -347,6 +386,7 @@ module.exports = {
   executeTargetTransaction,
   fingerprint,
   parseCodexTable,
+  prepareTargetMutation,
   readTarget,
   renderCodexTable,
   resolveConfigTargets,

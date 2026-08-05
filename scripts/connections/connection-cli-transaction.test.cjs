@@ -7,6 +7,7 @@ const {
   ContractError,
   baselineAbsent,
   buildExactInstallArgv,
+  buildLocalRestoreArgv,
   buildUninstallArgv,
   executeArgv,
   rejectUnsafeInput,
@@ -85,6 +86,25 @@ test('builds the existing exact npm and pipx argv without update semantics', () 
   assert.throws(
     () => buildExactInstallArgv({ ...npm, manager: 'unsupported' }),
     (error) => error instanceof ContractError && error.code === 'MANAGER_NOT_ALLOWLISTED',
+  );
+});
+
+test('builds deterministic npm restore argv only from a local source', () => {
+  assert.deepEqual(buildLocalRestoreArgv({
+    manager: 'npm',
+    managerPath: '$HOME/bin/npm',
+    sourceRef: '$HOME/cache/generic-package-1.2.3.tgz',
+  }), [
+    '$HOME/bin/npm', 'install', '--global', '$HOME/cache/generic-package-1.2.3.tgz',
+    '--no-audit', '--no-fund', '--ignore-scripts',
+  ]);
+  assert.throws(
+    () => buildLocalRestoreArgv({ manager: 'pipx', managerPath: '/usr/bin/pipx', sourceRef: '/tmp/pkg.whl' }),
+    (error) => error instanceof ContractError && error.code === 'RESTORE_MANAGER_UNSUPPORTED',
+  );
+  assert.throws(
+    () => buildLocalRestoreArgv({ manager: 'npm', managerPath: '/usr/bin/npm', sourceRef: 'https://registry.invalid/pkg.tgz' }),
+    (error) => error instanceof ContractError && error.code === 'LOCAL_RESTORE_SOURCE_REQUIRED',
   );
 });
 
