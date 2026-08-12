@@ -22,7 +22,7 @@ AIOX (engine) + Padrões AgentSpec (refinamento cognitivo) + Conteúdo Notion (d
 
 **Propósito:** transformar o Notion da Orison em agentes, KBs, tasks, workflows e comandos operacionais — com a mecânica da engine AIOX e a qualidade cognitiva do AgentSpec. A Elpis é a oficina. Os entregáveis para clientes são o produto.
 
-**Path do módulo único:** `/home/nobelhenrique/Orison/Elpis/`
+**Root do módulo único:** o repository root da working copy da Elpis.
 
 ---
 

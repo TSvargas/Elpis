@@ -6,7 +6,7 @@
 -->
 # Elpis - Instrucoes Operacionais para Codex
 
-A Elpis é o sistema operacional agêntico da Orison. Módulo único AIOX customizado em `/home/nobelhenrique/Orison/Elpis/` — não quatro instâncias separadas, um único módulo onde o departamento é dimensão de organização.
+A Elpis é o sistema operacional agêntico da Orison. Módulo único AIOX customizado no repository root desta working copy — não quatro instâncias separadas, um único módulo onde o departamento é dimensão de organização.
 
 **Para a arquitetura completa:** leia `ARCHITECTURE.md` na raiz. Este arquivo comanda comportamento de sessão — não descreve.
 
