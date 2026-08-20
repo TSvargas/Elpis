@@ -4,7 +4,7 @@
 ```yaml
 task: avaliarConnection()
 
-responsavel: elpisArk
+responsavel: elpisSpencer
 departamento: connections
 distrito: interno
 
@@ -92,7 +92,9 @@ inputs:
     origem: Repository
     obrigatorio: true
     descricao: Ativos downstream existentes que podem ser consumidos por handoff governado
-    validacao: "adicionar_cli.exists=true com task, executor e tests declarados"
+    validacao: >-
+      avaliar, inventariar, adicionar-cli, adicionar-mcp, validar e assimilar
+      estao declarados; atualizar/remover aparecem somente como maintenance
 
   - campo: ownership
     tipo: object
@@ -115,12 +117,25 @@ inputs:
     descricao: Snapshot opcional produzido pelo inventario canonico
     validacao: "ausente ou source=recurring_inventory"
 
+  - campo: inventory_mode
+    tipo: string
+    origem: Workflow
+    obrigatorio: false
+    descricao: Politica de producao ou reutilizacao do snapshot N0
+    validacao: "ausente ou produce_or_reference_once"
+
 outputs:
   - campo: connection_assessment
     tipo: object
     destino: Console
     persistido: false
     descricao: Avaliacao normalizada e status de execucao
+
+  - campo: assessment_ref
+    tipo: string
+    destino: Workflow
+    persistido: false
+    descricao: Referencia auditavel da avaliacao
 
   - campo: input_validation
     tipo: object
@@ -158,6 +173,12 @@ outputs:
     persistido: false
     descricao: Snapshot e estados tecnicos independentes por superficie candidata
 
+  - campo: inventory_snapshot_ref
+    tipo: string
+    destino: Workflow
+    persistido: false
+    descricao: Referencia do unico snapshot N0 produzido ou reutilizado pela avaliacao
+
   - campo: research_gate
     tipo: object
     destino: Console
@@ -174,7 +195,31 @@ outputs:
     tipo: object
     destino: Console
     persistido: false
-    descricao: Gate de handoff executavel
+    descricao: Gate de autorizacao para execute; distinto da elegibilidade para plan
+
+  - campo: plan_readiness
+    tipo: object
+    destino: Workflow
+    persistido: false
+    descricao: Elegibilidade para produzir plano downstream sem autorizar efeito
+
+  - campo: cli_install_candidate
+    tipo: object
+    destino: Workflow
+    persistido: false
+    descricao: Request governado para adicionar-cli plan quando CLI for selecionada
+
+  - campo: mcp_addition_candidate
+    tipo: object
+    destino: Workflow
+    persistido: false
+    descricao: Request governado para adicionar-mcp plan quando MCP for selecionado
+
+  - campo: authentication_requirements
+    tipo: object
+    destino: Workflow
+    persistido: false
+    descricao: Necessidade e metodo de autenticacao para handoff exclusivo ao operador
 
   - campo: architecture_decision
     tipo: object
@@ -378,10 +423,10 @@ post-conditions:
   - [ ] Handoff executavel exige implementation gate
     blocker: true
     validacao: >-
-      next_artifact em [adicionar-cli, adicionar-mcp, add-cli, add-mcp] so ocorre
-      quando implementation_gate.passed=true, candidato e readiness sao
-      suficientes e autorizacoes separadas existem
-    error_message: "Post-condicao falhou: handoff executavel emitido cedo"
+      plan_readiness.eligible_for_plan pode liberar somente phase=plan;
+      authorized_to_execute exige implementation_gate, plan_ref fresco,
+      approval exato e TOCTOU no produtor downstream
+    error_message: "Post-condicao falhou: elegibilidade de plan virou autorizacao de execute"
 
   - [ ] Candidato CLI nao concede autorizacao de instalacao
     blocker: true
@@ -406,9 +451,9 @@ post-conditions:
   - [ ] Downstream adicionar-cli existe mas permanece governado
     blocker: true
     validacao: >-
-      downstream_assets.adicionar_cli.exists=true; next_artifact=adicionar-cli
-      somente quando decisao CLI, readiness e autorizacao explicita de
-      instalacao passarem
+      downstream_assets.adicionar_cli.exists=true; plan pode iniciar quando
+      decisao CLI e readiness forem suficientes; execute continua bloqueado
+      ate approval explicito vinculado ao plan_ref
     error_message: "Post-condicao falhou: adicionar-cli ausente ou handoff liberado cedo"
 
   - [ ] Nenhuma integracao ou sistema externo foi alterado
@@ -656,6 +701,12 @@ estrutura e consumir sem nova varredura. Quando ausente, executar uma unica vez
 `tasks/connections/inventariar-connections.md` em `target_specific`, N0 e sem
 persistencia. Nao substituir o produtor canonico por scan ad hoc, varrer
 indiscriminadamente dados privados ou ler secrets.
+
+Quando `inventory_mode=produce_or_reference_once`, a task retorna o snapshot
+integral e seu `inventory_snapshot_ref` ao workflow macro. O step seguinte
+apenas consome essa referencia. Uma segunda varredura por conveniencia
+sequencial e proibida; novo inventario exige motivo explicito de freshness,
+mudanca de identidade da superficie ou TOCTOU do produtor downstream.
 
 Para cada candidata, preencher estados independentes:
 
@@ -1061,6 +1112,20 @@ medicao. Token Economy nao supera seguranca ou autorizacao.
 
 ### Passo 12: Aplicar implementation gate e handoff
 
+Separar antes de tudo:
+
+```yaml
+plan_readiness:
+  eligible_for_plan:
+  blockers: []
+
+authorized_to_execute: false
+```
+
+`eligible_for_plan=true` significa somente que `adicionar-cli plan` ou
+`adicionar-mcp plan` pode calcular delta, rollback e `plan_ref` sem efeito.
+Nunca significa autorizacao para execute.
+
 ```yaml
 implementation_gate:
   passed:
@@ -1079,11 +1144,12 @@ handoff:
       tests: scripts/connections/adicionar-cli.test.cjs
   cli_handoff:
     next_artifact: adicionar-cli
+    execution_phase: plan
     allowed_only_when:
       - architecture_decision.selected == cli
       - decision_gate.passed == true
-      - implementation_readiness permite provisionamento
-      - installation_authorization.explicit == true
+      - implementation_readiness permite planejamento
+      - plan_readiness.eligible_for_plan == true
   eligible_operations: []
   excluded_operations: []
   prerequisites: []
@@ -1154,17 +1220,23 @@ materializa o ativo; nao significa que o ativo inexista. A existencia do ativo
 nao libera sua execucao. Quando readiness ou autorizacao estiver bloqueada,
 usar `next_artifact=decisao-humana`.
 
+`plan_readiness.eligible_for_plan=true` exige decision gate aprovado, candidato
+com proveniencia suficiente, versao/metodo compativeis, readiness minima e
+request downstream completo. Isso libera somente `plan`.
+
 `implementation_gate.passed=true` exige decision gate aprovado, candidato com
 proveniencia suficiente, versao e metodo compativeis com a task downstream,
 readiness tecnica, operacoes elegiveis, autorizacao explicita de implementacao,
 instalacao separada, autenticacao separada, N2 separado e write/schema/admin
-separados quando aplicaveis. Na fase de avaliacao, esses limites normalmente
-mantem o gate bloqueado e o handoff em `decisao-humana` ou `user-confirmation`.
+separados quando aplicaveis. Mesmo quando verdadeiro, o produtor downstream
+recalcula `plan_ref`, valida approval exato e aplica TOCTOU. Na avaliacao,
+`authorized_to_execute` permanece sempre falso.
 
 ### Passo 13: Fechar o quality gate
 
 ```yaml
 connection_assessment:
+  assessment_ref:
   execution_status: assessed | blocked_input
   necessidade_normalizada:
   entry_mode:
@@ -1221,6 +1293,7 @@ decision_gate: {passed:, failures: []}
 implementation_gate: {passed:, failures: []}
 operation_matrix: []
 surface_inventory: {}
+inventory_snapshot_ref:
 surface_evidence_rules:
   n0_bridge:
     authentication: unverified
@@ -1236,15 +1309,38 @@ operation_authorization:
   schema: pending
   admin: pending
 downstream_assets:
+  inventariar_connections:
+    task: tasks/connections/inventariar-connections.md
   adicionar_cli:
     exists: true
     task: tasks/connections/adicionar-cli.md
     executor: scripts/connections/adicionar-cli.cjs
     tests: scripts/connections/adicionar-cli.test.cjs
+  adicionar_mcp:
+    task: tasks/connections/adicionar-mcp.md
+    executor: scripts/connections/adicionar-mcp.cjs
+    tests: scripts/connections/adicionar-mcp.test.cjs
+  validar_connection:
+    task: tasks/connections/validar-connection.md
+  assimilar_connection:
+    task: tasks/connections/assimilar-connection.md
+  maintenance_only:
+    - atualizar-connection
+    - remover-connection
 ownership:
   functional_owner: elpisSpencer
   workflow_conductor: elpisArk
 implementation_readiness: {}
+plan_readiness:
+  eligible_for_plan:
+  blockers: []
+authorized_to_execute: false
+cli_install_candidate: {}
+mcp_addition_candidate: {}
+authentication_requirements:
+  required:
+  method:
+  performed_by: operator
 cli_first_gate: {}
 mcp_fallback_gate: {}
 authority: {}
@@ -1288,14 +1384,14 @@ quality_gate:
     mcp_fallback_governed:
     token_economy_honest:
     source_of_truth_preserved:
-    handoff_authorized_only:
+    plan_execute_separated:
     cli_candidate_evidence_bound:
     approval_boundaries_independent:
 ```
 
 O quality gate avalia integridade da avaliacao, nao readiness. Falha se input
 pessoal foi fabricado, repository evidence virou confirmed, operacao proposta
-sustentou decisao positiva, handoff executavel saiu sem implementation gate,
+sustentou decisao positiva, plan foi confundido com execute,
 MCP foi escolhido sem insuficiencia CLI provada, estimativa virou medicao,
 fonte tecnica foi promovida externamente sem aprovacao ou o contrato esta
 incompleto.
@@ -1333,6 +1429,7 @@ incompleto.
 - Incluir operacao nao autorizada no handoff.
 - Transformar candidato CLI incompleto em readiness de instalacao.
 - Tratar decisao CLI como autorizacao para instalar, autenticar ou executar N2.
+- Executar segundo inventario sem motivo explicito de freshness ou TOCTOU.
 - Apresentar estimativa como metrica medida.
 - Instalar, configurar, autenticar, operar, executar N2 ou escrever em sistema externo.
 
@@ -1368,10 +1465,10 @@ incompleto.
 
 ```yaml
 task: connections-avaliar-connection
-version: v4.2
+version: v5.0
 
 agents:
-  - elpisArk
+  - elpisSpencer
 
 requires_tasks:
   - tasks/connections/inventariar-connections.md
@@ -1388,5 +1485,5 @@ tags:
   - elicitation-adaptive
 
 created_at: 2026-07-12
-updated_at: 2026-07-31
+updated_at: 2026-08-20
 ```

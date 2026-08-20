@@ -4,7 +4,7 @@
 ```yaml
 task: validarConnection()
 
-responsavel: elpisArk
+responsavel: elpisSpencer
 departamento: connections
 distrito: interno
 
@@ -22,9 +22,10 @@ inputs:
     tipo: object
     origem: Agente
     obrigatorio: true
-    descricao: Superficie selecionada e modo standard ou prove_absence
+    descricao: Superficie selecionada, modo de validacao e contexto opcional de lifecycle
     validacao: >-
       schema_version=1; validation_mode em [standard, prove_absence];
+      lifecycle_context ausente ou create somente em standard;
       sem comando, payload ou secret executavel
 
   - campo: connection_validation_approval
@@ -53,6 +54,12 @@ outputs:
     destino: Return value
     persistido: false
     descricao: Integridade da validacao, independente do sucesso operacional
+
+  - campo: validation_summary
+    tipo: object
+    destino: Agente
+    persistido: false
+    descricao: Resumo por operacao emitido somente apos execute integro em lifecycle_context=create
 ```
 
 ---
@@ -66,8 +73,13 @@ unico produtor de plano, hash, dispatch, cleanup, consolidacao e JSON. Esta
 task governa o contrato e os gates; nao reimplementa o runner em linguagem
 natural.
 
-A task e interna, sem workflow ou command publico. O owner executavel da v1 e
-`elpisArk`.
+A task e interna, sem workflow ou command publico. `elpisSpencer` conduz a
+validacao como parte do lifecycle tecnico; `elpisArk` conduz o workflow macro.
+
+`lifecycle_context=create` e uma extensao estreita de `standard`: vincula o
+contexto ao `plan_ref` e, somente depois de execute integro, produz
+`validation_summary` e handoff `assimilar-connection initial`. Ausencia do
+campo preserva o contrato standard anterior; `prove_absence` rejeita o campo.
 
 ---
 
@@ -176,6 +188,20 @@ acceptance-criteria:
     blocker: true
     validacao: "validation_mode ausente equivale byte a byte a standard explicito"
     error_message: "Criterio nao atendido: contrato anterior sofreu regressao"
+
+  - [ ] Create context e opt-in e plan-bound
+    blocker: true
+    validacao: >-
+      lifecycle_context=create participa do plan_ref; plan nao executa probe;
+      standard sem o campo nao recebe validation_summary nem novo handoff
+    error_message: "Criterio nao atendido: create vazou para standard global"
+
+  - [ ] Create execute produz resumo para assimilacao initial
+    blocker: true
+    validacao: >-
+      quality gate integro produz validation_ref, operations,
+      technical_connection_status e handoff assimilar-connection initial
+    error_message: "Criterio nao atendido: resumo create incompleto"
 ```
 
 ---
@@ -186,6 +212,7 @@ acceptance-criteria:
 connection_validation_request:
   schema_version: "1"
   validation_mode: standard
+  lifecycle_context: create # opcional; unico valor permitido quando presente
   system:
   assessment_ref:
   installation_ref:
@@ -228,7 +255,9 @@ connection_validation_request:
 ```
 
 `validation_mode` ausente normaliza para `standard` sem alterar plano, hash ou
-output publico anterior. `prove_absence` usa envelope reduzido e nao aceita
+output publico anterior quando `lifecycle_context` tambem esta ausente.
+`lifecycle_context=create` participa do plano e do hash, impedindo que approval
+de standard legado seja reutilizado no caminho create. `prove_absence` usa envelope reduzido e nao aceita
 versao esperada, operacoes, autenticacao ou probes:
 
 ```yaml
@@ -427,6 +456,23 @@ O quality gate mede integridade da validacao. Resultado `operational`,
 `non_operational` ou `blocked` pode passar quando a conclusao e correta e
 nenhuma execucao indevida ocorreu.
 
+Em `lifecycle_context=create`, execute integro acrescenta:
+
+```yaml
+validation_summary:
+  validation_ref: validation:sha256:<hash>
+  operations:
+    - operation_id:
+      validation_state:
+      authorization_state:
+      mutation:
+      evidence: []
+  technical_connection_status:
+```
+
+O hash cobre `plan_ref`, operacoes normalizadas e estado tecnico. Plan nao
+produz o resumo e nenhuma confirmacao humana substitui evidencia de probe.
+
 ---
 
 ## Handoffs
@@ -440,6 +486,20 @@ handoff:
 
 Residual ou ambiguidade de autorizacao vai para `decisao-humana`. Resultado
 incompleto sem estado inseguro pode seguir para `atualizar-connection`.
+
+Somente em `standard + lifecycle_context=create`, execute com quality gate
+integro produz:
+
+```yaml
+handoff:
+  next_artifact: assimilar-connection
+  assimilation_mode: initial
+  blockers: []
+  recommendations: []
+```
+
+Esse handoff nao executa a assimilacao. Standard sem contexto continua usando
+`next_task`; update/remove nao sao reclassificados como create.
 
 Em `prove_absence`, ausencia comprovada produz `next_artifact=assimilar-connection`
 com `assimilation_mode=refresh`. Qualquer evidencia remanescente ou inventario
@@ -459,7 +519,8 @@ assimilacao.
 - Persistir output, plano, inventario ou evidencia sensivel.
 - Usar adapter, autenticacao, N1, N2 ou rede para provar ausencia.
 - Emitir `unavailable` como estado operacional.
-- Promover `elpisSpencer` a owner executavel nesta versao.
+- Aplicar o handoff de create a todo standard ou a prove_absence.
+- Tratar `elpisArk` como executor tecnico da validacao.
 
 ---
 

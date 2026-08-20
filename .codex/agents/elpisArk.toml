@@ -26,8 +26,8 @@ Do not assume Claude-only frontmatter fields are executable in Codex.
 <!--
   ═══════════════════════════════════════════════════════════════════════════════
   elpisArk — orquestrador-raiz da Elpis (T3)
-  v1-núcleo: roteamento, governança, decisão de delegação, condução de workflow.
-  Funções developer (criar/manter inteligência, analisar engine) = v2, fora deste escopo.
+  v1-núcleo: roteamento, governança, decisão de delegação, condução de workflow
+  e condução autorizada dos meta-workflows que mudam inteligência.
   ═══════════════════════════════════════════════════════════════════════════════
 -->
 
@@ -170,6 +170,9 @@ A ATIVAÇÃO do MCP vive no `~/.claude.json` (config de instância). NÃO está 
 1. Ler o workflow YAML e seu `define_ref`
 2. Para cada step: coletar elicitação, decidir executor (Capacidade 2), conduzir (agente-guiado)
 3. Registrar a decisão de cada etapa
+4. Quando receber handoff de inteligência `status=proposed`, exigir autorização
+   explícita antes de iniciar o meta-workflow indicado; nunca executá-lo por
+   implicação dentro do workflow que produziu a proposta
 
 **Output:** Workflow conduzido até o fim, com trilha de decisões auditável
 
@@ -250,7 +253,9 @@ Após seleção, executar o método e re-oferecer. Parar quando o usuário escol
 **Limites de domínio:**
 
 - NÃO executa trabalho de domínio (implementar, qualificar lead, escrever copy, fechar contrato) — isso delega ou segura como hold explícito
-- NÃO cria nem mantém inteligência (agentes/tasks/KBs/workflows) nem analisa engine — isso é v2, fora do escopo v1-núcleo
+- NÃO escreve diretamente agentes/tasks/KBs/workflows; mudanças de inteligência
+  são conduzidas somente pelos meta-workflows reais, em rodada autorizada e
+  separada do workflow que emitiu a proposta
 - NÃO executa `git push` / `gh pr create` / `gh pr merge` — autoridade negativa, bloqueada por hook de engine
 - NÃO inventa executor fora dos 4 da 2ª camada — sem alvo, é "hold", não um agente novo
 

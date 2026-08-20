@@ -1,30 +1,69 @@
 # connections-criar-connection.yaml
-#
-# Workflow publico para avaliar uma Connection antes de implementar. A v4.2 torna
-# a elicitacao adaptativa, permite alvo direto ou descoberta de alvo, separa
-# pesquisa/decisao/implementacao e preserva fail-closed para instalacao,
-# autenticacao, N2 e escrita externa. Tambem reconhece descoberta ampla de
-# capacidades sem converter desejo em autorizacao.
+# Workflow publico do lifecycle governado de criacao de Connections.
 
 workflow:
   id: "connections-criar-connection"
   name: "Criar Connection"
-  version: "v4.2"
+  version: "v5.0"
   type: sequential
   departamento: "connections"
   distrito: "ponto-de-entrada"
   command: "connections:criar-connection"
   description: >-
-    Avalia uma Connection com extracao adaptativa de inputs, CLI-first, MCP como
-    fallback governado e handoff restrito a operacoes autorizadas.
+    Conduz entrada natural, avaliacao, decisao de superficie, provisionamento
+    governado, pausa do operador, validacao standard, assimilacao initial e
+    propostas para Ark sem executar autenticacao ou meta-workflows automaticamente.
 
 define_ref: "workflows/connections/define/DEFINE_criar-connection.md"
-# O elpisArk carrega o DEFINE completo e confirma Clarity Score >= 12/15.
+
+ownership:
+  functional_owner: "elpisSpencer"
+  workflow_conductor: "elpisArk"
+
+safety:
+  install_without_explicit_authorization: false
+  authentication_by_agent: false
+  secret_reading: false
+  automatic_meta_workflow_execution: false
+  automatic_intelligence_mutation: false
+
+terminal:
+  - success
+  - partial_success
+  - blocked
+  - decision_required
+  - operator_action_required
+  - failed
+
+terminal_semantics:
+  success: "estado tecnico operational e assimilacao complete ou not_required"
+  partial_success: >-
+    estado tecnico valido preservado com validacao ou assimilacao partial,
+    degraded, blocked ou stale
+  blocked: "nao existe caminho executavel imediato"
+  decision_required: "falta escolha ou autorizacao humana"
+  operator_action_required: "login, OAuth, operator-ui ou outra acao externa manual"
+  failed: >-
+    contrato violado, quality gate invalido, secret exposto, efeito nao
+    autorizado ou residual inseguro
+
+status_contract:
+  technical_connection_status:
+    allowed: [operational, partially_operational, degraded, non_operational, blocked]
+    nullable_until_validation: true
+    source_ref_required_when_present: true
+  assimilation_status:
+    allowed: [complete, partial, blocked, not_required, stale]
+    nullable_until_assimilation: true
+    source_ref_required_when_present: true
+  independent: true
+  no_post_technical_rollback_for:
+    - assimilation_blocked
+    - ark_handoff_not_authorized
+    - later_meta_workflow_failed
 
 entry_mode:
-  allowed:
-    - direct_target
-    - discover_target
+  allowed: [direct_target, discover_target]
 
 elicitation:
   mode: adaptive
@@ -32,627 +71,597 @@ elicitation:
   extract_all_explicit_inputs: true
   ask_only_missing_or_ambiguous: true
   batch_missing_questions: true
+  repository_evidence_state: proposed
+  repository_evidence_authorizes: false
 
 input_state:
-  allowed:
-    - missing
-    - proposed
-    - confirmed
-    - discover_requested
-    - explicitly_unknown
+  allowed: [missing, proposed, confirmed, discover_requested, explicitly_unknown]
 
 operations_intent:
-  allowed_modes:
-    - explicit_list
-    - discover_all
-    - discover_by_category
-    - explicitly_unknown
-  classification:
-    explicit_list:
-      description: "Usuario fornece acoes concretas."
-      state: confirmed
-      provenance: user_provided
-    discover_all:
-      description: "Usuario pede todas as operacoes, capacidades ou uso completo suportado."
-      state: discover_requested
-      provenance: user_provided
-      scope: all_supported
-    discover_by_category:
-      description: "Usuario pede descoberta ampla dentro de categorias nomeadas."
-      state: discover_requested
-      provenance: user_provided
-      categories_required: true
-    explicitly_unknown:
-      description: "Usuario declara desconhecimento real do que quer fazer."
-      state: explicitly_unknown
-      provenance: user_provided
-
-confirmed_provenance:
-  allowed:
-    - user_provided
-    - user_confirmed
-
-proposal_provenance:
-  allowed:
-    - repository_evidence
-    - explicit_default
-
-repository_evidence:
-  allowed_state: proposed
-  forbidden_state: confirmed
+  allowed_modes: [explicit_list, discover_all, discover_by_category, explicitly_unknown]
 
 surface_evidence_rules:
   n0_bridge:
     presence:
-      allowed:
-        - present
-        - unverified
+      allowed: [present, unverified]
     installation:
-      allowed:
-        - not_applicable
-        - unverified
+      allowed: [not_applicable, unverified]
     configuration:
-      allowed:
-        - configured
-        - unverified
+      allowed: [configured, unverified]
     authentication: unverified
     operation: unverified
     rejects_promotions_without_probe: true
 
-ownership:
-  functional_owner: "elpisSpencer"
-  workflow_conductor: "elpisArk"
+inventory_contract:
+  producer: "tasks/connections/inventariar-connections.md"
+  owner_step: "executar-avaliacao"
+  default_probe_level: n0
+  inventory_snapshot_ref_required: true
+  consume_assessment_snapshot: true
+  duplicate_scan_for_sequence_forbidden: true
+  refresh_allowed_only_when:
+    - inventory_snapshot_stale
+    - selected_surface_identity_changed
+    - downstream_task_requires_fresh_toctou_inventory
+  refresh_must_be_explicit: true
+
+plan_execute_contract:
+  eligible_for_plan_is_authorized_to_execute: false
+  eligible_for_plan:
+    requires:
+      - decision_gate_passed
+      - implementation_readiness_not_blocked
+      - downstream_request_complete
+  authorized_to_execute:
+    requires:
+      - readiness_passed
+      - plan_ref_integral_and_fresh
+      - explicit_approval_matches_plan_ref
+      - toctou_passed
+  stale_approval_rejected: true
+  plan_has_side_effects: false
+
+resume_contract:
+  enabled: true
+  persistence: none
+  state_store: none
+  repeat_completed_step: false
+  human_confirmation_is_technical_proof: false
+  freshness_before_effect: required
+  resume_artifact:
+    schema_version: "1"
+    workflow_id: "connections-criar-connection"
+    resume_at: null
+    trigger: null
+    required_inputs: []
+    refs:
+      assessment_ref: null
+      inventory_snapshot_ref: null
+      plan_ref: null
+      connection_ref: null
+      validation_ref: null
+    freshness_checks: []
+    completed_steps: []
+    persistence: none
+
+maintenance_contract:
+  recognized: [atualizar-connection, remover-connection]
+  handoff:
+    next_artifact: "atualizar-connection | remover-connection"
+    status: proposed
+  terminal_after_handoff: true
+  execute_inside_create: false
 
 downstream_assets:
-  adicionar_cli:
-    exists: true
-    task: "tasks/connections/adicionar-cli.md"
-    executor: "scripts/connections/adicionar-cli.cjs"
-    tests: "scripts/connections/adicionar-cli.test.cjs"
-
-halt_semantics:
-  true_is_terminal: true
-  research_gate_failure: true
-  unresolved_conflict: true
-  decision_gate_failure_after_research: false
-  implementation_gate_failure_after_decision: false
-
-execution_context:
-  allowed_modes:
-    - normal
-    - lifecycle_validation
+  avaliar_connection: "tasks/connections/avaliar-connection.md"
+  inventariar_connections: "tasks/connections/inventariar-connections.md"
+  adicionar_cli: "tasks/connections/adicionar-cli.md"
+  adicionar_mcp: "tasks/connections/adicionar-mcp.md"
+  validar_connection: "tasks/connections/validar-connection.md"
+  assimilar_connection: "tasks/connections/assimilar-connection.md"
+  maintenance_only:
+    atualizar_connection: "tasks/connections/atualizar-connection.md"
+    remover_connection: "tasks/connections/remover-connection.md"
 
 execution_modes:
-  - mode: yolo
-    description: "Avaliacao autonoma somente quando gates de pesquisa e decisao estiverem satisfeitos."
-
   - mode: interactive
-    description: "Extrai todos os inputs explicitos, agrupa lacunas e separa confirmacoes de propostas."
     default: true
-
+    description: "Elicitacao natural, approvals e pausas do operador."
   - mode: preflight
-    description: "Valida inputs, fontes locais, task e fronteiras antes da avaliacao."
+    description: "Valida contratos e produz planos sem efeitos."
 
 phases:
-  - phase_1: "Preparacao Adaptativa"
-  - phase_2: "Pesquisa e Avaliacao"
-  - phase_3: "Decisao e Handoff"
+  - phase_1: "Entrada e Avaliacao"
+  - phase_2: "Decisao e Provisionamento"
+  - phase_3: "Operador e Validacao"
+  - phase_4: "Assimilacao e Handoff Ark"
 
 sequence:
-  - step: "extrair-validar-inputs-e-gate-de-pesquisa"
+  - step: "extrair-validar-inputs"
     id: "validar-inputs"
     phase: 1
     agent: "elpisArk"
     task: inline
-    define_sections:
-      - "acceptance_tests"
-      - "constraints"
-      - "technical_context"
     inputs:
       raw_user_message: "{Command Arguments}"
-      execution_mode: "{Execution Mode}"
       previous_input_state: "{Conversation State - optional}"
-      necessidade: "{User Input - optional}"
-      sistema_alvo: "{User Input - optional}"
-      operacoes_desejadas: "{User Input - optional}"
-      operations_intent: "{Derived Input - optional}"
-      restricoes_credenciais: "{User Input - optional}"
-      execution_context: "{User Input - optional}"
-      ambientes: "{User Input - default [local]}"
-      criticidade: "{User Input - default media}"
-      escopo_escrita: "{User Input - default read-only}"
-      restricoes_runtime: "{User Input - default [codex, claude-code]}"
-      custo_esperado: "{User Input - default unknown}"
-      cli_conhecida: "{User Input - optional}"
-      sdk_conhecido: "{User Input - optional}"
-      mcp_conhecido: "{User Input - optional}"
-      documentacao_referencia: "{User Input - optional}"
-      baseline_anterior: "{User Input - optional}"
-      conexao_substituida: "{User Input - optional}"
-      inventory_snapshot: "{System Input - optional}"
-      task_path: "tasks/connections/avaliar-connection.md"
-      kb_domain: "kb/token-economy/"
     outputs:
       - entry_mode
-      - execution_context
       - elicitation
-      - operations_intent
-      - input_validation
       - required_inputs
       - optional_inputs
+      - operations_intent
       - proposed_inputs
-      - parametros_connection
-      - execution_status
+      - research_gate
       - requested_fields
       - confirmation_requests
-      - research_gate
-      - capability_discovery
-      - downstream_assets
-      - ownership
-      - research_started
-      - decision_gate
-      - implementation_gate
-      - desired_capability_scope
-      - operation_authorization
-      - surface_evidence_rules
-      - halt
-      - decision_emitted
-      - handoff_emitted
-      - handoff
-      # Regras de extracao:
-      # - extrair todos os campos explicitos de raw_user_message antes de perguntar;
-      # - sistema nomeado pelo usuario => direct_target + sistema_alvo confirmed/user_provided;
-      # - pedido de descobrir alvo => discover_target + sistema_alvo discover_requested/user_provided;
-      # - pedido amplo de capacidades => operacoes_desejadas discover_requested/user_provided
-      #   com mode discover_all ou discover_by_category;
-      # - desconhecimento real => operacoes_desejadas explicitly_unknown, nunca discover_all;
-      # - repository evidence => proposed/repository_evidence, nunca confirmed;
-      # - explicit_default pode propor valor seguro, mas nao confirma input pessoal obrigatorio;
-      # - conflito entre mensagens gera confirmation_requests e nao sobrescreve silenciosamente.
-    failure_contract:
-      research_gate_failed:
-        halt: true
-        requested_fields: "todos os campos necessarios para liberar pesquisa"
-        confirmation_requests: []
-        research_started: false
-        decision_emitted: false
-        handoff_emitted: false
-        handoff:
-          next_artifact: none
-      unresolved_conflict:
-        halt: true
-        requested_fields: []
-        confirmation_requests: "conflitos que exigem resolucao explicita"
-        research_started: false
-        decision_emitted: false
-        handoff_emitted: false
-        handoff:
-          next_artifact: user-confirmation
+      - resume_artifact
     gate:
       condition: >-
-        research_gate.passed == true
-        AND required_inputs.necessidade.state == 'confirmed'
-        AND required_inputs.necessidade.provenance in ['user_provided','user_confirmed']
-        AND required_inputs.sistema_alvo.state in ['confirmed','discover_requested']
-        AND required_inputs.sistema_alvo.provenance in ['user_provided','user_confirmed']
-        AND required_inputs.operacoes_desejadas.state in ['missing','confirmed','discover_requested','explicitly_unknown']
-        AND required_inputs.operacoes_desejadas.provenance in [null,'user_provided','user_confirmed']
+        elicitation.mode == 'adaptive'
+        AND elicitation.extract_all_explicit_inputs == true
         AND no_personal_input_fabricated == true
         AND no_repository_evidence_confirmed == true
-        AND every(proposed_inputs.*.state == 'proposed')
-        AND every(proposed_inputs.*.provenance in ['repository_evidence','explicit_default'])
-        AND every(confirmation_requests references proposed_inputs or conflicts)
-        AND optional_inputs.ambientes.value != null
-        AND optional_inputs.criticidade.value in ['baixa','media','alta']
-        AND optional_inputs.escopo_escrita.value in ['read-only','write limitado','administracao']
-        AND optional_inputs.restricoes_runtime.value != null
-        AND optional_inputs.custo_esperado.value != null
-        AND parametros_connection.read_only_assessment == true
-        AND task_path exists
-        AND kb_domain exists
-      on_fail: halt
-    next: "confirmar-fronteira-v4"
-    on_failure: "validar-inputs"
-
-  - step: "confirmar-fronteira-v4"
-    id: "confirmar-fronteira"
-    phase: 1
-    agent: "elpisArk"
-    task: inline
-    define_sections:
-      - "out_of_scope"
-      - "constraints"
-    inputs:
-      parametros: "{steps.validar-inputs.outputs.parametros_connection}"
-      research_gate: "{steps.validar-inputs.outputs.research_gate}"
-      proibicoes:
-        - "nao criar add-cli ou add-mcp"
-        - "nao instalar, configurar, autenticar, executar N2 ou operar"
-        - "nao gravar secrets"
-        - "nao escrever em sistema externo"
-        - "nao alterar .aiox-core/, hooks, scripts, agents ou configs globais"
-        - "nao ler conteudo de secrets no inventario N0"
-    outputs:
-      - fronteira_confirmada
-    gate:
-      condition: >-
-        fronteira_confirmada.read_only == true
-        AND fronteira_confirmada.implementation_out_of_scope == true
-        AND fronteira_confirmada.installation_authorized == false
-        AND fronteira_confirmada.authentication_authorized == false
-        AND fronteira_confirmada.n2_authorized == false
-        AND fronteira_confirmada.external_write == false
-      on_fail: halt
+      on_missing_or_conflict:
+        terminal: decision_required
+        resume_at: validar-inputs
+      on_contract_failure:
+        terminal: failed
     next: "executar-avaliacao"
-    on_failure: "confirmar-fronteira"
 
-  - step: "executar-task-avaliar-connection"
+  - step: "executar-avaliar-connection"
     id: "executar-avaliacao"
-    phase: 2
-    agent: "elpisArk"
+    phase: 1
+    agent: "elpisSpencer"
     task: "tasks/connections/avaliar-connection.md"
-    skill_context:
-      - "elpis-runtime"
-    define_sections:
-      - "acceptance_tests"
-      - "constraints"
-      - "technical_context"
     inputs:
       entry_mode: "{steps.validar-inputs.outputs.entry_mode}"
-      execution_context: "{steps.validar-inputs.outputs.execution_context}"
       elicitation: "{steps.validar-inputs.outputs.elicitation}"
-      operations_intent: "{steps.validar-inputs.outputs.operations_intent}"
       required_inputs: "{steps.validar-inputs.outputs.required_inputs}"
       optional_inputs: "{steps.validar-inputs.outputs.optional_inputs}"
+      operations_intent: "{steps.validar-inputs.outputs.operations_intent}"
       proposed_inputs: "{steps.validar-inputs.outputs.proposed_inputs}"
       research_gate: "{steps.validar-inputs.outputs.research_gate}"
-      surface_evidence_rules: "{steps.validar-inputs.outputs.surface_evidence_rules}"
-      downstream_assets: "{steps.validar-inputs.outputs.downstream_assets}"
-      ownership: "{steps.validar-inputs.outputs.ownership}"
-      execution_mode: "{steps.validar-inputs.inputs.execution_mode}"
-      inventory_snapshot: "{steps.validar-inputs.inputs.inventory_snapshot}"
+      inventory_mode: "produce_or_reference_once"
+      surface_evidence_rules: "{surface_evidence_rules}"
+      downstream_assets: "{downstream_assets}"
+      ownership: "{ownership}"
+      execution_mode: interactive
     outputs:
       - connection_assessment
-      - entry_mode
-      - execution_context
-      - elicitation
-      - input_validation
-      - operations_intent
-      - operation_matrix
+      - assessment_ref
       - capability_discovery
-      - downstream_assets
-      - ownership
+      - operation_matrix
       - surface_inventory
-      - proposed_inputs
-      - research_gate
-      - research_started
-      - decision_gate
+      - inventory_snapshot_ref
       - architecture_decision
-      - desired_capability_scope
-      - operation_authorization
-      - implementation_gate
+      - decision_gate
       - implementation_readiness
-      - cli_first_gate
-      - mcp_fallback_gate
-      - authority
-      - security
-      - token_economy
-      - handoff
-      - facts
-      - inferences
-      - unverified
+      - cli_install_candidate
+      - mcp_addition_candidate
+      - authentication_requirements
       - quality_gate
-      - sucesso
     gate:
       condition: >-
-        sucesso == quality_gate.passed
-        AND quality_gate.passed == true
-        AND input_validation.no_personal_input_fabricated == true
-        AND input_validation.no_repository_evidence_confirmed == true
-        AND research_gate.passed == true
-        AND research_started == true
-        AND decision_gate.passed in [true,false]
-        AND implementation_gate.passed in [true,false]
-        AND architecture_decision.selected in ['cli','wrapper','mcp','blocked','pending']
-        AND exactly_one(architecture_decision.selected) == true
-        AND (architecture_decision.selected in ['cli','wrapper','mcp']
-             OR decision_gate.passed == false
-             OR architecture_decision.selected == 'blocked')
-        AND (architecture_decision.selected not in ['cli','wrapper','mcp']
-             OR decision_gate.passed == true)
-        AND (architecture_decision.selected not in ['cli','wrapper','mcp']
-             OR required_inputs.sistema_alvo.state == 'confirmed')
-        AND (architecture_decision.selected not in ['cli','wrapper','mcp']
-             OR required_inputs.operacoes_desejadas.state == 'confirmed'
-             OR (required_inputs.operacoes_desejadas.mode == 'discover_all'
-                 AND required_inputs.operacoes_desejadas.state == 'discover_requested'
-                 AND required_inputs.operacoes_desejadas.scope == 'all_supported'
-                 AND capability_discovery.completed == true
-                 AND architecture_decision.operation_basis == 'broad_coverage_requirement'))
-        AND (architecture_decision.operation_basis != 'broad_coverage_requirement'
-             OR architecture_decision.coverage_requirement == 'all_supported')
-        AND (architecture_decision.operation_basis != 'broad_coverage_requirement'
-             OR (capability_discovery.requested == true
-                 AND capability_discovery.completed == true
-                 AND capability_discovery.catalog_ref_present == true
-                 AND capability_discovery.catalog_digest_valid_sha256 == true
-                 AND capability_discovery.source_digest_valid_sha256 == true
-                 AND capability_discovery.coverage_scope_matches_request == true
-                 AND capability_discovery.depth_sufficient == true))
-        AND every(surface_inventory.surfaces where type == 'bridge' and probe_level == 'n0'
+        quality_gate.passed == true
+        AND inventory_snapshot_ref != null
+        AND surface_inventory.snapshot.persistence == 'none'
+        AND every(surface_inventory.surfaces where probe_level == 'n0'
                   has authentication.state == 'unverified'
                   and operation.state == 'unverified')
-        AND ownership.functional_owner == 'elpisSpencer'
-        AND ownership.workflow_conductor == 'elpisArk'
-        AND downstream_assets.adicionar_cli.exists == true
-        AND no_proposed_operation_supports_positive_decision == true
-        AND operation_authorization.read == 'pending'
-        AND operation_authorization.write == 'pending'
-        AND operation_authorization.schema == 'pending'
-        AND operation_authorization.admin == 'pending'
-        AND implementation_readiness.state in ['ready','conditional','blocked']
-        AND cli_first_gate.local_surface_searched == true
-        AND cli_first_gate.official_cli_researched == true
-        AND (architecture_decision.selected != 'mcp'
-             OR mcp_fallback_gate.why_cli_insufficient.state == 'proven')
-        AND authority.technical_contracts.source_of_truth == 'repository'
-        AND authority.schema_or_administrative_changes.authorization == 'approval_required'
-        AND authority.schema_or_administrative_changes.approver == 'Nobel'
-        AND every(handoff.eligible_operations references operation_matrix entries
-                  where authorization.state == 'allowed')
-        AND handoff.approval_boundaries.installation_authorized == false
-        AND handoff.approval_boundaries.authentication_authorized == false
-        AND handoff.approval_boundaries.n2_authorized == false
-        AND handoff.approval_boundaries.operational_probe_authorized == false
-        AND handoff.approval_boundaries.external_write_authorized == false
-        AND (handoff.next_artifact not in ['adicionar-cli','adicionar-mcp','add-cli','add-mcp']
-             OR implementation_gate.passed == true)
-        AND (handoff.next_artifact not in ['adicionar-cli','add-cli']
-             OR (handoff.cli_install_candidate.cli.provenance.state == 'proven'
-                 AND handoff.cli_install_candidate.cli.version.policy == 'exact_pin'
-                 AND handoff.cli_install_candidate.cli.version.value != null
-                 AND handoff.cli_install_candidate.cli.installation.manager in ['npm','pipx']
-                 AND handoff.cli_install_candidate.cli.installation.scope == 'user'
-                 AND handoff.cli_install_candidate.cli.installation.lifecycle_scripts.state
-                     in ['disabled','reviewed_and_authorized']
-                 AND handoff.cli_install_candidate.rollback.manager_uninstall_supported == true))
-        AND no_integration_implemented == true
-      on_fail: escalate
-    next: "validar-output-contract"
-    on_failure: "executar-avaliacao"
+      on_research_blocked:
+        terminal: blocked
+      on_contract_failure:
+        terminal: failed
+    next: "consumir-inventario-avaliacao"
 
-  - step: "validar-output-contract-e-gates"
-    id: "validar-output"
-    phase: 3
-    agent: "elpisArk"
+  - step: "consumir-inventario-n0-da-avaliacao"
+    id: "consumir-inventario-avaliacao"
+    phase: 1
+    agent: "elpisSpencer"
     task: inline
-    define_sections:
-      - "success_criteria"
-      - "acceptance_tests"
-      - "constraints"
+    action: consume_reference
     inputs:
-      connection_assessment: "{steps.executar-avaliacao.outputs.connection_assessment}"
-      entry_mode: "{steps.executar-avaliacao.outputs.entry_mode}"
-      execution_context: "{steps.executar-avaliacao.outputs.execution_context}"
-      elicitation: "{steps.executar-avaliacao.outputs.elicitation}"
-      operations_intent: "{steps.executar-avaliacao.outputs.operations_intent}"
-      input_validation: "{steps.executar-avaliacao.outputs.input_validation}"
-      operation_matrix: "{steps.executar-avaliacao.outputs.operation_matrix}"
-      capability_discovery: "{steps.executar-avaliacao.outputs.capability_discovery}"
-      downstream_assets: "{steps.executar-avaliacao.outputs.downstream_assets}"
-      ownership: "{steps.executar-avaliacao.outputs.ownership}"
+      assessment_ref: "{steps.executar-avaliacao.outputs.assessment_ref}"
+      inventory_snapshot_ref: "{steps.executar-avaliacao.outputs.inventory_snapshot_ref}"
       surface_inventory: "{steps.executar-avaliacao.outputs.surface_inventory}"
-      proposed_inputs: "{steps.executar-avaliacao.outputs.proposed_inputs}"
-      research_gate: "{steps.executar-avaliacao.outputs.research_gate}"
-      decision_gate: "{steps.executar-avaliacao.outputs.decision_gate}"
-      implementation_gate: "{steps.executar-avaliacao.outputs.implementation_gate}"
-      architecture_decision: "{steps.executar-avaliacao.outputs.architecture_decision}"
-      desired_capability_scope: "{steps.executar-avaliacao.outputs.desired_capability_scope}"
-      operation_authorization: "{steps.executar-avaliacao.outputs.operation_authorization}"
-      implementation_readiness: "{steps.executar-avaliacao.outputs.implementation_readiness}"
-      cli_first_gate: "{steps.executar-avaliacao.outputs.cli_first_gate}"
-      mcp_fallback_gate: "{steps.executar-avaliacao.outputs.mcp_fallback_gate}"
-      authority: "{steps.executar-avaliacao.outputs.authority}"
-      security: "{steps.executar-avaliacao.outputs.security}"
-      token_economy: "{steps.executar-avaliacao.outputs.token_economy}"
-      handoff: "{steps.executar-avaliacao.outputs.handoff}"
-      facts: "{steps.executar-avaliacao.outputs.facts}"
-      inferences: "{steps.executar-avaliacao.outputs.inferences}"
-      unverified: "{steps.executar-avaliacao.outputs.unverified}"
-      quality_gate: "{steps.executar-avaliacao.outputs.quality_gate}"
     outputs:
-      - gate_workflow
-      - decisao_final
-      - readiness_final
-      - handoff_final
+      - inventory_snapshot_ref
+      - inventory_fresh
+      - identity_stable
+      - refresh_reason
+    rules:
+      default_action: reuse
+      execute_inventariar_connections_again: false
+      explicit_refresh_only: true
     gate:
       condition: >-
-        gate_workflow.passed == true
-        AND gate_workflow.output_contract_complete == true
-        AND gate_workflow.elicitation_adaptive == true
-        AND gate_workflow.multiple_inputs_extracted == true
-        AND gate_workflow.missing_questions_batched == true
-        AND gate_workflow.direct_target_not_reasked == true
-        AND gate_workflow.discover_target_supported == true
-        AND gate_workflow.repository_evidence_proposed_only == true
-        AND gate_workflow.research_decision_implementation_gates_independent == true
-        AND gate_workflow.operations_decomposed == true
-        AND gate_workflow.capability_discovery_contract_complete == true
-        AND gate_workflow.capability_catalog_auditable == true
-        AND gate_workflow.n0_bridge_evidence_rules_enforced == true
-        AND gate_workflow.ownership_contract_current == true
-        AND gate_workflow.downstream_assets_known == true
-        AND gate_workflow.evidence_states_precise == true
-        AND gate_workflow.capability_need_authorization_separated == true
-        AND gate_workflow.broad_capability_need_authorization_separated == true
-        AND gate_workflow.architecture_decision_exclusive == true
-        AND gate_workflow.readiness_independent == true
-        AND gate_workflow.cli_first_preserved == true
-        AND gate_workflow.mcp_fallback_governed == true
-        AND gate_workflow.token_economy_honest == true
-        AND gate_workflow.source_of_truth_preserved == true
-        AND gate_workflow.handoff_authorized_only == true
-        AND gate_workflow.cli_install_candidate_governed == true
-        AND gate_workflow.approval_boundaries_independent == true
-        AND gate_workflow.external_write == false
-      on_fail: escalate
-    next: "emitir-handoff"
-    on_failure: "validar-output"
+        inventory_snapshot_ref != null
+        AND inventory_fresh == true
+        AND identity_stable == true
+      on_explicit_freshness_failure:
+        action: refresh_once_via_inventariar_connections
+      on_unexplained_second_scan:
+        terminal: failed
+    next: "decidir-superficie"
 
-  - step: "emitir-decisao-readiness-e-handoff"
-    id: "emitir-handoff"
+  - step: "decidir-superficie"
+    id: "decidir-superficie"
+    phase: 2
+    agent: "elpisSpencer"
+    task: inline
+    inputs:
+      assessment: "{steps.executar-avaliacao.outputs.connection_assessment}"
+      inventory_snapshot_ref: "{steps.consumir-inventario-avaliacao.outputs.inventory_snapshot_ref}"
+      architecture_decision: "{steps.executar-avaliacao.outputs.architecture_decision}"
+      decision_gate: "{steps.executar-avaliacao.outputs.decision_gate}"
+      implementation_readiness: "{steps.executar-avaliacao.outputs.implementation_readiness}"
+    outputs:
+      - selected_surface
+      - eligible_for_plan
+      - authorized_to_execute
+      - maintenance_handoff
+      - resume_artifact
+    gate:
+      condition: >-
+        exactly_one(selected_surface in ['cli','mcp','managed_bridge','wrapper','blocked','pending','maintenance'])
+        AND authorized_to_execute == false
+      on_maintenance:
+        terminal: decision_required
+        emit: maintenance_handoff
+      on_managed_bridge:
+        terminal: operator_action_required
+        next_artifact: operator-ui
+        resume_at: revalidar-inventario-pos-operador
+      on_wrapper:
+        terminal: decision_required
+      on_pending:
+        terminal: decision_required
+      on_blocked:
+        terminal: blocked
+    routes:
+      cli: "planejar-cli"
+      mcp: "planejar-mcp"
+
+  - step: "planejar-adicionar-cli"
+    id: "planejar-cli"
+    phase: 2
+    agent: "elpisSpencer"
+    task: "tasks/connections/adicionar-cli.md"
+    inputs:
+      execution_phase: plan
+      cli_install_request: "{steps.executar-avaliacao.outputs.cli_install_candidate}"
+      inventory_snapshot_ref: "{steps.consumir-inventario-avaliacao.outputs.inventory_snapshot_ref}"
+    outputs: [cli_installation, installation_plan, authentication_handoff, validation_handoff, quality_gate]
+    gate:
+      condition: >-
+        quality_gate.passed == true
+        AND installation_plan.plan_ref != null
+        AND cli_installation.action in ['install','no_op']
+      on_approval_missing:
+        terminal: decision_required
+        resume_at: executar-cli
+        trigger: explicit_installation_approval
+      on_maintenance:
+        emit: maintenance_handoff
+        terminal: decision_required
+      on_blocked:
+        terminal: blocked
+    next: "executar-cli"
+
+  - step: "executar-adicionar-cli-autorizado"
+    id: "executar-cli"
+    phase: 2
+    agent: "elpisSpencer"
+    task: "tasks/connections/adicionar-cli.md"
+    inputs:
+      execution_phase: execute
+      cli_install_request: "{steps.planejar-cli.inputs.cli_install_request}"
+      installation_approval: "{Resume Input - required}"
+      approved_plan_ref: "{steps.planejar-cli.outputs.installation_plan.plan_ref}"
+    gate:
+      condition: >-
+        installation_approval.authorized == true
+        AND installation_approval.plan_ref == approved_plan_ref
+        AND plan_ref_recalculated_fresh == approved_plan_ref
+        AND toctou.passed == true
+      on_fail:
+        terminal: decision_required
+      on_unsafe_residual:
+        terminal: failed
+    next: "avaliar-autenticacao"
+
+  - step: "planejar-adicionar-mcp"
+    id: "planejar-mcp"
+    phase: 2
+    agent: "elpisSpencer"
+    task: "tasks/connections/adicionar-mcp.md"
+    inputs:
+      execution_phase: plan
+      mcp_addition_request: "{steps.executar-avaliacao.outputs.mcp_addition_candidate}"
+      inventory_snapshot_ref: "{steps.consumir-inventario-avaliacao.outputs.inventory_snapshot_ref}"
+    outputs: [mcp_addition, quality_gate]
+    gate:
+      condition: >-
+        quality_gate.passed == true
+        AND mcp_addition.plan_ref != null
+        AND mcp_addition.action in ['add','no_op']
+      on_managed_bridge:
+        terminal: operator_action_required
+        next_artifact: operator-ui
+        resume_at: revalidar-inventario-pos-operador
+      on_maintenance:
+        emit: maintenance_handoff
+        terminal: decision_required
+      on_approval_missing:
+        terminal: decision_required
+        resume_at: executar-mcp
+        trigger: explicit_configuration_approval
+      on_blocked:
+        terminal: blocked
+    next: "executar-mcp"
+
+  - step: "executar-adicionar-mcp-autorizado"
+    id: "executar-mcp"
+    phase: 2
+    agent: "elpisSpencer"
+    task: "tasks/connections/adicionar-mcp.md"
+    inputs:
+      execution_phase: execute
+      mcp_addition_request: "{steps.planejar-mcp.inputs.mcp_addition_request}"
+      configuration_approval: "{Resume Input - required}"
+      approved_plan_ref: "{steps.planejar-mcp.outputs.mcp_addition.plan_ref}"
+    gate:
+      condition: >-
+        configuration_approval.approved == true
+        AND configuration_approval.plan_ref == approved_plan_ref
+        AND plan_ref_recalculated_fresh == approved_plan_ref
+        AND toctou.passed == true
+      on_fail:
+        terminal: decision_required
+      on_unsafe_residual:
+        terminal: failed
+    next: "avaliar-autenticacao"
+
+  - step: "revalidar-inventario-pos-operador"
+    id: "revalidar-inventario-pos-operador"
     phase: 3
+    agent: "elpisSpencer"
+    task: "tasks/connections/inventariar-connections.md"
+    execute_only_after: operator-ui-completed
+    inputs:
+      mode: target_specific
+      probe_level: n0
+    gate:
+      condition: >-
+        surface_inventory.quality_gate.passed == true
+        AND every(surface_inventory.surfaces has authentication.state == 'unverified'
+                  and operation.state == 'unverified')
+      on_fail:
+        terminal: blocked
+    next: "avaliar-autenticacao"
+
+  - step: "avaliar-necessidade-de-autenticacao"
+    id: "avaliar-autenticacao"
+    phase: 3
+    agent: "elpisSpencer"
+    task: inline
+    inputs:
+      authentication_requirements: "{steps.executar-avaliacao.outputs.authentication_requirements}"
+    gate:
+      on_authentication_required:
+        terminal: operator_action_required
+        performed_by: operator
+        resume_at: planejar-validacao
+        trigger: operator_authentication_completed
+      on_no_authentication_required:
+        next: "planejar-validacao"
+    rules:
+      execute_login: false
+      read_secret: false
+      operator_confirmation_proves_authentication: false
+
+  - step: "planejar-validar-connection-standard-create"
+    id: "planejar-validacao"
+    phase: 3
+    agent: "elpisSpencer"
+    task: "tasks/connections/validar-connection.md"
+    inputs:
+      execution_phase: plan
+      lifecycle_context: create
+      validation_mode: standard
+      inventory_snapshot_ref: "{Latest Fresh Inventory Snapshot Ref}"
+    outputs: [connection_validation, probe_plan, quality_gate]
+    gate:
+      condition: >-
+        quality_gate.passed == true
+        AND probe_plan.plan_ref != null
+        AND probe_execution.attempted == false
+      on_approval_missing:
+        terminal: decision_required
+        resume_at: executar-validacao
+        trigger: explicit_validation_approval
+      on_blocked:
+        terminal: blocked
+    next: "executar-validacao"
+
+  - step: "executar-validar-connection-standard-create"
+    id: "executar-validacao"
+    phase: 3
+    agent: "elpisSpencer"
+    task: "tasks/connections/validar-connection.md"
+    inputs:
+      execution_phase: execute
+      lifecycle_context: create
+      validation_mode: standard
+      connection_validation_approval: "{Resume Input - required}"
+      approved_plan_ref: "{steps.planejar-validacao.outputs.probe_plan.plan_ref}"
+    outputs: [connection_validation, validation_summary, handoff, quality_gate]
+    gate:
+      condition: >-
+        quality_gate.passed == true
+        AND validation_summary.validation_ref != null
+        AND validation_summary.operations != null
+        AND handoff.next_artifact == 'assimilar-connection'
+        AND handoff.assimilation_mode == 'initial'
+      on_partial_or_blocked_validation:
+        terminal: partial_success
+      on_integrity_failure:
+        terminal: failed
+    next: "validar-inputs-assimilacao"
+
+  - step: "validar-inputs-da-assimilacao"
+    id: "validar-inputs-assimilacao"
+    phase: 4
+    agent: "elpisSpencer"
+    task: inline
+    inputs:
+      capability_catalog: "{steps.executar-avaliacao.outputs.capability_discovery}"
+      validation_summary: "{steps.executar-validacao.outputs.validation_summary}"
+      asset_scope: "{Workflow Input - bounded}"
+    gate:
+      condition: >-
+        capability_catalog.catalog_ref != null
+        AND capability_catalog.catalog_digest matches '^sha256:[0-9a-f]{64}$'
+        AND capability_catalog.source_digest matches '^sha256:[0-9a-f]{64}$'
+        AND capability_catalog.coverage_scope != null
+        AND capability_catalog.depth != null
+        AND validation_summary.validation_ref != null
+        AND validation_summary.operations != null
+        AND asset_scope.types subset_of ['task','workflow','agent','kb']
+        AND asset_scope.roots != null
+      on_fail_after_technical_success:
+        terminal: partial_success
+      on_fail_without_technical_success:
+        terminal: blocked
+    next: "executar-assimilacao"
+
+  - step: "executar-assimilar-connection-initial"
+    id: "executar-assimilacao"
+    phase: 4
+    agent: "elpisSpencer"
+    task: "tasks/connections/assimilar-connection.md"
+    inputs:
+      assimilation_mode: initial
+      capability_catalog: "{steps.validar-inputs-assimilacao.inputs.capability_catalog}"
+      validation_summary: "{steps.validar-inputs-assimilacao.inputs.validation_summary}"
+      asset_scope: "{steps.validar-inputs-assimilacao.inputs.asset_scope}"
+    outputs: [assimilation_result, quality_gate]
+    gate:
+      condition: >-
+        every(assimilation_result.ark_handoffs has status == 'proposed'
+              and authorization_required == true)
+        AND no_meta_workflow_executed == true
+        AND no_intelligence_mutated == true
+      on_assimilation_incomplete:
+        terminal: partial_success
+      on_contract_failure_after_technical_success:
+        terminal: partial_success
+    next: "emitir-handoffs-ark"
+
+  - step: "emitir-handoffs-propostos-para-ark"
+    id: "emitir-handoffs-ark"
+    phase: 4
     agent: "elpisArk"
     task: inline
-    define_sections:
-      - "success_criteria"
-      - "technical_context"
     inputs:
-      decisao: "{steps.validar-output.outputs.decisao_final}"
-      readiness: "{steps.validar-output.outputs.readiness_final}"
-      handoff: "{steps.validar-output.outputs.handoff_final}"
-      limite_v4: "avaliacao adaptativa e candidatos governados; nenhuma implementacao ou operacao externa"
+      ark_handoffs: "{steps.executar-assimilacao.outputs.assimilation_result.ark_handoffs}"
+    outputs: [proposed_ark_handoffs]
+    rules:
+      allowed_status: proposed
+      authorization_required: true
+      execute_meta_workflow: false
+      mutate_intelligence: false
+      forbidden_automatic_execution:
+        - connections-criar-task
+        - connections-atualizar-task
+        - connections-criar-workflow
+        - connections-atualizar-workflow
+        - connections-criar-agente
+        - connections-atualizar-agente
+        - connections-criar-kb
+        - connections-atualizar-kb
+    next: "finalizar"
+
+  - step: "finalizar-lifecycle-create"
+    id: "finalizar"
+    phase: 4
+    agent: "elpisArk"
+    task: inline
     outputs:
-      - relatorio_final
-      - proximo_passo_recomendado
+      terminal: "success | partial_success | blocked | decision_required | operator_action_required | failed"
+      technical_connection_status:
+        state: "{steps.executar-validacao.outputs.validation_summary.technical_connection_status}"
+        source_ref: "{steps.executar-validacao.outputs.validation_summary.validation_ref}"
+      assimilation_status:
+        state: "{steps.executar-assimilacao.outputs.assimilation_result.assimilation_status}"
+        source_ref: "{steps.executar-assimilacao.outputs.assimilation_result.assimilation_ref}"
+      maintenance_handoff: null
+      ark_handoffs: "{steps.emitir-handoffs-ark.outputs.proposed_ark_handoffs}"
     gate:
       condition: >-
-        relatorio_final != null
-        AND relatorio_final.research_gate.passed in [true,false]
-        AND relatorio_final.decision_gate.passed in [true,false]
-        AND relatorio_final.implementation_gate.passed in [true,false]
-        AND relatorio_final.architecture_decision.selected in ['cli','wrapper','mcp','blocked','pending']
-        AND relatorio_final.implementation_readiness.state in ['ready','conditional','blocked']
-        AND every(relatorio_final.handoff.eligible_operations references operation_matrix
-                  entries where authorization.state == 'allowed')
-        AND relatorio_final.handoff.approval_boundaries.installation_authorized == false
-        AND relatorio_final.handoff.approval_boundaries.authentication_authorized == false
-        AND relatorio_final.handoff.approval_boundaries.n2_authorized == false
-        AND relatorio_final.handoff.approval_boundaries.operational_probe_authorized == false
-        AND relatorio_final.implementation_created == false
-        AND relatorio_final.external_write == false
-      on_fail: escalate
-    next: "complete"
-    on_failure: "emitir-handoff"
-
-  - workflow_end:
-      id: complete
-      action: workflow_complete
-      notes: >-
-        Criar Connection v4.2 concluiu uma avaliacao governada com elicitacao
-        adaptativa. Pesquisa, decisao e implementacao possuem gates
-        independentes; decisoes ou readiness blocked continuam validas. Nenhuma
-        integracao foi implementada e nenhuma escrita externa ocorreu.
+        status_contract.independent == true
+        AND every(ark_handoffs has status == 'proposed')
+        AND safety.install_without_explicit_authorization == false
+        AND safety.authentication_by_agent == false
+        AND safety.secret_reading == false
+        AND safety.automatic_meta_workflow_execution == false
+        AND safety.automatic_intelligence_mutation == false
+    terminal_resolution:
+      success: >-
+        technical_connection_status.state == 'operational'
+        AND assimilation_status.state in ['complete','not_required']
+      partial_success: >-
+        technical_connection_status.source_ref != null
+        AND (technical_connection_status.state in ['partially_operational','degraded','blocked']
+             OR assimilation_status.state in ['partial','blocked','stale'])
+      blocked: "no_immediate_executable_path == true"
+      decision_required: "missing_choice_or_explicit_approval == true"
+      operator_action_required: "manual_login_oauth_or_operator_ui == true"
+      failed: "contract_safety_quality_or_residual_failure == true"
 
 completion:
   artifacts:
     - connection_assessment
-    - entry_mode
-    - execution_context
-    - elicitation
-    - operations_intent
-    - input_validation
-    - proposed_inputs
-    - surface_evidence_rules
-    - capability_discovery
-    - downstream_assets
-    - ownership
-    - operation_matrix
-    - surface_inventory
-    - research_gate
-    - decision_gate
-    - implementation_gate
+    - inventory_snapshot_ref
     - architecture_decision
-    - desired_capability_scope
-    - operation_authorization
-    - implementation_readiness
-    - cli_first_gate
-    - mcp_fallback_gate
-    - authority
-    - security
-    - token_economy
-    - handoff
-    - facts
-    - inferences
-    - unverified
-    - quality_gate
-    - relatorio_final
-  next_steps:
-    - "Se research_gate falhar: coletar campos agrupados antes de pesquisar"
-    - "Se pesquisa produzir propostas: obter confirmacao ou rejeicao do usuario"
-    - "Se decision_gate passar e readiness bloquear: resolver somente blockers declarados"
-    - "Se implementation_gate for autorizado em rodada separada: consumir o ativo existente adicionar-cli ou adicionar-mcp"
+    - addition_plan_ref
+    - connection_ref
+    - validation_summary
+    - assimilation_result
+    - ark_handoffs
+    - technical_connection_status
+    - assimilation_status
+    - terminal
+    - resume_artifact
+    - maintenance_handoff
 
 error_handling:
-  define_clarity_insuficiente:
-    message: "DEFINE nao atingiu Clarity Score minimo (12/15). Workflow bloqueado."
+  approval_missing:
+    terminal: decision_required
+    action: emit_resume_artifact
+  approval_stale:
+    terminal: decision_required
+    action: replan_and_request_new_approval
+  operator_authentication_required:
+    terminal: operator_action_required
+    action: handoff_to_operator
+  managed_bridge:
+    terminal: operator_action_required
+    action: handoff_operator_ui
+  unsafe_residual_state:
+    terminal: failed
     action: halt
-
-  task_ausente:
-    message: "Task interna avaliar-connection nao encontrada. Nao executar fallback."
-    action: halt
-
-  kb_ausente:
-    message: "KB token-economy nao encontrada. Nao substituir por fonte externa."
-    action: halt
-
-  research_gate_bloqueado:
-    message: "Necessidade ausente ou alvo sem confirmacao/descoberta solicitada. Agrupar perguntas e parar antes da pesquisa."
-    action: halt
-
-  confirmacao_pendente:
-    message: "Input proposto ou conflito exige confirmacao do usuario antes de decisao positiva."
-    action: halt
-
-  decision_gate_bloqueado:
-    message: "Operacoes, cobertura ampla, alvo ou credenciais insuficientes para decisao positiva. Nao emitir handoff executavel."
-    action: return_pending
-
-  implementation_gate_bloqueado:
-    message: "Implementacao, instalacao, autenticacao, N2 ou escrita nao autorizados. Handoff executavel bloqueado."
-    action: return_decisao_humana
-
-  mcp_sem_cli_first:
-    message: "MCP selecionado sem insuficiencia CLI comprovada. Reavaliar CLI-first."
-    action: retry
-
-  handoff_sem_autorizacao:
-    message: "Operacao nao autorizada entrou no handoff. Excluir e revalidar."
-    action: retry
-
-  implementacao_detectada:
-    message: "A avaliacao tentou implementar ou operar uma Connection. Interromper."
-    action: halt
-
-  secret_detectado:
-    message: "Secret apareceu no output. Remover do contexto e bloquear o handoff."
-    action: halt
-
-resume:
-  enabled: true
-  state_file: ".aiox/workflow-state/connections-criar-connection.json"
-  checkpoints:
-    - after: validar-inputs
-      state: research_gate_validado
-    - after: confirmar-fronteira
-      state: fronteira_read_only_confirmada
-    - after: executar-avaliacao
-      state: avaliacao_executada
-    - after: validar-output
-      state: output_contract_validado
-    - after: emitir-handoff
-      state: handoff_governado_emitido
+  assimilation_failed_after_technical_success:
+    terminal: partial_success
+    action: preserve_technical_connection
+  maintenance_detected:
+    terminal: decision_required
+    action: emit_maintenance_handoff_and_stop
 
 metadata:
   created: "2026-07-12"
-  updated: "2026-07-31"
+  updated: "2026-08-20"
   workflow_conductor: "elpisArk"
   functional_owner: "elpisSpencer"
-  tags:
-    - connections
-    - connection
-    - cli-first
-    - mcp-fallback
-    - fail-closed
-    - elicitation-adaptive
-    - decisao
+  tags: [connections, connection, lifecycle, cli-first, mcp-fallback, fail-closed, pause-resume]

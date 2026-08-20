@@ -1110,6 +1110,58 @@ test('PA5: explicit standard mode preserves the prior validation plan', () => {
   assert.deepEqual(explicit, implicit);
 });
 
+test('VC1: create lifecycle context is plan-bound and remains side-effect free', () => {
+  const legacy = planFor(request());
+  const createRequest = request({ overrides: { lifecycle_context: 'create' } });
+  const planned = planFor(createRequest);
+  assert.equal(planned.connection_validation.lifecycle_context, 'create');
+  assert.notEqual(planned.probe_plan.plan_ref, legacy.probe_plan.plan_ref);
+  assert.equal(planned.probe_execution.attempted, false);
+  assert.equal(Object.hasOwn(planned, 'validation_summary'), false);
+});
+
+test('VC2: successful create validation emits an initial assimilation handoff', () => {
+  const createRequest = request({ overrides: { lifecycle_context: 'create' } });
+  const output = executeFor(createRequest);
+  assert.match(output.validation_summary.validation_ref, /^validation:sha256:[a-f0-9]{64}$/);
+  assert.equal(output.validation_summary.technical_connection_status, 'operational');
+  assert.deepEqual(output.validation_summary.operations, [{
+    operation_id: 'read-record',
+    validation_state: 'operational',
+    authorization_state: 'allowed',
+    mutation: 'none',
+    evidence: ['fixture-success'],
+  }]);
+  assert.deepEqual(output.handoff, {
+    next_artifact: 'assimilar-connection',
+    assimilation_mode: 'initial',
+    blockers: [],
+    recommendations: [],
+  });
+});
+
+test('VC3: standard outside create preserves legacy output and handoff', () => {
+  const output = executeFor(request());
+  assert.equal(Object.hasOwn(output.connection_validation, 'lifecycle_context'), false);
+  assert.equal(Object.hasOwn(output, 'validation_summary'), false);
+  assert.deepEqual(output.handoff, {
+    next_task: 'none',
+    blockers: [],
+    recommendations: [],
+  });
+});
+
+test('VC4: lifecycle context is closed and unavailable to prove_absence', () => {
+  assert.throws(
+    () => validateRequest(request({ overrides: { lifecycle_context: 'update' } })),
+    /lifecycle_context is invalid/,
+  );
+  assert.throws(
+    () => validateRequest(absenceRequest('mcp', { lifecycle_context: 'create' })),
+    /not allowed/,
+  );
+});
+
 test('PA6: incomplete or stale N0 inventory cannot prove absence', () => {
   const incomplete = planValidation(
     absenceRequest('mcp'),

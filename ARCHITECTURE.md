@@ -310,14 +310,22 @@ necessariamente por `adicionar-cli`.
 **Lifecycle governado:**
 
 ```text
-avaliar-connection -> inventariar-connections -> adicionar-cli quando ausente
--> adicionar-mcp -> validar-connection -> assimilar-connection quando aplicável
+entrada natural -> avaliar-connection -> consumir inventario N0 da avaliacao
+-> decisao CLI/MCP/managed bridge/wrapper -> plan -> approval -> execute
+-> autenticacao do operador quando necessaria -> validar-connection standard/create
+-> assimilar-connection initial -> handoffs propostos para elpisArk -> terminal
 ```
 
 O `elpisSpencer` é owner funcional desse lifecycle. O `elpisArk` conduz
 mudanças de inteligência e meta-workflows. DevOps conserva ownership apenas de
 infraestrutura AIOX/Docker aplicável; não é owner automático de uma Connection
 Orison.
+
+`atualizar-connection` e `remover-connection` sao rotas independentes de
+manutencao. O macro de criacao pode emitir handoff proposto para elas, mas
+termina sem executa-las. Plan e execute sao fases distintas; login/OAuth e
+managed bridge pausam para o operador. A continuidade usa refs efemeras e
+freshness checks, nao um state store do lifecycle.
 
 **CLIs:**
 
@@ -571,8 +579,8 @@ Decisões firmes que não se revisitam sem motivo explícito:
 |---|---|
 | Agentes | `elpisArk` (raiz, T3) · `tatico-estrategista` (Tático, T2) |
 | KBs | `roteamento` · `metodologia-orison` (v1) · `backlog-notion` (v1) |
-| Workflows | 9 em `workflows/connections/` — criação (4), atualização (4), roteamento (1) |
-| Commands | `/connections:ark` · `/connections:criar-agente` · `/connections:criar-kb` · `/connections:criar-task` · `/connections:criar-workflow` · `/tatico:estrategista` |
+| Workflows | 11 em `workflows/connections/` — criação de inteligência (4), criação de Connection (1), atualização (4), roteamento (1), auditoria (1) |
+| Commands | `/connections:ark` · `/connections:criar-agente` · `/connections:criar-kb` · `/connections:criar-task` · `/connections:criar-workflow` · `/connections:criar-connection` · `/tatico:estrategista` |
 | Codex Runtime | Uso diário: `$elpis-runtime` ou `/skills → elpis-runtime`. Compatibilidade: `$elpis-connections-runtime` (alias) · `/prompts:*` com `CODEX_HOME=$(pwd)/.codex` · `.codex/agents/*.toml` |
 | Eixos | Criação ✓ · Atualização ✓ · Roteamento ✓ |
 

@@ -18,6 +18,7 @@ const MAX_OUTPUT_LIMIT = 4096;
 const DEFAULT_TIMEOUT_MS = 5000;
 const SURFACE_TYPES = new Set(['cli', 'wrapper', 'sdk', 'mcp', 'plugin', 'bridge']);
 const VALIDATION_MODES = new Set(['standard', 'prove_absence']);
+const LIFECYCLE_CONTEXTS = new Set(['create']);
 const REQUIREMENTS = new Set(['required', 'optional']);
 const LEVELS = new Set(['n1', 'n2']);
 const MUTATIONS = new Set(['none', 'temporary_write']);
@@ -248,6 +249,7 @@ function validateRequest(rawRequest) {
   assertAllowedKeys(rawRequest, new Set([
     'schema_version',
     'validation_mode',
+    'lifecycle_context',
     'system',
     'assessment_ref',
     'installation_ref',
@@ -258,6 +260,13 @@ function validateRequest(rawRequest) {
     'probes',
   ]), 'connection_validation_request');
   assert(rawRequest.schema_version === SCHEMA_VERSION, 'INVALID_REQUEST', 'schema_version must be "1"');
+  if (rawRequest.lifecycle_context !== undefined) {
+    assert(
+      LIFECYCLE_CONTEXTS.has(rawRequest.lifecycle_context),
+      'INVALID_REQUEST',
+      'lifecycle_context is invalid',
+    );
+  }
   assertString(rawRequest.system, 'system');
   assert(IDENTIFIER.test(rawRequest.system), 'INVALID_REQUEST', 'system is invalid');
   assertString(rawRequest.assessment_ref, 'assessment_ref');
@@ -911,7 +920,7 @@ function approvalRequirements(resolved) {
 }
 
 function planHashPayload(plan) {
-  return {
+  const payload = {
     schema_version: plan.schema_version,
     system: plan.system,
     surface: plan.surface,
@@ -921,6 +930,10 @@ function planHashPayload(plan) {
     probes: plan.probes,
     approval_required: plan.approval_required,
   };
+  if (plan.lifecycle_context !== undefined) {
+    payload.lifecycle_context = plan.lifecycle_context;
+  }
+  return payload;
 }
 
 function computePlanRef(plan) {
@@ -979,6 +992,9 @@ function buildPlan(request, inventory, deps = {}) {
     approval_required: approvalRequirements(probeResolution.resolved),
     blockers,
   };
+  if (request.lifecycle_context === 'create') {
+    plan.lifecycle_context = 'create';
+  }
   plan.plan_ref = computePlanRef(plan);
   return {
     plan,
@@ -1006,7 +1022,7 @@ function authenticationBase(request, surface) {
 function outputBase(request, inventory, built) {
   const { plan, inventoryAnalysis } = built;
   const blocked = plan.blockers.length > 0;
-  return {
+  const output = {
     connection_validation: {
       schema_version: SCHEMA_VERSION,
       system: normalizeComponent(request.system),
@@ -1070,6 +1086,31 @@ function outputBase(request, inventory, built) {
       recommendations: [],
     },
     quality_gate: { passed: true, failures: [] },
+  };
+  if (request.lifecycle_context === 'create') {
+    output.connection_validation.lifecycle_context = 'create';
+  }
+  return output;
+}
+
+function createValidationSummary(output) {
+  const operations = output.operation_validation.map((operation) => ({
+    operation_id: operation.operation_id,
+    validation_state: operation.result.state,
+    authorization_state: operation.authorization.state,
+    mutation: operation.probe?.mutation || 'none',
+    evidence: structuredClone(operation.result.evidence || []),
+  }));
+  const technicalConnectionStatus = output.connection_validation.validation_result;
+  const payload = {
+    plan_ref: output.probe_plan.plan_ref,
+    operations,
+    technical_connection_status: technicalConnectionStatus,
+  };
+  return {
+    validation_ref: `validation:sha256:${sha256(canonicalStringify(payload))}`,
+    operations,
+    technical_connection_status: technicalConnectionStatus,
   };
 }
 
@@ -1386,14 +1427,24 @@ function executeValidation(rawRequest, rawApproval, deps = {}) {
       recommendations: [],
     };
   } else {
-    output.handoff = {
-      next_task:
-        output.connection_validation.validation_result === 'operational'
-          ? 'none'
-          : 'atualizar-connection',
-      blockers: [],
-      recommendations: [],
-    };
+    if (request.lifecycle_context === 'create') {
+      output.validation_summary = createValidationSummary(output);
+      output.handoff = {
+        next_artifact: 'assimilar-connection',
+        assimilation_mode: 'initial',
+        blockers: [],
+        recommendations: [],
+      };
+    } else {
+      output.handoff = {
+        next_task:
+          output.connection_validation.validation_result === 'operational'
+            ? 'none'
+            : 'atualizar-connection',
+        blockers: [],
+        recommendations: [],
+      };
+    }
   }
   return sanitizeForOutput(output, built.context);
 }
@@ -1462,6 +1513,7 @@ module.exports = {
   computeDefinitionHash,
   computePlanRef,
   consolidate,
+  createValidationSummary,
   executeValidation,
   main,
   materialInventoryFingerprint,

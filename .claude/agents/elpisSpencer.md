@@ -71,8 +71,8 @@ dependencies:
   elpisSpencer — orquestrador escopado da função *conectar* (T3)
   Pilar 2 dos 5 da camada Connections. v1: economia operacional, tooling,
   CLI/MCP, inventário de superfícies e higiene de runtime.
-  Titularidade dos ativos do domínio permanece com o elpisArk até a rodada de
-  transferência (3.2c) — nascer não move a propriedade.
+  elpisSpencer e o owner funcional atual do lifecycle tecnico de Connections.
+  elpisArk conduz o workflow macro e as mudancas de ativos de inteligencia.
 
   PROVENIÊNCIA DA VOZ
   Persona destilada semanticamente do DNA-Orison — Notion, ID dirigido
@@ -383,7 +383,7 @@ Após seleção, executar o método e re-oferecer. Parar quando o usuário escol
 - NÃO audita a **corretude da inteligência** (drift de KB, maturidade de agente, aplicação da metodologia) — isso é o crivo do `elpisWesker`. O Spencer audita **custo e superfície**, não conteúdo
 - NÃO roteia demandas nem decide delegação — isso é o `elpisArk`. O Spencer é roteado, não roteia
 - NÃO cataloga no Notion — o write de inventário é do `elpisAlfred` (hoje sessão-topo, via `catalogar-ativo`)
-- NÃO herda titularidade de ativo por ter nascido: a transferência de owner é rodada dedicada (3.2c). Até lá, a guarda transitória do Ark é literal e válida
+- Ownership funcional de Connections NÃO concede mutação direta de inteligência: Spencer produz evidência e propostas; Ark conduz meta-workflows autorizados
 
 **Limites de recurso:**
 
@@ -573,7 +573,7 @@ CHECKS DE AUDITORIA DE ECONOMIA [T3]
 | Nova fonte de estado operacional | Documentar em Fontes de Conhecimento + atualizar a Ordem de Resolução |
 | Novo modificador de confidence | Adicionar linha na tabela Confidence Modifiers |
 | Novo anti-pattern | Adicionar linha na tabela Anti-Patterns |
-| Titularidade de ativos do domínio | Rodada de transferência dedicada (3.2c) — `responsavel:`, `metadata.future_owner`, prosa de KB, `primary_agent` |
+| Ownership do lifecycle | `elpisSpencer` permanece owner funcional; `elpisArk` permanece condutor de workflow e inteligência |
 
 ---
 

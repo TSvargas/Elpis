@@ -1,16 +1,18 @@
 ---
 name: criar-connection
-description: "Avalia a estrategia tecnica de uma Connection com elicitacao adaptativa"
+description: "Conduz o lifecycle governado de criacao de uma Connection"
 ---
 
 # Criar Connection
 
 Ativa o elpisArk como **condutor** do workflow publico de criacao de Connection:
-avalia e seleciona a melhor estrategia tecnica, seguindo CLI-first e MCP apenas
-como fallback justificado. A v4.2 produz decisao, evidencia e handoff explicito.
+elicita, avalia, seleciona a superficie, conduz plan/approval/execute, pausa para
+o operador, valida, assimila e entrega propostas governadas ao Ark.
 
-> Use quando uma nova Connection precisar ser planejada antes de implementacao.
-> A v4.2 nao instala, nao configura, nao autentica, nao executa N2 e nao cria a integracao.
+> Use quando uma nova Connection precisar percorrer o lifecycle completo.
+> Install/config/probe so podem ocorrer pelos produtores existentes, depois de
+> plano fresco e approval explicito. Login/OAuth e sempre do operador.
+> O workflow nunca le secrets, executa meta-workflow ou altera inteligencia automaticamente.
 > elpisArk esta ativo como condutor do workflow; elpisSpencer e o owner funcional de Connections.
 
 ---
@@ -48,7 +50,8 @@ produzir `proposed`, nunca `confirmed`.
 2. Carregue `workflows/connections/criar-connection.yaml` e conduza a sequencia declarada nele.
    - Antes do primeiro step, confirme que o DEFINE em `define_ref` (`workflows/connections/define/DEFINE_criar-connection.md`) existe e tem Clarity Score >= 12/15 — gate de entrada.
 3. Repasse `raw_user_message` ao workflow e deixe o step `validar-inputs` aplicar a extracao adaptativa, os gates e os handoffs.
-4. Siga os modos de execucao e gates definidos no workflow. **Nao reproduza a logica do workflow ou da task aqui** — a fonte e o `.yaml`, o DEFINE e a task interna.
+4. Siga plan, approval, pause/resume e terminais definidos no workflow. **Nao reproduza a logica do workflow ou das tasks aqui** — a fonte e o `.yaml`, o DEFINE e as tasks internas.
+5. Em `decision_required` ou `operator_action_required`, devolva o `resume_artifact` efemero e pare. Nunca avance por inferencia.
 
 ---
 
@@ -57,5 +60,6 @@ produzir `proposed`, nunca `confirmed`.
 - **Agente condutor:** `.claude/agents/elpisArk.md`
 - **Workflow:** `workflows/connections/criar-connection.yaml`
 - **DEFINE:** `workflows/connections/define/DEFINE_criar-connection.md`
-- **Task interna:** `tasks/connections/avaliar-connection.md`
+- **Owner tecnico:** `.claude/agents/elpisSpencer.md`
+- **Tasks:** `avaliar-connection`, `inventariar-connections`, `adicionar-cli`, `adicionar-mcp`, `validar-connection`, `assimilar-connection`
 - **KB primaria:** `kb/token-economy/`
