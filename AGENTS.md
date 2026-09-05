@@ -12,6 +12,18 @@ A Elpis é o sistema operacional agêntico da Orison. Módulo único AIOX custom
 
 ---
 
+## Orison Ontology — Umbrella responsibility architecture
+
+A Orison Ontology atravessa Umbrella no sentido amplo de Data + Logic + Action + Security / Governance. Canonical Ontology Language vive no OrisonOS, em `../OrisonOS/_system/ontology/ONTOLOGY_CONSTITUTION.md` e `ONTOLOGY_LANGUAGE.md`; não duplicar o registry nesta Elpis.
+
+OrisonOS detém organizational knowledge/control authority e é o primary semantic / knowledge / governed local-state plane. Elpis detém executable asset/runtime authority e atua como agentic logic and execution plane. Isso define responsabilidades, não filesystem rígido: Functions locais podem existir no OrisonOS e state executivo na Elpis. Elpis não recebe autoridade institucional sobre OrisonOS por executar lógica.
+
+Notion não é organizational SSOT da arquitetura futura. Assets de runtime ainda acoplados ao Notion são migration debt existente; este rebase documental não os migra, reescreve ou torna integrados ao OrisonOS. Conteúdo legado continua vinculado à fonte de origem até ratificação específica.
+
+Future Bridge: **NOT IMPLEMENTED**. Action substrate: **NOT IMPLEMENTED**. Object Model e integração ontológica da Elpis ainda não implementados. Function não concede mutation authority; Action será o boundary governado. Separar Agent identity de Execution Principal e Permission de Decision Authority. Toolchain não é authority.
+
+Direct writes de engineering explicitamente autorizados continuam transitórios, sujeitos a Git, diff, validators, quality gates e ratificação humana quando exigida; não são Ontology Actions operacionais. Dois repositórios, duas autoridades, um vocabulário ontológico canônico.
+
 ## Regra de Ouro — Fronteiras de Engine
 
 ```
@@ -92,7 +104,7 @@ Como acionar a maquinaria que cria e atualiza a inteligência Orison. *(Descriç
 
 **Distrito (ao criar task ou workflow):** decidir se o ativo é **ponto de entrada** (uso diário → ganha command Claude Variante C → vira `/{depto}:{verbo}`) ou **interno** (conduzido pelo elpisArk → sem command Claude). Só vira `/` o que é gesto de rotina do operador. A camada Codex é derivada: tasks/workflows internos ainda podem ganhar `/prompts:*` para paridade e operação direta, sem virar command Claude.
 
-**Ground-truth (regra ao criar/atualizar conteúdo):**
+**Ground-truth (runtime legado acoplado ao Notion; dívida de migração):**
 
 - Consultar o Notion por **ID dirigido** — nunca busca aberta no workspace. O mapa página→ID vive na KB `backlog-notion`.
 - **Destilar** a fonte semanticamente; **nunca copiar verbatim**. Referenciar a fonte pelo ID.
@@ -128,7 +140,7 @@ Limits são lei — força economia cognitiva por call de agente. O `_index.yaml
 
 ## Source of Truth
 
-O **Notion da Orison** é a fonte de conteúdo e decisões arquiteturais. O código implementa o que o Notion define. Ao criar agentes, KBs ou workflows, o conteúdo vem do Notion — não se inventa domínio sem base lá.
+A arquitetura futura atribui organizational knowledge/control authority ao **OrisonOS** e executable asset/runtime authority à **Elpis**. Notion permanece fonte legada para os assets ainda acoplados a ele; esse débito está preservado. Não inventar conteúdo, presumir migração ou inferir uma integração que ainda não existe. O contrato ontológico canônico é referenciado acima, sem duplicação local.
 
 ---
 

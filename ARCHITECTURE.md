@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — Elpis
 
-> Mapa de topo da Elpis. Leia este documento para entender o que a Elpis é, como está organizada, e onde cada peça vive. Quem quer detalhe vai à página do Notion ou ao molde. Este documento aponta — não duplica.
+> Mapa de topo da Elpis. Leia este documento para entender o que a Elpis é, como está organizada, e onde cada peça vive. O detalhe deve ser consultado na fonte canônica responsável ou no molde; referências Notion descrevem dependências legadas quando indicado. Este documento aponta — não duplica.
 
 ---
 
@@ -11,20 +11,32 @@ A **Elpis** é o sistema operacional agêntico da Orison. Um único módulo AIOX
 **A equação:**
 
 ```
-AIOX (engine) + Padrões AgentSpec (refinamento cognitivo) + Conteúdo Notion (domínio Orison) = Elpis
+AIOX (engine) + Padrões AgentSpec (refinamento cognitivo) + Conhecimento organizacional governado (domínio Orison; runtime ainda acoplado ao Notion) = Elpis
 ```
 
 | Camada | Origem | Papel |
 |---|---|---|
 | Engine | AIOX (SynkraAI) | Runtime de ativação, resolução de paths, orquestração de sessão |
 | Inteligência | Padrões AgentSpec | Anatomia cognitiva dos agentes, KB estruturada, contratos de workflow |
-| Conteúdo | Notion da Orison (Source of Truth) | Domínio real — metodologia, papéis, processos, bases de conhecimento |
+| Conteúdo | OrisonOS (autoridade organizacional futura); Notion (dependência legada atual) | Domínio real — metodologia, papéis, processos, bases de conhecimento |
 
-**Propósito:** transformar o Notion da Orison em agentes, KBs, tasks, workflows e comandos operacionais — com a mecânica da engine AIOX e a qualidade cognitiva do AgentSpec. A Elpis é a oficina. Os entregáveis para clientes são o produto.
+**Propósito:** transformar conhecimento organizacional governado em agentes, KBs, tasks, workflows e comandos operacionais — com a mecânica da engine AIOX e a qualidade cognitiva do AgentSpec. A Elpis é a oficina. Os entregáveis para clientes são o produto.
 
 **Root do módulo único:** o repository root da working copy da Elpis.
 
 ---
+
+## Orison Ontology — Umbrella responsibility architecture
+
+A Orison Ontology atravessa Umbrella no sentido amplo de Data + Logic + Action + Security / Governance. Canonical Ontology Language vive no OrisonOS, em `../OrisonOS/_system/ontology/ONTOLOGY_CONSTITUTION.md` e `ONTOLOGY_LANGUAGE.md`; não duplicar o registry nesta Elpis.
+
+OrisonOS detém organizational knowledge/control authority e é o primary semantic / knowledge / governed local-state plane. Elpis detém executable asset/runtime authority e atua como agentic logic and execution plane. Isso define responsabilidades, não filesystem rígido: Functions locais podem existir no OrisonOS e state executivo na Elpis. Elpis não recebe autoridade institucional sobre OrisonOS por executar lógica.
+
+Notion não é organizational SSOT da arquitetura futura. Assets de runtime ainda acoplados ao Notion são migration debt existente; este rebase documental não os migra, reescreve ou torna integrados ao OrisonOS. Conteúdo legado continua vinculado à fonte de origem até ratificação específica.
+
+Future Bridge: **NOT IMPLEMENTED**. Action substrate: **NOT IMPLEMENTED**. Object Model e integração ontológica da Elpis ainda não implementados. Function não concede mutation authority; Action será o boundary governado. Separar Agent identity de Execution Principal e Permission de Decision Authority. Toolchain não é authority.
+
+Direct writes de engineering explicitamente autorizados continuam transitórios, sujeitos a Git, diff, validators, quality gates e ratificação humana quando exigida; não são Ontology Actions operacionais. Dois repositórios, duas autoridades, um vocabulário ontológico canônico.
 
 ## 2. Princípio Arquitetural — Inteligência vs Engine
 
@@ -185,9 +197,9 @@ criar  →  usar  →  atualizar  →  depreciar
 
 Os eixos de **criação** e **atualização** estão construídos. O eixo de **depreciação** (encerrar formalmente um ativo que não serve mais) ainda não existe — é a próxima fronteira do ciclo. "Usar" é o runtime: o agente resolve KB-first e executa.
 
-### 5.3 Ground truth via Notion
+### 5.3 Ground truth no runtime legado via Notion
 
-O conteúdo nasce ancorado na fonte de verdade — o Notion da Orison — sob duas regras:
+Os assets atuais ainda consultam o Notion sob as regras abaixo. Esse acoplamento é migration debt, não organizational SSOT da arquitetura futura; a integração ao OrisonOS não foi implementada:
 
 - **Consulta dirigida por ID:** os workflows fazem `notion-fetch` por um ID conhecido, nunca busca aberta no workspace. O mapa página→ID vive na KB `backlog-notion`.
 - **Fidelidade semântica:** o conteúdo é **destilado**, não copiado verbatim. O ativo referencia a fonte por ID; não transcreve. Copiar verbatim é violação.
@@ -267,7 +279,7 @@ Scripts ativos distribuídos em quatro locais (`.aiox-core/scripts/` é legacy �
 - **Boot de agente** (`@agente` invocado): `activation-runtime.js` → `unified-activation-pipeline.js` em 4 fases tiered (crítica 80ms / high / best-effort / sequencial). Fase crítica carrega `agent-config-loader.js` ← lê `.aiox-core/data/agent-config-requirements.yaml`. Produz: greeting string + context object.
 - **Sessão/estado:** persistido em `.aiox/session-state.yaml` (workflow-executor) e `.aiox-core/.session/current-session.json` (command-execution-hook). Base do "resume where you left off".
 - **Workflow runtime:** `workflow-executor.js` lê o YAML → `executor-assignment.js` (resolve agente por fase) → `terminal-spawner.js` (spawna terminal isolado por fase) → `agent-invoker.js` (invoca o agente via task path). **Nota:** o `terminal-spawner` não funciona em sandbox restrito — mas os workflows Orison são declarativos agente-guiados, que continuam intactos. Resiliência por design.
-- **Task→Story:** `story-manager.js` + `story-update-hook.js` detectam mudança de status no `.md` e sincronizam com ClickUp via MCP global. *(Maquinaria AIOX — não acionada na Elpis. ClickUp é resíduo do AIOX; Notion centraliza.)*
+- **Task→Story:** `story-manager.js` + `story-update-hook.js` detectam mudança de status no `.md` e sincronizam com ClickUp via MCP global. *(Maquinaria AIOX — não acionada na Elpis. ClickUp é resíduo do AIOX; Notion permanece dependência do runtime legado.)*
 - **Dados que a Inteligência alimenta indiretamente:** `workflow-patterns.yaml` e `.aiox/handoffs/`.
 
 Fica obscuro: estrutura interna do `greeting-builder.js`, squad tools (só `@aiox-master` modo framework), `approval-workflow.js`, `diagnostics/health-dashboard/`, scripts de migração one-time já executados.
@@ -559,7 +571,7 @@ Decisões firmes que não se revisitam sem motivo explícito:
 | Departamento = folder (não prefixo no nome) | Estrutura por folder é navegável e escala; o `id:`/`task:` lógico mantém o prefixo (identidade ≠ path). |
 | Variante C de command (ativação-com-ponto-de-entrada) | Forma canônica para tornar um workflow ou task ponto de entrada invocável no Claude Code: ativa o agente condutor e o aponta ao alvo. Distinta das Variantes A/B (que são para agentes). |
 | Versionamento universal (`version` no `_index.yaml`) | Ativo nasce v1 (base consciente). Versão = maturidade, não débito. Atualização incrementa por substituição versionada; git é o histórico. |
-| Ground truth via Notion na criação | Consulta dirigida por ID (nunca busca aberta) + fidelidade semântica (destila, não copia). Conteúdo ancorado na fonte real, não inventado. |
+| Ground truth via Notion na criação (runtime legado) | Consulta dirigida por ID (nunca busca aberta) + fidelidade semântica (destila, não copia). Conteúdo ancorado na fonte real, não inventado. |
 | Ciclo de vida do ativo (criar→usar→atualizar→depreciar) | Ativo não congela. Atualizar ≠ recriar: lê o estado atual antes, preserva o válido, corrige o delta. |
 | Distrito (ponto de entrada vs interno) | Só vira command Claude o que é gesto de rotina do operador. Prompts Codex derivados não mudam o distrito; são compatibilidade/auditoria. |
 | Codex runtime por skill geral | A skill nativa é `elpis-runtime`, departamento-agnóstica. `connections` é só o meta-departamento de criação/atualização/roteamento; outros departamentos entram pela mesma gramática de artefatos. |
@@ -587,7 +599,7 @@ Decisões firmes que não se revisitam sem motivo explícito:
 **Próximas fronteiras:**
 
 - **Eixo de depreciação:** o ciclo de vida do ativo (§5.2) está completo exceto pela saída formal — encerrar/arquivar um ativo que não serve mais. É a próxima peça do ciclo.
-- **População de conteúdo dos departamentos:** com a maquinaria de criação pronta, os departamentos (Aquisição, Projetos, Controladoria) ganham seus agentes, KBs, tasks e workflows — via os workflows de criação, ancorados no Notion. A 2ª camada de orquestradores (elpisZeno/Wesker/Spencer/Alfred) nasce quando o volume de cada departamento justificar.
+- **População de conteúdo dos departamentos:** com a maquinaria de criação pronta, os departamentos (Aquisição, Projetos, Controladoria) ganham seus agentes, KBs, tasks e workflows — via workflows de criação e fonte institucional governada; o acoplamento atual ao Notion permanece migration debt. A 2ª camada de orquestradores (elpisZeno/Wesker/Spencer/Alfred) nasce quando o volume de cada departamento justificar.
 - **Conteúdo real via fonte:** expandir `metodologia-orison` para v2 quando o Notion tiver mais material (exercita o eixo de atualização em caso real).
 
 ---
