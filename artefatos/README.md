@@ -1,25 +1,27 @@
-# Artefatos — Estrutura de Processo
+# Artefatos
 
-Repositório de artefatos vivos do processo operacional da Elpis.
-Quatro subpastas com responsabilidades distintas:
+Artefatos de processo da Elpis, em quatro subpastas:
 
-## Subpastas
+| Pasta | Conteúdo |
+|---|---|
+| `templates/` | Moldes de agente e de command. Os demais moldes vivem perto do que geram: KB em `kb/_template/`, task em `tasks/_template/`, workflow e DEFINE em `workflows/template/` |
+| `contracts/` | `WORKFLOW_CONTRACTS.yaml`: regras comuns a todos os workflows e contratos de handoff entre eles |
+| `ativos/` | Trabalho em andamento, por projeto ou cliente |
+| `arquivo/` | Artefatos concluídos ou substituídos, mantidos para referência |
 
-### `templates/`
-Moldes de **inteligência** — os esqueletos que os ativos Orison preenchem.
-Conteúdo atual: `_TEMPLATE-agente.md` e `_TEMPLATE-command.md` (este com as três variantes: A operacional, B shim de agente, C ativação-com-ponto-de-entrada para workflow ou task).
-Os demais moldes vivem perto do que geram: KB em `kb/_template/`, task em `tasks/_template/`, workflow + DEFINE em `workflows/template/`.
-Conteúdo aqui é **referência** — nunca trabalho em andamento. Prompts Codex não são criados a partir destes moldes manualmente; são derivados por `.codex/tools/convert-claude-agents.cjs` e `.codex/tools/convert-claude-commands.cjs`.
+Moldes são referência, nunca trabalho em andamento. Projeções Codex não são escritas à mão: são geradas por `.codex/tools/`.
 
-### `contracts/`
-Contratos formais de workflow — define as interfaces (input/output) entre fases de
-processo, separado da implementação. Padrão AgentSpec.
-Ver `contracts/WORKFLOW_CONTRACTS.yaml` para a estrutura de contrato.
+## Princípios dos moldes
 
-### `ativos/`
-Trabalho em andamento. Artefatos que estão sendo produzidos ou estão em uso ativo.
-Cada ativo tem seu próprio subdiretório ou arquivo nomeado por projeto/cliente.
+Os ativos gerados por estes moldes rodam em modelos de fronteira (Claude Opus 5.5 no Claude Code, GPT-6 Astra no Codex). Prompts escritos para modelos antigos carregam compensações que esses modelos não precisam e que pioram o resultado. Ao preencher um molde:
 
-### `arquivo/`
-Artefatos concluídos, encerrados ou substituídos. Mantidos para referência histórica.
-Mover de `ativos/` para `arquivo/` quando o trabalho for concluído.
+1. **Subtraia primeiro.** Escreva o que define o trabalho — objetivo, contexto, regras de domínio, limites reais, contrato de saída. Corte o que só ensina um modelo fraco a trabalhar. O teste: a instrução restringe o que o trabalho é, ou como um modelo fraco deveria fazê-lo? Só a primeira fica.
+2. **Profundidade é configuração, não texto.** Nada de "pense passo a passo", "seja extremamente minucioso" ou pedidos para mostrar o raciocínio na resposta. Quanto o modelo pensa é definido por effort / `reasoning.effort` no runtime. Cobertura concreta ("revise cada endpoint do fluxo de pagamento") é conteúdo e fica.
+3. **Uma regra, uma vez.** Sem repetir a mesma instrução em seções diferentes, sem maiúsculas de ênfase, sem "NUNCA/SEMPRE" decorativos. Ênfase só para limite real.
+4. **Formato rígido só com consumidor.** Estrutura fixa de saída apenas quando um parser, uma task, um workflow ou outro agente a consome. No resto, prioridades em prosa.
+5. **Perguntar só quando muda o resultado.** O agente infere intenção e escopo do pedido e do contexto, declara a premissa e segue. Pergunta apenas quando a resposta altera materialmente o output. Ações arriscadas, irreversíveis, externas ou financeiras exigem confirmação.
+6. **Evidência separada de inferência.** Afirmar como fato só o que foi verificado em fonte aberta na sessão, citando a fonte. Destilar a fonte, nunca copiar verbatim.
+7. **Padrões nomeados, não adjetivos.** "Não use jargão de consultoria nem promessas sem número" funciona; "seja profissional" não.
+8. **O menor texto que cobre o trabalho.** Comece mínimo, rode em casos reais, observe onde falha e só então acrescente instrução cirúrgica para a falha observada.
+9. **Portável.** O corpo do ativo roda em Claude Code e Codex. Campos específicos de runtime ficam no frontmatter e são convertidos por `.codex/tools/`.
+10. **Execução sem supervisão declara término.** Agente ou workflow que roda sem operador presente (subagente em loop, pipeline) declara uma condição objetiva de conclusão e o que entrega ao final.

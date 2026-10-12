@@ -1,253 +1,104 @@
 # WORKFLOW_CONTRACTS.yaml
 #
-# Documento constitucional dos workflows Orison.
-# Define: fases formais, resolução de agentes, transições de status,
-# quality gates por fase, anti-patterns e contratos de handoff cross-department.
-#
-# IMPORTANTE: este arquivo é a especificação — a implementação vive nos
-# arquivos YAML individuais em workflows/. Quando houver conflito,
-# este documento prevalece.
-#
-# Nenhum contrato real definido ainda.
-# Preencha cada seção à medida que os workflows reais forem criados.
+# Regras comuns a todos os workflows Orison e contratos de handoff entre eles.
+# A implementação vive nos YAML de workflows/; em conflito, este documento prevalece.
+# Seções novas (fases canônicas, transições de status) entram quando houver
+# workflows reais que as exijam.
 
-# =============================================================================
-# VISÃO GERAL DO WORKFLOW ORISON
-# =============================================================================
-
-workflow:
-  id: orison-workflow-constitution
-  version: "1.0"
-  description: >-
-    Especificação formal dos workflows da Orison.
-    Cobre workflows intra-departamento e cross-department (x-).
-
-  # ---------------------------------------------------------------------------
-  # FASES CANÔNICAS
-  # Defina aqui as fases que se repetem entre workflows do mesmo tipo.
-  # Workflows individuais podem ter fases próprias, mas devem ser compatíveis.
-  # ---------------------------------------------------------------------------
-  phases: []
-  # Exemplo de fase preenchida:
-  #
-  # - id: qualificacao
-  #   name: "Qualificação"
-  #   number: 1
-  #   input:
-  #     required:
-  #       - lead_dados: object       # dados do lead capturado
-  #       - define_ref: string       # path para DEFINE do processo
-  #     optional:
-  #       - contexto_anterior: string
-  #   output:
-  #     required:
-  #       - score_qualificacao: number
-  #       - classificacao: string    # quente | morno | frio | descartado
-  #   agent: analyst
-  #   quality_gate:
-  #     condition: "score_qualificacao >= 7"
-  #     on_fail: return_to_captura
+version: v2
 
 # =============================================================================
 # RESOLUÇÃO DE AGENTES
 # =============================================================================
 
 agent_resolution:
-  # Ordem de precedência ao resolver um agente declarado em workflow.agent:
+  # Ordem de precedência para o agente declarado em `conductor` ou `steps[].agent`:
   order:
-    - orison_local
-    # .claude/agents/ (flat, módulo único) — override local-first por name:
-    - aiox_engine
-    # .aiox-core fallback — último recurso
-
-  # Regras de override:
-  rules: []
-  # Exemplo:
-  # - "O campo name: no frontmatter do agente DEVE corresponder ao valor em agent: no step"
-  # - "Agentes locais de departamento sobrepõem agentes do core Orison pelo mesmo nome"
-  # - "Contratos de phase (input/output/quality_gate) se aplicam mesmo a overrides"
+    - orison_local   # .claude/agents/{papel}.md — override local-first por `name:`
+    - aiox_engine    # .aiox-core/development/agents/ — último recurso
+  rule: "O `name:` no frontmatter do agente corresponde ao valor declarado no workflow."
 
 # =============================================================================
-# TRANSIÇÕES DE STATUS
-# =============================================================================
-
-status_transitions:
-  description: >-
-    Cada fase DEVE atualizar o status do artefato principal ao concluir.
-    Isso previne estados obsoletos e permite rastreabilidade do progresso.
-
-  # Responsabilidade por transição:
-  # O agente do step é responsável por atualizar o status no artefato relevante
-  # antes de marcar o step como concluído.
-  transitions: []
-  # Exemplo de transição preenchida:
-  #
-  # - trigger: "step qualificacao-lead concluído com gate GO"
-  #   updates:
-  #     - artifact: "crm/{lead_id}/status.yaml"
-  #       field: status
-  #       from: novo
-  #       to: qualificado
-  #       responsible_agent: analyst
-  #
-  # - trigger: "step proposta-enviada concluído"
-  #   updates:
-  #     - artifact: "crm/{lead_id}/status.yaml"
-  #       field: status
-  #       from: qualificado
-  #       to: proposta_enviada
-  #       responsible_agent: pm
-
-# =============================================================================
-# QUALITY GATES
+# GATES GLOBAIS
 # =============================================================================
 
 quality_gates:
-  # Gates globais que se aplicam a todos os workflows Orison.
-  global:
-    - id: define_clarity_gate
-      description: "O DEFINE referenciado em define_ref deve ter Clarity Score >= 12/15."
-      condition: "define.clarity_score >= 12"
-      applies_to: all_workflows
-      on_fail: halt
-      message: "DEFINE com Clarity Score insuficiente. Revise o documento antes de executar o workflow."
-
-  # Gates por fase — a preencher à medida que fases canônicas forem definidas:
-  per_phase: []
-  # Exemplo:
-  #
-  # - phase: qualificacao
-  #   checks:
-  #     - id: score_minimo
-  #       condition: "score_qualificacao >= 7"
-  #       on_fail: return_to_step
-  #     - id: classificacao_definida
-  #       condition: "classificacao != null"
-  #       on_fail: escalate
+  - id: define_clarity_gate
+    condition: "define.clarity_score >= 12"
+    on_fail: halt
+    message: "DEFINE com Clarity Score abaixo de 12/15. Revise o documento antes de executar o workflow."
 
 # =============================================================================
 # ANTI-PATTERNS
 # =============================================================================
 
 anti_patterns:
-  # O que workflows Orison NÃO devem fazer:
   - id: AP-W-001
     name: "Workflow sem DEFINE"
-    description: "Executar um workflow sem um define_ref válido e com Clarity Score >= 12/15."
+    description: "Executar um workflow sem define_ref válido com Clarity Score >= 12/15."
     severity: critical
 
   - id: AP-W-002
-    name: "Seções do DEFINE copiadas para dentro do YAML do workflow"
-    description: >-
-      Duplicar conteúdo do DEFINE (acceptance tests, constraints, etc.) diretamente
-      no workflow. Mantém uma única fonte de verdade: o arquivo DEFINE.
+    name: "DEFINE copiado para o workflow"
+    description: "Duplicar seções do DEFINE no YAML. O DEFINE é a única fonte de problema, escopo e testes."
     severity: high
 
   - id: AP-W-003
-    name: "Skill invocada diretamente pelo workflow"
-    description: >-
-      Tentar invocar skills como se fossem tasks ou agentes. Skills são
-      carregadas pelo agente — o workflow apenas documenta a expectativa
-      em skill_context (campo informativo).
+    name: "Skill invocada como step"
+    description: "Skills são carregadas pelo agente; o workflow só documenta a expectativa em skill_context."
     severity: medium
 
   - id: AP-W-004
-    name: "Cross-department sem handoff_schema"
-    description: >-
-      Workflow x- sem a seção cross_department preenchida.
-      Handoffs informais entre departamentos são rastreáveis e auditáveis.
+    name: "Handoff sem contrato"
+    description: "Workflow que entrega a outro sem declarar `handoffs` e o contrato correspondente abaixo."
     severity: high
 
   - id: AP-W-005
-    name: "Gate ausente em step crítico"
-    description: >-
-      Steps que produzem artefatos usados downstream sem gate de validação.
-      Todo step que gera um output que outro step depende deve ter gate.
+    name: "Step crítico sem gate"
+    description: "Step cujo output é usado por outro step, sem condição verificável de saída."
     severity: medium
 
 # =============================================================================
-# CROSS-DEPARTMENT (CONTRATOS DE HANDOFF)
+# HANDOFFS ENTRE WORKFLOWS
 # =============================================================================
-#
-# Define os contratos formais de transferência entre departamentos.
-# Cada entrada representa um tipo de handoff recorrente na operação Orison.
 
-cross_department:
-
-  # Schema base de todo handoff x-:
-  handoff_base_schema:
+handoffs:
+  # Schema base de todo handoff: o output de um workflow vira a entrada de outro.
+  base_schema:
     required:
-      - workflow_id: string       # id do workflow de origem
-      - from_dept: string         # departamento que entrega
-      - to_dept: string           # departamento que recebe
-      - transferred_at: datetime  # timestamp da transferência
+      - from_workflow: string     # id do workflow que entrega
+      - to_workflow: string       # id do workflow que recebe
+      - transferred_at: datetime
       - transferred_by: string    # agente que executou o handoff
       - status: string            # complete | partial | blocked
     optional:
-      - context_summary: string   # resumo do que foi feito no dept de origem
-      - open_items: array         # itens pendentes que o dept destino assume
-      - blockers: array           # impedimentos ativos (se status = blocked)
+      - context_summary: string   # o que foi feito no workflow de origem
+      - open_items: array         # pendências que o workflow de destino assume
+      - blockers: array           # impedimentos ativos, se status = blocked
 
-  # ---------------------------------------------------------------------------
-  # CONTRATOS ESPECÍFICOS (a preencher conforme x-workflows forem criados)
-  # ---------------------------------------------------------------------------
   contracts: []
-
-  # ---------------------------------------------------------------------------
-  # EXEMPLO COMENTADO — x-closing-faturamento (Aquisição → Controladoria)
-  # ---------------------------------------------------------------------------
-  # Transfere o closing financeiro de um cliente convertido para a Controladoria.
-  # A Controladoria é quem recebe dados de faturamento, emite NF e registra MRR.
-  # Descomente e adapte ao criar o workflow real x-closing-faturamento.yaml.
+  # Exemplo — closing → faturamento:
   #
-  # contracts:
-  #   - id: X-CONTRACT-001
-  #     workflow: x-closing-faturamento
-  #     description: >-
-  #       Transfere dados financeiros do cliente fechado da Aquisição para a
-  #       Controladoria. Ativado quando proposta é aceita e condições de
-  #       pagamento estão confirmadas. A Controladoria assume para emissão de
-  #       NF, registro de MRR e conciliação contábil.
-  #
-  #     from_dept: aquisicao
-  #     to_dept: controladoria
-  #     receiving_agent: "@analyst"
-  #
-  #     trigger_condition: "proposta_aceita == true AND condicoes_pagamento_confirmadas == true"
-  #
-  #     handoff_schema:
-  #       required:
-  #         - cliente_id: string              # ID único do cliente no CRM
-  #         - razao_social: string            # razão social para emissão de NF
-  #         - cnpj: string                    # CNPJ do cliente
-  #         - email_financeiro: string        # e-mail do responsável financeiro do cliente
-  #         - valor_contratado: number        # valor total do contrato (R$)
-  #         - modelo_cobranca: string         # mensal | trimestral | anual | projeto
-  #         - data_primeiro_vencimento: date  # data de vencimento da primeira fatura
-  #         - condicoes_pagamento: string     # ex: "30 dias após NF, boleto bancário"
-  #         - servico_descricao: string       # descrição do serviço para a NF
-  #       optional:
-  #         - valor_setup: number             # setup fee separado do recorrente, se houver
-  #         - desconto_aplicado: number       # desconto concedido (R$ ou %)
-  #         - notas_comerciais: string        # contexto relevante da negociação
-  #         - endereco_cobranca: object       # endereço de cobrança, se diferente do cadastro
-  #
-  #     handoff_artifact: "workflows/handoffs/x-closing-{cliente_id}.yaml"
-  #
-  #     quality_gate:
-  #       condition: "todos os campos required preenchidos AND cnpj valido AND data_primeiro_vencimento >= hoje"
-  #       on_fail: return_to_aquisicao
-  #       message: "Handoff financeiro incompleto. Revise os campos obrigatórios antes de transferir para Controladoria."
-
-# =============================================================================
-# METADADOS
-# =============================================================================
-
-metadata:
-  created: "2026-06-08"
-  owner: "@aiox-master"
-  version: "1.0"
-  tags:
-    - contracts
-    - workflow-constitution
-    - orison
+  # - id: HC-001
+  #   from_workflow: closing
+  #   to_workflow: faturamento
+  #   when: "proposta_aceita == true AND condicoes_pagamento_confirmadas == true"
+  #   receiving_agent: "{agente}"
+  #   delivers:
+  #     required:
+  #       - cliente_id: string
+  #       - razao_social: string
+  #       - cnpj: string
+  #       - email_financeiro: string
+  #       - valor_contratado: number
+  #       - modelo_cobranca: string         # mensal | trimestral | anual | projeto
+  #       - data_primeiro_vencimento: date
+  #       - servico_descricao: string
+  #     optional:
+  #       - valor_setup: number
+  #       - desconto_aplicado: number
+  #       - notas_comerciais: string
+  #   artifact: "artefatos/ativos/handoffs/closing-{cliente_id}.yaml"
+  #   gate:
+  #     condition: "campos required preenchidos AND cnpj válido AND data_primeiro_vencimento >= hoje"
+  #     on_fail: return_to:closing
