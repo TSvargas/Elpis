@@ -46,8 +46,8 @@ Campos obrigatórios: `name` e `description`. Corpo é Markdown livre.
 
 ## Convenções Orison
 
-- **Sem prefixo departamental** — skills são transversais; o departamento não entra no nome.
-- **Fora de `.claude/skills/AIOX/`** — esse subfolder é da engine AgentSpec/AIOX.
+- **Skills são transversais** — o nome descreve a capacidade, sem prefixo de área.
+- **Fora de `.claude/skills/AIOX/`** — esse subfolder é da engine AIOX.
 - **Nome em kebab-case** — `meu-comportamento`, não `MeuComportamento`.
 
 ---
@@ -61,7 +61,7 @@ Campos obrigatórios: `name` e `description`. Corpo é Markdown livre.
 
 ```markdown
 ---
-name: roi-framing            # kebab-case, sem prefixo departamental
+name: roi-framing            # kebab-case, nome da capacidade
 description: Enquadra qualquer análise em termos de Input / Output / Custo / Retorno antes de recomendar.
 ---
 
