@@ -103,7 +103,7 @@ O AIOX entrega muito mais do que a Elpis usa. O que de fato participa da operaç
 | `development/agents`, `tasks`, `templates`, `checklists`, `workflows` | Material dos agentes AIOX mantidos |
 | `product/templates` e `checklists` | PRD, arquitetura, story, checklists de release |
 | `constitution.md` | Princípios dos agentes AIOX (Art. II: push/PR exclusivos do @devops) |
-| `core/synapse` | Motor de injeção de contexto por prompt — inativo enquanto `.synapse/` não existir |
+| `core/synapse` | Motor de injeção de contexto por prompt — sem projeção na Elpis; o padrão extraído está em `artefatos/ativos/padrao-synapse.md` |
 | `core/permissions` | Guards de path, prompt e ssrf (disponíveis, não ligados) |
 
 O restante (CLI, instalador, sync de IDE, diagnóstico, monitor, workflow-intelligence) é maquinaria do próprio AIOX e não participa da sessão. Avaliação detalhada pendente.
@@ -114,10 +114,9 @@ O restante (CLI, instalador, sync de IDE, diagnóstico, monitor, workflow-intell
 
 | Hook | Evento | Registro atual |
 |---|---|---|
-| `enforce-git-push-authority.cjs` | PreToolUse:Bash — bloqueia `git push` / `gh pr` fora do @devops | Claude: só no frontmatter dos agentes AIOX. Codex: `.codex/hooks.json`, para toda sessão |
-| `synapse-engine.cjs` | UserPromptSubmit — injeta `<synapse-rules>` | Claude: não registrado. Codex: registrado, sai em silêncio sem `.synapse/` |
+| `enforce-git-push-authority.cjs` | PreToolUse:Bash — bloqueia `git push` / `gh pr` fora do @devops | Só no frontmatter dos agentes AIOX no Claude Code. Nenhum hook registrado no Codex |
 
-**Decisão de 08/06/2026:** no Claude Code, a autoridade de push opera por julgamento humano (operador único); o hook não é registrado na sessão principal.
+**Decisão de 08/06/2026, estendida ao Codex em 12/10/2026:** a autoridade de push opera por julgamento humano (operador único). Nenhuma sessão principal registra o hook; o push é feito pelo operador (lazygit).
 
 ### MCP
 
@@ -155,8 +154,8 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 | `AGENTS.md` | Instrução canônica do repositório, lida nativamente pelo Codex; `.claude/CLAUDE.md` a importa |
 | `.codex/config.toml` | Config de projeto, sem fixar modelo (herda a config global) |
 | `.codex/agents/*.toml` | Subagentes gerados de `.claude/agents/*.md` por `.codex/tools/convert-claude-agents.cjs` |
-| `.codex/hooks.json` | Registro de hooks do Codex |
 | `.codex/rules/`, `.codex/skills/`, `.codex/commands/` | Espelhos de `.claude/` para auditoria |
+| Hooks | Nenhum registrado |
 | `.codex/prompts/` | Shims legados `/prompts:*`; exigem `CODEX_HOME=$(pwd)/.codex` |
 
 **Pendente:** invocar commands no Codex com `/command`, como no Claude Code. A solução substitui os shims de `.codex/prompts/` e os conversores de commands.
@@ -195,7 +194,8 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 | Elicitação como conteúdo do prompt | O motor JS de elicitação do AIOX é scaffolding de CLI, não acionável em runtime |
 | MCP via config + `${VAR}`; segredos no Bitwarden via `secret-run` | `mcp_servers` no frontmatter é ignorado; valor de segredo nunca em texto |
 | Ground truth por referência, destilado | O ativo referencia a fonte (OrisonOS ou sistema de origem) e destila; nunca copia verbatim |
-| Hook de push fora da sessão principal do Claude (08/06/2026) | Operador único; registrá-lo bloquearia todo push sem `AIOX_ACTIVE_AGENT=devops` |
+| Hook de push fora das sessões principais (08/06/2026; Codex em 12/10/2026) | Operador único; registrá-lo bloquearia todo push sem `AIOX_ACTIVE_AGENT=devops` |
+| SYNAPSE AIOX removido, padrão extraído (12/10/2026) | Injetaria a constituição AIOX de desenvolvimento a cada prompt; o valor está na injeção condicional por gatilho (`artefatos/ativos/padrao-synapse.md`) |
 | Skills sem molde | A spec agentskills.io é suficiente |
 | Só vira `/command` o gesto de rotina do operador | Protege o namespace público; ativos internos são conduzidos por agentes |
 | Versionamento por substituição | Ativo nasce v1; atualização ocupa o mesmo path; git é o histórico |

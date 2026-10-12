@@ -9,7 +9,6 @@ lida nativamente pelo Codex e importada pelo Claude Code.
 |---|---|
 | `../AGENTS.md` | Instrução canônica do repositório |
 | `config.toml` | Config de projeto, carregada quando o repo é trusted. Não fixa modelo |
-| `hooks.json` | Registro de hooks do Codex |
 | `agents/*.toml` | Subagentes gerados de `.claude/agents/*.md` |
 
 ## Espelhos e compatibilidade
@@ -18,7 +17,6 @@ lida nativamente pelo Codex e importada pelo Claude Code.
 |---|---|
 | `rules/` | Espelho de `.claude/rules/` |
 | `skills/` | Espelho de `.claude/skills/` |
-| `hooks/` | Espelho dos scripts de `.claude/hooks/` |
 | `commands/` | Espelho de `.claude/commands/`; não é path de descoberta do Codex |
 | `prompts/` | Shims legados `/prompts:*`; exigem `CODEX_HOME=$(pwd)/.codex` |
 | `tools/` | Conversores e auditoria de paridade |
