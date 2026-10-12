@@ -80,11 +80,7 @@ function extractFirstSequenceAgent(raw) {
 }
 
 function conductorForWorkflow(raw) {
-  const departamento = extractYamlScalar(raw, 'departamento');
-  const firstAgent = extractFirstSequenceAgent(raw);
-  if (firstAgent) return firstAgent;
-  if (departamento === 'connections' || departamento === 'x') return 'elpisArk';
-  return 'agente condutor declarado no workflow';
+  return extractFirstSequenceAgent(raw) || 'agente condutor declarado no workflow';
 }
 
 function relativeCommandName(file) {
@@ -149,7 +145,7 @@ function writeWorkflowPrompts() {
         '',
         '## Ativação',
         '',
-        '1. Resolva o condutor pelo workflow: use o primeiro `sequence[].agent` de orquestração; se ausente, use `elpisArk` para `connections`/`x` ou roteie via `elpisArk` até o orquestrador departamental existir.',
+        '1. Resolva o condutor pelo workflow: use o primeiro `sequence[].agent` de orquestração; se ausente, peça ao operador qual agente conduz.',
         `2. Carregue \`${workflowPath}\` e conduza a sequência declarada nele.`,
         defineLine,
         '3. Preserve a fonte de verdade: a lógica vive no YAML/DEFINE/task referenciada, não neste prompt.',

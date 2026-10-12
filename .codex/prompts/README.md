@@ -1,27 +1,16 @@
-# Codex Prompt Compatibility
+# Codex — prompts de compatibilidade (legado)
 
-These prompts are flattened shims generated from `.claude/agents/`,
-`.claude/commands/`, `workflows/`, and `tasks/`.
+Shims gerados de `.claude/agents/`, `.claude/commands/`, `workflows/` e `tasks/`
+por `.codex/tools/convert-*.cjs`. O Codex os invoca como `/prompts:<nome>`
+somente quando iniciado com `CODEX_HOME=$(pwd)/.codex`. Custom prompts estão
+descontinuados no Codex em favor de skills; esta camada será substituída
+quando os commands Codex forem resolvidos.
 
-Codex documentation currently recommends skills over custom prompts for shared
-workflows. Codex invokes custom prompts as `/prompts:<name>`, not as native
-Claude-style namespaces like `/connections:<name>`. These files are kept for
-compatibility when running with:
-
-```bash
-CODEX_HOME=$(pwd)/.codex codex
-```
-
-Prefer `.agents/skills/elpis-runtime/` for Elpis workflows in this repository.
-
-Naming contract:
-
-| Source | Prompt |
+| Fonte | Prompt |
 |---|---|
-| `.claude/agents/{agent}.md` | `/prompts:{agent-lowercase}-agent` |
-| `.claude/commands/{path}.md` | `/prompts:{path-with-dashes}` |
-| `workflows/{depto}/{workflow}.yaml` | `/prompts:{depto}-{workflow}` |
-| `tasks/{depto}/{task}.md` | `/prompts:{depto}-{task}-task` |
+| `.claude/agents/{agente}.md` | `/prompts:{agente}-agent` |
+| `.claude/commands/{path}.md` | `/prompts:{path-com-hifens}` |
+| `workflows/{processo}.yaml` | `/prompts:{processo}` |
+| `tasks/{task}.md` | `/prompts:{task}-task` |
 
-Run `node .codex/tools/audit-codex-parity.cjs` after regeneration to verify
-that every expected Codex surface exists.
+Depois de regenerar, rode `node .codex/tools/audit-codex-parity.cjs`.

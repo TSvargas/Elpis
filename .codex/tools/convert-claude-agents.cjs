@@ -98,28 +98,10 @@ function writeAgentPrompt(file, meta) {
   writeTextIfChanged(path.join(promptTargetDir, `${slug}-agent.md`), prompt);
 }
 
-function modelForClaude(value) {
-  const model = String(value || '').toLowerCase();
-  if (model === 'opus') return 'gpt-5.5';
-  if (model === 'sonnet') return 'gpt-5.4';
-  if (model === 'haiku') return 'gpt-5.4-mini';
-  return '';
-}
-
-function reasoningForClaude(value) {
-  const model = String(value || '').toLowerCase();
-  if (model === 'opus') return 'high';
-  if (model === 'sonnet') return 'medium';
-  if (model === 'haiku') return 'low';
-  return '';
-}
-
 function convertFile(file) {
   const raw = fs.readFileSync(path.join(sourceDir, file), 'utf8');
   const [meta, body] = parseFrontmatter(raw);
   const name = meta.name || path.basename(file, '.md');
-  const model = modelForClaude(meta.model);
-  const reasoning = reasoningForClaude(meta.model);
   const instructions = [
     'Migrated from .claude/agents/' + file + '.',
     'Use the Codex runtime and tools available in the current session.',
@@ -134,14 +116,7 @@ function convertFile(file) {
     `description = ${tomlMultiline(meta.description || `${name} migrated from Claude Code.`)}`,
   ];
 
-  if (model) lines.push(`model = ${tomlString(model)}`);
-  if (reasoning) lines.push(`model_reasoning_effort = ${tomlString(reasoning)}`);
-
   lines.push(`developer_instructions = ${tomlMultiline(instructions)}`);
-
-  if (name === 'elpisArk') {
-    lines.push('nickname_candidates = ["Ark", "Atlas", "Orison Router"]');
-  }
 
   writeTextIfChanged(path.join(targetDir, `${path.basename(file, '.md')}.toml`), `${lines.join('\n')}\n`);
   writeAgentPrompt(file, meta);

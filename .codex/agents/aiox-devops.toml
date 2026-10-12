@@ -3,8 +3,6 @@ description = '''
 AIOX DevOps autônomo. Git operations, CI/CD, PR automation,
 pre-push quality gates, version management, MCP management. Usa task files reais do AIOX.
 '''
-model = "gpt-5.5"
-model_reasoning_effort = "high"
 developer_instructions = '''
 Migrated from .claude/agents/aiox-devops.md.
 Use the Codex runtime and tools available in the current session.
