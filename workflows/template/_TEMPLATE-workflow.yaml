@@ -1,368 +1,59 @@
-# _TEMPLATE-workflow.yaml
+# MOLDE DE WORKFLOW — v2
 #
-# Molde canônico para workflows da Orison.
-# Crie novos workflows copiando este arquivo para workflows/{departamento}/{processo}.yaml
-# e preenchendo ou removendo as seções conforme aplicável.
-#
-# CONVENÇÃO DE NOME (departamento = FOLDER; prefixo removido do nome do arquivo):
-#   Intra-departamento : workflows/{departamento}/{processo}.yaml
-#                        ex: workflows/aquisicao/pipeline-outbound.yaml
-#   Cross-department   : workflows/x/{processo}.yaml
-#                        ex: workflows/x/closing-repasse.yaml
-#
-# MODELO DE EXECUÇÃO:
-#   Workflows Orison são documentos declarativos. Não há motor automático
-#   que os interpreta — um agente orquestrador (ex: @aiox-master) lê este
-#   YAML e conduz a sequência passo a passo.
-#   Consequência: o arquivo é a fonte de verdade da orquestração, mas a
-#   inteligência de coordenação vive no agente.
-#
-# RELAÇÃO COM OS OUTROS MOLDES:
-#   KB      → fornece contexto de domínio que os agentes consultam
-#   Agente  → executor de cada step
-#   Task    → instrução atômica executada pelo agente no step
-#   Skill   → capability carregada pelo agente (documentada em skill_context)
-#   Workflow → este arquivo: orquestra agentes + tasks em sequência
-#   Command → invoca o workflow a partir de uma instrução do usuário
+# Destino: workflows/{processo}.yaml — kebab-case; o id é o nome do arquivo.
+# Par obrigatório: workflows/define/{processo}.md (molde em workflows/template/define/).
+# Execução declarativa: o agente condutor lê este YAML e conduz os steps; não há motor automático.
+# Regras comuns e contratos de handoff: artefatos/contracts/WORKFLOW_CONTRACTS.yaml.
+# Princípios: artefatos/README.md. Remova comentários e campos opcionais que não se aplicam.
 
-# =============================================================================
-# CABEÇALHO
-# =============================================================================
+id: "{processo}"
+name: "{Nome legível}"
+version: v1
+description: >-
+  {O que o workflow entrega e quando usá-lo.}
 
-workflow:
-  id: "{departamento}-{processo}"
-  # Identificador único em kebab-case.
-  # Intra-dept: aquisicao-pipeline-outbound
-  # Cross-dept: x-closing-repasse
+conductor: "{agente}"
+# Quem lê este YAML e conduz a sequência.
 
-  name: "{Nome Legível do Workflow}"
-  # Título descritivo para exibição e logs.
+define_ref: "workflows/define/{processo}.md"
+# O condutor carrega o DEFINE antes do primeiro step e não executa com Clarity Score < 12/15.
+# Não copie seções do DEFINE para cá.
 
-  version: "v1"
+mode: interactive
+# interactive — checkpoint com o operador ao fim de cada step com gate; padrão para workflows novos ou críticos.
+# autonomous  — sem checkpoints; para processos consolidados. Exige completion.condition objetiva.
 
-  type: sequential
-  # Valores possíveis:
-  #   sequential       — steps executam em ordem linear
-  #   loop             — steps repetem até condição de saída (ex: QA loop)
-  #   conditional      — branching baseado em output de step anterior
-  #   cross-department — orquestra handoff formal entre departamentos (requer seção cross_department)
-
-  departamento: "{tatico|aquisicao|projetos|controladoria|connections}"
-  # Departamento dono do workflow.
-  # Em x-workflows, preencher com o departamento de ORIGEM.
-  # connections = workflows de orquestração que servem múltiplos departamentos.
-
-  description: >-
-    {1-2 frases: o que este workflow orquestra e quando deve ser usado.}
-
-# =============================================================================
-# DEFINE DE REFERÊNCIA
-# =============================================================================
-
-define_ref: "{workflows/{departamento}/define/DEFINE_{processo}.md}"
-# Caminho para o documento DEFINE que alimenta este workflow.
-# O agente orquestrador CARREGA o DEFINE completo antes de executar
-# qualquer step — garantindo que Clarity Score, Acceptance Tests
-# (Given/When/Then) e Technical Context estejam disponíveis em contexto.
-#
-# O que o DEFINE provê ao workflow:
-#   - Problem Statement e Target Users     → define o "porquê" do workflow
-#   - Goals MUST/SHOULD/COULD             → prioridades de execução
-#   - Acceptance Tests (Given/When/Then)  → critério de conclusão dos steps
-#   - Constraints                         → limites que o orquestrador deve respeitar
-#   - Integrações e Dependências          → sistemas externos que os steps acessam
-#   - Clarity Score (mínimo 12/15)        → gate de entrada: workflow não executa
-#                                            se DEFINE não atingir 12/15
-#
-# IMPORTANTE: não copie seções do DEFINE para dentro deste YAML.
-# Se o DEFINE não existir ainda, crie-o antes de executar o workflow.
-
-# =============================================================================
-# MODOS DE EXECUÇÃO
-# =============================================================================
-
-execution_modes:
-  - mode: yolo
-    description: "Execução autônoma, 0–1 interações humanas. Para processos consolidados e determinísticos."
-
-  - mode: interactive
-    description: "Checkpoints de decisão e visibilidade a cada step. Default para workflows novos ou críticos."
-    default: true
-
-  - mode: preflight
-    description: "Planejamento completo upfront antes de executar. O agente levanta todas as ambiguidades antes do primeiro step real."
-
-# =============================================================================
-# FASES
-# =============================================================================
-
-phases:
-  - phase_1: "{Nome da Fase 1}"
-  - phase_2: "{Nome da Fase 2}"
-  - phase_3: "{Nome da Fase 3}"
-  # Adicione ou remova fases conforme a necessidade do processo.
-  # Fases agrupam steps relacionados para fins de visibilidade e resumo de progresso.
-
-# =============================================================================
-# SEQUÊNCIA DE STEPS
-# =============================================================================
-
-sequence:
-
-  # ---------------------------------------------------------------------------
-  # STEP EXEMPLO — copie e adapte para cada step do workflow
-  # ---------------------------------------------------------------------------
-  - step: "{nome-do-step}"
-    id: "{step-id}"
-    # Identificador único do step dentro deste workflow. Usado em next/on_failure.
-
-    phase: 1
-    # Número da fase à qual este step pertence.
-
+steps:
+  - id: "{step-id}"
     agent: "{agente}"
-    # Nome do agente executor deste step.
-    # Referência: .claude/agents/{depto}-{papel}.md (flat — subpastas não são escaneadas)
-    # Valores comuns: pm | architect | analyst | dev | qa | devops | po | sm
-    # Para agentes Orison customizados, use o nome conforme definido no arquivo .md do agente.
-
-    task: "{tasks/{depto}/{verbo-objeto}.md}"  # OU: inline
-    # DOIS valores canônicos para o MESMO campo (string — NÃO um booleano novo):
-    #   "tasks/{depto}/..."  → step DELEGA a uma task atômica.
-    #                          O agente lê a task, recebe os inputs abaixo, e produz os outputs.
-    #   inline               → step CONDUZIDO inline pelo agente, SEM task delegada.
-    #                          O "como" vive na descrição do step / no DEFINE — não há arquivo de task.
-    #                          Use para passos de orquestração/decisão do próprio condutor
-    #                          (elicitar, ler estado, determinar delta, registrar).
-    # NUNCA usar "" (string vazia) — `inline` é o valor explícito para steps sem task.
-
-    skill_context:
-      - "{nome-da-skill}"
-      # CAMPO INFORMATIVO — não executa invocação de skill.
-      # Documenta quais skills o agente deve ter carregadas ao executar este step.
-      # Skills são carregadas pelo agente via .claude/skills/; este campo é
-      # uma expectativa declarada, não um mecanismo de trigger.
-      # Exemplo: [checklist-runner, coderabbit-review]
-      # Omita se o step não depende de nenhuma skill específica.
-
-    define_sections:
-      - "{acceptance_tests}"
-      - "{technical_context}"
-      # Seções do DEFINE que este step consome ativamente.
-      # Guia o agente sobre quais partes do DEFINE carregar em contexto de trabalho.
-      # Valores possíveis: problem_statement | target_users | goals | success_criteria |
-      #                    acceptance_tests | out_of_scope | constraints | technical_context |
-      #                    integracoes_e_dependencias | assumptions | clarity_score |
-      #                    current_state | delta_policy
-      #   current_state → (workflows de ATUALIZAÇÃO) snapshot do ativo vN ANTES de consultar a fonte
-      #   delta_policy  → (workflows de ATUALIZAÇÃO) regra de classificação NOVO/OBSOLETO/PERMANECE
-
+    task: "tasks/{verbo-objeto}.md"
+    # Ou `inline`: o próprio agente executa o que está em `does`, sem task delegada.
+    does: "{o que o step entrega, em uma frase}"
     inputs:
-      "{campo_1}": "{valor ou referência}"
-      # Inputs estruturados para este step.
-      # Valores podem ser literais ou referências a outputs de steps anteriores
-      # usando a notação {steps.{step-id}.outputs.{campo}}.
-      # Exemplo:
-      #   lead_id: "{steps.captura-lead.outputs.lead_id}"
-      #   template: "templates/proposta-inicial.md"
+      "{campo}": "{literal ou {steps.<step-id>.outputs.<campo>}}"
+    outputs: ["{artefato}"]
+    gate: "{condição verificável para seguir}"
+    on_fail: escalate
+    # retry (refaz o step, até 2 vezes) | return_to:<step-id> | escalate (decisão do operador) | halt
+    # skill_context: ["{skill}"]            # opcional, informativo: skills que o agente deve ter
+    # define_sections: [acceptance_tests]   # opcional: partes do DEFINE que o step consome
 
-    outputs:
-      - "{artefato_produzido}"
-      # Lista de artefatos que este step deve produzir.
-      # Estes outputs ficam disponíveis para steps subsequentes via referência.
-      # Exemplo: [proposta_rascunho, score_qualificacao]
-
-    gate:
-      condition: "{expressão de condição GO/NO-GO}"
-      # Critério avaliado pelo agente ao término do step.
-      # Se a condição não for atendida, o on_fail abaixo define o comportamento.
-      # Exemplo: "score_qualificacao >= 7 AND proposta_rascunho.status == 'revisado'"
-      on_fail: return_to
-      # Ação quando o gate falha:
-      #   return_to — retorna ao step especificado em on_failure
-      #   escalate  — sobe para Nobel ou agente supervisor para decisão manual
-      #   halt      — interrompe o workflow imediatamente com log de erro
-
-    next: "{próximo-step-id}"
-    # Step a executar após conclusão bem-sucedida deste step.
-    # Use "complete" para o último step da sequência.
-
-    on_failure: "{step-id-de-retorno}"
-    # Step para onde retornar se o gate falhar (quando on_fail: return_to).
-    # Pode apontar para o próprio step (re-tentativa) ou para step anterior (correção).
-
-  # ---------------------------------------------------------------------------
-  # STEP CANÔNICO DE CATALOGAÇÃO [OPCIONAL] — inclua na fase de Registro de todo
-  # workflow que MATERIALIZA ativos (os criar-*). Espelha o ativo em uma das 5
-  # databases de inventário do Notion. Omita em workflows que não produzem ativos
-  # catalogáveis. NENHUMA lógica de escrita vive aqui — a task detém o upsert.
-  # ---------------------------------------------------------------------------
-  - step: "catalogar-{ativo}"
-    id: "catalogar-{ativo}"
-    phase: 3
-    # Fase de Registro — após o ativo materializado e os quality gates de geração.
-
-    agent: "sessão-topo"
-    # EXECUTOR COM MCP NOTION WRITE. NÃO o elpisArk (Read/Grep/Glob — conduz o
-    # workflow mas não escreve). v1 = sessão-topo do Claude Code; elpisAlfred herda
-    # em v2. O elpisArk delega este step ao executor com capacidade de escrita.
-
-    task: "tasks/connections/catalogar-ativo.md"
-    # DELEGAÇÃO real (não inline) — primeiro uso canônico de task: delegada nos
-    # workflows developer. A task faz o upsert-por-Path best-effort e detém TODA a
-    # lógica de escrita no Notion.
-
-    define_sections:
-      - "technical_context"
-
-    inputs:
-      tipo_ativo: "{agente|kb|task|workflow|command}"
-      path: "{path do ativo materializado — chave de upsert}"
-      colunas:
-        Nome: "{nome do ativo}"
-        # ...demais colunas ELICITADAS (Tier, Departamento, Distrito, Variante...).
-      # A task resolve o data_source_id via
-      # kb/backlog-notion/patterns/databases-inventario.md e DERIVA o resto por
-      # convenção v1: Status=Ativo, Camada (agente), Departamento-KB em branco+pendência
-      # (nunca connections falso), Eixo (workflow), Versão=v1. O workflow NÃO passa o que a task deriva.
-
-    outputs:
-      - resultado_catalogacao   # {operacao: insert|update, page_id}
-
-    gate:
-      condition: "resultado_catalogacao != null OR pendencia_registrada == true"
-      on_fail: escalate
-      # BEST-EFFORT: Notion é espelho; o repo é a fonte de verdade. Falha de escrita
-      # NÃO invalida o ativo já materializado — escala a pendência e segue.
-
-    next: "{próximo catalogar-* ou complete}"
-    on_failure: "catalogar-{ativo}"
-
-    # ─── REGRA DA CASCATA ─────────────────────────────────────────────────────
-    # Um workflow que produz N ativos catalogáveis chama ESTE step N vezes — uma
-    # por ativo (ex: criar-agente produz agente + command shim → 2 chamadas;
-    # criar-task ponto-de-entrada → task + command → 2 chamadas). Cada chamada é
-    # idêntica em forma; só mudam tipo_ativo, path e colunas. Todos os workflows
-    # chamam a MESMA task do MESMO jeito — nenhuma convenção divergente.
-
-  # ---------------------------------------------------------------------------
-  # STEP FINAL — padrão de encerramento
-  # ---------------------------------------------------------------------------
-  - workflow_end:
-      id: complete
-      action: workflow_complete
-      notes: |
-        Workflow concluído.
-        Todos os artefatos declarados em completion.artifacts foram produzidos.
-        Verifique next_steps para ações imediatas pós-workflow.
-
-# =============================================================================
-# CROSS-DEPARTMENT (SEÇÃO OPCIONAL)
-# =============================================================================
-#
-# ATENÇÃO: omita esta seção inteiramente em workflows intra-departamento.
-# Preencha APENAS em workflows do tipo cross-department (arquivo workflows/x/{processo}.yaml).
-# Um workflow x- representa uma transferência formal de contexto e responsabilidade
-# entre departamentos Orison — o handoff_schema define o contrato desse repasse.
-
-# cross_department:
-#   from_dept: "{tatico|aquisicao|projetos|controladoria}"
-#   to_dept: "{tatico|aquisicao|projetos|controladoria}"
-#
-#   handoff_schema:
-#     required:
-#       - "{campo_obrigatorio_1}: {tipo}"
-#       # Campos que o departamento de origem DEVE entregar.
-#       # Sem estes, o departamento de destino não pode assumir.
-#       # Exemplo:
-#       #   - "cliente_id: string"
-#       #   - "contrato_assinado: boolean"
-#       #   - "valor_mrr: number"
-#     optional:
-#       - "{campo_opcional_1}: {tipo}"
-#       # Campos desejáveis mas não bloqueantes para o handoff.
-#
-#   trigger_condition: "{condição que ativa a transferência}"
-#   # Quando o handoff entre departamentos ocorre.
-#   # Exemplo: "contrato_assinado == true AND onboarding_confirmado == true"
-#
-#   receiving_agent: "@{agente-no-dept-destino}"
-#   # Agente que assume no departamento de destino ao receber o handoff.
-#   # Exemplo: @pm (para Projetos), @analyst (para Controladoria)
-#
-#   handoff_artifact: "{workflows/handoffs/x-{processo}-{cliente_id}.yaml}"
-#   # Path onde o artefato de handoff será gravado pelo departamento de origem
-#   # antes de transferir. O departamento de destino lê este arquivo como
-#   # ponto de entrada do seu próprio workflow subsequente.
-
-# =============================================================================
-# CONCLUSÃO
-# =============================================================================
+handoffs: []
+# Opcional: entrega formal a outro workflow. O contrato vive em WORKFLOW_CONTRACTS.yaml.
+# - to: "{workflow-id}"
+#   contract: "{HC-nnn}"
+#   when: "{condição}"
 
 completion:
-  artifacts:
-    - "{artefato_1}"
-    # Lista de todos os artefatos produzidos pelo workflow completo.
-    # Deve cobrir todos os outputs declarados nos steps da sequência.
-  next_steps:
-    - "{ação imediata após conclusão}"
-    # O que deve acontecer depois que o workflow termina.
-    # Exemplo: "Registrar resultado no Notion", "Iniciar x-closing-repasse"
+  condition: "{condição objetiva de término}"
+  artifacts: ["{artefato}"]
+  next_steps: ["{o que acontece depois}"]
 
-# =============================================================================
-# TRATAMENTO DE ERROS
-# =============================================================================
-
-error_handling:
-  "{cenario_de_erro}":
-    message: "{mensagem descritiva}"
-    action: halt | escalate | retry
-    # halt     — interrompe o workflow, loga o estado atual
-    # escalate — notifica Nobel com contexto completo para decisão manual
-    # retry    — re-executa o step com configuração de max_retries
-
-  # Cenários comuns que vale declarar explicitamente:
-  # define_clarity_insuficiente:
-  #   message: "DEFINE não atingiu Clarity Score mínimo (12/15). Workflow bloqueado."
-  #   action: halt
-  #
-  # agente_indisponivel:
-  #   message: "Agente {agente} não pôde ser invocado."
-  #   action: escalate
-  #
-  # gate_falhou_max_iteracoes:
-  #   message: "Gate do step {step-id} falhou após máximo de iterações."
-  #   action: escalate
-
-# =============================================================================
-# RETOMADA
-# =============================================================================
+errors:
+  define_insuficiente: halt
+  agente_indisponivel: escalate
+  # "{cenario}": halt | escalate | retry
 
 resume:
-  enabled: true
-  state_file: ".aiox/workflow-state/{workflow-id}.json"
-  # O estado do workflow é gravado neste arquivo após cada step concluído.
-  # Permite retomar de onde parou em caso de interrupção.
-
-  checkpoints:
-    - after: "{step-id}"
-      state: "{estado_após_step}"
-      # Cada checkpoint representa um estado estável do workflow.
-      # Exemplo:
-      #   - after: qualificacao-lead
-      #     state: lead_qualificado
-      #   - after: proposta-enviada
-      #     state: proposta_em_analise
-
-# =============================================================================
-# METADADOS
-# =============================================================================
-
-metadata:
-  created: "YYYY-MM-DD"
-  owner: "@{agente-responsavel}"
-  # Agente (ou Nobel) responsável pela manutenção deste workflow.
-  tags:
-    - "{departamento}"
-    - "{processo}"
-    # Tags para busca e categorização. Inclua ao menos departamento e processo.
-    # Exemplos adicionais: outbound, qualificacao, onboarding, financeiro
+  state_file: ".aiox/workflow-state/{processo}.json"
+  # O condutor grava o estado após cada step concluído para retomar de onde parou.

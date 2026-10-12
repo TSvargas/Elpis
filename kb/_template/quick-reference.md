@@ -52,6 +52,6 @@
 ## Links rápidos
 
 <!-- Links para recursos externos relevantes ao domínio:
-     Notion, templates, ferramentas, documentação externa. -->
+     notas do OrisonOS, ferramentas, documentação externa. -->
 
 - [{{Recurso}}]({{url ou caminho relativo}}) — {{Para que serve}}

@@ -61,31 +61,9 @@ Arquivos que ultrapassam o limite devem ser divididos, não expandidos.
 
 ## Criando um novo domínio
 
-Caminho recomendado — **workflow**: `/connections:criar-kb`. Ele elicita o escopo, destila a fonte do Notion (ID dirigido, fidelidade semântica), estrutura no molde, atribui confidence, registra no `_index.yaml` e salda débito de `pending_domains` quando aplicável.
+1. Copie `_template/` para `kb/{dominio}/`.
+2. Preencha a partir da fonte de verdade (OrisonOS ou sistema de origem): destile, cite a fonte, não copie verbatim.
+3. Registre o domínio em `_index.yaml` com `version: v1` e salde o débito em `pending_domains`, se houver.
+4. Remova os comentários de instrução.
 
-Manualmente (quando o workflow não couber):
-
-1. Copie `_template/` para `kb/{nome-do-dominio}/`
-2. Preencha os placeholders nos arquivos
-3. Adicione o domínio em `_index.yaml` (com `version`)
-4. Remova os comentários de instrução dos arquivos
-
-Domínios só são criados quando há conteúdo real para popular — o conteúdo vem do Notion (ver "Source of Truth" no `CLAUDE.md`).
-
----
-
-## Domínios existentes
-
-KBs são organizadas **por domínio** (nome-kebab), não por departamento. Estado atual:
-
-| Domínio | Escopo | Versão |
-|---------|--------|--------|
-| `roteamento/` | Como o elpisArk decide quem executa cada demanda | — |
-| `metodologia-orison/` | Voz, posicionamento e frameworks de decisão da Orison | v1 |
-| `backlog-notion/` | Mapa página Notion → ID → departamento → tipo (consulta dirigida) | v1 |
-
-Novos domínios nascem **v1** (base consciente) e crescem por atualização. O `_index.yaml` é a lista viva — esta tabela é orientação.
-
----
-
-> **RTK ativo.** Comandos de shell nesta área passam pelo RTK (Rust Token Killer) — compressão de output ~60-90% via hook global. Detalhes na seção "RTK — Compressão de Output" do `.claude/CLAUDE.md` e do `AGENTS.md` na raiz. `rtk gain` mostra a economia.
+Domínios só nascem quando há conteúdo real. Nenhum domínio existe hoje; `_index.yaml` é a lista viva.
