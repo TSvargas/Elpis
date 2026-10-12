@@ -1,4 +1,0 @@
-interface:
-  display_name: "Elpis Runtime"
-  short_description: "Run Elpis departments and workflows in Codex."
-  default_prompt: "Use the Elpis runtime to resolve the right department, agent, task, workflow, or Codex compatibility prompt."

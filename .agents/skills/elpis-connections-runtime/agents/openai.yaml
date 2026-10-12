@@ -1,4 +1,0 @@
-interface:
-  display_name: "Elpis Connections Runtime"
-  short_description: "Compatibility alias for Elpis Runtime."
-  default_prompt: "Use elpis-runtime for department-aware Elpis routing; use the connections reference only for meta-workflows."
