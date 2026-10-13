@@ -6,7 +6,7 @@
 
 O AIOX é um framework de desenvolvimento de software orientado a stories. **Não é, e não vira por configuração, o motor da Orison** descrito em MAP-GA-03-G: nenhuma das responsabilidades do motor está implementada por inteiro — identidade estável independente de arquivo, Function sem escrita, Action Contract, risk tier, Authority Contract, mutação governada, reconciliação, revalidação semântica, audit da cadeia proposta → autorização → execução → efeito e lifecycle governado.
 
-Ele tem três papéis legítimos na Elpis:
+Até ser descartado, ele tem três papéis na Elpis:
 
 1. **Toolkit da função Engenharia** (DR-05, DC-GA-093): os agentes `architect`, `dev`, `qa` e `devops`, com SDC, spec pipeline e QA loop, servem à construção de software — código de clientes e o próprio motor da Elpis. Fica na engine, intocado e atualizável.
 2. **Biblioteca de padrões** para o motor nativo da Elpis: mecanismos extraídos e corrigidos (ADAPTAR).
@@ -78,8 +78,9 @@ Sem valor de runtime, mas aproveitáveis como insumo de KB ou molde: `elicitatio
 | XI · Squad-First Portability (fonte única → projeções) | Alinhado: `AGENTS.md` canônico e skills com fonte única |
 | XII · Model Governance (orçamento, vínculo, varredura de injeção) | Relevante para automações e despachos sem supervisão; prompt-guard como candidato |
 
-## Decisões propostas
+## Decisões de Nobel (13/10/2026)
 
-1. Documentar o AIOX na Elpis como **toolkit de Engenharia e biblioteca de padrões**, não como "a engine" da Elpis; o motor da Orison é nativo.
-2. Manter `.aiox-core/` intocado e atualizável: código dormente não custa contexto nem quebra nada.
-3. Na conversão, o Codex extrai os padrões da tabela ADAPTAR para o motor nativo, com semântica de falha estrita (nada de sucesso simulado ou default que aprova); Claude Code revisa.
+1. O AIOX é o **espelho de padrões** da Elpis: nada é usado exatamente como está. Os padrões são extraídos para a `elpis-core`, o núcleo nativo, e o AIOX é descartado depois.
+2. Até lá, `.aiox-core/` e suas projeções não são editados; os agentes `architect`, `dev`, `qa` e `devops` seguem disponíveis para desenvolvimento de software.
+3. Todas as regras de `.claude/rules/` e `.codex/rules/` foram removidas: eram compensação para modelos antigos. As convenções que importam (segredos) foram para o `AGENTS.md`.
+4. Na conversão, o Codex extrai os padrões da tabela ADAPTAR para a `elpis-core`, com semântica de falha estrita (nada de sucesso simulado ou default que aprova); Claude Code revisa.

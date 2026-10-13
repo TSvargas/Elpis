@@ -15,7 +15,6 @@ lida nativamente pelo Codex e importada pelo Claude Code.
 
 | Path | Papel |
 |---|---|
-| `rules/` | Espelho de `.claude/rules/` |
 | `skills/` | Espelho de `.claude/skills/` |
 | `commands/` | Espelho de `.claude/commands/`; não é path de descoberta do Codex |
 | `prompts/` | Shims legados `/prompts:*`; exigem `CODEX_HOME=$(pwd)/.codex` |
@@ -31,7 +30,8 @@ node .codex/tools/convert-claude-commands.cjs
 node .codex/tools/audit-codex-parity.cjs
 ```
 
-## Pendente
+## Commands
 
-Invocar commands no Codex com `/command`, como no Claude Code. A solução
-substitui os shims de `prompts/` e o conversor de commands.
+Os commands vivem no Claude Code, a interface da Elpis; o Codex entra por despacho
+do Claude (`despachar --para codex`, ver `~/dotfiles/docs/despacho.md`). Os shims de
+`prompts/` são legados.

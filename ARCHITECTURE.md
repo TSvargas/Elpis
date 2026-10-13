@@ -9,12 +9,13 @@
 A **Elpis** é o sistema operacional agêntico da Orison: o plano de lógica e execução onde vivem agentes, KBs, tasks, workflows e commands. É um módulo único, sem divisão departamental — a Orison é um organismo único e os ativos se organizam por capacidade, não por departamento.
 
 ```
-AIOX (engine) + Moldes Orison (anatomia cognitiva) + Conhecimento governado (OrisonOS) = Elpis
+elpis-core (núcleo nativo) + Moldes Orison (anatomia cognitiva) + Conhecimento governado (OrisonOS) = Elpis
 ```
 
 | Camada | Origem | Papel |
 |---|---|---|
-| Engine | AIOX 5.4.1 (SynkraAI, MIT) | Ativação de agentes, time de desenvolvimento, hooks, constituição |
+| Núcleo | `elpis-core` (a construir na conversão do Gate A) | Motor e toolchain da Orison (MAP-GA-03-G): identidade, contracts, execução, reconciliação, audit e lifecycle |
+| Espelho de padrões | AIOX 5.4.1 (SynkraAI, MIT) | Fonte dos padrões extraídos para a `elpis-core`; descartado depois |
 | Inteligência | Moldes Orison (`artefatos/templates/`, `*/_template/`) | Anatomia de agentes, KBs, tasks, workflows e commands |
 | Conteúdo | OrisonOS | Domínio real — metodologia, decisões, conhecimento organizacional |
 
@@ -36,20 +37,15 @@ Direct writes de engineering explicitamente autorizados são transitórios, suje
 
 ---
 
-## 3. Inteligência vs Engine
+## 3. Inteligência, núcleo e espelho AIOX
 
 | Camada | Componentes | Natureza |
 |---|---|---|
 | **Inteligência** | KBs, agentes, tasks, skills, workflows, commands, moldes | Definível do zero por Nobel |
-| **Engine** | `.aiox-core/` e suas projeções em `.claude/` e `.codex/` | Intocável — entregue como o AIOX distribui |
+| **elpis-core** | Motor e toolchain nativos da Orison | A construir na conversão; padrões extraídos do AIOX (`artefatos/ativos/avaliacao-aiox.md`) |
+| **Espelho AIOX** | `.aiox-core/` e suas projeções em `.claude/` e `.codex/` | Não editar; descartado quando a `elpis-core` existir |
 
-**Por que a engine não se abre:** os paths do runtime são hardcoded (ex.: `process.cwd() + '/.aiox-core/development/{type}/{name}'`). Mover, renomear ou modificar arquivos da engine quebra o framework silenciosamente.
-
-**Regra de Ouro:** `.aiox-core/`, `.claude/commands/AIOX/`, `.claude/skills/AIOX/`, `.claude/hooks/` e `.claude/rules/` (com espelhos em `.codex/`) são Engine — exceto `.claude/rules/mcp-secrets.md`, convenção Orison — obedece, não mexe. `kb/`, `tasks/`, `workflows/`, `artefatos/` e o conteúdo dos agentes Orison em `.claude/agents/` são Inteligência.
-
-**Local-first override:** um agente em `.claude/agents/` com `name:` idêntico ao canônico AIOX sobrescreve a versão da engine sem tocá-la.
-
-**Upgrade da engine:** sincronizar `.aiox-core/` a partir de uma release AIOX limpa, preservando `core-config.yaml`, e conferir contra `install-manifest.yaml`. As projeções AIOX sem customização Orison são atualizadas a partir da mesma release.
+**Por que não editar o espelho:** os paths do runtime do AIOX são hardcoded (ex.: `process.cwd() + '/.aiox-core/development/{type}/{name}'`). Mover ou modificar arquivos quebra o framework silenciosamente, e os agentes de desenvolvimento ainda dependem dele até a `elpis-core` existir.
 
 ---
 
@@ -94,21 +90,11 @@ Todo ativo Orison nasce do preenchimento de um molde. Os moldes estão em revis�
 
 ---
 
-## 6. Engine em uso
+## 6. Espelho AIOX
 
-O AIOX entrega muito mais do que a Elpis usa. O que de fato participa da operação:
+Avaliado em 13/10/2026 (`artefatos/ativos/avaliacao-aiox.md`): framework de desenvolvimento de software orientado a stories. Nenhuma responsabilidade do motor da DR-03 está implementada por inteiro, e o runtime de execução tem semântica permissiva (sucesso simulado, gates que aprovam por default, falhas contadas como sucesso). Nada é usado como está: o AIOX é a fonte dos padrões que a `elpis-core` reescreve — ciclo de vida de ativos, registro e impacto, risco e aprovação, guardas técnicas, execução declarativa, retomada, proveniência e aprendizado de campo.
 
-| Peça | Uso |
-|---|---|
-| `development/agents`, `tasks`, `templates`, `checklists`, `workflows` | Material dos agentes AIOX mantidos |
-| `product/templates` e `checklists` | PRD, arquitetura, story, checklists de release |
-| `constitution.md` | Princípios dos agentes AIOX (Art. II: push/PR exclusivos do @devops) |
-| `core/synapse` | Motor de injeção de contexto por prompt — sem projeção na Elpis; o padrão extraído está em `artefatos/ativos/padrao-synapse.md` |
-| `core/permissions` | Guards de path, prompt e ssrf (disponíveis, não ligados) |
-
-O restante (CLI, instalador, sync de IDE, diagnóstico, monitor, workflow-intelligence) é maquinaria do próprio AIOX e não participa da sessão. Avaliação detalhada pendente.
-
-**Agentes AIOX mantidos:** `aiox-architect`, `aiox-dev`, `aiox-qa`, `aiox-devops` — o time de desenvolvimento de software. As personas `pm`, `po`, `sm`, `analyst`, `ux-design-expert`, `data-engineer`, `aiox-master` e `squad-creator` permanecem na engine, sem projeção.
+**Agentes AIOX mantidos:** `aiox-architect`, `aiox-dev`, `aiox-qa`, `aiox-devops` — disponíveis para desenvolvimento de software até a `elpis-core` existir. As personas `pm`, `po`, `sm`, `analyst`, `ux-design-expert`, `data-engineer`, `aiox-master` e `squad-creator` permanecem no espelho, sem projeção.
 
 ### Hooks
 
@@ -120,7 +106,7 @@ O restante (CLI, instalador, sync de IDE, diagnóstico, monitor, workflow-intell
 
 ### MCP
 
-A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex), com segredos só por referência `${VAR}` — convenção em `.claude/rules/mcp-secrets.md`. O consumo é documentado no corpo do agente (seção "Ferramentas MCP"); `mcp_servers` no frontmatter é ignorado pelo runtime. Tasks acessam MCP via prefixo `mcp__*` como qualquer tool.
+A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex), com segredos só por referência `${VAR}` — convenção na seção "Segredos" do `AGENTS.md`. O consumo é documentado no corpo do agente (seção "Ferramentas MCP"); `mcp_servers` no frontmatter é ignorado pelo runtime. Tasks acessam MCP via prefixo `mcp__*` como qualquer tool.
 
 ---
 
@@ -130,8 +116,8 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 |---|---|---|
 | Knowledge Bases | `kb/{dominio}/` + `kb/_index.yaml` | 🟢 Definível |
 | Agentes Orison | `.claude/agents/{papel}.md` (flat) | 🟢 Definível |
-| Agentes AIOX | `.claude/agents/aiox-*.md` · `.aiox-core/development/agents/` | 🔒 Engine |
-| Ativação AIOX | `.claude/commands/AIOX/agents/` · `.claude/skills/AIOX/agents/` | 🔒 Engine |
+| Agentes AIOX | `.claude/agents/aiox-*.md` · `.aiox-core/development/agents/` | 🔒 Espelho |
+| Ativação AIOX | `.claude/commands/AIOX/agents/` · `.claude/skills/AIOX/agents/` | 🔒 Espelho |
 | Tasks Orison | `tasks/{verbo-objeto}.md` | 🟢 Definível |
 | Workflows Orison | `workflows/{processo}.yaml` | 🟢 Definível |
 | DEFINE | `workflows/define/{processo}.md` | 🟢 Definível |
@@ -140,10 +126,11 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 | Moldes | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | 🟢 Definível |
 | Contrato de workflows | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml` | 🟢 Definível |
 | Artefatos | `artefatos/` (templates, contracts, ativos, arquivo) | 🟢 Definível |
-| Hooks e regras AIOX | `.claude/hooks/` · `.claude/rules/` (exceto `mcp-secrets.md`) | 🔒 Engine |
+| Hooks AIOX | `.claude/hooks/` | 🔒 Espelho |
 | Hooks (registro Claude) | `.claude/settings.json` (versionado) · `.claude/settings.local.json` (local) | — |
 | Projeção Codex | `.codex/` (ver §8) | 🟡 Derivada |
-| Engine | `.aiox-core/` | 🔒 Engine |
+| Espelho AIOX | `.aiox-core/` | 🔒 Espelho |
+| elpis-core | A definir na conversão (atribuição física, DC-GA-145) | 🟢 Definível |
 
 ---
 
@@ -154,11 +141,11 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 | `AGENTS.md` | Instrução canônica do repositório, lida nativamente pelo Codex; `.claude/CLAUDE.md` a importa |
 | `.codex/config.toml` | Config de projeto, sem fixar modelo (herda a config global) |
 | `.codex/agents/*.toml` | Subagentes gerados de `.claude/agents/*.md` por `.codex/tools/convert-claude-agents.cjs` |
-| `.codex/rules/`, `.codex/skills/`, `.codex/commands/` | Espelhos de `.claude/` para auditoria |
+| `.codex/skills/`, `.codex/commands/` | Espelhos de `.claude/` para auditoria |
 | Hooks | Nenhum registrado |
 | `.codex/prompts/` | Shims legados `/prompts:*`; exigem `CODEX_HOME=$(pwd)/.codex` |
 
-**Pendente:** invocar commands no Codex com `/command`, como no Claude Code. A solução substitui os shims de `.codex/prompts/` e os conversores de commands.
+**Commands:** o Claude Code é a interface da Elpis e os commands vivem nele; o Codex entra por despacho do Claude (`despachar --para codex`, ver `~/dotfiles/docs/despacho.md`). Os shims de `.codex/prompts/` são legados.
 
 ---
 
@@ -184,11 +171,11 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 
 | Decisão | Rationale |
 |---|---|
-| Engine intocável | Paths hardcoded no runtime; mover quebra silenciosamente |
+| AIOX como espelho de padrões; núcleo nativo `elpis-core` (13/10/2026) | O AIOX é framework de desenvolvimento orientado a stories, sem as responsabilidades do motor da DR-03 e com runtime permissivo; os padrões são extraídos e reescritos, e o AIOX é descartado depois |
+| Sem regras em `.claude/rules/` (13/10/2026) | Regras sempre carregadas eram compensação para modelos antigos e custavam ~5 mil tokens por sessão com instruções de desenvolvimento, uma delas contrária à política de segredos; as convenções vivem no `AGENTS.md` |
 | Módulo único, sem divisão departamental (12/10/2026) | A Orison é organismo único; estrutura por departamento criava silos e nomenclatura rígida |
 | `AGENTS.md` canônico, `CLAUDE.md` importa (12/10/2026) | Uma fonte de instrução para Claude Code e Codex; elimina o gerador de espelho |
 | Codex herda o modelo global (12/10/2026) | Fixar modelo no projeto sobrepunha a config global e envelhecia a cada release |
-| Upgrade da engine por sync de release (12/10/2026) | Engine sem customização; o manifest prova integridade |
 | Time AIOX reduzido a architect, dev, qa e devops (12/10/2026) | Cerimônia de stories (pm/po/sm) é custo alto para operador único |
 | Workflows declarativos agente-guiados | O motor JS do AIOX não roda em sandbox restrito; declarativo é mais resiliente e legível |
 | Elicitação como conteúdo do prompt | O motor JS de elicitação do AIOX é scaffolding de CLI, não acionável em runtime |
@@ -207,17 +194,16 @@ A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex
 
 | Camada | Estado |
 |---|---|
-| Engine | AIOX 5.4.1, íntegra contra o manifest |
+| Núcleo | `elpis-core` a construir; AIOX 5.4.1 como espelho de padrões |
 | Agentes | Somente os 4 AIOX de desenvolvimento |
 | KBs, tasks, workflows, commands Orison | Nenhum — reconstrução pendente |
 | Moldes | Existentes; em revisão |
 
 **Próximas fases:**
 
-1. Revisão dos moldes para Opus 5.5 e GPT-6 Astra.
-2. Commands no Codex com `/command`.
-3. Avaliação da maquinaria AIOX não usada.
-4. Repopulação de agentes, KBs, tasks e workflows a partir do material Palantir, incluindo a maquinaria de criação e atualização de ativos.
+1. Conversão do Gate A (`~/Palantir/plano-conversao-umbrella.md`): moldes v3, meta-workflows, KBs, agentes, tasks, workflows e DEFINEs.
+2. Construção da `elpis-core` com os padrões extraídos do AIOX.
+3. Descarte do AIOX quando a `elpis-core` cobrir o que os agentes de desenvolvimento usam.
 
 ---
 
@@ -227,4 +213,4 @@ Ambiente do operador, não engine: proxy CLI global que comprime a saída de com
 
 ---
 
-*Reconstrução — atualizado em 12/10/2026*
+*Reconstrução — atualizado em 13/10/2026*

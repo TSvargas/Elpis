@@ -20,7 +20,7 @@ Um hook `UserPromptSubmit` lê o prompt e o estado da sessão, decide quais regr
 ## O que não aproveitar
 
 - **Brackets por contagem de prompts.** Estimam o contexto restante por `prompts × 1500 tokens` e injetam mais à medida que o contexto se esgota. Heurística grosseira e na direção errada: os runtimes atuais compactam o contexto e os modelos de fronteira não precisam de reforço crescente.
-- **Constituição e regras globais a cada prompt.** Duplicam o que já é sempre carregado (`AGENTS.md`, `.claude/rules/`) e custam tokens em toda mensagem.
+- **Constituição e regras globais a cada prompt.** Duplicam o que já é sempre carregado (`AGENTS.md`) e custam tokens em toda mensagem.
 - **Star-commands (`*dev`, `*brief`).** Substituídos por skills e commands, que os dois runtimes já reconhecem.
 - **Squads, memória pro, CRUD de domínios por commands e o formato `KEY=VALUE`.** Complexidade sem uso na Elpis.
 
@@ -30,7 +30,7 @@ Antes de escrever um hook, cada camada tem um mecanismo nativo que já cobre boa
 
 | Camada | Mecanismo nativo hoje | Quando um hook ainda se justifica |
 |---|---|---|
-| L0/L1 sempre ativo | `AGENTS.md` e `.claude/rules/` | Não se justifica |
+| L0/L1 sempre ativo | `AGENTS.md` | Não se justifica |
 | L2 agente | Prompt do próprio agente | Regras transversais a vários agentes sem repeti-las em cada um |
 | L3/L4 workflow e task | YAML do workflow, DEFINE e task | Regras do step em curso, quando o condutor perde o fio em workflows longos |
 | L6 palavra-chave | Descrição de skill (disparo implícito nos dois runtimes) | Quando o disparo precisa ser garantido, não deixado ao modelo |
