@@ -9,6 +9,7 @@
 
 > **Propósito**: {{Uma frase — qual problema este padrão resolve}}
 > **Confiança**: {{0.00 — ver confidence_scale em kb/_index.yaml}}
+>
 > **Validado em**: {{YYYY-MM-DD — data da última revisão}}
 
 ---
@@ -51,8 +52,8 @@
 
      Se não houver parâmetros configuráveis, remova esta seção. -->
 
-| Parâmetro | Padrão | Descrição |
-|-----------|--------|-----------|
+| Parâmetro   | Padrão        | Descrição          |
+| ----------- | ------------- | ------------------ |
 | `{{param}}` | `{{default}}` | {{O que controla}} |
 
 ---

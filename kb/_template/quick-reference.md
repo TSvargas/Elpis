@@ -21,8 +21,8 @@
      | Lead frio sem resposta em 7 dias | Reativar com nova abordagem | Se deal > R$50k, escalar para Nobel |
 -->
 
-| Situação | Decisão padrão | Exceção |
-|----------|----------------|---------|
+| Situação       | Decisão padrão  | Exceção                  |
+| -------------- | --------------- | ------------------------ |
 | {{situação 1}} | {{o que fazer}} | {{quando não se aplica}} |
 | {{situação 2}} | {{o que fazer}} | {{quando não se aplica}} |
 

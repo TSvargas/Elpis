@@ -19,9 +19,12 @@ argument-hint: "[{argumento}]"
 
 {Uma frase: o que este command entrega.}
 
-Leia `{.claude/agents/{papel}.md | workflows/{processo}.yaml | tasks/{verbo-objeto}.md}` por inteiro e execute-o com a entrada: $ARGUMENTS
+Leia
+`{.claude/agents/{papel}.md | workflows/{processo}.yaml | tasks/{verbo-objeto}.md}`
+por inteiro e execute-o com a entrada: $ARGUMENTS
 <!-- Se o alvo for workflow, acrescente: -->
-Antes do primeiro step, confirme que o DEFINE em `define_ref` tem Clarity Score ≥ 12/15.
+Antes do primeiro step, confirme que o DEFINE em `define_ref` tem Clarity Score
+≥ 12/15.
 
 <!-- ═════ B. OPERACIONAL ═════ -->
 ---

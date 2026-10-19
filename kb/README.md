@@ -1,7 +1,7 @@
 # Knowledge Base (KB)
 
-Repositório de conhecimento de primeira classe da Elpis.
-Organizado por domínio — cada domínio é um diretório independente.
+Repositório de conhecimento de primeira classe da Elpis. Organizado por domínio
+— cada domínio é um diretório independente.
 
 ---
 
@@ -16,7 +16,8 @@ O fluxo de um agente ao consultar a KB:
 3. Carrega o arquivo específico (concept ou pattern) que corresponde à tarefa
 4. Não lê mais nada além do necessário
 
-Nunca carregar um domínio inteiro. Nunca carregar KB antes de ter uma tarefa concreta.
+Nunca carregar um domínio inteiro. Nunca carregar KB antes de ter uma tarefa
+concreta.
 
 ---
 
@@ -36,12 +37,12 @@ kb/{dominio}/
 
 ## Limites de tamanho (lei)
 
-| Tipo | Limite | Propósito |
-|------|--------|-----------|
-| `quick-reference.md` | 100 linhas | Cheat sheet denso |
+| Tipo                   | Limite     | Propósito                  |
+| ---------------------- | ---------- | -------------------------- |
+| `quick-reference.md`   | 100 linhas | Cheat sheet denso          |
 | Arquivo em `concepts/` | 150 linhas | Modelo mental, não receita |
-| Arquivo em `patterns/` | 200 linhas | Receita de execução |
-| `index.md` | Sem limite | Mapa de navegação |
+| Arquivo em `patterns/` | 200 linhas | Receita de execução        |
+| `index.md`             | Sem limite | Mapa de navegação          |
 
 Arquivos que ultrapassam o limite devem ser divididos, não expandidos.
 
@@ -49,12 +50,19 @@ Arquivos que ultrapassam o limite devem ser divididos, não expandidos.
 
 ## Registry centralizado
 
-`_index.yaml` é a fonte única de verdade sobre quais domínios e artefatos existem.
+`_index.yaml` é a fonte única de verdade sobre quais domínios e artefatos
+existem.
 
-- Atualizar `_index.yaml` **toda vez** que criar, modificar, ou arquivar um domínio
-- Inclui: confidence por artefato, data de validação, agente primário por domínio, **`version`** (maturidade do domínio: v1 = base consciente, expandível)
-- Contém `confidence_scale` — a rubrica canônica que define o que cada faixa de confidence significa (0.70–1.00)
-- Contém **`pending_domains:`** — o registro de **débito de KB**: domínios que um agente declarou em `kb_domains` mas que ainda não existem. Explícito, nunca fingido; criar a KB salda o débito (sai de `pending_domains`)
+- Atualizar `_index.yaml` **toda vez** que criar, modificar, ou arquivar um
+  domínio
+- Inclui: confidence por artefato, data de validação, agente primário por
+  domínio, **`version`** (maturidade do domínio: v1 = base consciente,
+  expandível)
+- Contém `confidence_scale` — a rubrica canônica que define o que cada faixa de
+  confidence significa (0.70–1.00)
+- Contém **`pending_domains:`** — o registro de **débito de KB**: domínios que
+  um agente declarou em `kb_domains` mas que ainda não existem. Explícito, nunca
+  fingido; criar a KB salda o débito (sai de `pending_domains`)
 - Permite ao agente decidir o que carregar sem abrir nenhum arquivo de KB
 
 ---
@@ -62,8 +70,11 @@ Arquivos que ultrapassam o limite devem ser divididos, não expandidos.
 ## Criando um novo domínio
 
 1. Copie `_template/` para `kb/{dominio}/`.
-2. Preencha a partir da fonte de verdade (OrisonOS ou sistema de origem): destile, cite a fonte, não copie verbatim.
-3. Registre o domínio em `_index.yaml` com `version: v1` e salde o débito em `pending_domains`, se houver.
+2. Preencha a partir da fonte de verdade (OrisonOS ou sistema de origem):
+   destile, cite a fonte, não copie verbatim.
+3. Registre o domínio em `_index.yaml` com `version: v1` e salde o débito em
+   `pending_domains`, se houver.
 4. Remova os comentários de instrução.
 
-Domínios só nascem quando há conteúdo real. Nenhum domínio existe hoje; `_index.yaml` é a lista viva.
+Domínios só nascem quando há conteúdo real. Nenhum domínio existe hoje;
+`_index.yaml` é a lista viva.

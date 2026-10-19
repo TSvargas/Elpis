@@ -21,17 +21,19 @@ kb_domains: []
 
 ## Entradas
 
-| Entrada | Origem | Obrigatória |
-|---|---|---|
-| {nome} | {operador, agente, KB, sistema} | {sim/não} |
+| Entrada | Origem                          | Obrigatória |
+| ------- | ------------------------------- | ----------- |
+| {nome}  | {operador, agente, KB, sistema} | {sim/não}   |
 
 ## Pré-condições
 
-- {O que precisa ser verdade antes, e o que fazer se não for: parar e reportar, ou seguir com ressalva.}
+- {O que precisa ser verdade antes, e o que fazer se não for: parar e reportar,
+  ou seguir com ressalva.}
 
 ## Execução
 
-{O que precisa ser feito. Passos numerados só quando a ordem ou o método é regra de negócio; caso contrário, deixe o como ao agente.}
+{O que precisa ser feito. Passos numerados só quando a ordem ou o método é regra
+de negócio; caso contrário, deixe o como ao agente.}
 
 ## Critérios de aceite
 
@@ -39,10 +41,11 @@ kb_domains: []
 
 ## Saída
 
-{O que é produzido, onde é gravado e em que formato. Formato fixo só se outro ativo o consome.}
+{O que é produzido, onde é gravado e em que formato. Formato fixo só se outro
+ativo o consome.}
 
 ## Falhas conhecidas
 
-| Falha | Resposta |
-|---|---|
+| Falha      | Resposta      |
+| ---------- | ------------- |
 | {situação} | {o que fazer} |

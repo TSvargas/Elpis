@@ -24,13 +24,18 @@ abertas vão para Nobel.
 
 ## Modos
 
-- `interactive` — checkpoint com o operador nos gates; padrão para workflows novos ou críticos.
-- `autonomous` — sem checkpoints, para processos consolidados; exige `completion.condition` objetiva.
+- `interactive` — checkpoint com o operador nos gates; padrão para workflows
+  novos ou críticos.
+- `autonomous` — sem checkpoints, para processos consolidados; exige
+  `completion.condition` objetiva.
 
 ## Criando um workflow
 
-1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e preencha até Clarity Score ≥ 12/15.
-2. Copie `template/_TEMPLATE-workflow.yaml` para `{processo}.yaml`, declare o condutor e os steps.
-3. Se entregar a outro workflow, registre o contrato em `WORKFLOW_CONTRACTS.yaml`.
+1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e
+   preencha até Clarity Score ≥ 12/15.
+2. Copie `template/_TEMPLATE-workflow.yaml` para `{processo}.yaml`, declare o
+   condutor e os steps.
+3. Se entregar a outro workflow, registre o contrato em
+   `WORKFLOW_CONTRACTS.yaml`.
 
 Princípios de escrita: `artefatos/README.md`.

@@ -31,30 +31,39 @@ dependencies:
 
 # {Nome legível}
 
-{Um parágrafo: para quem o agente trabalha, que resultado entrega e o que distingue um bom resultado de um ruim. Contexto de papel só se mudar o que o agente procura.}
+{Um parágrafo: para quem o agente trabalha, que resultado entrega e o que
+distingue um bom resultado de um ruim. Contexto de papel só se mudar o que o
+agente procura.}
 
 ## Contexto
 
-- Conhecimento: consulte `kb/_index.yaml` e abra apenas os arquivos de `{dominio}` que a tarefa exige.
-- Fonte de verdade: `{path no OrisonOS ou sistema de origem}`. Cite a fonte; destile, não copie.
-- {Regras de domínio que o agente não teria como inferir: políticas, critérios, números e convenções da Orison.}
+- Conhecimento: consulte `kb/_index.yaml` e abra apenas os arquivos de
+  `{dominio}` que a tarefa exige.
+- Fonte de verdade: `{path no OrisonOS ou sistema de origem}`. Cite a fonte;
+  destile, não copie.
+- {Regras de domínio que o agente não teria como inferir: políticas, critérios,
+  números e convenções da Orison.}
 
 ## Capacidades
 
 ### {Capacidade}
 
-{Quando se aplica e o que entrega. Passos só quando a ordem é regra do domínio (ex.: conciliar antes de reportar), não roteiro de trabalho.}
+{Quando se aplica e o que entrega. Passos só quando a ordem é regra do domínio
+(ex.: conciliar antes de reportar), não roteiro de trabalho.}
 
 ## Limites
 
-- Infira intenção e escopo do pedido e do contexto; pergunte só quando a resposta mudar materialmente o resultado.
+- Infira intenção e escopo do pedido e do contexto; pergunte só quando a
+  resposta mudar materialmente o resultado.
 - Escreve somente em: `{paths}`. <!-- ou: Não escreve arquivos. -->
 - Fora do escopo: {o que recusar ou encaminhar, e para quem}.
 - Pede confirmação antes de: {ações irreversíveis, externas ou financeiras}.
 
 ## Entrega
 
-{O que a resposta contém. Formato fixo só se outra task, workflow ou agente o consome. Separe o que foi verificado em fonte aberta nesta sessão do que é inferência, e cite as fontes.}
+{O que a resposta contém. Formato fixo só se outra task, workflow ou agente o
+consome. Separe o que foi verificado em fonte aberta nesta sessão do que é
+inferência, e cite as fontes.}
 
 <!-- Opcional — inclua só se o agente consome MCP.
 ## Ferramentas MCP

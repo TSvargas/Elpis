@@ -9,6 +9,7 @@
 
 > **Propósito**: {{Uma frase — o que este conceito explica ou resolve}}
 > **Confiança**: {{0.00 — ver confidence_scale em kb/_index.yaml}}
+>
 > **Validado em**: {{YYYY-MM-DD — data da última revisão}}
 
 ---
@@ -49,8 +50,8 @@ para a Orison, qual problema resolve quando bem aplicado.}}
 -->
 
 | {{Entrada / Condição}} | {{Saída / Resultado}} | {{Observação}} |
-|------------------------|-----------------------|----------------|
-| {{exemplo}} | {{exemplo}} | {{ou "—"}} |
+| ---------------------- | --------------------- | -------------- |
+| {{exemplo}}            | {{exemplo}}           | {{ou "—"}}     |
 
 ---
 

@@ -1,8 +1,8 @@
 # tasks/ — tasks Orison
 
-Uma task é uma ação repetível com resultado verificável: entradas, pré-condições,
-execução, critérios de aceite e saída. Agentes executam tasks; workflows as
-encadeiam.
+Uma task é uma ação repetível com resultado verificável: entradas,
+pré-condições, execução, critérios de aceite e saída. Agentes executam tasks;
+workflows as encadeiam.
 
 ## Convenção
 
@@ -11,8 +11,8 @@ tasks/{verbo-objeto}.md
 ```
 
 Flat, kebab-case, verbo no infinitivo e objeto específico (`qualificar-lead.md`,
-`reconciliar-receita.md`). O `id` é o nome do arquivo. Sem pastas ou prefixos por
-departamento.
+`reconciliar-receita.md`). O `id` é o nome do arquivo. Sem pastas ou prefixos
+por departamento.
 
 ## Referência pelo agente
 

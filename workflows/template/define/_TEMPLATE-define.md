@@ -12,12 +12,12 @@
 
 > {Uma frase: o que este processo resolve e para quem.}
 
-| Campo | Valor |
-|---|---|
-| Workflow | `workflows/{processo}.yaml` |
-| Estado | {Rascunho \| Precisa clarificação \| Pronto para execução} |
-| Clarity Score | {X}/15 |
-| Data | {YYYY-MM-DD} |
+| Campo         | Valor                                                      |
+| ------------- | ---------------------------------------------------------- |
+| Workflow      | `workflows/{processo}.yaml`                                |
+| Estado        | {Rascunho \| Precisa clarificação \| Pronto para execução} |
+| Clarity Score | {X}/15                                                     |
+| Data          | {YYYY-MM-DD}                                               |
 
 ## Problema
 
@@ -25,17 +25,17 @@
 
 ## Para quem
 
-| Quem | Papel na operação | Dor atual |
-|---|---|---|
-| {Nobel, agente ou parte externa} | {papel} | {dor} |
+| Quem                             | Papel na operação | Dor atual |
+| -------------------------------- | ----------------- | --------- |
+| {Nobel, agente ou parte externa} | {papel}           | {dor}     |
 
 ## Objetivos
 
-| Prioridade | Objetivo |
-|---|---|
-| MUST | {sem isso o processo não serve ao propósito} |
-| SHOULD | {agrega valor, tem workaround} |
-| COULD | {primeiro a cortar} |
+| Prioridade | Objetivo                                     |
+| ---------- | -------------------------------------------- |
+| MUST       | {sem isso o processo não serve ao propósito} |
+| SHOULD     | {agrega valor, tem workaround}               |
+| COULD      | {primeiro a cortar}                          |
 
 ## Critérios de sucesso
 
@@ -43,10 +43,10 @@
 
 ## Testes de aceite
 
-| ID | Cenário | Dado que | Quando | Então |
-|---|---|---|---|---|
+| ID     | Cenário         | Dado que         | Quando   | Então                   |
+| ------ | --------------- | ---------------- | -------- | ----------------------- |
 | AT-001 | {caminho feliz} | {estado inicial} | {evento} | {resultado verificável} |
-| AT-002 | {falha} | {estado} | {evento} | {como o processo lida} |
+| AT-002 | {falha}         | {estado}         | {evento} | {como o processo lida}  |
 
 ## Fora do escopo
 
@@ -54,17 +54,17 @@
 
 ## Restrições
 
-| Tipo | Restrição | Impacto |
-|---|---|---|
+| Tipo                      | Restrição   | Impacto                  |
+| ------------------------- | ----------- | ------------------------ |
 | {técnica, tempo, recurso} | {restrição} | {o que muda na execução} |
 
 ## Contexto técnico
 
-| Aspecto | Valor |
-|---|---|
-| Onde os outputs são gravados | {path ou sistema} |
-| KBs relevantes | {kb/{dominio}/} |
-| Sistemas externos | {nenhum \| leitura \| leitura e escrita — quais} |
+| Aspecto                      | Valor                                            |
+| ---------------------------- | ------------------------------------------------ |
+| Onde os outputs são gravados | {path ou sistema}                                |
+| KBs relevantes               | {kb/{dominio}/}                                  |
+| Sistemas externos            | {nenhum \| leitura \| leitura e escrita — quais} |
 
 <!-- Opcional — processos com integrações ou dependências de outros processos.
 ## Integrações e dependências
@@ -83,22 +83,24 @@
 
 ## Premissas
 
-| ID | Premissa | Se errada | Validada |
-|---|---|---|---|
-| A-001 | {premissa} | {impacto} | [ ] |
+| ID    | Premissa   | Se errada | Validada |
+| ----- | ---------- | --------- | -------- |
+| A-001 | {premissa} | {impacto} | [ ]      |
 
 ## Clarity Score
 
-Cada elemento de 0 a 3 (0 ausente · 1 vago · 2 claro com uma lacuna · 3 acionável). Mínimo 12/15 para executar; abaixo disso, registrar as perguntas abertas e clarificar com Nobel.
+Cada elemento de 0 a 3 (0 ausente · 1 vago · 2 claro com uma lacuna · 3
+acionável). Mínimo 12/15 para executar; abaixo disso, registrar as perguntas
+abertas e clarificar com Nobel.
 
-| Elemento | Nota | Justificativa |
-|---|---|---|
-| Problema | {0–3} | {por quê} |
-| Para quem | {0–3} | {por quê} |
-| Objetivos | {0–3} | {por quê} |
-| Critérios de sucesso | {0–3} | {por quê} |
-| Escopo (fora do escopo + restrições) | {0–3} | {por quê} |
-| **Total** | **{X}/15** | |
+| Elemento                             | Nota       | Justificativa |
+| ------------------------------------ | ---------- | ------------- |
+| Problema                             | {0–3}      | {por quê}     |
+| Para quem                            | {0–3}      | {por quê}     |
+| Objetivos                            | {0–3}      | {por quê}     |
+| Critérios de sucesso                 | {0–3}      | {por quê}     |
+| Escopo (fora do escopo + restrições) | {0–3}      | {por quê}     |
+| **Total**                            | **{X}/15** |               |
 
 ## Perguntas abertas
 
