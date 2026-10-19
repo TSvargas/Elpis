@@ -25,9 +25,9 @@ completo. Cada inventário tem uma raiz explícita; referências de arquivos nã
 podem escapar dela.
 
 O inventário lê somente arquivos no nível principal de `.claude/agents/`,
-`tasks/` e `workflows/`. Ignora `aiox-*`, `README.md`, nomes iniciados por `_`
-ou `.`, subpastas de moldes e os espelhos AIOX e Codex. Commands são
-inspecionados somente nos namespaces `agente/`, `task/` e `wf/`.
+`tasks/` e `workflows/`. Ignora `README.md`, nomes iniciados por `_` ou `.`,
+subpastas de moldes e o espelho Codex. Commands são inspecionados somente nos
+namespaces `agente/`, `task/` e `wf/`.
 
 ## Validação e inventário
 
@@ -58,9 +58,9 @@ tasks, mesmo quando `domains` está vazio.
 
 Agentes exigem `version` e `kb_domains`. Tasks exigem também `agents`,
 `requires_tasks`, `effect` e `integrations`, usando listas vazias quando
-cabível. `command` assume `false` quando omitido. Workflows exigem `resume` com
-`state_file` sob `workflows/.estado/`; o arquivo de estado ainda não precisa
-existir. Dependências de agente e handoffs são opcionais.
+cabível. Workflows exigem `resume` com `state_file` sob `workflows/.estado/`; o
+arquivo de estado ainda não precisa existir. Dependências de agente e handoffs
+são opcionais.
 
 ## Geração de commands
 
@@ -71,24 +71,24 @@ python3 scripts/sincronizar-commands.py --podar
 python3 scripts/sincronizar-commands.py --raiz /tmp/fixture --verificar
 ```
 
-`sincronizar-commands.py` cria ou atualiza commands para agentes Orison,
-workflows e tasks com `command: true`. Mantém os corpos da Bluesmart e a marca
-de geração abaixo. Arquivos sem essa marca são manuais e são preservados,
-inclusive quando ocupam o destino de um command esperado.
+`sincronizar-commands.py` cria ou atualiza o command de todo agente, workflow e
+task. Mantém os corpos da Bluesmart e a marca de geração abaixo. Arquivos sem
+essa marca são manuais e são preservados, inclusive quando ocupam o destino de
+um command esperado.
 
 ```html
 <!-- gerado por scripts/sincronizar-commands.py; edite o ativo de origem -->
 ```
 
 `--verificar` não escreve e sai com código 1 se houver diferenças ou gerados
-órfãos. `--podar` remove somente commands gerados sem alvo elegível, incluindo
-os de tasks que passaram a `command: false`. Juntas, as opções apenas relatam a
-poda pendente. O README do repositório não é alterado.
+órfãos. `--podar` remove somente commands gerados sem alvo, como os de ativos
+depreciados. Juntas, as opções apenas relatam a poda pendente. O README do
+repositório não é alterado.
 
-Uma falha de leitura ou `command` de tipo incorreto interrompe a geração antes
-das escritas. O gerador não substitui a validação dos contratos: valide depois
-de sincronizar. O validador exige a existência dos commands e denuncia gerados
-órfãos; `--verificar` detecta conteúdo gerado desatualizado.
+Uma falha de leitura interrompe a geração antes das escritas. O gerador não
+substitui a validação dos contratos: valide depois de sincronizar. O validador
+exige a existência dos commands e denuncia gerados órfãos; `--verificar` detecta
+conteúdo gerado desatualizado.
 
 ## Testes isolados
 

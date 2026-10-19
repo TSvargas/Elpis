@@ -25,29 +25,14 @@ Thumbs.db
 .idea/
 *.swp
 
-# AIOX Local (framework config excluído do versionamento)
-.aiox-core/local/
-.aiox/install-log.txt
-
 # Claude Code (settings locais — contém hooks com paths absolutos de máquina)
 .claude/settings.local.json
-
-# Runtime — decision logs e memória de sessão
-.ai/
 
 # Runtime — estado de retomada dos workflows Orison (o registro de ativos é a auditoria)
 workflows/.estado/*
 !workflows/.estado/.gitkeep
 
-# Runtime — estado de projeto e handoffs do AIOX
-.aiox/handoffs/
-.aiox/project-status.yaml
-
 # Banco de dados SQLite (runtime local)
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
-
-# Outputs de runtime (gerados, não versionados)
-outputs/minds/
-squads/

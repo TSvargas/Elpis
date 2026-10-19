@@ -60,3 +60,29 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   testes aprovados; `audit-codex-parity.cjs` OK.
 
 — [Claude · 19-10-2026]
+
+## 19-10-2026 · Command para toda task e saída do AIOX
+
+- Necessidade: o Nobel decidiu que toda task tem command e que a base do AIOX
+  sai do repositório antes da população.
+- Ativos atualizados: diretriz (tabela de commands), molde de task e as seis
+  tasks (sem o campo `command`), `criar-task`, `classificar-ativo`, DEFINE de
+  `criar-capacidade`, agente `arquiteto-de-ativos` (limites de escrita),
+  `WORKFLOW_CONTRACTS.yaml`, `scripts/` (command para toda task, sem exceção
+  `aiox-*`) e testes; `AGENTS.md`, `ARCHITECTURE.md`, READMEs.
+- Ativos criados: commands `/task:` das seis tasks e as superfícies Codex
+  correspondentes.
+- Removidos: `.aiox-core/`, agentes `aiox-architect`, `aiox-dev`, `aiox-devops`
+  e `aiox-qa`, `.claude/commands/AIOX/`, `.claude/skills/AIOX/`,
+  `.claude/hooks/`, `greet`, skills `architect-first`, `checklist-runner`,
+  `coderabbit-review` e `tech-search`, e as projeções em `.codex/`. Ficaram
+  `mcp-builder` e `skill-creator` (skills da Anthropic que vieram no mesmo
+  pacote) e o husky.
+- Origem: decisão do Nobel em 19-10-2026; instância do AIOX preservada em
+  `~/AIOX/.aiox-core`.
+- Escopo de validade: geral.
+- Teste: `scripts/testes/validar-ativos-teste.py` com 35 testes aprovados.
+- Validador: 0 erro e 0 aviso (1 agente, 6 tasks, 1 workflow, 8 commands);
+  `audit-codex-parity.cjs` OK.
+
+— [Claude · 19-10-2026]

@@ -24,12 +24,6 @@ elpis-core (núcleo nativo) + Moldes Orison (anatomia cognitiva) + Conhecimento 
 **Papel:** Motor e toolchain da Orison (MAP-GA-03-G): identidade, contracts,
 execução, reconciliação, audit e lifecycle
 
-### Camada: Espelho de padrões
-
-**Origem:** AIOX 5.4.1 (SynkraAI, MIT)
-
-**Papel:** Fonte dos padrões extraídos para a `elpis-core`; descartado depois
-
 ### Camada: Inteligência
 
 **Origem:** Moldes Orison (`artefatos/templates/`, `*/_template/`)
@@ -82,7 +76,7 @@ autoridades, um vocabulário ontológico canônico.
 
 ---
 
-## 3. Inteligência, núcleo e espelho AIOX
+## 3. Inteligência e núcleo
 
 ### Camada: **Inteligência**
 
@@ -94,19 +88,8 @@ autoridades, um vocabulário ontológico canônico.
 
 **Componentes:** Motor e toolchain nativos da Orison
 
-**Natureza:** A construir na conversão; padrões extraídos do AIOX
-(`artefatos/ativos/avaliacao-aiox.md`)
-
-### Camada: **Espelho AIOX**
-
-**Componentes:** `.aiox-core/` e suas projeções em `.claude/` e `.codex/`
-
-**Natureza:** Não editar; descartado quando a `elpis-core` existir
-
-**Por que não editar o espelho:** os paths do runtime do AIOX são hardcoded
-(ex.: `process.cwd() + '/.aiox-core/development/{type}/{name}'`). Mover ou
-modificar arquivos quebra o framework silenciosamente, e os agentes de
-desenvolvimento ainda dependem dele até a `elpis-core` existir.
+**Natureza:** A construir na conversão; padrões a extrair da instância AIOX
+preservada fora do repositório (§6)
 
 ---
 
@@ -191,9 +174,7 @@ commands são gerados por `scripts/sincronizar-commands.py`; cada capacidade fic
 em `artefatos/registro-de-ativos.md`.
 
 **Skills** não têm molde: seguem a spec agentskills.io (`name` + `description`
-no frontmatter, corpo Markdown). `.claude/skills/{nome}/` são capacidades;
-`.claude/skills/AIOX/agents/{id}/` são personas AIOX empacotadas, não
-capacidades.
+no frontmatter, corpo Markdown) e vivem em `.claude/skills/{nome}/`.
 
 **Distinção skill vs task:** task = o que fazer (executa e termina, acoplada ao
 agente via `dependencies`). Skill = como pensar/agir (persiste na sessão,
@@ -201,7 +182,9 @@ carregada por matching semântico).
 
 ---
 
-## 6. Espelho AIOX
+## 6. Referência AIOX e MCP
+
+### Referência AIOX
 
 Avaliado em 13-10-2026 (`artefatos/ativos/avaliacao-aiox.md`): framework de
 desenvolvimento de software orientado a stories. Nenhuma responsabilidade do
@@ -212,24 +195,10 @@ a `elpis-core` reescreve — ciclo de vida de ativos, registro e impacto, risco 
 aprovação, guardas técnicas, execução declarativa, retomada, proveniência e
 aprendizado de campo.
 
-**Agentes AIOX mantidos:** `aiox-architect`, `aiox-dev`, `aiox-qa`,
-`aiox-devops` — disponíveis para desenvolvimento de software até a `elpis-core`
-existir. As personas `pm`, `po`, `sm`, `analyst`, `ux-design-expert`,
-`data-engineer`, `aiox-master` e `squad-creator` permanecem no espelho, sem
-projeção.
-
-### Hooks
-
-#### Hook: `enforce-git-push-authority.cjs`
-
-**Evento:** PreToolUse:Bash — bloqueia `git push` / `gh pr` fora do @devops
-
-**Registro atual:** Só no frontmatter dos agentes AIOX no Claude Code. Nenhum
-hook registrado no Codex
-
-**Decisão de 08-06-2026, estendida ao Codex em 12-10-2026:** a autoridade de
-push opera por julgamento humano (operador único). Nenhuma sessão principal
-registra o hook; o push é feito pelo operador (lazygit).
+Removido da Elpis em 19-10-2026, com os agentes de desenvolvimento, o hook de
+push, as skills e as projeções. A instância fica em `~/AIOX/.aiox-core`, fora do
+repositório, para extração de padrões; os caminhos citados na avaliação
+referem-se a ela.
 
 ### MCP
 
@@ -256,18 +225,6 @@ peças de uma integração estão na diretriz de criação.
 **Path:** `.claude/agents/{papel}.md` (flat)
 
 **Status:** 🟢 Definível
-
-### Elemento: Agentes AIOX
-
-**Path:** `.claude/agents/aiox-*.md` · `.aiox-core/development/agents/`
-
-**Status:** 🔒 Espelho
-
-### Elemento: Ativação AIOX
-
-**Path:** `.claude/commands/AIOX/agents/` · `.claude/skills/AIOX/agents/`
-
-**Status:** 🔒 Espelho
 
 ### Elemento: Tasks Orison
 
@@ -338,12 +295,6 @@ contracts, ativos, arquivo)
 
 **Status:** 🟢 Definível
 
-### Elemento: Hooks AIOX
-
-**Path:** `.claude/hooks/`
-
-**Status:** 🔒 Espelho
-
 ### Elemento: Hooks (registro Claude)
 
 **Path:** `.claude/settings.json` (versionado) · `.claude/settings.local.json`
@@ -356,12 +307,6 @@ contracts, ativos, arquivo)
 **Path:** `.codex/` (ver §8)
 
 **Status:** 🟡 Derivada
-
-### Elemento: Espelho AIOX
-
-**Path:** `.aiox-core/`
-
-**Status:** 🔒 Espelho
 
 ### Elemento: elpis-core
 
@@ -457,10 +402,6 @@ gerador de espelho
 **Rationale:** Fixar modelo no projeto sobrepunha a config global e envelhecia a
 cada release
 
-### Decisão: Time AIOX reduzido a architect, dev, qa e devops (12-10-2026)
-
-**Rationale:** Cerimônia de stories (pm/po/sm) é custo alto para operador único
-
 ### Decisão: Workflows declarativos agente-guiados
 
 **Rationale:** O motor JS do AIOX não roda em sandbox restrito; declarativo é
@@ -481,10 +422,13 @@ em texto
 **Rationale:** O ativo referencia a fonte (OrisonOS ou sistema de origem) e
 destila; nunca copia verbatim
 
-### Decisão: Hook de push fora das sessões principais (08-06-2026; Codex em 12-10-2026)
+### Decisão: AIOX removido da Elpis (19-10-2026)
 
-**Rationale:** Operador único; registrá-lo bloquearia todo push sem
-`AIOX_ACTIVE_AGENT=devops`
+**Rationale:** Sem uso na população nem nos agentes atuais; a instância
+preservada em `~/AIOX` basta para extrair padrões quando a `elpis-core` for
+construída. Saíram `.aiox-core/`, os agentes `aiox-*`, o hook de push (o push
+segue com o operador, pelo lazygit), as skills e as projeções em `.claude/` e
+`.codex/`
 
 ### Decisão: SYNAPSE AIOX removido, padrão extraído (12-10-2026)
 
@@ -498,12 +442,10 @@ valor está na injeção condicional por gatilho
 
 ### Decisão: Commands gerados por tipo de ativo (19-10-2026)
 
-**Rationale:** Validado na Bluesmart (18-10-2026 e 19-10-2026).
-`/agente:{papel}` e `/wf:{processo}` sempre; `/task:{id}` só para task com
-`command: true`, gesto de rotina do operador. O namespace por tipo protege o
-menu sem esconder os pontos de entrada; o command de agente sem pedido lista o
-que ele sabe fazer. Substitui a decisão anterior de command só para gesto de
-rotina
+**Rationale:** Validado na Bluesmart (18-10-2026 e 19-10-2026). Todo agente,
+workflow e task tem command (`/agente:{papel}`, `/wf:{processo}`, `/task:{id}`),
+decisão do Nobel; o namespace por tipo organiza o menu. Substitui a decisão
+anterior de command só para gesto de rotina
 
 ### Decisão: Diretriz e camada de criação promovidas da Bluesmart (19-10-2026)
 
@@ -530,13 +472,13 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 
 ## 11. Estado Atual & Próximas Fases
 
-| Camada                                 | Estado                                                       |
-| -------------------------------------- | ------------------------------------------------------------ |
-| Núcleo                                 | `elpis-core` a construir; AIOX 5.4.1 como espelho de padrões |
-| Agentes                                | 4 AIOX de desenvolvimento e `arquiteto-de-ativos`            |
-| Camada de criação                      | Pronta: diretriz, `criar-*`, `criar-capacidade`, validador   |
-| KBs, tasks, workflows, commands Orison | Só os da camada de criação — população pendente              |
-| Moldes                                 | Atualizados em 19-10-2026; contratos do Gate A pendentes     |
+| Camada                                 | Estado                                                     |
+| -------------------------------------- | ---------------------------------------------------------- |
+| Núcleo                                 | `elpis-core` a construir; padrões AIOX em `~/AIOX`         |
+| Agentes                                | `arquiteto-de-ativos`                                      |
+| Camada de criação                      | Pronta: diretriz, `criar-*`, `criar-capacidade`, validador |
+| KBs, tasks, workflows, commands Orison | Só os da camada de criação — população pendente            |
+| Moldes                                 | Atualizados em 19-10-2026; contratos do Gate A pendentes   |
 
 **Próximas fases:**
 
@@ -544,9 +486,8 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 2. Conversão do Gate A (`~/Palantir/conversao-umbrella.md`): moldes v3 com os
    contratos (Function/Action, authority envelope), KBs, agentes, tasks,
    workflows e DEFINEs.
-3. Construção da `elpis-core` com os padrões extraídos do AIOX.
-4. Descarte do AIOX quando a `elpis-core` cobrir o que os agentes de
-   desenvolvimento usam.
+3. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
+   `~/AIOX`.
 
 ---
 
@@ -556,8 +497,7 @@ Ambiente do operador, não engine: proxy CLI global que comprime a saída de
 comandos de shell (~60-90%) antes de entrar no contexto. No Claude Code, hook
 `PreToolUse` global e automático; no Codex, best-effort com prefixo `rtk`.
 Instalação e config fora do repo. `rtk gain` mostra a economia;
-`rtk proxy <cmd>` roda sem compressão. A reescrita `git push` → `rtk git push`
-preserva o padrão que `enforce-git-push-authority` casa.
+`rtk proxy <cmd>` roda sem compressão.
 
 ---
 

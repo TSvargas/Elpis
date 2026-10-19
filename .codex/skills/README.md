@@ -47,7 +47,6 @@ Campos obrigatórios: `name` e `description`. Corpo é Markdown livre.
 ## Convenções Orison
 
 - **Skills são transversais** — o nome descreve a capacidade, sem prefixo de área.
-- **Fora de `.claude/skills/AIOX/`** — esse subfolder é da engine AIOX.
 - **Nome em kebab-case** — `meu-comportamento`, não `MeuComportamento`.
 
 ---

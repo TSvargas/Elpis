@@ -68,7 +68,7 @@ class AtivosTeste(unittest.TestCase):
         self.fm(f".claude/agents/{nome}.md", meta, f"# {nome}\n", comentario=True)
 
     def task(self, nome="ler-ativo", corpo=None, **delta):
-        meta = {"id": nome, "version": "v1", "agents": ["autor"], "requires_tasks": [], "kb_domains": [], "effect": "read", "integrations": [], "command": True}
+        meta = {"id": nome, "version": "v1", "agents": ["autor"], "requires_tasks": [], "kb_domains": [], "effect": "read", "integrations": []}
         meta.update(delta)
         corpo = corpo if corpo is not None else "# Ler ativo\n\nLê um ativo.\n\n## Execução\n\nLeia.\n\n## Critérios de aceite\n\nLeu.\n\n## Saída\n\nRelatório.\n"
         self.fm(f"tasks/{nome}.md", meta, corpo)
@@ -266,22 +266,20 @@ class AtivosTeste(unittest.TestCase):
         self.agente()
         self.erro("command '.claude/commands/agente/autor.md'")
 
-    def test_aiox_e_moldes_ignorados(self):
-        for rel in (".claude/agents/aiox-dev.md", ".claude/commands/AIOX/dev.md", ".claude/commands/greet.md", ".claude/skills/ignorada/SKILL.md", "tasks/README.md", "tasks/_ignorada.md", "tasks/_template/molde.md", "workflows/template/molde.yaml", ".aiox-core/invalido.yaml", ".codex/agents/invalido.toml"):
+    def test_moldes_e_fora_do_inventario_ignorados(self):
+        for rel in (".claude/commands/avulso.md", ".claude/skills/ignorada/SKILL.md", "tasks/README.md", "tasks/_ignorada.md", "tasks/_template/molde.md", "workflows/template/molde.yaml", ".codex/agents/invalido.toml"):
             self.escrever(rel, "Não é YAML nem ativo válido.")
         self.assertEqual(self.validar(), ([], []))
         self.assertEqual(carregar(self.raiz).ativos, [])
 
-    def test_task_command_false_e_padrao(self):
+    def test_toda_task_tem_command(self):
         self.agente(dependencies={"tasks": ["tasks/ler-ativo.md"]})
-        self.task(command=False)
-        self.gerar()
-        self.assertFalse((self.raiz / ".claude/commands/task/ler-ativo.md").exists())
+        self.task()
+        self.assertEqual(self.gerar(), 0)
+        self.assertTrue((self.raiz / ".claude/commands/task/ler-ativo.md").exists())
         self.assertEqual(self.validar(), ([], []))
-        self.mudar_task("command", remover=True)
-        self.assertEqual(self.validar(), ([], []))
-        self.escrever(".claude/commands/task/ler-ativo.md", MARCA)
-        self.erro("command: false")
+        (self.raiz / ".claude/commands/task/ler-ativo.md").unlink()
+        self.erro("command '.claude/commands/task/ler-ativo.md'")
 
     def test_manual_no_destino_nao_e_sobrescrito(self):
         self.agente()
@@ -339,7 +337,7 @@ class AtivosTeste(unittest.TestCase):
 
     def test_resume_fora_do_diretorio(self):
         self.valido()
-        for caminho in (".aiox/estado.json", "workflows/.estado/../fora.json", "/tmp/fora.json", "workflows/.estado"):
+        for caminho in ("outro/estado.json", "workflows/.estado/../fora.json", "/tmp/fora.json", "workflows/.estado"):
             with self.subTest(caminho=caminho):
                 dados = self.ler_yaml("workflows/revisar.yaml")
                 dados["resume"] = {"state_file": caminho}
@@ -363,7 +361,7 @@ class AtivosTeste(unittest.TestCase):
 
     def test_tipos_incorretos_reportam_erros(self):
         self.valido()
-        for campo in ("agents", "kb_domains", "requires_tasks", "integrations", "command"):
+        for campo in ("agents", "kb_domains", "requires_tasks", "integrations"):
             with self.subTest(campo=campo):
                 self.task(**{campo: "valor"})
                 self.erro(campo)

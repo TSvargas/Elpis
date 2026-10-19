@@ -29,14 +29,14 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 
 ## Objetivos
 
-| Prioridade | Objetivo                                                                    |
-| ---------- | --------------------------------------------------------------------------- |
-| MUST       | Toda unidade classificada pela diretriz antes de existir                    |
-| MUST       | Criação de baixo para cima, pulando camadas que não se aplicam              |
-| MUST       | Validador com 0 erro no fechamento, com command para cada agente e workflow |
-| MUST       | Toda unidade promovida com origem, escopo e teste registrados               |
-| SHOULD     | Atualização do existente em vez de duplicata                                |
-| COULD      | Revisão do Codex quando a capacidade escreve fora da Elpis                  |
+| Prioridade | Objetivo                                                        |
+| ---------- | --------------------------------------------------------------- |
+| MUST       | Toda unidade classificada pela diretriz antes de existir        |
+| MUST       | Criação de baixo para cima, pulando camadas que não se aplicam  |
+| MUST       | Validador com 0 erro no fechamento, com command para cada ativo |
+| MUST       | Toda unidade promovida com origem, escopo e teste registrados   |
+| SHOULD     | Atualização do existente em vez de duplicata                    |
+| COULD      | Revisão do Codex quando a capacidade escreve fora da Elpis      |
 
 ## Critérios de sucesso
 
@@ -72,7 +72,6 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 | Regra      | `artefatos/diretriz-de-criacao.md` decide a forma | Classificação não improvisa    |
 | Dados      | Material de cliente não vai a estagiário          | Redação fica com Senior        |
 | Plataforma | Agente novo só é detectado na sessão seguinte     | Pode exigir reiniciar a sessão |
-| Espelho    | AIOX não é ativo Orison                           | Nada em `.aiox-core/` muda     |
 
 ## Contexto técnico
 

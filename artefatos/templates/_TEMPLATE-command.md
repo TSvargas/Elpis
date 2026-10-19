@@ -2,7 +2,7 @@
   MOLDE DE COMMAND — v2
 
   Commands de ativo não se escrevem à mão: scripts/sincronizar-commands.py gera
-  /agente:{papel} e /wf:{processo} sempre, e /task:{id} para task com `command: true`,
+  /agente:{papel}, /wf:{processo} e /task:{id} para todo ativo,
   em .claude/commands/{agente,wf,task}/. Este molde serve ao command avulso, escrito à
   mão em .claude/commands/{verbo}.md → /{verbo} (kebab-case), que o gerador preserva.
   Só vira command avulso o gesto de rotina do operador sem ativo que o contenha.

@@ -13,7 +13,7 @@ version: v3
 
 agent_resolution:
   # O agente declarado em `conductor` ou `steps[].agent` é um arquivo
-  # .claude/agents/{papel}.md. Não há fallback para o espelho AIOX.
+  # .claude/agents/{papel}.md. Não há fallback para outro motor.
   source: ".claude/agents/{papel}.md"
   rule: "O `name:` no frontmatter do agente corresponde ao valor declarado no workflow."
 

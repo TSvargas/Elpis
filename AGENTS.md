@@ -30,19 +30,17 @@ identity de Execution Principal e Permission de Decision Authority. Direct
 writes de engineering autorizados passam por Git, diff, validators e ratificação
 humana quando exigida; não são Ontology Actions.
 
-## AIOX: espelho de padrões
+## Núcleo e AIOX
 
-O `.aiox-core/` (AIOX 5.4.1) não é o motor da Elpis: é o espelho de onde os
-padrões úteis são extraídos e reescritos na `elpis-core`, o núcleo nativo
-construído na conversão do Gate A (avaliação em
-`artefatos/ativos/avaliacao-aiox.md`). Quando a `elpis-core` existir, o AIOX
-sai. Até lá, não editar `.aiox-core/` nem suas projeções
-(`.claude/commands/AIOX/`, `.claude/skills/AIOX/`, `.claude/hooks/` e espelhos
-em `.codex/`): os paths são hardcoded e quebram sem erro explícito.
+A `elpis-core`, núcleo nativo da Elpis, será construída na conversão do Gate A.
+O AIOX saiu do repositório em 19-10-2026; a instância preservada em
+`~/AIOX/.aiox-core` serve só para extrair padrões (avaliação em
+`artefatos/ativos/avaliacao-aiox.md`). Não reinstalar o AIOX nem copiar ativos
+dele para cá.
 
 A inteligência Orison é definível: `kb/`, `tasks/`, `workflows/`, `scripts/`,
-`artefatos/`, `.claude/agents/{papel}.md`, `.claude/commands/` (fora de `AIOX/`)
-e `.claude/skills/{nome}/` (fora de `AIOX/`).
+`artefatos/`, `.claude/agents/{papel}.md`, `.claude/commands/` e
+`.claude/skills/{nome}/`.
 
 ## Criação de ativos
 
@@ -85,9 +83,8 @@ origem, escopo de validade e teste; material de cliente não vai a estagiário.
 - Persona do agente inline no `.md`. Integração consumida é documentada no corpo
   do agente (seção "Integrações") e declarada na task (`integrations`);
   `mcp_servers` no frontmatter é ignorado.
-- Commands de ativo são gerados, nunca escritos à mão: `/agente:{papel}` e
-  `/wf:{processo}` sempre; `/task:{id}` só para task com `command: true`, gesto
-  de rotina do operador.
+- Commands de ativo são gerados, nunca escritos à mão: todo agente, workflow e
+  task tem o seu (`/agente:{papel}`, `/wf:{processo}`, `/task:{id}`).
 - Datas em DD-MM-AAAA (19-10-2026) no texto. Nome de arquivo e campo de máquina
   (frontmatter, YAML, JSON) ficam em AAAA-MM-DD, que ordena.
 
@@ -102,12 +99,6 @@ kb/{dominio}/
 ```
 
 Os limites são lei: forçam economia de contexto por chamada de agente.
-
-## Agentes AIOX
-
-`aiox-architect`, `aiox-dev`, `aiox-qa` e `aiox-devops` ficam disponíveis para
-desenvolvimento de software até a `elpis-core` existir. Dentro deles,
-`git push`, `gh pr create` e `gh pr merge` são exclusivos do @devops.
 
 ## Segredos
 

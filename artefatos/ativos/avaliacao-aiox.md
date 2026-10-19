@@ -7,6 +7,9 @@
 > direto por Claude Code de tasks, scripts, CLI e padrões documentais.
 > Referência para a conversão (`~/Palantir/conversao-umbrella.md`); não
 > altera a engine.
+>
+> O AIOX saiu do repositório em 19-10-2026. Os caminhos citados aqui
+> (`.aiox-core/...`) referem-se à instância preservada em `~/AIOX/.aiox-core`.
 
 ## Veredito
 

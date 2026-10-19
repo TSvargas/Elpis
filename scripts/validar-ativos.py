@@ -144,7 +144,7 @@ class Validador:
 
         def agente(valor: object, origem: str, campo: str) -> None:
             if not texto(valor) or valor not in agentes:
-                self.erro(origem, f"{campo} '{valor}' não existe em .claude/agents/ (Orison)")
+                self.erro(origem, f"{campo} '{valor}' não existe em .claude/agents/")
 
         def dono_lista(nome: object, ativo, campo: str) -> None:
             # O dono (primeiro de `agents`, ou o condutor) declara o ativo nas próprias dependências.
@@ -182,8 +182,6 @@ class Validador:
                 self.referencia(ref, origem, "requires_tasks", "task")
             if m.get("effect") not in ("read", "write"):
                 self.erro(origem, "effect deve ser read ou write")
-            if type(m.get("command", False)) is not bool:
-                self.erro(origem, "command deve ser booleano")
             declaradas = self.strings(m.get("integrations"), origem, "integrations")
             for ident in declaradas:
                 if ident not in integracoes:
@@ -266,7 +264,7 @@ class Validador:
             self.caminho(a.command.relative_to(self.inv.raiz).as_posix(), a.relativo, "command")
         for cmd in commands_existentes(self.inv.raiz):
             if MARCA in self.ler(cmd) and cmd not in esperados:
-                self.erro(str(cmd.relative_to(self.inv.raiz)), "command gerado órfão ou de task com command: false")
+                self.erro(str(cmd.relative_to(self.inv.raiz)), "command gerado órfão")
         return self.erros, self.avisos
 
 
@@ -278,7 +276,7 @@ def listar(inv: Inventario) -> None:
     for titulo, ativos in (("Agentes", inv.agentes), ("Workflows", inv.workflows), ("Tasks", inv.tasks)):
         print(f"\n{titulo} ({len(ativos)})")
         for a in ativos:
-            command = f"/{NAMESPACE[a.tipo]}:{a.nome}" if a.tem_command else "sem command"
+            command = f"/{NAMESPACE[a.tipo]}:{a.nome}"
             integracoes = a.meta.get("integrations", [])
             marcas = "".join(f" [integração:{i}]" for i in integracoes if texto(i)) if isinstance(integracoes, list) else ""
             print(f"  {a.relativo} → {command}{marcas}")

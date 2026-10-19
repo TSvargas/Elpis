@@ -6,7 +6,6 @@ requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-command: false
 argument-hint: "[verbo-objeto e o que a task entrega]"
 ---
 
@@ -36,7 +35,7 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
    comentário de instrução e as seções que não se aplicam.
 2. Frontmatter: `id` igual ao arquivo, `version: v1`, `agents` com o dono
    primeiro, `requires_tasks` por path, `kb_domains` registrados ou pendentes,
-   `effect`, `integrations`, `command` e, se ajudar, `argument-hint`.
+   `effect`, `integrations` e `argument-hint`.
 3. Corpo pelos princípios dos moldes (`artefatos/README.md`): o que define o
    trabalho, regras de domínio que o executor não inferiria, critérios de aceite
    verificáveis. Passo numerado só quando a ordem é regra.
@@ -48,8 +47,7 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
    integração precisa estar em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`.
 6. Acrescente o path em `dependencies.tasks` do agente dono e, se o agente
    descreve capacidades, cite a task na capacidade certa.
-7. `command: true` só para gesto de rotina do operador.
-8. Fora de `criar-capacidade`, rode `python3 scripts/sincronizar-commands.py` e
+7. Fora de `criar-capacidade`, rode `python3 scripts/sincronizar-commands.py` e
    `python3 scripts/validar-ativos.py`; dentro dele, o fechamento roda.
 
 ## Critérios de aceite
@@ -61,8 +59,7 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
 
 ## Saída
 
-`tasks/{id}.md`, o agente dono atualizado e, com `command: true`,
-`.claude/commands/task/{id}.md`.
+`tasks/{id}.md`, o agente dono atualizado e `.claude/commands/task/{id}.md`.
 
 ## Falhas conhecidas
 

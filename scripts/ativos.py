@@ -1,7 +1,7 @@
 """Leitura comum dos ativos Orison, portada dos scripts da Bluesmart.
 
 YAML é lido com safe_load. Toda raiz é explícita, permitindo fixtures sem
-alterar o workspace. O espelho AIOX e os moldes não entram no inventário.
+alterar o workspace. Moldes e READMEs não entram no inventário.
 """
 
 from __future__ import annotations
@@ -59,10 +59,6 @@ class Ativo:
     def command(self) -> Path:
         return self.raiz / ".claude/commands" / NAMESPACE[self.tipo] / f"{self.nome}.md"
 
-    @property
-    def tem_command(self) -> bool:
-        return self.tipo != "task" or self.meta.get("command", False) is True
-
 
 @dataclass
 class Inventario:
@@ -81,7 +77,8 @@ class Inventario:
 
     @property
     def commands(self) -> list[Ativo]:
-        return [a for a in self.ativos if a.tem_command]
+        # Todo agente, task e workflow tem command.
+        return self.ativos
 
     def ler(self, caminho: Path) -> str:
         # Também evita que um symlink faça o leitor sair da raiz escolhida.
@@ -106,8 +103,6 @@ def carregar(raiz: Path = RAIZ) -> Inventario:
         destino = {"agente": inv.agentes, "task": inv.tasks, "workflow": inv.workflows}[tipo]
         for p in sorted((inv.raiz / pasta).glob(f"*.{extensao}")):
             if p.name.startswith(("_", ".")) or p.name == "README.md":
-                continue
-            if tipo == "agente" and p.name.startswith("aiox-"):
                 continue
             try:
                 texto = inv.ler(p)

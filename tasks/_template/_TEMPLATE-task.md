@@ -16,7 +16,6 @@ requires_tasks: []      # tasks que precisam ter rodado antes desta, por path
 kb_domains: []
 effect: read            # read: lê, calcula, propõe | write: muda estado fora do próprio artefato
 integrations: []        # ids de artefatos/contracts/INTEGRATION_CONTRACTS.yaml que a task chama
-command: false          # true só para gesto de rotina do operador: gera /task:{id}
 argument-hint: "[{entrada}]"
 ---
 

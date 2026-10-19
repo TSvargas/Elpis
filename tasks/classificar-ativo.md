@@ -6,7 +6,6 @@ requires_tasks: []
 kb_domains: []
 effect: read
 integrations: []
-command: false
 argument-hint: "[necessidade a atender, ou fonte a promover]"
 ---
 
@@ -45,10 +44,9 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    (tasks) e, às vezes, uma sequência (workflow).
 4. Para cada task e workflow, indique o agente dono: primeiro um existente;
    agente novo só pelo critério da diretriz.
-5. Para cada task, o efeito (`read` ou `write`), as integrações que chama e se é
-   gesto de rotina do operador (`command: true`). Integração que não está no
-   registro vira unidade própria, com as sete peças da diretriz; permissões e
-   hooks entram como proposta ao Nobel.
+5. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
+   Integração que não está no registro vira unidade própria, com as sete peças
+   da diretriz; permissões e hooks entram como proposta ao Nobel.
 6. Nomeie em kebab-case: task como verbo no infinitivo mais objeto específico,
    workflow como processo, agente como papel, domínio de KB como assunto.
 

@@ -119,14 +119,14 @@ como. É raro: tente antes task mais pattern de KB. Vive em
 
 A porta de entrada, gerada por `scripts/sincronizar-commands.py`:
 
-| Ativo    | Command                | Quando                 |
-| -------- | ---------------------- | ---------------------- |
-| Agente   | `/agente:{papel}`      | Sempre                 |
-| Workflow | `/wf:{processo}`       | Sempre                 |
-| Task     | `/task:{verbo-objeto}` | Só com `command: true` |
+| Ativo    | Command                |
+| -------- | ---------------------- |
+| Agente   | `/agente:{papel}`      |
+| Workflow | `/wf:{processo}`       |
+| Task     | `/task:{verbo-objeto}` |
 
-Task ganha command quando é gesto de rotina do operador; as demais se acionam
-pelo agente dono, cujo command sem pedido lista o que ele sabe fazer.
+Todo agente, workflow e task tem command. O command de agente sem pedido lista
+as tasks e os workflows de que ele é dono.
 
 O command de agente carrega o papel na conversa principal, para a operação
 interativa. Carregar um papel não instancia o agente: o campo `tools` não é

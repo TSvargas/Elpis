@@ -1,8 +1,9 @@
 # Padrão SYNAPSE — injeção de contexto por gatilho
 
 > Padrão extraído do SYNAPSE (AIOX 5.4.1) para uma implementação própria da
-> Elpis. A versão AIOX saiu das projeções em 12-10-2026; o motor continua em
-> `.aiox-core/core/synapse/` e a documentação original está na tag
+> Elpis. A versão AIOX saiu das projeções em 12-10-2026 e o AIOX saiu do
+> repositório em 19-10-2026; o motor está na instância preservada em
+> `~/AIOX/.aiox-core/core/synapse/` e a documentação original, na tag
 > `base-pre-reforma` (`.claude/skills/synapse/`).
 
 ## O que o SYNAPSE faz

@@ -6,7 +6,6 @@ requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-command: false
 argument-hint: "[papel e as tasks e workflows que ele assume]"
 ---
 

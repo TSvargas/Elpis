@@ -37,6 +37,5 @@ Score e contexto de negócio ficam no DEFINE do workflow que a usa.
 
 Pela task `tasks/criar-task.md` (ou pelo workflow `criar-capacidade`): copie
 `_template/_TEMPLATE-task.md` para `tasks/{verbo-objeto}.md`, preencha seguindo
-os princípios de `artefatos/README.md` e remova o que não se aplica. Só ganha
-`/task:{id}` a task com `command: true`, gesto de rotina do operador; o command
-é gerado por `scripts/sincronizar-commands.py`.
+os princípios de `artefatos/README.md` e remova o que não se aplica. O command
+`/task:{id}` é gerado por `scripts/sincronizar-commands.py`.

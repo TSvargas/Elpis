@@ -22,14 +22,12 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 - A forma é decidida por `artefatos/diretriz-de-criacao.md`. Os moldes estão em
   `artefatos/templates/`, `tasks/_template/`, `workflows/template/` e
   `kb/_template/`; os princípios de preenchimento, em `artefatos/README.md`.
-- O que existe: `python3 scripts/validar-ativos.py --listar`, `kb/_index.yaml`
-  e `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. O histórico de cada
+- O que existe: `python3 scripts/validar-ativos.py --listar`, `kb/_index.yaml` e
+  `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. O histórico de cada
   capacidade está em `artefatos/registro-de-ativos.md`.
 - Material de outra filebase entra por referência e destilado, com origem,
-  escopo de validade e teste registrados. Fonte de cliente fica fora do
-  alcance de estagiários.
-- O espelho AIOX (`.aiox-core/`, `.claude/agents/aiox-*.md` e projeções) não é
-  ativo Orison: não se cria, edita nem valida por esta camada.
+  escopo de validade e teste registrados. Fonte de cliente fica fora do alcance
+  de estagiários.
 
 ## Capacidades
 
@@ -41,8 +39,8 @@ integrações, origem e critério.
 ### Criar ou atualizar cada camada
 
 `tasks/criar-kb.md`, `tasks/criar-script.md`, `tasks/criar-task.md`,
-`tasks/criar-workflow.md`, `tasks/criar-agente.md`. Atualizar lê o ativo
-vigente e corrige só o delta.
+`tasks/criar-workflow.md`, `tasks/criar-agente.md`. Atualizar lê o ativo vigente
+e corrige só o delta.
 
 ### Criar uma capacidade inteira
 
@@ -60,11 +58,11 @@ registro de ativos.
 - Infira a necessidade do pedido e do contexto; pergunte só quando a resposta
   mudar a forma do ativo ou o dono.
 - Escreve somente em: `kb/`, `scripts/`, `tasks/`, `workflows/`,
-  `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`
-  (fora de `AIOX/`), `.codex/agents/` (pelo conversor) e `artefatos/`.
+  `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`,
+  `artefatos/` e `.codex/` (só pelos conversores de `.codex/tools/`).
 - Não executa o trabalho que o ativo descreve e não chama integrações externas.
 - Não altera `.claude/settings.json`, hooks nem permissões: propõe ao Nobel.
-- Não edita o espelho AIOX nem as ferramentas de `.codex/tools/`.
+- Não edita as ferramentas de `.codex/tools/`.
 
 ## Entrega
 

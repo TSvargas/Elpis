@@ -43,9 +43,6 @@ def conteudo(ativo: Ativo) -> str:
 def sincronizar(raiz: Path = RAIZ, verificar: bool = False, podar: bool = False) -> int:
     inv = carregar(raiz)
     erros = list(inv.erros)
-    for task in inv.tasks:
-        if type(task.meta.get("command", False)) is not bool:
-            erros.append(f"{task.relativo}: command deve ser booleano")
     if erros:
         for erro in erros:
             print(f"erro: {erro}")

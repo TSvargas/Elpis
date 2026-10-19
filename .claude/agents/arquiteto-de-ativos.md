@@ -43,8 +43,6 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 - Material de outra filebase entra por referência e destilado, com origem,
   escopo de validade e teste registrados. Fonte de cliente fica fora do alcance
   de estagiários.
-- O espelho AIOX (`.aiox-core/`, `.claude/agents/aiox-*.md` e projeções) não é
-  ativo Orison: não se cria, edita nem valida por esta camada.
 
 ## Capacidades
 
@@ -75,11 +73,11 @@ registro de ativos.
 - Infira a necessidade do pedido e do contexto; pergunte só quando a resposta
   mudar a forma do ativo ou o dono.
 - Escreve somente em: `kb/`, `scripts/`, `tasks/`, `workflows/`,
-  `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`
-  (fora de `AIOX/`), `.codex/agents/` (pelo conversor) e `artefatos/`.
+  `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`,
+  `artefatos/` e `.codex/` (só pelos conversores de `.codex/tools/`).
 - Não executa o trabalho que o ativo descreve e não chama integrações externas.
 - Não altera `.claude/settings.json`, hooks nem permissões: propõe ao Nobel.
-- Não edita o espelho AIOX nem as ferramentas de `.codex/tools/`.
+- Não edita as ferramentas de `.codex/tools/`.
 
 ## Entrega
 
