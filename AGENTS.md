@@ -7,11 +7,13 @@ departamental. Este arquivo é a instrução canônica para Claude Code e Codex;
 
 ## Estado atual
 
-Base em reconstrução. Os agentes, KBs, tasks e workflows da Orison foram
-removidos e serão refeitos sobre os moldes, a partir do material do Programa
-Palantir. Não presumir ativos que não existem: `kb/_index.yaml` é o registry de
-KBs, e `.claude/agents/` hoje contém só os agentes AIOX de desenvolvimento. O
-legado é recuperável pela tag `base-pre-reforma`.
+Base em reconstrução. Os agentes, KBs, tasks e workflows anteriores foram
+removidos; a Elpis está sendo populada sobre os moldes, a partir de outras
+filebases e do material do Programa Palantir. Existe a camada de criação (agente
+`arquiteto-de-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
+`criar-capacidade`). Não presumir ativos que não existem: o inventário sai de
+`python3 scripts/validar-ativos.py --listar`, e `kb/_index.yaml` é o registry de
+KBs. O legado é recuperável pela tag `base-pre-reforma`.
 
 ## Orison Ontology
 
@@ -38,23 +40,34 @@ sai. Até lá, não editar `.aiox-core/` nem suas projeções
 (`.claude/commands/AIOX/`, `.claude/skills/AIOX/`, `.claude/hooks/` e espelhos
 em `.codex/`): os paths são hardcoded e quebram sem erro explícito.
 
-A inteligência Orison é definível: `kb/`, `tasks/`, `workflows/`, `artefatos/`,
-`.claude/agents/{papel}.md`, `.claude/commands/{verbo}.md` e
-`.claude/skills/{nome}/`.
+A inteligência Orison é definível: `kb/`, `tasks/`, `workflows/`, `scripts/`,
+`artefatos/`, `.claude/agents/{papel}.md`, `.claude/commands/` (fora de `AIOX/`)
+e `.claude/skills/{nome}/` (fora de `AIOX/`).
+
+## Criação de ativos
+
+O que cada peça precisa ser (KB, script, task, workflow, agente) é decidido por
+`artefatos/diretriz-de-criacao.md`. Ativo novo nasce por `/wf:criar-capacidade`
+ou pelas tasks `criar-*` do `arquiteto-de-ativos`, e só está pronto com
+`python3 scripts/validar-ativos.py` em 0 erro e entrada em
+`artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
+origem, escopo de validade e teste; material de cliente não vai a estagiário.
 
 ## Onde cada ativo vive
 
-| Ativo          | Path                                                                                  | Observação                                                                          |
-| -------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Knowledge Base | `kb/{dominio}/`                                                                       | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                       |
-| Agente         | `.claude/agents/{papel}.md`                                                           | Flat — subpastas não são escaneadas. Projeção Codex em `.codex/agents/{papel}.toml` |
-| Task           | `tasks/{verbo-objeto}.md`                                                             | Referenciada por path completo em `dependencies.tasks`                              |
-| Workflow       | `workflows/{processo}.yaml`                                                           | Declarativo, conduzido por agente                                                   |
-| DEFINE         | `workflows/define/{processo}.md`                                                      | Par do workflow, referenciado via `define_ref`                                      |
-| Command        | `.claude/commands/{verbo}.md`                                                         | Vira `/{verbo}` no Claude Code                                                      |
-| Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                                 |
-| Contrato       | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                                         | Fases e handoffs entre workflows                                                    |
-| Moldes         | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção, não ativos                                                 |
+| Ativo          | Path                                                                                  | Observação                                                                            |
+| -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Knowledge Base | `kb/{dominio}/`                                                                       | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                         |
+| Agente         | `.claude/agents/{papel}.md`                                                           | Flat — subpastas não são escaneadas. Projeção Codex em `.codex/agents/{papel}.toml`   |
+| Task           | `tasks/{verbo-objeto}.md`                                                             | Referenciada por path completo em `dependencies.tasks`                                |
+| Workflow       | `workflows/{processo}.yaml`                                                           | Declarativo, conduzido por agente                                                     |
+| DEFINE         | `workflows/define/{processo}.md`                                                      | Par do workflow, referenciado via `define_ref`                                        |
+| Command        | `.claude/commands/{agente,wf,task}/{id}.md`                                           | Gerado por `scripts/sincronizar-commands.py`; avulso em `.claude/commands/{verbo}.md` |
+| Script         | `scripts/{verbo-objeto}.py`                                                           | Chamado por task; `python3` com biblioteca padrão e `python3-yaml`                    |
+| Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                                   |
+| Contrato       | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                                         | Regras comuns, estado e handoffs entre workflows                                      |
+| Integração     | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                                      | Registro de MCP, CLI e API que as tasks declaram em `integrations`                    |
+| Moldes         | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção, não ativos                                                   |
 
 ## Convenções
 
@@ -69,9 +82,14 @@ A inteligência Orison é definível: `kb/`, `tasks/`, `workflows/`, `artefatos/
   origem) e destila; nunca copia verbatim.
 - Agente declara `kb_domains` inexistente → registrar em `pending_domains` no
   `kb/_index.yaml`. Nunca fingir que uma KB pendente existe.
-- Persona do agente inline no `.md`. MCP consumido é documentado no corpo do
-  agente (seção "Ferramentas MCP"); `mcp_servers` no frontmatter é ignorado.
-- Só vira `/command` o que é gesto de rotina do operador.
+- Persona do agente inline no `.md`. Integração consumida é documentada no corpo
+  do agente (seção "Integrações") e declarada na task (`integrations`);
+  `mcp_servers` no frontmatter é ignorado.
+- Commands de ativo são gerados, nunca escritos à mão: `/agente:{papel}` e
+  `/wf:{processo}` sempre; `/task:{id}` só para task com `command: true`, gesto
+  de rotina do operador.
+- Datas em DD-MM-AAAA (19-10-2026) no texto. Nome de arquivo e campo de máquina
+  (frontmatter, YAML, JSON) ficam em AAAA-MM-DD, que ordena.
 
 ## KB — estrutura por domínio
 
@@ -110,7 +128,8 @@ desenvolvimento de software até a `elpis-core` existir. Dentro deles,
 - Este `AGENTS.md` é carregado nativamente. `.codex/config.toml` não fixa
   modelo: vale a config global.
 - `.codex/agents/*.toml` são gerados de `.claude/agents/*.md` por
-  `node .codex/tools/convert-claude-agents.cjs`.
+  `node .codex/tools/convert-claude-agents.cjs`, rodado no fechamento de toda
+  capacidade que cria ou altera agente.
 - Commands vivem no Claude Code, a interface da Elpis; o Codex entra por
   despacho do Claude (`despachar --para codex`). Os shims em `.codex/prompts/`
   são legados.

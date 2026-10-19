@@ -1,0 +1,82 @@
+---
+id: classificar-ativo
+version: v1
+agents: [arquiteto-de-ativos]
+requires_tasks: []
+kb_domains: []
+effect: read
+integrations: []
+command: false
+argument-hint: "[necessidade a atender, ou fonte a promover]"
+---
+
+# Classificar ativo
+
+Decide o que uma necessidade precisa virar (KB, script, task, workflow, agente,
+integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tasks
+`criar-*` executam.
+
+## Entradas
+
+| Entrada                           | Origem          | Obrigatória |
+| --------------------------------- | --------------- | ----------- |
+| Necessidade, em palavras do uso   | Nobel ou agente | sim         |
+| Fonte a promover (filebase, path) | Nobel           | não         |
+| Ativos existentes                 | Elpis           | sim         |
+
+## Pré-condições
+
+- `artefatos/diretriz-de-criacao.md` lido nesta sessão. A diretriz decide; esta
+  task só a aplica.
+
+## Execução
+
+1. Procure o que já existe antes de propor algo novo:
+   `python3 scripts/validar-ativos.py --listar`, `kb/_index.yaml`,
+   `artefatos/contracts/INTEGRATION_CONTRACTS.yaml` e busca por palavra-chave em
+   `tasks/`, `workflows/`, `.claude/agents/` e `.claude/skills/`. Ativo que já
+   cobre a necessidade vira atualização, não duplicata.
+2. Com fonte de outra filebase, leia-a e anote a origem de cada unidade (caminho
+   e data ou revisão). Separe o que é geral do que é aplicação num cliente:
+   regra de cliente só vira regra geral com segunda ocorrência ou decisão do
+   Nobel. Contradição entre fontes vai anotada, não arbitrada.
+3. Decomponha a necessidade em unidades e classifique cada uma pela "Decisão
+   rápida" da diretriz. Uma capacidade costuma render conhecimento (KB), ações
+   (tasks) e, às vezes, uma sequência (workflow).
+4. Para cada task e workflow, indique o agente dono: primeiro um existente;
+   agente novo só pelo critério da diretriz.
+5. Para cada task, o efeito (`read` ou `write`), as integrações que chama e se é
+   gesto de rotina do operador (`command: true`). Integração que não está no
+   registro vira unidade própria, com as sete peças da diretriz; permissões e
+   hooks entram como proposta ao Nobel.
+6. Nomeie em kebab-case: task como verbo no infinitivo mais objeto específico,
+   workflow como processo, agente como papel, domínio de KB como assunto.
+
+## Critérios de aceite
+
+- [ ] Cada unidade cita o critério da diretriz que a classificou.
+- [ ] Nenhuma unidade duplica ativo existente sem dizer por quê.
+- [ ] Toda task e todo workflow têm agente dono; toda task tem efeito.
+- [ ] Toda unidade promovida tem origem anotada.
+- [ ] A ordem segue a diretriz (KB, script, task, workflow, agente).
+
+## Saída
+
+Ficha na resposta, consumida pelo workflow `criar-capacidade`. Uma linha por
+unidade, na ordem de criação:
+
+```text
+{criar|atualizar} {tipo} {path} — dono: {agente} — efeito: {read|write|—} — integrações: {ids|—} — origem: {fonte|—} — {critério}
+```
+
+Depois das linhas: dependências entre unidades, premissas assumidas e o que
+ficou de fora, com o motivo.
+
+## Falhas conhecidas
+
+| Falha                                 | Resposta                                         |
+| ------------------------------------- | ------------------------------------------------ |
+| Tudo parece pedir um agente novo      | Reaplique o critério; prefira dono atual         |
+| Necessidade vaga demais para decompor | Pergunte o caso concreto ao Nobel                |
+| Unidade é ação única ou exploratória  | Não crie ativo; execute e registre               |
+| Fonte traz regra de um só cliente     | Aplicação no domínio do cliente, não regra geral |

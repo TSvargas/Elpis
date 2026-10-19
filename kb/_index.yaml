@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-10-12"
+last_updated: "2026-10-19"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -67,7 +67,8 @@ templates:
 #     version: vN — maturidade da KB (v1 = base consciente, expandível). É
 #              propriedade da KB, NÃO é débito: uma KB v1 EXISTE.
 #     primary_agent: agente que consome este domínio com mais frequência
-#     validated: YYYY-MM-DD — data da última revisão de conteúdo
+#     validated: "AAAA-MM-DD" — data da última revisão de conteúdo
+#     source: origem do conteúdo (OrisonOS, sistema de origem, filebase), com data ou revisão
 #     entry_points:
 #       index: index.md
 #       quick_reference: quick-reference.md
@@ -79,6 +80,10 @@ templates:
 #       - name: nome-do-padrao
 #         path: patterns/nome-do-padrao.md
 #         confidence: 0.00
+#     references:
+#       - name: nome-da-referencia
+#         path: nome-da-referencia.md
+#         note: o que consultar aqui (sem limite de linhas)
 
 domains: {}
 

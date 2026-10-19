@@ -1,0 +1,139 @@
+"""Leitura comum dos ativos Orison, portada dos scripts da Bluesmart.
+
+YAML é lido com safe_load. Toda raiz é explícita, permitindo fixtures sem
+alterar o workspace. O espelho AIOX e os moldes não entram no inventário.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+RAIZ = Path(__file__).resolve().parent.parent
+NAMESPACE = {"agente": "agente", "task": "task", "workflow": "wf"}
+MARCA = "<!-- gerado por scripts/sincronizar-commands.py; edite o ativo de origem -->"
+
+
+def ler_yaml(texto: str) -> dict:
+    dados = yaml.safe_load(texto)
+    if not isinstance(dados, dict):
+        raise ValueError("YAML deve conter um mapa")
+    return dados
+
+
+def separar_frontmatter(texto: str) -> tuple[dict, str]:
+    texto = re.sub(r"\A\s*<!--.*?-->\s*", "", texto, flags=re.S)
+    match = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)(.*)\Z", texto, re.S)
+    if not match:
+        raise ValueError("frontmatter ausente ou não delimitado por ---")
+    return ler_yaml(match[1]), match[2]
+
+
+def caminho_local(base: Path, valor: object) -> Path:
+    """Resolve uma referência relativa sem permitir escape da base."""
+    if not isinstance(valor, str) or not valor.strip() or Path(valor).is_absolute():
+        raise ValueError("caminho relativo não vazio esperado")
+    destino = (base / valor).resolve()
+    if not destino.is_relative_to(base.resolve()):
+        raise ValueError("caminho fora da base permitida")
+    return destino
+
+
+@dataclass
+class Ativo:
+    tipo: str
+    nome: str
+    caminho: Path
+    raiz: Path
+    meta: dict
+    corpo: str = ""
+
+    @property
+    def relativo(self) -> str:
+        return self.caminho.relative_to(self.raiz).as_posix()
+
+    @property
+    def command(self) -> Path:
+        return self.raiz / ".claude/commands" / NAMESPACE[self.tipo] / f"{self.nome}.md"
+
+    @property
+    def tem_command(self) -> bool:
+        return self.tipo != "task" or self.meta.get("command", False) is True
+
+
+@dataclass
+class Inventario:
+    raiz: Path
+    agentes: list[Ativo] = field(default_factory=list)
+    tasks: list[Ativo] = field(default_factory=list)
+    workflows: list[Ativo] = field(default_factory=list)
+    kb: dict = field(default_factory=dict)
+    integracoes: dict = field(default_factory=dict)
+    contratos: dict = field(default_factory=dict)
+    erros: list[str] = field(default_factory=list)
+
+    @property
+    def ativos(self) -> list[Ativo]:
+        return self.agentes + self.tasks + self.workflows
+
+    @property
+    def commands(self) -> list[Ativo]:
+        return [a for a in self.ativos if a.tem_command]
+
+    def ler(self, caminho: Path) -> str:
+        # Também evita que um symlink faça o leitor sair da raiz escolhida.
+        caminho_local(self.raiz, caminho.relative_to(self.raiz).as_posix())
+        return caminho.read_text(encoding="utf-8")
+
+    def registro(self, relativo: str) -> dict:
+        try:
+            return ler_yaml(self.ler(self.raiz / relativo))
+        except (OSError, UnicodeError, ValueError, yaml.YAMLError) as exc:
+            self.erros.append(f"{relativo}: leitura inválida ({exc})")
+            return {}
+
+
+def carregar(raiz: Path = RAIZ) -> Inventario:
+    inv = Inventario(Path(raiz).resolve())
+    for tipo, pasta, extensao in (
+        ("agente", ".claude/agents", "md"),
+        ("task", "tasks", "md"),
+        ("workflow", "workflows", "yaml"),
+    ):
+        destino = {"agente": inv.agentes, "task": inv.tasks, "workflow": inv.workflows}[tipo]
+        for p in sorted((inv.raiz / pasta).glob(f"*.{extensao}")):
+            if p.name.startswith(("_", ".")) or p.name == "README.md":
+                continue
+            if tipo == "agente" and p.name.startswith("aiox-"):
+                continue
+            try:
+                texto = inv.ler(p)
+                meta, corpo = (ler_yaml(texto), texto) if tipo == "workflow" else separar_frontmatter(texto)
+                destino.append(Ativo(tipo, p.stem, p, inv.raiz, meta, corpo))
+            except (OSError, UnicodeError, ValueError, yaml.YAMLError) as exc:
+                inv.erros.append(f"{p.relative_to(inv.raiz)}: leitura inválida ({exc})")
+    inv.kb = inv.registro("kb/_index.yaml")
+    inv.integracoes = inv.registro("artefatos/contracts/INTEGRATION_CONTRACTS.yaml")
+    inv.contratos = inv.registro("artefatos/contracts/WORKFLOW_CONTRACTS.yaml")
+    return inv
+
+
+def commands_existentes(raiz: Path) -> list[Path]:
+    return sorted(p for ns in NAMESPACE.values() for p in (raiz / ".claude/commands" / ns).glob("*.md"))
+
+
+def primeira_frase(texto: str, limite: int = 160) -> str:
+    texto = re.sub(r"\s+", " ", texto).strip()
+    match = re.match(r"^(.+?[.!?])(\s|$)", texto)
+    frase = match[1] if match else texto
+    if len(frase) > limite:
+        frase = frase[: limite - 1].rsplit(" ", 1)[0] + "…"
+    return frase
+
+
+def resumo_task(ativo: Ativo) -> str:
+    match = re.search(r"^# .+?\n\n(.+?)(\n\n|\Z)", ativo.corpo, re.S | re.M)
+    return primeira_frase(match[1]) if match else ativo.nome

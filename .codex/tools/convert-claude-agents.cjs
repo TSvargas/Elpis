@@ -17,18 +17,23 @@ function parseFrontmatter(raw) {
   const meta = {};
   let currentKey = null;
   let block = [];
+  let foldedBlock = false;
+  const blockValue = () => foldedBlock
+    ? block.map((line) => line.trim()).join(' ').trim()
+    : block.join('\n').replace(/\n$/, '');
 
   for (const line of yaml.split(/\r?\n/)) {
     const keyValue = line.match(/^([A-Za-z0-9_-]+):(?:\s*(.*))?$/);
     if (keyValue) {
       if (currentKey) {
-        meta[currentKey] = block.join('\n').replace(/\n$/, '');
+        meta[currentKey] = blockValue();
         block = [];
       }
       currentKey = null;
       const [, key, value = ''] = keyValue;
-      if (value === '|') {
+      if (['>', '>-', '|', '|-'].includes(value.trim())) {
         currentKey = key;
+        foldedBlock = value.trim().startsWith('>');
       } else {
         meta[key] = value.trim();
       }
@@ -40,7 +45,7 @@ function parseFrontmatter(raw) {
     }
   }
 
-  if (currentKey) meta[currentKey] = block.join('\n').replace(/\n$/, '');
+  if (currentKey) meta[currentKey] = blockValue();
   return [meta, body.trim()];
 }
 

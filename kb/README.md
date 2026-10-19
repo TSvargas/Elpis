@@ -13,7 +13,8 @@ O fluxo de um agente ao consultar a KB:
 
 1. Lê `_index.yaml` — verifica se o domínio existe e qual artefato é relevante
 2. Lê `{dominio}/index.md` — escaneia apenas os headings (~20 linhas)
-3. Carrega o arquivo específico (concept ou pattern) que corresponde à tarefa
+3. Carrega o arquivo específico (concept, pattern ou reference) que corresponde
+   à tarefa
 4. Não lê mais nada além do necessário
 
 Nunca carregar um domínio inteiro. Nunca carregar KB antes de ter uma tarefa
@@ -43,6 +44,7 @@ kb/{dominio}/
 | Arquivo em `concepts/` | 150 linhas | Modelo mental, não receita |
 | Arquivo em `patterns/` | 200 linhas | Receita de execução        |
 | `index.md`             | Sem limite | Mapa de navegação          |
+| Reference              | Sem limite | Documentação de consulta   |
 
 Arquivos que ultrapassam o limite devem ser divididos, não expandidos.
 
@@ -69,12 +71,18 @@ existem.
 
 ## Criando um novo domínio
 
-1. Copie `_template/` para `kb/{dominio}/`.
-2. Preencha a partir da fonte de verdade (OrisonOS ou sistema de origem):
-   destile, cite a fonte, não copie verbatim.
-3. Registre o domínio em `_index.yaml` com `version: v1` e salde o débito em
-   `pending_domains`, se houver.
-4. Remova os comentários de instrução.
+Pela task `tasks/criar-kb.md` (ou pelo workflow `criar-capacidade`), que aplica
+`artefatos/diretriz-de-criacao.md`:
 
-Domínios só nascem quando há conteúdo real. Nenhum domínio existe hoje;
-`_index.yaml` é a lista viva.
+1. Copie `_template/` para `kb/{dominio}/`.
+2. Preencha a partir da fonte de verdade (OrisonOS, sistema de origem ou
+   filebase): destile, cite a fonte na linha `**Fonte**:` do cabeçalho, não
+   copie verbatim. Datas do texto em DD-MM-AAAA.
+3. Registre o domínio em `_index.yaml` com `version: v1`, `validated`, `source`
+   e `primary_agent`, e salde o débito em `pending_domains`, se houver.
+4. Remova os comentários de instrução e rode
+   `python3 scripts/validar-ativos.py`.
+
+Conhecimento de plataforma (independe de cliente) e aplicação num cliente são
+domínios separados. Domínios só nascem quando há conteúdo real; `_index.yaml` é
+a lista viva.

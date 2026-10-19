@@ -46,9 +46,12 @@ execução, reconciliação, audit e lifecycle
 executáveis. A Elpis é a oficina; o entregável para clientes é o produto. O
 harness nunca sai do ambiente Orison.
 
-**Estado (2026-10):** base em reconstrução. Os ativos de inteligência anteriores
-foram removidos e serão refeitos sobre os moldes, a partir do material teórico
-do Programa Palantir. O legado é recuperável pela tag git `base-pre-reforma`.
+**Estado (outubro de 2026):** base em reconstrução. Os ativos de inteligência
+anteriores foram removidos; a Elpis está sendo populada sobre os moldes, pela
+camada de criação (`artefatos/diretriz-de-criacao.md`,
+`workflows/criar-capacidade.yaml`), a partir de outras filebases e do material
+teórico do Programa Palantir. O legado é recuperável pela tag git
+`base-pre-reforma`.
 
 ---
 
@@ -149,7 +152,8 @@ agente
 
 ### Elo: **Command**
 
-**O que é:** Interface pública estável (`/verbo`)
+**O que é:** Interface pública estável, gerada a partir do ativo
+(`/agente:{papel}`, `/wf:{processo}`, `/task:{id}`)
 
 **Conexão com o próximo:** Gate de saída valida o output
 
@@ -168,15 +172,23 @@ está correto?).
 Todo ativo Orison nasce do preenchimento de um molde. Os moldes estão em revisão
 para os modelos atuais (Opus 5.5, GPT-6 Astra): menos andaime, mais critério.
 
-| Molde                 | Path                                                                      |
-| --------------------- | ------------------------------------------------------------------------- |
-| KB                    | `kb/_template/` + `kb/_index.yaml` (registry, limits, `confidence_scale`) |
-| Agente                | `artefatos/templates/_TEMPLATE-agente.md`                                 |
-| Task                  | `tasks/_template/_TEMPLATE-task.md`                                       |
-| Workflow              | `workflows/template/_TEMPLATE-workflow.yaml`                              |
-| DEFINE                | `workflows/template/define/_TEMPLATE-define.md`                           |
-| Command               | `artefatos/templates/_TEMPLATE-command.md`                                |
-| Contrato de workflows | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                             |
+| Molde                   | Path                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| KB                      | `kb/_template/` + `kb/_index.yaml` (registry, limits, `confidence_scale`) |
+| Agente                  | `artefatos/templates/_TEMPLATE-agente.md`                                 |
+| Task                    | `tasks/_template/_TEMPLATE-task.md`                                       |
+| Workflow                | `workflows/template/_TEMPLATE-workflow.yaml`                              |
+| DEFINE                  | `workflows/template/define/_TEMPLATE-define.md`                           |
+| Command                 | `artefatos/templates/_TEMPLATE-command.md`                                |
+| Contrato de workflows   | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                             |
+| Registro de integrações | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                          |
+
+Qual molde usar, em que ordem e com que regras é decidido por
+`artefatos/diretriz-de-criacao.md`. A camada de criação aplica a diretriz:
+agente `arquiteto-de-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
+`criar-capacidade`. A verificação é feita por `scripts/validar-ativos.py`; os
+commands são gerados por `scripts/sincronizar-commands.py`; cada capacidade fica
+em `artefatos/registro-de-ativos.md`.
 
 **Skills** não têm molde: seguem a spec agentskills.io (`name` + `description`
 no frontmatter, corpo Markdown). `.claude/skills/{nome}/` são capacidades;
@@ -191,7 +203,7 @@ carregada por matching semântico).
 
 ## 6. Espelho AIOX
 
-Avaliado em 13/10/2026 (`artefatos/ativos/avaliacao-aiox.md`): framework de
+Avaliado em 13-10-2026 (`artefatos/ativos/avaliacao-aiox.md`): framework de
 desenvolvimento de software orientado a stories. Nenhuma responsabilidade do
 motor da DR-03 está implementada por inteiro, e o runtime de execução tem
 semântica permissiva (sucesso simulado, gates que aprovam por default, falhas
@@ -215,7 +227,7 @@ projeção.
 **Registro atual:** Só no frontmatter dos agentes AIOX no Claude Code. Nenhum
 hook registrado no Codex
 
-**Decisão de 08/06/2026, estendida ao Codex em 12/10/2026:** a autoridade de
+**Decisão de 08-06-2026, estendida ao Codex em 12-10-2026:** a autoridade de
 push opera por julgamento humano (operador único). Nenhuma sessão principal
 registra o hook; o push é feito pelo operador (lazygit).
 
@@ -223,9 +235,11 @@ registra o hook; o push é feito pelo operador (lazygit).
 
 A ativação de MCP vive na config do runtime (`~/.claude.json`, config do Codex),
 com segredos só por referência `${VAR}` — convenção na seção "Segredos" do
-`AGENTS.md`. O consumo é documentado no corpo do agente (seção "Ferramentas
-MCP"); `mcp_servers` no frontmatter é ignorado pelo runtime. Tasks acessam MCP
-via prefixo `mcp__*` como qualquer tool.
+`AGENTS.md`. O consumo é documentado no corpo do agente (seção "Integrações");
+`mcp_servers` no frontmatter é ignorado pelo runtime. Tasks acessam MCP via
+prefixo `mcp__*` como qualquer tool e declaram a integração em `integrations`,
+com id registrado em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. As sete
+peças de uma integração estão na diretriz de criação.
 
 ---
 
@@ -275,7 +289,14 @@ via prefixo `mcp__*` como qualquer tool.
 
 ### Elemento: Commands Orison
 
-**Path:** `.claude/commands/{verbo}.md`
+**Path:** `.claude/commands/{agente,wf,task}/{id}.md` (gerados por
+`scripts/sincronizar-commands.py`) · `.claude/commands/{verbo}.md` (avulsos)
+
+**Status:** 🟢 Definível
+
+### Elemento: Scripts Orison
+
+**Path:** `scripts/{verbo-objeto}.py` · testes em `scripts/testes/`
 
 **Status:** 🟢 Definível
 
@@ -298,9 +319,22 @@ via prefixo `mcp__*` como qualquer tool.
 
 **Status:** 🟢 Definível
 
+### Elemento: Registro de integrações
+
+**Path:** `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`
+
+**Status:** 🟢 Definível
+
+### Elemento: Estado de workflows
+
+**Path:** `workflows/.estado/{processo}.md` (fora do versionamento)
+
+**Status:** 🟡 Runtime
+
 ### Elemento: Artefatos
 
-**Path:** `artefatos/` (templates, contracts, ativos, arquivo)
+**Path:** `artefatos/` (diretriz de criação, registro de ativos, templates,
+contracts, ativos, arquivo)
 
 **Status:** 🟢 Definível
 
@@ -389,40 +423,41 @@ conteúdo do ativo (escopo, capacidade, gatilhos), não na estrutura.
 | Task              | `tasks/{verbo-objeto}.md`                   | `tasks/qualificar-lead.md`    |
 | Workflow          | `workflows/{processo}.yaml`                 | `workflows/closing.yaml`      |
 | DEFINE            | `workflows/define/{processo}.md`            | `workflows/define/closing.md` |
-| Command           | `.claude/commands/{verbo}.md` → `/{verbo}`  | `/criar-agente`               |
+| Command           | `.claude/commands/{agente,wf,task}/{id}.md` | `/wf:criar-capacidade`        |
+| Script            | `scripts/{verbo-objeto}.py`                 | `scripts/validar-ativos.py`   |
 
 ---
 
 ## 10. Decisões Arquiteturais Registradas
 
-### Decisão: AIOX como espelho de padrões; núcleo nativo `elpis-core` (13/10/2026)
+### Decisão: AIOX como espelho de padrões; núcleo nativo `elpis-core` (13-10-2026)
 
 **Rationale:** O AIOX é framework de desenvolvimento orientado a stories, sem as
 responsabilidades do motor da DR-03 e com runtime permissivo; os padrões são
 extraídos e reescritos, e o AIOX é descartado depois
 
-### Decisão: Sem regras em `.claude/rules/` (13/10/2026)
+### Decisão: Sem regras em `.claude/rules/` (13-10-2026)
 
 **Rationale:** Regras sempre carregadas eram compensação para modelos antigos e
 custavam ~5 mil tokens por sessão com instruções de desenvolvimento, uma delas
 contrária à política de segredos; as convenções vivem no `AGENTS.md`
 
-### Decisão: Módulo único, sem divisão departamental (12/10/2026)
+### Decisão: Módulo único, sem divisão departamental (12-10-2026)
 
 **Rationale:** A Orison é organismo único; estrutura por departamento criava
 silos e nomenclatura rígida
 
-### Decisão: `AGENTS.md` canônico, `CLAUDE.md` importa (12/10/2026)
+### Decisão: `AGENTS.md` canônico, `CLAUDE.md` importa (12-10-2026)
 
 **Rationale:** Uma fonte de instrução para Claude Code e Codex; elimina o
 gerador de espelho
 
-### Decisão: Codex herda o modelo global (12/10/2026)
+### Decisão: Codex herda o modelo global (12-10-2026)
 
 **Rationale:** Fixar modelo no projeto sobrepunha a config global e envelhecia a
 cada release
 
-### Decisão: Time AIOX reduzido a architect, dev, qa e devops (12/10/2026)
+### Decisão: Time AIOX reduzido a architect, dev, qa e devops (12-10-2026)
 
 **Rationale:** Cerimônia de stories (pm/po/sm) é custo alto para operador único
 
@@ -446,12 +481,12 @@ em texto
 **Rationale:** O ativo referencia a fonte (OrisonOS ou sistema de origem) e
 destila; nunca copia verbatim
 
-### Decisão: Hook de push fora das sessões principais (08/06/2026; Codex em 12/10/2026)
+### Decisão: Hook de push fora das sessões principais (08-06-2026; Codex em 12-10-2026)
 
 **Rationale:** Operador único; registrá-lo bloquearia todo push sem
 `AIOX_ACTIVE_AGENT=devops`
 
-### Decisão: SYNAPSE AIOX removido, padrão extraído (12/10/2026)
+### Decisão: SYNAPSE AIOX removido, padrão extraído (12-10-2026)
 
 **Rationale:** Injetaria a constituição AIOX de desenvolvimento a cada prompt; o
 valor está na injeção condicional por gatilho
@@ -461,10 +496,27 @@ valor está na injeção condicional por gatilho
 
 **Rationale:** A spec agentskills.io é suficiente
 
-### Decisão: Só vira `/command` o gesto de rotina do operador
+### Decisão: Commands gerados por tipo de ativo (19-10-2026)
 
-**Rationale:** Protege o namespace público; ativos internos são conduzidos por
-agentes
+**Rationale:** Validado na Bluesmart (18-10-2026 e 19-10-2026).
+`/agente:{papel}` e `/wf:{processo}` sempre; `/task:{id}` só para task com
+`command: true`, gesto de rotina do operador. O namespace por tipo protege o
+menu sem esconder os pontos de entrada; o command de agente sem pedido lista o
+que ele sabe fazer. Substitui a decisão anterior de command só para gesto de
+rotina
+
+### Decisão: Diretriz e camada de criação promovidas da Bluesmart (19-10-2026)
+
+**Rationale:** A escada task → workflow, o agente como dono, a ordem de criação
+e a validação por script foram construídas e usadas num cliente real, com
+revisão adversarial do Codex. A promoção retirou Meta Ads, espelho Trello e
+paths do cliente, e acolheu o parecer do Codex de 19-10-2026 (validação do
+conjunto no fechamento, gates obrigatórios, proveniência por unidade)
+
+### Decisão: Datas em DD-MM-AAAA no texto (19-10-2026)
+
+**Rationale:** Padrão adotado na Bluesmart a pedido do Nobel. Nome de arquivo e
+campo de máquina ficam em AAAA-MM-DD, que ordena
 
 ### Decisão: Versionamento por substituição
 
@@ -481,16 +533,19 @@ agentes
 | Camada                                 | Estado                                                       |
 | -------------------------------------- | ------------------------------------------------------------ |
 | Núcleo                                 | `elpis-core` a construir; AIOX 5.4.1 como espelho de padrões |
-| Agentes                                | Somente os 4 AIOX de desenvolvimento                         |
-| KBs, tasks, workflows, commands Orison | Nenhum — reconstrução pendente                               |
-| Moldes                                 | Existentes; em revisão                                       |
+| Agentes                                | 4 AIOX de desenvolvimento e `arquiteto-de-ativos`            |
+| Camada de criação                      | Pronta: diretriz, `criar-*`, `criar-capacidade`, validador   |
+| KBs, tasks, workflows, commands Orison | Só os da camada de criação — população pendente              |
+| Moldes                                 | Atualizados em 19-10-2026; contratos do Gate A pendentes     |
 
 **Próximas fases:**
 
-1. Conversão do Gate A (`~/Palantir/conversao-umbrella.md`): moldes v3,
-   meta-workflows, KBs, agentes, tasks, workflows e DEFINEs.
-2. Construção da `elpis-core` com os padrões extraídos do AIOX.
-3. Descarte do AIOX quando a `elpis-core` cobrir o que os agentes de
+1. População da Elpis a partir de outras filebases, por `/wf:criar-capacidade`.
+2. Conversão do Gate A (`~/Palantir/conversao-umbrella.md`): moldes v3 com os
+   contratos (Function/Action, authority envelope), KBs, agentes, tasks,
+   workflows e DEFINEs.
+3. Construção da `elpis-core` com os padrões extraídos do AIOX.
+4. Descarte do AIOX quando a `elpis-core` cobrir o que os agentes de
    desenvolvimento usam.
 
 ---
@@ -506,4 +561,4 @@ preserva o padrão que `enforce-git-push-authority` casa.
 
 ---
 
-_Reconstrução — atualizado em 13/10/2026_
+_Reconstrução — atualizado em 19-10-2026_

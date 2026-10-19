@@ -1,17 +1,30 @@
 # Artefatos
 
-Artefatos de processo da Elpis, em quatro subpastas:
+Artefatos de processo da Elpis: dois documentos de governança e quatro
+subpastas.
+
+## Documento: [diretriz-de-criacao.md](diretriz-de-criacao.md)
+
+**Conteúdo:** O que cada necessidade vira (KB, script, task, workflow, agente,
+skill, command, integração), a ordem de criação, proveniência e ciclo de vida
+
+## Documento: [registro-de-ativos.md](registro-de-ativos.md)
+
+**Conteúdo:** Log append-only das capacidades criadas, atualizadas e
+depreciadas, com origem, escopo e teste de cada unidade promovida
 
 ## Pasta: `templates/`
 
 **Conteúdo:** Moldes de agente e de command. Os demais moldes vivem perto do que
-geram: KB em `kb/_template/`, task em `tasks/_template/`, workflow e DEFINE em
-`workflows/template/`
+geram: KB em `kb/_template/`, task em `tasks/_template/`, workflow em
+`workflows/template/` e DEFINE em `workflows/template/define/`
 
 ## Pasta: `contracts/`
 
-**Conteúdo:** `WORKFLOW_CONTRACTS.yaml`: regras comuns a todos os workflows e
-contratos de handoff entre eles
+**Conteúdo:** `WORKFLOW_CONTRACTS.yaml`: regras comuns a todos os workflows,
+estado de retomada e contratos de handoff entre eles.
+`INTEGRATION_CONTRACTS.yaml`: registro das integrações (MCP, CLI, API) que as
+tasks declaram em `integrations`
 
 ## Pasta: `ativos/`
 
@@ -19,7 +32,8 @@ contratos de handoff entre eles
 
 ## Pasta: `arquivo/`
 
-**Conteúdo:** Artefatos concluídos ou substituídos, mantidos para referência
+**Conteúdo:** Artefatos concluídos ou substituídos e ativos depreciados,
+mantidos para referência
 
 Moldes são referência, nunca trabalho em andamento. Projeções Codex não são
 escritas à mão: são geradas por `.codex/tools/`.

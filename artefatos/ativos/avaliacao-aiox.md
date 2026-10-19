@@ -1,6 +1,6 @@
 # Avaliação da maquinaria AIOX 5.4.1 para a Elpis
 
-> Avaliação de 2026-10-13, feita contra o Gate A Palantir (sobretudo DR-03,
+> Avaliação de 13-10-2026, feita contra o Gate A Palantir (sobretudo DR-03,
 > DR-05 e DR-06). Fontes: auditoria do runtime por Codex com evidência por
 > arquivo e linha (`core/` e `workflow-intelligence/`, `monitor/`),
 > classificação de moldes e dados de produto por Estagiário, e levantamento
@@ -256,7 +256,7 @@ injeção)
 **Relação:** Relevante para automações e despachos sem supervisão; prompt-guard
 como candidato
 
-## Decisões de Nobel (13/10/2026)
+## Decisões de Nobel (13-10-2026)
 
 1. O AIOX é o **espelho de padrões** da Elpis: nada é usado exatamente como
    está. Os padrões são extraídos para a `elpis-core`, o núcleo nativo, e o AIOX

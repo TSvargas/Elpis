@@ -5,7 +5,8 @@
   Projeção Codex: node .codex/tools/convert-claude-agents.cjs
   Antes de preencher, leia os princípios em artefatos/README.md.
 
-  Crie um agente quando a capacidade é recorrente e nenhum agente existente a cobre.
+  Agente é o papel dono de tasks e workflows; o critério de criação está em
+  artefatos/diretriz-de-criacao.md. Command gerado: /agente:{papel}.
   O corpo é o prompt do agente: escreva só o que define o trabalho. Sem tiers, sem
   matrizes de confidence, sem checklists de pre-flight, sem roteiro de como reportar.
   Remova este comentário e as seções opcionais que não se aplicam.
@@ -26,7 +27,9 @@ kb_domains: []
 # pending_domains no mesmo arquivo — débito explícito, nunca fingido.
 dependencies:
   tasks: []
-  # Tasks Orison por path (tasks/{verbo-objeto}.md); tasks da engine AIOX só pelo nome.
+  # Tasks de que é dono, por path (tasks/{verbo-objeto}.md).
+  workflows: []
+  # Workflows que conduz, por path (workflows/{processo}.yaml).
 ---
 
 # {Nome legível}
@@ -48,8 +51,9 @@ agente procura.}
 
 ### {Capacidade}
 
-{Quando se aplica e o que entrega. Passos só quando a ordem é regra do domínio
-(ex.: conciliar antes de reportar), não roteiro de trabalho.}
+{Quando se aplica e o que entrega, apontando a task ou o workflow que a executa
+(`tasks/{verbo-objeto}.md`). Passos só quando a ordem é regra do domínio (ex.:
+conciliar antes de reportar), não roteiro de trabalho.}
 
 ## Limites
 
@@ -65,14 +69,17 @@ agente procura.}
 consome. Separe o que foi verificado em fonte aberta nesta sessão do que é
 inferência, e cite as fontes.}
 
-<!-- Opcional — inclua só se o agente consome MCP.
-## Ferramentas MCP
+<!-- Opcional — inclua só se o agente usa integração (MCP, CLI ou API).
+## Integrações
 
-| Ferramenta | Para quê |
-|---|---|
-| `mcp__{servidor}__{tool}` | {capacidade que depende dela} |
+| Integração | Ferramentas                 | Para quê                      |
+| ---------- | --------------------------- | ----------------------------- |
+| `{id}`     | `mcp__{servidor}__{tool}`   | {capacidade que depende dela} |
 
-A ativação do servidor vive na config do runtime; `mcp_servers` no frontmatter é ignorado.
+O id vem de artefatos/contracts/INTEGRATION_CONTRACTS.yaml. A ativação vive na
+config do runtime; `mcp_servers` no frontmatter é ignorado. Agente que só lê
+lista as tools de leitura pelo nome em `tools`; só o agente com autoridade de
+escrita recebe o prefixo inteiro.
 -->
 
 <!-- Opcional — inclua só se o agente roda sem operador presente (subagente em loop, pipeline).

@@ -5,18 +5,29 @@
 # Seções novas (fases canônicas, transições de status) entram quando houver
 # workflows reais que as exijam.
 
-version: v2
+version: v3
 
 # =============================================================================
 # RESOLUÇÃO DE AGENTES
 # =============================================================================
 
 agent_resolution:
-  # Ordem de precedência para o agente declarado em `conductor` ou `steps[].agent`:
-  order:
-    - orison_local   # .claude/agents/{papel}.md — override local-first por `name:`
-    - aiox_engine    # .aiox-core/development/agents/ — último recurso
+  # O agente declarado em `conductor` ou `steps[].agent` é um arquivo
+  # .claude/agents/{papel}.md. Não há fallback para o espelho AIOX.
+  source: ".claude/agents/{papel}.md"
   rule: "O `name:` no frontmatter do agente corresponde ao valor declarado no workflow."
+
+# =============================================================================
+# ESTADO E RETOMADA
+# =============================================================================
+
+state:
+  # O condutor grava o estado depois de cada step concluído, para retomar de
+  # onde parou. Workflow que já tem registro de auditoria próprio (por exemplo,
+  # o arquivo de uma sessão de mudança) pode usá-lo como estado.
+  path: "workflows/.estado/{processo}.md"
+  records: "step concluído, saídas com caminho, gate conferido e data"
+  retry_on_write: "step que escreveu fora da Elpis nunca usa retry: reconcilia lendo o sistema antes"
 
 # =============================================================================
 # GATES GLOBAIS
@@ -54,9 +65,9 @@ anti_patterns:
     severity: high
 
   - id: AP-W-005
-    name: "Step crítico sem gate"
-    description: "Step cujo output é usado por outro step, sem condição verificável de saída."
-    severity: medium
+    name: "Step sem gate"
+    description: "Step sem condição verificável de saída (`gate`) ou sem `on_fail`. O validador recusa."
+    severity: high
 
 # =============================================================================
 # HANDOFFS ENTRE WORKFLOWS

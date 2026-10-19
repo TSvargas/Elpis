@@ -17,7 +17,7 @@
 | Workflow      | `workflows/{processo}.yaml`                                |
 | Estado        | {Rascunho \| Precisa clarificação \| Pronto para execução} |
 | Clarity Score | {X}/15                                                     |
-| Data          | {YYYY-MM-DD}                                               |
+| Data          | {DD-MM-AAAA}                                               |
 
 ## Problema
 
@@ -91,7 +91,7 @@
 
 Cada elemento de 0 a 3 (0 ausente · 1 vago · 2 claro com uma lacuna · 3
 acionável). Mínimo 12/15 para executar; abaixo disso, registrar as perguntas
-abertas e clarificar com Nobel.
+abertas e clarificar com o Nobel.
 
 | Elemento                             | Nota       | Justificativa |
 | ------------------------------------ | ---------- | ------------- |

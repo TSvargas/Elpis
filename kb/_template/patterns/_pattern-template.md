@@ -8,9 +8,12 @@
      ============================================================ -->
 
 > **Propósito**: {{Uma frase — qual problema este padrão resolve}}
+>
 > **Confiança**: {{0.00 — ver confidence_scale em kb/_index.yaml}}
 >
-> **Validado em**: {{YYYY-MM-DD — data da última revisão}}
+> **Fonte**: {{origem do conteúdo, com data ou revisão}}
+>
+> **Validado em**: {{DD-MM-AAAA — data da última revisão}}
 
 ---
 

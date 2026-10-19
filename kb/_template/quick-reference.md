@@ -8,7 +8,9 @@
      concepts/ ou patterns/.
      ============================================================ -->
 
-> **Atualizado**: {{YYYY-MM-DD}}
+> **Atualizado**: {{DD-MM-AAAA}}
+>
+> **Fonte**: {{origem do conteúdo, com data ou revisão}}
 
 ---
 

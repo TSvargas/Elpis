@@ -1,0 +1,29 @@
+# INTEGRATION_CONTRACTS.yaml
+#
+# Registro das integrações (MCP, CLI, API) que os ativos da Elpis podem chamar.
+# Tasks declaram `integrations: [{id}]`; scripts/validar-ativos.py confere que o
+# id existe e que as tools citadas no corpo da task estão declaradas.
+# As sete peças de uma integração estão em artefatos/diretriz-de-criacao.md.
+#
+# Declarar uma integração não a instala nem concede autoridade. A ativação vive
+# na config do runtime; a barreira, nas permissões e hooks; a autoridade, no
+# campo `authority` e na decisão do Nobel. Segredo só por nome de variável.
+
+version: v1
+
+# Formato por integração:
+#
+# - id: {sistema}-{conta}          # kebab-case; o que as tasks declaram
+#   name: Nome legível
+#   transport: mcp | cli | api
+#   tool_prefix: "mcp__{servidor}__"   # mcp: prefixo das tools; cli: binário; api: URL base
+#   runtime: [claude]                # onde existe: claude, codex
+#   identity: "conta operada e credencial por nome (ex.: ASAAS_API_KEY via secret-run)"
+#   scope: "recursos que podem ser tocados; o resto é fora do escopo"
+#   authority: "quem aprova escrita e como (ex.: Nobel, confirmação na sessão)"
+#   barrier: "onde a escrita é contida (permissões do runtime, hook, escopo do wrapper)"
+#   validation: tasks/validar-conexao-{id}.md
+#   kb_domain: {plataforma}          # domínio de KB da plataforma em kb/_index.yaml
+#   validated: AAAA-MM-DD            # data da última validação de conexão
+
+integrations: []

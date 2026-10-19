@@ -9,6 +9,10 @@
 node_modules/
 node_modules
 
+# Python
+__pycache__/
+*.pyc
+
 # Build & Logs
 dist/
 build/
@@ -30,6 +34,10 @@ Thumbs.db
 
 # Runtime — decision logs e memória de sessão
 .ai/
+
+# Runtime — estado de retomada dos workflows Orison (o registro de ativos é a auditoria)
+workflows/.estado/*
+!workflows/.estado/.gitkeep
 
 # Runtime — estado de projeto e handoffs do AIOX
 .aiox/handoffs/

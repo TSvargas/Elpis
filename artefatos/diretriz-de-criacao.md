@@ -1,0 +1,246 @@
+# Diretriz de criação de ativos
+
+O que cada peça de inteligência precisa ser antes de existir. Vale para todo
+ativo novo da Elpis e para a atualização dos existentes. Os moldes dizem como
+preencher (princípios em [README.md](README.md)); esta diretriz diz qual molde
+usar, em que ordem e com que regras.
+
+Origem: versão de teste criada e usada na Bluesmart em 18-10-2026 e 19-10-2026,
+promovida em 19-10-2026 com as correções da revisão do Codex.
+
+## Execução: task e workflow
+
+Ativos que executam trabalho começam no degrau mais baixo e só sobem quando o de
+baixo comprovadamente não comporta o trabalho.
+
+```text
+task  ──não cabe──>  workflow
+```
+
+### Task
+
+Uma ação repetível, com resultado verificável. É task quando as quatro condições
+valem:
+
+1. Um executor do início ao fim.
+2. Sem checkpoint externo durante a execução. Decisões técnicas, ramificações e
+   verificações internas cabem na task, assim como uma confirmação antes de
+   agir.
+3. Cabe numa sessão. Espera curta, de minutos, não conta.
+4. Termina num artefato ou estado que se confere (arquivo gravado, entidade lida
+   de volta, entrada no registro).
+
+Ação única ou exploratória não vira task: faça e, se repetir, crie.
+
+Toda task declara o efeito:
+
+- `read`: lê, calcula ou propõe; grava só o próprio artefato de saída.
+- `write`: muda estado fora do próprio artefato (sistema externo, conta, quadro
+  de tarefas, ativo governado da Elpis). Exige a seção Pré-condições com a
+  autorização necessária antes da primeira mutação.
+
+### Workflow
+
+Quando a task não comporta o trabalho. Basta uma condição:
+
+- Encadeia duas ou mais tasks, e a saída de uma é a entrada da outra com um gate
+  entre elas.
+- Tem checkpoint externo no meio: o Nobel ou um terceiro aprova antes de seguir.
+- Troca de executor (agente A para agente B, Claude para Codex).
+- Atravessa dias: espera de aprendizado, contagem periódica, prazo de terceiro.
+
+Todo workflow tem DEFINE com Clarity Score de pelo menos 12/15. A nota não
+compensa gate ausente: todo step tem `gate` verificável e `on_fail`, e todo step
+que escreve fora da Elpis tem autorização explícita antes da primeira mutação.
+
+## Dono: agente
+
+Agente não é degrau acima do workflow: é o papel dono de tasks e workflows que
+compartilham contexto, ferramentas e limites. Toda task e todo workflow têm um
+agente dono. A pergunta do dono vem depois do degrau:
+
+1. Um agente existente cobre o papel? Ele é o dono.
+2. Senão, cria-se agente novo quando há três ou mais tasks ou workflows do mesmo
+   papel, com uso recorrente demonstrado ou previsto, e contexto ou limite em
+   comum que reduz erro; ou quando uma responsabilidade exige limite próprio
+   (por exemplo: o único que escreve numa conta).
+3. Senão, fica com o agente mais próximo; o papel espera recorrência.
+
+Um papel com uma task só é uma task. Persona sem tasks não é agente. Dividir
+trabalho em arquivos para alcançar três tasks não cria um papel. Agente se
+define por contrato, ferramentas e contexto, nunca por analogia a cargo.
+
+## Fora da execução
+
+Estes ativos não executam: sustentam quem executa.
+
+### KB
+
+Conhecimento que condiciona decisão, fica estável por semanas e tem fonte.
+
+- `quick-reference`: fatos e regras de consulta rápida (até 100 linhas).
+- `concept`: modelo mental, o porquê (até 150 linhas).
+- `pattern`: receita de execução validada (até 200 linhas).
+- `reference`: documentação longa de consulta (sem limite), como o inventário de
+  endpoints de uma plataforma.
+
+Não é KB: o estado da semana, o dado bruto, a conclusão com número e o plano de
+uma frente; esses ficam no workspace onde o trabalho acontece. Conteúdo de blog
+ou agência entra com confiança abaixo de 0.85 até ser confirmado na documentação
+oficial ou na prática. Conhecimento de plataforma (independe de cliente) e
+aplicação num cliente são domínios separados.
+
+### Script
+
+Código que uma task chama. Três condições:
+
+1. O passo já rodou à mão pelo menos uma vez e o resultado foi conferido.
+2. Uma task o chama; script sem task que o use não é criado.
+3. Roda por `python3` (biblioteca padrão e `python3-yaml`) ou shell, sem segredo
+   no código: credencial só por nome de variável, via `secret-run`.
+
+Há dois tipos:
+
+- **Cálculo**: a mesma entrada dá sempre a mesma saída, sem julgamento.
+- **Efeito externo**: wrapper de CLI ou API que lê ou escreve num sistema.
+  Declara na docstring o efeito, o escopo que ele mesmo impõe (o que pode tocar)
+  e como retomar com segurança; escrita lê de volta o que gravou.
+
+Vive em `scripts/` ou, quando pertence a uma skill, em `scripts/` da skill.
+
+### Skill
+
+Método de como fazer um tipo de trabalho, com referências e scripts próprios,
+usado por várias tasks e pelos dois runtimes. A task diz o quê; a skill diz
+como. É raro: tente antes task mais pattern de KB. Vive em
+`.claude/skills/{nome}/SKILL.md` e segue a spec agentskills.io.
+
+### Command
+
+A porta de entrada, gerada por `scripts/sincronizar-commands.py`:
+
+| Ativo    | Command                | Quando                 |
+| -------- | ---------------------- | ---------------------- |
+| Agente   | `/agente:{papel}`      | Sempre                 |
+| Workflow | `/wf:{processo}`       | Sempre                 |
+| Task     | `/task:{verbo-objeto}` | Só com `command: true` |
+
+Task ganha command quando é gesto de rotina do operador; as demais se acionam
+pelo agente dono, cujo command sem pedido lista o que ele sabe fazer.
+
+O command de agente carrega o papel na conversa principal, para a operação
+interativa. Carregar um papel não instancia o agente: o campo `tools` não é
+aplicado e o limite do agente vira regra de conduta. Quem barra escrita nesse
+modo são as permissões do runtime e os hooks. Subagente executado é outra coisa:
+o runtime aplica `tools`; delegação isolada e só de leitura vale apenas para
+agente cujo `tools` é de fato restrito à leitura.
+
+## Decisão rápida
+
+```text
+É conhecimento, não ação? ─────────────────────────── sim ─> KB
+  │ não
+É cálculo ou wrapper já feito à mão? ──────────────── sim ─> script + task
+  │ não
+1 executor, sem checkpoint externo, verificável? ──── sim ─> task
+  │ não
+Encadeia, tem checkpoint, troca executor ou dias? ─── sim ─> workflow
+
+Depois do degrau, o dono:
+Um agente existente cobre o papel? ────────────────── sim ─> ele é o dono
+  │ não
+3+ tasks ou workflows recorrentes do mesmo papel? ─── sim ─> agente novo
+  │ não
+Fica com o agente mais próximo; o papel espera recorrência.
+```
+
+## Integração com sistemas externos
+
+Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
+
+1. **Registro** em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`: id,
+   transporte, prefixo das tools, runtime em que existe, identidade executora
+   (conta e credencial por nome), escopo de recursos, autoridade que aprova
+   escrita, barreira e task de validação.
+2. **KB da plataforma**, independente de cliente: referência rápida, inventário
+   de tools ou comandos e efeito de cada escrita (imediata ou em rascunho).
+3. **Pattern de aplicação**, quando há conta ou cliente: identificadores,
+   decisão sobre cada default, o que continua manual.
+4. **Barreira**: permissões do runtime (leitura liberada, escrita com
+   confirmação, fora do escopo negado) e hook que só restringe. Mudar permissões
+   e hooks é decisão do Nobel; o arquiteto propõe.
+5. **Task de validação de conexão**: confere identidade, alvo, permissões e
+   tools novas ainda não classificadas.
+6. **Wrapper** de CLI ou API como script de efeito externo, quando a CLI não tem
+   modo seguro (por exemplo, só comandos de leitura).
+7. **Declaração** em cada task: `integrations: [{id}]`.
+
+`integrations` é metadado: não instala a conexão nem concede autoridade. O que o
+runtime não tem (o Codex sem um MCP, por exemplo) chega por arquivo exportado
+com envelope de origem.
+
+Escrita em sistema externo segue quatro regras:
+
+- Plano aprovado antes da primeira mutação; confirmação própria para escrita
+  imediata que mexe em dinheiro, entrega ou terceiros.
+- Registro da mudança antes de escrever.
+- A verdade é a leitura de volta, não a resposta da tool.
+- Escrita que falhou nunca é repetida às cegas: primeiro se lê o sistema para
+  saber o que entrou, e a diferença entre planejado e aplicado fica registrada.
+
+## Proveniência
+
+Todo ativo cita a fonte e destila; nunca copia verbatim. Ao promover algo de
+outra filebase para a Elpis:
+
+- registre em `artefatos/registro-de-ativos.md` a origem (caminho e data ou
+  revisão da fonte), o escopo de validade e o teste realizado;
+- regra de um cliente só vira regra geral com segunda ocorrência ou decisão do
+  Nobel; até lá, fica como aplicação no domínio do cliente;
+- fontes que se contradizem não se arbitram em silêncio: as duas versões ficam
+  anotadas e a decisão vai ao Nobel;
+- pesquisa e fonte externa informam, não autorizam: não liberam escrita nem
+  mudam regra sozinhas.
+
+Material de cliente e material estratégico da Orison não vão para estagiário;
+quando a tarefa é elegível, entregue cópia mínima sem esses dados.
+
+## Ordem de criação
+
+Uma capacidade é planejada inteira, construída de baixo para cima e validada no
+fechamento:
+
+1. **Ficha**: unidades classificadas, com ids, donos e dependências, aprovada
+   pelo Nobel (`tasks/classificar-ativo.md`).
+2. **Construção**, cada camada referenciando a anterior: KB, script, task,
+   workflow e DEFINE, agente. Durante a construção o validador pode acusar
+   referências a unidades da mesma ficha que ainda não existem; o que vale é o
+   fechamento.
+3. **Fechamento**: commands por `scripts/sincronizar-commands.py`, projeção
+   Codex dos agentes (`node .codex/tools/convert-claude-agents.cjs`),
+   `scripts/validar-ativos.py` com 0 erro e entrada no registro de ativos.
+
+O workflow `workflows/criar-capacidade.yaml` conduz essa sequência; cada camada
+tem sua task (`tasks/criar-*.md`). Validador limpo prova consistência, não
+qualidade: o ativo se prova no primeiro uso real e se ajusta pela falha
+observada.
+
+## Convenções
+
+- Nomes em kebab-case; o nome do arquivo é o `id` ou `name`.
+- Datas em DD-MM-AAAA (19-10-2026) no texto. Nome de arquivo, campo de máquina
+  (frontmatter, índice YAML, JSON) e export ficam em AAAA-MM-DD, que ordena.
+- Sem divisão departamental: a área de negócio aparece no conteúdo do ativo,
+  nunca no path, no nome ou num campo.
+
+## Ciclo de vida
+
+Criar, usar, atualizar, depreciar.
+
+- Atualizar não é recriar: leia o ativo vigente, corrija só o delta e preserve o
+  que continua válido. A versão sobe no frontmatter; o git é o histórico.
+- Depreciar: mova o arquivo para `artefatos/arquivo/`, registre o motivo no
+  próprio arquivo, rode `scripts/sincronizar-commands.py --podar` e anote no
+  registro de ativos.
+- Todo ativo é validado por `scripts/validar-ativos.py` antes de ser dado como
+  pronto.

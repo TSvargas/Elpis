@@ -8,7 +8,10 @@
      ============================================================ -->
 
 > **Propósito**: {{DOMAIN_DESCRIPTION — uma frase: o que este domínio cobre}}
-> **Validado em**: {{YYYY-MM-DD — data da última revisão do conteúdo}}
+>
+> **Fonte**: {{origem do conteúdo: OrisonOS, sistema de origem ou filebase, com data ou revisão}}
+>
+> **Validado em**: {{DD-MM-AAAA — data da última revisão do conteúdo}}
 
 ---
 

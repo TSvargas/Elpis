@@ -2,17 +2,22 @@
   MOLDE DE TASK — v2
 
   Destino: tasks/{verbo-objeto}.md — kebab-case; o id é o nome do arquivo.
-  Agentes referenciam a task por path em `dependencies.tasks`.
+  O agente dono referencia a task por path em `dependencies.tasks`.
   Crie uma task quando a ação se repete e tem resultado verificável; ação única ou
-  exploratória não vira task. Princípios: artefatos/README.md.
+  exploratória não vira task. Classificação: artefatos/diretriz-de-criacao.md.
+  Princípios: artefatos/README.md. Validação: python3 scripts/validar-ativos.py.
   Remova este comentário e as seções que não se aplicam.
 -->
 ---
 id: {verbo-objeto}
 version: v1
-agents: [{agente}]      # quem costuma executar; informativo, não restringe acesso
-requires_tasks: []      # tasks que precisam ter rodado antes desta
+agents: [{agente}]      # dono primeiro; informativo, não restringe acesso
+requires_tasks: []      # tasks que precisam ter rodado antes desta, por path
 kb_domains: []
+effect: read            # read: lê, calcula, propõe | write: muda estado fora do próprio artefato
+integrations: []        # ids de artefatos/contracts/INTEGRATION_CONTRACTS.yaml que a task chama
+command: false          # true só para gesto de rotina do operador: gera /task:{id}
+argument-hint: "[{entrada}]"
 ---
 
 # {Verbo objeto, em linguagem natural}
@@ -29,6 +34,8 @@ kb_domains: []
 
 - {O que precisa ser verdade antes, e o que fazer se não for: parar e reportar,
   ou seguir com ressalva.}
+- {Com `effect: write`: a autorização exigida antes da primeira mutação e o
+  registro feito antes de escrever.}
 
 ## Execução
 

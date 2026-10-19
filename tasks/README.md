@@ -16,18 +16,17 @@ por departamento.
 
 ## Referência pelo agente
 
-Tasks Orison vivem fora da engine, então o agente as declara por path completo;
-tasks da engine AIOX usam só o nome:
+O agente dono declara a task por path completo:
 
 ```yaml
 dependencies:
   tasks:
-    - tasks/qualificar-lead.md   # Orison — path relativo à raiz
-    - execute-checklist.md       # engine — resolvido em .aiox-core/development/tasks/
+    - tasks/qualificar-lead.md
 ```
 
 `dependencies.tasks` (no agente) lista capacidades; `requires_tasks` (na task)
-lista pré-requisitos de execução.
+lista pré-requisitos de execução. Toda task declara `effect` (`read` ou `write`)
+e as `integrations` que chama.
 
 ## Task e DEFINE
 
@@ -36,6 +35,8 @@ Score e contexto de negócio ficam no DEFINE do workflow que a usa.
 
 ## Criando uma task
 
-Copie `_template/_TEMPLATE-task.md` para `tasks/{verbo-objeto}.md`, preencha
-seguindo os princípios de `artefatos/README.md` e remova o que não se aplica. Só
-ganha `/command` a task que é gesto de rotina do operador.
+Pela task `tasks/criar-task.md` (ou pelo workflow `criar-capacidade`): copie
+`_template/_TEMPLATE-task.md` para `tasks/{verbo-objeto}.md`, preencha seguindo
+os princípios de `artefatos/README.md` e remova o que não se aplica. Só ganha
+`/task:{id}` a task com `command: true`, gesto de rotina do operador; o command
+é gerado por `scripts/sincronizar-commands.py`.

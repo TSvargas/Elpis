@@ -29,13 +29,22 @@ abertas vão para Nobel.
 - `autonomous` — sem checkpoints, para processos consolidados; exige
   `completion.condition` objetiva.
 
+## Estado
+
+O condutor grava o estado depois de cada step em `.estado/{processo}.md`, fora
+do versionamento, para retomar de onde parou. Step que escreveu fora da Elpis
+nunca usa `retry`: reconcilia lendo o sistema antes.
+
 ## Criando um workflow
+
+Pela task `tasks/criar-workflow.md` (ou pelo workflow `criar-capacidade`):
 
 1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e
    preencha até Clarity Score ≥ 12/15.
 2. Copie `template/_TEMPLATE-workflow.yaml` para `{processo}.yaml`, declare o
-   condutor e os steps.
+   condutor e os steps, todos com `gate` e `on_fail`.
 3. Se entregar a outro workflow, registre o contrato em
-   `WORKFLOW_CONTRACTS.yaml`.
+   `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
+4. O command `/wf:{processo}` é gerado por `scripts/sincronizar-commands.py`.
 
 Princípios de escrita: `artefatos/README.md`.
