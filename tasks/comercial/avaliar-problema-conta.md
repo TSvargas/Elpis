@@ -1,0 +1,102 @@
+---
+id: avaliar-problema-conta
+version: v1
+agents: [revisor-de-doutrina]
+requires_tasks: []
+kb_domains: [doutrina]
+effect: read
+integrations: []
+argument-hint: "[conta e problema candidatos, com o que se sabe de cada um]"
+---
+
+# Avaliar problema e conta
+
+Aplica o Selection Gate (PG-GA-01-01) a um par problema-conta e devolve
+eligibility, prioridade e o primeiro loop candidato, ou o veto que tirou a
+candidata.
+
+Origem: PG-GA-01-01, MAP-GA-01-B, DC-GA-011, DC-GA-012, DC-GA-013, DC-GA-014,
+DC-GA-025 e F-GA-01-06, em `~/Palantir/conversao/dr-01.md`.
+
+## Entradas
+
+| Entrada                              | Origem               | Obrigatória |
+| ------------------------------------ | -------------------- | ----------- |
+| Conta candidata e o que se sabe dela | Nobel, pesquisa, CRM | sim         |
+| Problema operacional candidato       | Nobel, discovery     | sim         |
+| Mercado ou segmento da conta         | Nobel, pesquisa      | não         |
+
+## Pré-condições
+
+- `kb/conselho/doutrina/concepts/selection-function.md` lido nesta sessão.
+- O objeto avaliado é o par Problem × Account, não o segmento (DC-GA-011). Sem
+  problema candidato, avalie só Market Prior e Account Viability e diga que
+  Problem Fit ficou sem avaliação.
+
+## Execução
+
+Siga o gate na ordem; em cada veto, dê PASSA, NÃO PASSA ou SEM EVIDÊNCIA com a
+evidência:
+
+1. **Market Prior**: vale concentrar sourcing neste espaço? Veto: economia do
+   mercado suporta ticket viável. Graduais: dor, dinâmica, acesso.
+2. **Admissibility**: existe veto estrutural ativo? O slot está vazio
+   (DC-GA-025); sem critério ativo, registre "slot vazio" e siga.
+3. **Problem Fit**: o primeiro loop é consequente, acionável, observável e
+   acessível? Os cinco vetos do MAP-GA-01-B; qualquer NÃO PASSA encerra.
+4. **Account Viability**: sponsor ou operational ownership, capacidade de
+   mudança e adoção e capacidade econômica suficientes? Qualquer NÃO PASSA
+   encerra.
+5. **Account Leverage**: entre contas viáveis, expansão interna, learning reuse
+   e horizonte compatível. Só prioriza.
+6. **First Loop**: nomeie a primeira decisão ou ação observável que será
+   transformada.
+7. **Nunca compensar veto com leverage.** Alto potencial de expansão não salva
+   incapacidade institucional de mudar, porque o primeiro loop precisa acontecer
+   de qualquer maneira (nota do Founder na fonte).
+
+Regra local, não da fonte: SEM EVIDÊNCIA num veto não é PASSA nem NÃO PASSA; a
+candidata fica pendente de discovery nesse veto, e a saída diz o que falta
+descobrir. Só NÃO PASSA encerra a seleção; os vetos seguintes ficam NÃO
+AVALIADO. A fonte não define o limiar de "suficiente": explicite o critério
+usado em cada veto (no sponsor, por exemplo, presença, mandato e
+disponibilidade) e, na dúvida, use SEM EVIDÊNCIA. Nota do Founder na fonte
+(F-GA-01-06): separar os critérios que dá para analisar antes da primeira
+reunião dos que só a discovery responde.
+
+Linguagem: "função de seleção" é CANDIDATO no Léxico (multiplicativa: nunca
+virar média); Admissibility é NÃO TRADUZIDO, termo da fonte; outcome, adoption e
+reuse são CANDIDATO.
+
+## Critérios de aceite
+
+- [ ] Cada veto tem PASSA, NÃO PASSA, SEM EVIDÊNCIA ou NÃO AVALIADO (depois de
+      um NÃO PASSA), com evidência e o critério de "suficiente" usado.
+- [ ] Nenhum gradual compensou veto; não há média nem score sobre vetos.
+- [ ] O veredito é um: elegível com prioridade, fora (com o veto), ou pendente
+      de discovery (com os vetos sem evidência).
+- [ ] Elegível nomeia o primeiro loop candidato.
+
+## Saída
+
+Na resposta, neste formato:
+
+```text
+Par: {problema} × {conta}
+Market Prior:      veto ... · graduais ...
+Admissibility:     slot vazio | veto ativo ...
+Problem Fit:       5 vetos ... · graduais ...
+Account Viability: 3 vetos ...
+Account Leverage:  graduais ...
+Veredito: ELEGÍVEL (prioridade ...) | FORA (veto ...) | PENDENTE (discovery de ...)
+Primeiro loop candidato: ...
+```
+
+## Falhas conhecidas
+
+| Falha                                         | Resposta                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Segmento ótimo, conta sem sponsor             | FORA em Account Viability; segmento é só prior                                              |
+| Pedido para "dar uma nota" à conta            | Score só sobre graduais e só com decisões reais que provem os pesos (HP-GA-007); vetos fora |
+| Critério novo de exclusão sem constraint real | Não preenche Admissibility; leve ao Nobel                                                   |
+| Expansão enorme, primeiro loop fraco          | Leverage não salva veto de Problem Fit                                                      |

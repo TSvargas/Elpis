@@ -125,6 +125,42 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradição, lacunas, F-GA-00.1-02 e DC-GA-007 com o estado declarado na origem; nada aqui é regra"
+  doutrina:
+    name: Doutrina
+    description: "Doutrina e teoria da empresa da Orison (DR-01 do Gate A): doutrina como decisão, Selection Function, expansão em dois eixos, software e trabalho humano, horizonte longo"
+    path: conselho/doutrina
+    version: v1
+    primary_agent: revisor-de-doutrina
+    validated: "2026-10-20"
+    source: "~/Palantir/conversao/dr-01.md (Gate A, fechada em 2026-09-26); mapa em artefatos/conversao/dr-01.md"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: selection-function
+        path: concepts/selection-function.md
+        confidence: 0.85
+      - name: doutrina-como-decisao
+        path: concepts/doutrina-como-decisao.md
+        confidence: 0.85
+      - name: teoria-da-empresa
+        path: concepts/teoria-da-empresa.md
+        confidence: 0.85
+      - name: expansao-em-dois-eixos
+        path: concepts/expansao-em-dois-eixos.md
+        confidence: 0.85
+      - name: software-e-trabalho-humano
+        path: concepts/software-e-trabalho-humano.md
+        confidence: 0.85
+      - name: horizonte-longo
+        path: concepts/horizonte-longo.md
+        confidence: 0.85
+    patterns: []
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Hipóteses, contradições encaminhadas, lacunas, DC-GA-021 e DC-GA-024 (ADIAR), DC-GA-022 (DESCARTAR) com o estado declarado na origem; nada aqui é regra"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

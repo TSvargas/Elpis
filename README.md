@@ -49,12 +49,18 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-simplicidade` — Testar simplicidade · Conselho
 - `/task:verificar-completude` — Verificar completude · Conselho
 - `/task:testar-afirmacao-estrutural` — Testar afirmação estrutural · Conselho
+- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial
+- `/task:testar-doutrina` — Testar doutrina · Conselho
+- `/task:tratar-excecao-doutrina` — Tratar exceção doutrinária · Conselho
+- `/task:testar-aposta-longa` — Testar aposta longa · Conselho
+- `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo
 
 ## Conhecimento
 
 ### Conselho
 
 - `kb/conselho/constituicao/` — Constituição
+- `kb/conselho/doutrina/` — Doutrina
 
 ## Scripts
 

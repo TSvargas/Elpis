@@ -187,3 +187,42 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   pós-Gate", que o mapa da DR-03 terá de tratar.
 - Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
 — [Claude Code · 20-10-2026]
+
+## 20-10-2026 · Doutrina (DR-01)
+
+- Necessidade: converter a DR-01 do Gate A (Doutrina e Teoria da Empresa).
+- Ativos criados: KB `doutrina` em `kb/conselho/doutrina/` (index,
+  quick-reference, `abertos-na-origem.md` e os concepts `selection-function`,
+  `doutrina-como-decisao`, `teoria-da-empresa`, `expansao-em-dois-eixos`,
+  `software-e-trabalho-humano` e `horizonte-longo`);
+  `tasks/comercial/avaliar-problema-conta.md`,
+  `tasks/conselho/testar-doutrina.md`, `tratar-excecao-doutrina.md`,
+  `testar-aposta-longa.md`, `tasks/campo/avaliar-trabalho-humano.md`; registro
+  provisório `artefatos/decisoes-doutrina.md` (decisão do Nobel em
+  20-10-2026); mapa `artefatos/conversao/dr-01.md`.
+- Ativos atualizados: `revisor-de-doutrina` v2 (constituição e doutrina, 8
+  tasks); mapa da DR-00.1 (handoff DR-01 recebido; HP-GA-001 segue aberta, e
+  destinos com path a partir da raiz).
+- Origem: `~/Palantir/conversao/dr-01.md` (fechada em 26-09-2026); Léxico em
+  `~/Palantir/fontes/lexico/` (19-10-2026).
+- Escopo de validade: geral (doutrina da Orison). Canon no OrisonOS pendente.
+- Teste: cobertura de 61 IDs, 9 handoffs e 117 destinos, 0 erro. As cinco
+  tasks executadas pelo Codex: Selection Gate sobre Bluesmart × leads Meta Ads
+  → PENDENTE (cinco vetos sem evidência: economia do mercado, observabilidade
+  do resultado, acesso a dados, capacidade de mudança e capacidade econômica
+  da conta), com primeiro loop candidato; Doctrine Reality Test sobre a regra
+  de Simplicidade do Nobel → NARRATIVA (falta condição de falsificação ou
+  revisão e compromisso de custo; a instrução continua valendo); Long-Horizon
+  Bet Gate sobre a conversão integral do Programa Palantir → NÃO SUSTENTAR
+  (faltam orçamento, condição de encerramento e data de revisão); exceção
+  sintética de veto de sponsor → entrada incompleta sem rationale; aprovação
+  da ficha pelo Nobel → PERMANECE HUMANO (preparação candidata a avaliação
+  separada). As ambiguidades viraram regra nas tasks: NÃO AVALIADO depois de
+  um veto, critério de "suficiente" explícito, condição de revisão assumida
+  pelo responsável, nada criado como compromisso pelo executor, rationale
+  obrigatório, avaliação por parte da atividade.
+- Revisão: Codex, revisão adversarial de fidelidade
+  (`261020-003315-codex`), sem achado grave; acolhido tudo, detalhe no mapa.
+- Validador: 0 erro e 0 aviso (2 agentes, 15 tasks, 1 workflow, 2 KBs);
+  `audit-codex-parity.cjs` OK.
+— [Claude Code · 20-10-2026]

@@ -1,5 +1,5 @@
 ---
-description: "Testa afirmações, mecanismos e propostas da Orison contra a constituição do Gate A (DR-00.1): Simplicity Gate, Completeness Check e Structural Claim Gate."
+description: "Testa afirmações, mecanismos, propostas, princípios, apostas e candidatas contra a constituição (DR-00.1) e a doutrina (DR-01) da Orison: Simplicity Gate,…"
 argument-hint: "[pedido]"
 ---
 
@@ -11,5 +11,10 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-simplicidade` — Testar simplicidade · Conselho
 - `/task:verificar-completude` — Verificar completude · Conselho
 - `/task:testar-afirmacao-estrutural` — Testar afirmação estrutural · Conselho
+- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial
+- `/task:testar-doutrina` — Testar doutrina · Conselho
+- `/task:tratar-excecao-doutrina` — Tratar exceção doutrinária · Conselho
+- `/task:testar-aposta-longa` — Testar aposta longa · Conselho
+- `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

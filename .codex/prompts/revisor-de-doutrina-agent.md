@@ -9,7 +9,7 @@ Ative o agente `revisor-de-doutrina` no fluxo atual usando `.claude/agents/revis
 
 ## Contexto do agente
 
-Testa afirmações, mecanismos e propostas da Orison contra a constituição do Gate A (DR-00.1): Simplicity Gate, Completeness Check e Structural Claim Gate. Use antes de criar camada, agente, integração externa ou mecanismo novo, antes de dar um mecanismo como completo e antes de levar uma afirmação arquitetural à canonização. Só lê e propõe veredito; não aprova.
+Testa afirmações, mecanismos, propostas, princípios, apostas e candidatas contra a constituição (DR-00.1) e a doutrina (DR-01) da Orison: Simplicity Gate, Completeness Check, Structural Claim Gate, Selection Gate, Doctrine Reality Test, Doctrine Exception Gate, Long-Horizon Bet Gate e Human Work Accumulation Test. Use antes de criar camada, agente, integração externa ou mecanismo novo, ao avaliar uma conta e um problema, ao declarar um princípio, ao abrir exceção ou sustentar aposta longa. Só lê e propõe veredito; não aprova.
 
 ## Ativação
 
