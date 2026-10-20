@@ -27,7 +27,7 @@ concreta.
 Cada domínio segue o molde em `_template/`:
 
 ```
-kb/{dominio}/
+kb/{topico}/{dominio}/
 ├── index.md            # porta de entrada: navegação, conceitos-chave, ordem de carregamento
 ├── quick-reference.md  # cheat sheet — resolve 80% das consultas (limite: 100 linhas)
 ├── concepts/           # modelos mentais e definições (limite: 150 linhas por arquivo)
@@ -71,17 +71,19 @@ existem.
 
 ## Criando um novo domínio
 
-Pela task `tasks/criar-kb.md` (ou pelo workflow `criar-capacidade`), que aplica
-`artefatos/diretriz-de-criacao.md`:
+Pela task `tasks/engenharia/criar-kb.md` (ou pelo workflow `criar-capacidade`),
+que aplica `artefatos/diretriz-de-criacao.md`:
 
-1. Copie `_template/` para `kb/{dominio}/`.
+1. Copie `_template/` para `kb/{topico}/{dominio}/`.
 2. Preencha a partir da fonte de verdade (OrisonOS, sistema de origem ou
    filebase): destile, cite a fonte na linha `**Fonte**:` do cabeçalho, não
    copie verbatim. Datas do texto em DD-MM-AAAA.
-3. Registre o domínio em `_index.yaml` com `version: v1`, `validated`, `source`
-   e `primary_agent`, e salde o débito em `pending_domains`, se houver.
+3. Registre o domínio em `_index.yaml` com `path: {topico}/{dominio}`,
+   `version: v1`, `validated`, `source`, `canon` e `primary_agent`, e salde o
+   débito em `pending_domains`, se houver. A chave do domínio é única na Elpis;
+   o tópico vem de `artefatos/topicos.yaml`.
 4. Remova os comentários de instrução e rode
-   `python3 scripts/validar-ativos.py`.
+   `python3 scripts/engenharia/validar-ativos.py`.
 
 Conhecimento de plataforma (independe de cliente) e aplicação num cliente são
 domínios separados. Domínios só nascem quando há conteúdo real; `_index.yaml` é

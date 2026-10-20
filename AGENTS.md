@@ -7,13 +7,14 @@ departamental. Este arquivo é a instrução canônica para Claude Code e Codex;
 
 ## Estado atual
 
-Base em reconstrução. Os agentes, KBs, tasks e workflows anteriores foram
-removidos; a Elpis está sendo populada sobre os moldes, a partir de outras
-filebases e do material do Programa Palantir. Existe a camada de criação (agente
+Nova base em construção desde a tag `crafting-a-new-age` (19-10-2026): ativos
+organizados por tópico e populados a partir do Programa Palantir, uma unidade
+por vez (seção "Conversão Palantir"). Existe a camada de criação (agente
 `arquiteto-de-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
 `criar-capacidade`). Não presumir ativos que não existem: o inventário sai de
-`python3 scripts/validar-ativos.py --listar`, e `kb/_index.yaml` é o registry de
-KBs. O legado é recuperável pela tag `base-pre-reforma`.
+`python3 scripts/engenharia/validar-ativos.py --listar`, e `kb/_index.yaml` é o
+registry de KBs. O legado anterior à reforma é recuperável pela tag
+`base-pre-reforma`.
 
 ## Orison Ontology
 
@@ -47,32 +48,64 @@ A inteligência Orison é definível: `kb/`, `tasks/`, `workflows/`, `scripts/`,
 O que cada peça precisa ser (KB, script, task, workflow, agente) é decidido por
 `artefatos/diretriz-de-criacao.md`. Ativo novo nasce por `/wf:criar-capacidade`
 ou pelas tasks `criar-*` do `arquiteto-de-ativos`, e só está pronto com
-`python3 scripts/validar-ativos.py` em 0 erro e entrada em
+`python3 scripts/engenharia/validar-ativos.py` em 0 erro e entrada em
 `artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
 origem, escopo de validade e teste; material de cliente não vai a estagiário.
 
+## Tópicos
+
+KBs, tasks, workflows e scripts vivem numa pasta de tópico, registrada em
+`artefatos/topicos.yaml`: `conselho`, `comercial`, `campo` e `engenharia`.
+Tópico não é departamento: agrupa ativos por função no loop do Gate A
+(MAP-GA-CC-A) para navegação, não concede autoridade, não define dono e não
+substitui as quatro lentes (DC-GA-003). Agentes e commands não têm tópico.
+Tópico novo ou renomeado é decisão do Nobel; o validador recusa pasta fora do
+registro.
+
+## Conversão Palantir
+
+O conhecimento do Programa Palantir (`~/Palantir`) entra na Elpis uma unidade
+por vez (DR ou Closure Check), na sequência do programa, pela camada de criação.
+
+- O Gate fechado governa o conteúdo: nenhum ID novo, nenhuma reclassificação,
+  nenhuma lacuna preenchida por inferência, nenhuma pendência encerrada.
+  Inconsistência vira observação sobre a origem.
+- Cada unidade tem um mapa em `artefatos/conversao/{unidade}.md`: uma linha por
+  ID e handoff, com o destino na Elpis e o canon futuro no OrisonOS. Um ID pode
+  ir para vários destinos.
+- A KB guarda a fonte Palantir. O canon ratificado no OrisonOS entra como
+  referência separada, e a destilação é revisada contra ele no delta.
+- Pendência recebida não é pendência resolvida: só a adjudicação que cita o ID a
+  encerra.
+- O corpus é material estratégico: não vai a estagiário.
+- Mapas de conversão e ferramentas de conversão são intermediários: saem quando
+  a conversão terminar.
+
 ## Onde cada ativo vive
 
-| Ativo          | Path                                                                                  | Observação                                                                            |
-| -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Knowledge Base | `kb/{dominio}/`                                                                       | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                         |
-| Agente         | `.claude/agents/{papel}.md`                                                           | Flat — subpastas não são escaneadas. Projeção Codex em `.codex/agents/{papel}.toml`   |
-| Task           | `tasks/{verbo-objeto}.md`                                                             | Referenciada por path completo em `dependencies.tasks`                                |
-| Workflow       | `workflows/{processo}.yaml`                                                           | Declarativo, conduzido por agente                                                     |
-| DEFINE         | `workflows/define/{processo}.md`                                                      | Par do workflow, referenciado via `define_ref`                                        |
-| Command        | `.claude/commands/{agente,wf,task}/{id}.md`                                           | Gerado por `scripts/sincronizar-commands.py`; avulso em `.claude/commands/{verbo}.md` |
-| Script         | `scripts/{verbo-objeto}.py`                                                           | Chamado por task; `python3` com biblioteca padrão e `python3-yaml`                    |
-| Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                                   |
-| Contrato       | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                                         | Regras comuns, estado e handoffs entre workflows                                      |
-| Integração     | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                                      | Registro de MCP, CLI e API que as tasks declaram em `integrations`                    |
-| Moldes         | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção, não ativos                                                   |
+| Ativo          | Path                                                                                  | Observação                                                                      |
+| -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Knowledge Base | `kb/{topico}/{dominio}/`                                                              | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                   |
+| Agente         | `.claude/agents/{papel}.md`                                                           | Flat: subpastas não são escaneadas. Projeção Codex em `.codex/agents/`          |
+| Task           | `tasks/{topico}/{verbo-objeto}.md`                                                    | Referenciada por path completo em `dependencies.tasks`                          |
+| Workflow       | `workflows/{topico}/{processo}.yaml`                                                  | Declarativo, conduzido por agente                                               |
+| DEFINE         | `workflows/{topico}/define/{processo}.md`                                             | Par do workflow, mesmo tópico e id, referenciado via `define_ref`               |
+| Command        | `.claude/commands/{agente,wf,task}/{id}.md`                                           | Gerado por `scripts/engenharia/sincronizar-commands.py`; avulso em `{verbo}.md` |
+| Script         | `scripts/{topico}/{verbo-objeto}.py`                                                  | Chamado por task; `python3` com biblioteca padrão e `python3-yaml`              |
+| Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                             |
+| Tópicos        | `artefatos/topicos.yaml`                                                              | Registro das pastas de tópico                                                   |
+| Contrato       | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                                         | Regras comuns, estado e handoffs entre workflows                                |
+| Integração     | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                                      | Registro de MCP, CLI e API que as tasks declaram em `integrations`              |
+| Conversão      | `artefatos/conversao/{unidade}.md`                                                    | Mapa de destino de cada unidade Palantir; intermediário                         |
+| Moldes         | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção, não ativos                                             |
 
 ## Convenções
 
 - Arquivos e identificadores em kebab-case; o `id` de um ativo é o nome do
-  arquivo sem extensão.
-- Sem divisão departamental: nenhum prefixo, pasta, namespace ou campo por
-  departamento. A área de negócio, quando importa, aparece no conteúdo do ativo.
+  arquivo sem extensão e é único na Elpis inteira, porque o command não leva o
+  tópico.
+- Nenhum prefixo, pasta, namespace ou campo por departamento da Orison. A área
+  de negócio, quando importa, aparece no conteúdo do ativo.
 - Todo ativo nasce de um molde e nasce v1. Atualizar é operação de delta: ler o
   estado atual antes de consultar a fonte, corrigir só o obsoleto, preservar o
   válido. Git é o histórico.
@@ -91,7 +124,7 @@ origem, escopo de validade e teste; material de cliente não vai a estagiário.
 ## KB — estrutura por domínio
 
 ```
-kb/{dominio}/
+kb/{topico}/{dominio}/
 ├── index.md            # porta de entrada
 ├── quick-reference.md  # ≤ 100 linhas
 ├── concepts/           # um arquivo por conceito, ≤ 150 linhas

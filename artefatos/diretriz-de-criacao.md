@@ -106,7 +106,8 @@ Há dois tipos:
   Declara na docstring o efeito, o escopo que ele mesmo impõe (o que pode tocar)
   e como retomar com segurança; escrita lê de volta o que gravou.
 
-Vive em `scripts/` ou, quando pertence a uma skill, em `scripts/` da skill.
+Vive em `scripts/{topico}/` ou, quando pertence a uma skill, em `scripts/` da
+skill.
 
 ### Skill
 
@@ -117,7 +118,7 @@ como. É raro: tente antes task mais pattern de KB. Vive em
 
 ### Command
 
-A porta de entrada, gerada por `scripts/sincronizar-commands.py`:
+A porta de entrada, gerada por `scripts/engenharia/sincronizar-commands.py`:
 
 | Ativo    | Command                |
 | -------- | ---------------------- |
@@ -211,27 +212,30 @@ Uma capacidade é planejada inteira, construída de baixo para cima e validada n
 fechamento:
 
 1. **Ficha**: unidades classificadas, com ids, donos e dependências, aprovada
-   pelo Nobel (`tasks/classificar-ativo.md`).
+   pelo Nobel (`tasks/engenharia/classificar-ativo.md`).
 2. **Construção**, cada camada referenciando a anterior: KB, script, task,
    workflow e DEFINE, agente. Durante a construção o validador pode acusar
    referências a unidades da mesma ficha que ainda não existem; o que vale é o
    fechamento.
-3. **Fechamento**: commands por `scripts/sincronizar-commands.py`, projeção
-   Codex dos agentes (`node .codex/tools/convert-claude-agents.cjs`),
-   `scripts/validar-ativos.py` com 0 erro e entrada no registro de ativos.
+3. **Fechamento**: commands por `scripts/engenharia/sincronizar-commands.py`,
+   projeção Codex dos agentes (`node .codex/tools/convert-claude-agents.cjs`),
+   `scripts/engenharia/validar-ativos.py` com 0 erro e entrada no registro de
+   ativos.
 
-O workflow `workflows/criar-capacidade.yaml` conduz essa sequência; cada camada
-tem sua task (`tasks/criar-*.md`). Validador limpo prova consistência, não
-qualidade: o ativo se prova no primeiro uso real e se ajusta pela falha
-observada.
+O workflow `workflows/engenharia/criar-capacidade.yaml` conduz essa sequência;
+cada camada tem sua task (`tasks/engenharia/criar-*.md`). Validador limpo prova
+consistência, não qualidade: o ativo se prova no primeiro uso real e se ajusta
+pela falha observada.
 
 ## Convenções
 
 - Nomes em kebab-case; o nome do arquivo é o `id` ou `name`.
 - Datas em DD-MM-AAAA (19-10-2026) no texto. Nome de arquivo, campo de máquina
   (frontmatter, índice YAML, JSON) e export ficam em AAAA-MM-DD, que ordena.
-- Sem divisão departamental: a área de negócio aparece no conteúdo do ativo,
-  nunca no path, no nome ou num campo.
+- KB, task, workflow e script moram numa pasta de tópico de
+  `artefatos/topicos.yaml`, escolhida pela função do ativo no loop. Tópico não é
+  departamento: não define dono nem autoridade, e o id continua único na Elpis.
+  Departamento da Orison nunca aparece no path, no nome ou num campo.
 
 ## Ciclo de vida
 
@@ -240,7 +244,7 @@ Criar, usar, atualizar, depreciar.
 - Atualizar não é recriar: leia o ativo vigente, corrija só o delta e preserve o
   que continua válido. A versão sobe no frontmatter; o git é o histórico.
 - Depreciar: mova o arquivo para `artefatos/arquivo/`, registre o motivo no
-  próprio arquivo, rode `scripts/sincronizar-commands.py --podar` e anote no
-  registro de ativos.
-- Todo ativo é validado por `scripts/validar-ativos.py` antes de ser dado como
-  pronto.
+  próprio arquivo, rode `scripts/engenharia/sincronizar-commands.py --podar` e
+  anote no registro de ativos.
+- Todo ativo é validado por `scripts/engenharia/validar-ativos.py` antes de ser
+  dado como pronto.

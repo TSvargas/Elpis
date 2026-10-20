@@ -63,12 +63,15 @@ templates:
 #   {domain-key}:
 #     name: Nome legível por humano
 #     description: Uma frase — o que este domínio cobre
-#     path: caminho relativo a kb/
+#     path: {topico}/{dominio}, relativo a kb/; tópico de artefatos/topicos.yaml
 #     version: vN — maturidade da KB (v1 = base consciente, expandível). É
 #              propriedade da KB, NÃO é débito: uma KB v1 EXISTE.
 #     primary_agent: agente que consome este domínio com mais frequência
 #     validated: "AAAA-MM-DD" — data da última revisão de conteúdo
 #     source: origem do conteúdo (OrisonOS, sistema de origem, filebase), com data ou revisão
+#     canon: referência ao canon ratificado no OrisonOS, separada de source;
+#            "pendente" enquanto não houver. Ratificado o canon, a destilação
+#            é revisada contra ele no delta.
 #     entry_points:
 #       index: index.md
 #       quick_reference: quick-reference.md

@@ -7,13 +7,15 @@ conduz os steps.
 ## Convenção
 
 ```
-workflows/{processo}.yaml          # o workflow
-workflows/define/{processo}.md     # o DEFINE, par obrigatório
+workflows/{topico}/{processo}.yaml          # o workflow
+workflows/{topico}/define/{processo}.md     # o DEFINE, par obrigatório
 ```
 
-Flat, kebab-case; o `id` é o nome do arquivo. Sem pastas ou prefixos por
-departamento: um workflow que entrega a outro declara `handoffs`, e o contrato
-vive em `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
+Um nível de tópico (registrado em `artefatos/topicos.yaml`), kebab-case; o `id`
+é o nome do arquivo, único na Elpis, e o DEFINE fica no mesmo tópico com o mesmo
+id. O estado de execução fica em `workflows/.estado/{processo}.md`, sem tópico.
+Tópico não é departamento: um workflow que entrega a outro declara `handoffs`, e
+o contrato vive em `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
 
 ## DEFINE e gate de entrada
 
@@ -37,7 +39,8 @@ nunca usa `retry`: reconcilia lendo o sistema antes.
 
 ## Criando um workflow
 
-Pela task `tasks/criar-workflow.md` (ou pelo workflow `criar-capacidade`):
+Pela task `tasks/engenharia/criar-workflow.md` (ou pelo workflow
+`criar-capacidade`):
 
 1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e
    preencha até Clarity Score ≥ 12/15.
@@ -45,6 +48,7 @@ Pela task `tasks/criar-workflow.md` (ou pelo workflow `criar-capacidade`):
    condutor e os steps, todos com `gate` e `on_fail`.
 3. Se entregar a outro workflow, registre o contrato em
    `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
-4. O command `/wf:{processo}` é gerado por `scripts/sincronizar-commands.py`.
+4. O command `/wf:{processo}` é gerado por
+   `scripts/engenharia/sincronizar-commands.py`.
 
 Princípios de escrita: `artefatos/README.md`.

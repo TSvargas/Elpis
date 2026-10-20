@@ -7,4 +7,4 @@ Leia `.claude/agents/arquiteto-de-ativos.md` por inteiro e atue como esse agente
 
 Pedido vazio: apresente em poucas linhas as tasks e os workflows do agente e pergunte qual executar.
 
-<!-- gerado por scripts/sincronizar-commands.py; edite o ativo de origem -->
+<!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

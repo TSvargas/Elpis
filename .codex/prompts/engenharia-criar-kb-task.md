@@ -1,14 +1,14 @@
 ---
-description: "Executa a task Orison classificar-ativo"
+description: "Executa a task Orison engenharia-criar-kb"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/classificar-ativo.md.
+Generated from tasks/engenharia/criar-kb.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
-# Task classificar-ativo
+# Task engenharia-criar-kb
 
-Execute a task em `tasks/classificar-ativo.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/criar-kb.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

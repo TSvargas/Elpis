@@ -1,0 +1,39 @@
+# Registro de tópicos da Elpis
+#
+# Tópico é a pasta intermediária de kb/, tasks/, workflows/ e scripts/:
+# kb/{topico}/{dominio}/, tasks/{topico}/{id}.md, workflows/{topico}/{id}.yaml,
+# workflows/{topico}/define/{id}.md e scripts/{topico}/. Agentes e commands não
+# têm tópico.
+#
+# Tópico não é departamento: agrupa ativos por função no loop do Gate A
+# (MAP-GA-CC-A) para navegação. Não concede autoridade, não define dono e não
+# substitui as quatro lentes (DC-GA-003). Um agente pode ser dono de ativos em
+# vários tópicos. Integrações ficam em contracts/INTEGRATION_CONTRACTS.yaml;
+# domínios de KB, em kb/_index.yaml.
+#
+# Tópico novo, renomeado ou removido é decisão do Nobel. O validador recusa
+# ativo em pasta que não esteja aqui.
+
+version: "1.0"
+last_updated: "2026-10-19"
+
+topicos:
+  conselho:
+    nome: Conselho
+    escopo: "Por que e quanto: constituição, doutrina, doutrina da seleção, economia e finanças."
+    fontes: [DR-00.1, DR-01, DR-09, DR-10, DR-12]
+
+  comercial:
+    nome: Comercial
+    escopo: "Qual conta: aquisição, operação da Selection Function, proposta e conversão."
+    fontes: [DR-07, DR-08]
+
+  campo:
+    nome: Campo
+    escopo: "O loop com o cliente: deployment, adoption, outcome, sustain operacional e aprendizado de campo."
+    fontes: [DR-04, DR-05]
+
+  engenharia:
+    nome: Engenharia
+    escopo: "A máquina: representação, engine e toolchain, stewardship técnico, Productization e a camada de criação."
+    fontes: [DR-02, DR-03, DR-06, DR-11, DR-13]

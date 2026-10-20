@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from ativos import MARCA, RAIZ, Ativo, carregar, caminho_local, commands_existentes, primeira_frase, resumo_task
+from ativos import MARCA, RAIZ, Ativo, carregar, caminho_local, command_gerado, commands_existentes, primeira_frase, resumo_task
 
 CORPO = {
     "agente": (
@@ -59,7 +59,7 @@ def sincronizar(raiz: Path = RAIZ, verificar: bool = False, podar: bool = False)
             novo = conteudo(ativo)
             if destino.exists():
                 atual = inv.ler(destino)
-                if MARCA not in atual or atual == novo:
+                if not command_gerado(atual) or atual == novo:
                     continue
                 acao = "atualizar"
             else:
@@ -68,7 +68,7 @@ def sincronizar(raiz: Path = RAIZ, verificar: bool = False, podar: bool = False)
             gravar.append((destino, novo))
         esperados = {a.command for a in inv.commands}
         for cmd in commands_existentes(inv.raiz):
-            if cmd in esperados or MARCA not in inv.ler(cmd):
+            if cmd in esperados or not command_gerado(inv.ler(cmd)):
                 continue
             if podar:
                 mudancas.append(f"remover {cmd.relative_to(inv.raiz)}")

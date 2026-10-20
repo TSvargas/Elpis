@@ -1,14 +1,14 @@
 ---
-description: "Executa a task Orison criar-agente"
+description: "Executa a task Orison engenharia-criar-script"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/criar-agente.md.
+Generated from tasks/engenharia/criar-script.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
-# Task criar-agente
+# Task engenharia-criar-script
 
-Execute a task em `tasks/criar-agente.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/criar-script.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

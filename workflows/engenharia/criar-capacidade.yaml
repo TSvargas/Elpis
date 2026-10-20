@@ -10,14 +10,14 @@ argument-hint: "[necessidade a atender, ou fonte a promover]"
 
 conductor: "arquiteto-de-ativos"
 
-define_ref: "workflows/define/criar-capacidade.md"
+define_ref: "workflows/engenharia/define/criar-capacidade.md"
 
 mode: interactive
 
 steps:
   - id: classificar
     agent: "arquiteto-de-ativos"
-    task: "tasks/classificar-ativo.md"
+    task: "tasks/engenharia/classificar-ativo.md"
     does: "Decompõe a necessidade em unidades classificadas, com dono, efeito, integrações e origem."
     inputs:
       necessidade: "{entrada do command}"
@@ -27,7 +27,7 @@ steps:
 
   - id: kb
     agent: "arquiteto-de-ativos"
-    task: "tasks/criar-kb.md"
+    task: "tasks/engenharia/criar-kb.md"
     does: "Cria ou atualiza as unidades de KB da ficha. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
@@ -37,7 +37,7 @@ steps:
 
   - id: script
     agent: "arquiteto-de-ativos"
-    task: "tasks/criar-script.md"
+    task: "tasks/engenharia/criar-script.md"
     does: "Cria os scripts da ficha cujo passo já rodou à mão. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
@@ -47,7 +47,7 @@ steps:
 
   - id: tasks
     agent: "arquiteto-de-ativos"
-    task: "tasks/criar-task.md"
+    task: "tasks/engenharia/criar-task.md"
     does: "Cria ou atualiza as tasks da ficha. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
@@ -57,17 +57,17 @@ steps:
 
   - id: workflow
     agent: "arquiteto-de-ativos"
-    task: "tasks/criar-workflow.md"
+    task: "tasks/engenharia/criar-workflow.md"
     does: "Cria ou atualiza workflow e DEFINE da ficha. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
-    outputs: ["workflows/", "workflows/define/"]
+    outputs: ["workflows/{topico}/", "workflows/{topico}/define/"]
     gate: "DEFINE com Clarity Score de pelo menos 12/15 e todo step com gate e on_fail"
     on_fail: escalate
 
   - id: agente
     agent: "arquiteto-de-ativos"
-    task: "tasks/criar-agente.md"
+    task: "tasks/engenharia/criar-agente.md"
     does: "Cria o agente novo ou atualiza o dono existente. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
@@ -79,9 +79,9 @@ steps:
     agent: "arquiteto-de-ativos"
     inline: true
     does: >-
-      Roda python3 scripts/sincronizar-commands.py, a projeção Codex dos agentes
+      Roda python3 scripts/engenharia/sincronizar-commands.py, a projeção Codex dos agentes
       novos ou alterados (node .codex/tools/convert-claude-agents.cjs) e
-      python3 scripts/validar-ativos.py, corrige o que o validador acusar e anexa
+      python3 scripts/engenharia/validar-ativos.py, corrige o que o validador acusar e anexa
       a entrada da capacidade em artefatos/registro-de-ativos.md, com origem,
       escopo de validade e teste de cada unidade promovida.
     outputs: [".claude/commands/", ".codex/agents/", "artefatos/registro-de-ativos.md"]

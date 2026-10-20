@@ -3,6 +3,6 @@ description: "Cria ou atualiza um workflow e o seu DEFINE, com gates verificáve
 argument-hint: "[processo e o que entrega]"
 ---
 
-Leia `tasks/criar-workflow.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/engenharia/criar-workflow.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
-<!-- gerado por scripts/sincronizar-commands.py; edite o ativo de origem -->
+<!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

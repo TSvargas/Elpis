@@ -33,10 +33,10 @@ step.
 ## Execução
 
 1. DEFINE primeiro: copie `workflows/template/define/_TEMPLATE-define.md` para
-   `workflows/define/{id}.md`. Pontue o Clarity Score com honestidade. Abaixo de
-   12/15, pare e leve as perguntas abertas ao Nobel.
+   `workflows/{topico}/define/{id}.md`. Pontue o Clarity Score com honestidade.
+   Abaixo de 12/15, pare e leve as perguntas abertas ao Nobel.
 2. Copie `workflows/template/_TEMPLATE-workflow.yaml` para
-   `workflows/{id}.yaml`. Não repita no YAML nada que está no DEFINE.
+   `workflows/{topico}/{id}.yaml`. Não repita no YAML nada que está no DEFINE.
 3. Todo step tem `agent`, `task` (ou `inline: true` com `does`), saídas, um
    `gate` que se confere e `on_fail`. O gate se lê sozinho, como um item de
    checklist.
@@ -50,8 +50,10 @@ step.
 7. Handoff para outro workflow: declare em `handoffs` e registre o contrato em
    `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
 8. Acrescente o path em `dependencies.workflows` do agente condutor.
-9. Fora de `criar-capacidade`, rode `python3 scripts/sincronizar-commands.py` e
-   `python3 scripts/validar-ativos.py`; dentro dele, o fechamento roda.
+9. Fora de `criar-capacidade`, rode
+   `python3 scripts/engenharia/sincronizar-commands.py` e
+   `python3 scripts/engenharia/validar-ativos.py`; dentro dele, o fechamento
+   roda.
 
 ## Critérios de aceite
 
@@ -63,8 +65,8 @@ step.
 
 ## Saída
 
-`workflows/{id}.yaml`, `workflows/define/{id}.md`, o condutor atualizado e
-`.claude/commands/wf/{id}.md`.
+`workflows/{topico}/{id}.yaml`, `workflows/{topico}/define/{id}.md`, o condutor
+atualizado e `.claude/commands/wf/{id}.md`.
 
 ## Falhas conhecidas
 

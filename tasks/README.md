@@ -7,12 +7,13 @@ workflows as encadeiam.
 ## Convenção
 
 ```
-tasks/{verbo-objeto}.md
+tasks/{topico}/{verbo-objeto}.md
 ```
 
-Flat, kebab-case, verbo no infinitivo e objeto específico (`qualificar-lead.md`,
-`reconciliar-receita.md`). O `id` é o nome do arquivo. Sem pastas ou prefixos
-por departamento.
+Um nível de tópico (registrado em `artefatos/topicos.yaml`), kebab-case, verbo
+no infinitivo e objeto específico (`qualificar-lead.md`,
+`reconciliar-receita.md`). O `id` é o nome do arquivo e é único na Elpis: o
+command `/task:{id}` não leva o tópico. Tópico não é departamento.
 
 ## Referência pelo agente
 
@@ -21,7 +22,7 @@ O agente dono declara a task por path completo:
 ```yaml
 dependencies:
   tasks:
-    - tasks/qualificar-lead.md
+    - tasks/comercial/qualificar-lead.md
 ```
 
 `dependencies.tasks` (no agente) lista capacidades; `requires_tasks` (na task)
@@ -35,7 +36,8 @@ Score e contexto de negócio ficam no DEFINE do workflow que a usa.
 
 ## Criando uma task
 
-Pela task `tasks/criar-task.md` (ou pelo workflow `criar-capacidade`): copie
-`_template/_TEMPLATE-task.md` para `tasks/{verbo-objeto}.md`, preencha seguindo
-os princípios de `artefatos/README.md` e remova o que não se aplica. O command
-`/task:{id}` é gerado por `scripts/sincronizar-commands.py`.
+Pela task `tasks/engenharia/criar-task.md` (ou pelo workflow
+`criar-capacidade`): copie `_template/_TEMPLATE-task.md` para
+`tasks/{topico}/{verbo-objeto}.md`, preencha seguindo os princípios de
+`artefatos/README.md` e remova o que não se aplica. O command `/task:{id}` é
+gerado por `scripts/engenharia/sincronizar-commands.py`.

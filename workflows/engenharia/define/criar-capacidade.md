@@ -4,12 +4,12 @@
 > ativos de inteligência classificados, criados de baixo para cima e validados,
 > sem duplicar o que já existe.
 
-| Campo         | Valor                             |
-| ------------- | --------------------------------- |
-| Workflow      | `workflows/criar-capacidade.yaml` |
-| Estado        | Pronto para execução              |
-| Clarity Score | 13/15                             |
-| Data          | 19-10-2026                        |
+| Campo         | Valor                                        |
+| ------------- | -------------------------------------------- |
+| Workflow      | `workflows/engenharia/criar-capacidade.yaml` |
+| Estado        | Pronto para execução                         |
+| Clarity Score | 13/15                                        |
+| Data          | 19-10-2026                                   |
 
 ## Problema
 
@@ -40,7 +40,7 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 
 ## Critérios de sucesso
 
-- [ ] `python3 scripts/validar-ativos.py` termina com 0 erro.
+- [ ] `python3 scripts/engenharia/validar-ativos.py` termina com 0 erro.
 - [ ] Toda unidade da ficha tem um ativo criado, atualizado ou descartado com
       motivo.
 - [ ] Entrada em `artefatos/registro-de-ativos.md` com a origem de cada unidade
@@ -89,8 +89,8 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 | A-002 | Commands com namespace aparecem como `/task:{id}`  | Commands não aparecem        | [x]      |
 | A-003 | Validação só no fechamento basta para papel novo   | Ativo intermediário confunde | [ ]      |
 
-A-001 foi coberta pelos testes de `scripts/testes/`; A-002, na Bluesmart em
-18-10-2026.
+A-001 foi coberta pelos testes de `scripts/engenharia/testes/`; A-002, na
+Bluesmart em 18-10-2026.
 
 ## Clarity Score
 

@@ -51,8 +51,10 @@ autoridade explícitos.
    em `kb/_index.yaml` e o "Uso por agente" do `index.md`.
 7. Projeção Codex: `node .codex/tools/convert-claude-agents.cjs` e confira o
    `.codex/agents/{papel}.toml` gerado (descrição completa, sem `>-` literal).
-8. Fora de `criar-capacidade`, rode `python3 scripts/sincronizar-commands.py` e
-   `python3 scripts/validar-ativos.py`; dentro dele, o fechamento roda.
+8. Fora de `criar-capacidade`, rode
+   `python3 scripts/engenharia/sincronizar-commands.py` e
+   `python3 scripts/engenharia/validar-ativos.py`; dentro dele, o fechamento
+   roda.
 
 ## Critérios de aceite
 

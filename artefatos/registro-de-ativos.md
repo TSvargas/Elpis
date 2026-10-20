@@ -86,3 +86,34 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `audit-codex-parity.cjs` OK.
 
 — [Claude · 19-10-2026]
+
+## 19-10-2026 · Tópicos funcionais (crafting a new age)
+
+- Necessidade: organizar a nova Elpis para o volume da conversão Palantir, com
+  pastas intermediárias por tópico, por decisão do Nobel.
+- Ativos criados: `artefatos/topicos.yaml` (conselho, comercial, campo,
+  engenharia).
+- Ativos movidos para `engenharia`: `tasks/engenharia/classificar-ativo.md` e
+  `criar-*`, `workflows/engenharia/criar-capacidade.yaml` e DEFINE,
+  `scripts/engenharia/` (ativos, validador, gerador de commands e testes).
+- Ativos atualizados: inventário e validador (um nível de tópico registrado,
+  id único na Elpis recusado antes de gerar commands, DEFINE no mesmo tópico e
+  id, KB em `kb/{topico}/{dominio}/`, script fora de tópico recusado);
+  `arquiteto-de-ativos` e `classificar-ativo` (escolha do tópico); diretriz,
+  `AGENTS.md`, `ARCHITECTURE.md`, READMEs, moldes e `kb/_index.yaml` (campo
+  `canon`); commands e projeções Codex regenerados; 7 shims legados de
+  `.codex/prompts/` com paths antigos removidos.
+- Origem: decisão do Nobel de 19-10-2026; divisão tirada do loop mestre do
+  Gate A (`~/Palantir/conversao/closure-check.md`, MAP-GA-CC-A).
+- Escopo de validade: geral (estrutura da Elpis).
+- Teste: inventário idêntico antes e depois da migração (1 agente, 6 tasks, 1
+  workflow, 8 commands, mesmos ids e commands).
+- Revisão: Codex, revisão adversarial da proposta (despacho
+  `261019-232614-codex`) e execução dos scripts (despacho
+  `261019-234748-codex`). Acolhido: critérios de migração, estado de workflows
+  sem tópico, commands flat justificados só pela estabilidade diante da troca
+  de tópico.
+- Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 0
+  aviso; `scripts/engenharia/testes/validar-ativos-teste.py` com 56 testes
+  aprovados; `audit-codex-parity.cjs` OK.
+— [Claude Code · 19-10-2026]

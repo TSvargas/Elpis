@@ -1,11 +1,13 @@
 <!--
   MOLDE DE TASK — v2
 
-  Destino: tasks/{verbo-objeto}.md — kebab-case; o id é o nome do arquivo.
+  Destino: tasks/{topico}/{verbo-objeto}.md — kebab-case; o id é o nome do
+  arquivo, único na Elpis; tópico de artefatos/topicos.yaml.
   O agente dono referencia a task por path em `dependencies.tasks`.
   Crie uma task quando a ação se repete e tem resultado verificável; ação única ou
   exploratória não vira task. Classificação: artefatos/diretriz-de-criacao.md.
-  Princípios: artefatos/README.md. Validação: python3 scripts/validar-ativos.py.
+  Princípios: artefatos/README.md.
+  Validação: python3 scripts/engenharia/validar-ativos.py.
   Remova este comentário e as seções que não se aplicam.
 -->
 ---

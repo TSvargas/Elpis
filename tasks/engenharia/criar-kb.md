@@ -32,11 +32,11 @@ fonte verificada, e o registra em `kb/_index.yaml`.
 
 ## Execução
 
-1. Domínio novo: copie `kb/_template/` para `kb/{dominio}/`, preencha `index.md`
-   e `quick-reference.md`, apague os comentários de instrução e registre o
-   domínio em `kb/_index.yaml` com `version: v1`, `validated` (AAAA-MM-DD),
-   `source` e `primary_agent`. Se o domínio estava em `pending_domains`,
-   retire-o de lá.
+1. Domínio novo: copie `kb/_template/` para `kb/{topico}/{dominio}/`, preencha
+   `index.md` e `quick-reference.md`, apague os comentários de instrução e
+   registre o domínio em `kb/_index.yaml` com `version: v1`, `validated`
+   (AAAA-MM-DD), `source` e `primary_agent`. Se o domínio estava em
+   `pending_domains`, retire-o de lá.
 2. Arquivo: use o molde do tipo em `kb/_template/`. Reference não tem molde:
    título, propósito, confiança, fonte e data no topo, depois seções.
 3. Atualização: leia o arquivo vigente antes da fonte. Cada unidade é nova
@@ -59,12 +59,12 @@ fonte verificada, e o registra em `kb/_index.yaml`.
 - [ ] Cabeçalho com fonte e data; propósito no index, concept e pattern;
       confiança em concept e pattern.
 - [ ] Registrado em `kb/_index.yaml` e no `index.md` do domínio.
-- [ ] `python3 scripts/validar-ativos.py` sem erro de KB.
+- [ ] `python3 scripts/engenharia/validar-ativos.py` sem erro de KB.
 
 ## Saída
 
-Arquivos em `kb/{dominio}/` e `kb/_index.yaml` atualizado. Na resposta: o que
-entrou, o que saiu e com qual confiança.
+Arquivos em `kb/{topico}/{dominio}/` e `kb/_index.yaml` atualizado. Na resposta:
+o que entrou, o que saiu e com qual confiança.
 
 ## Falhas conhecidas
 

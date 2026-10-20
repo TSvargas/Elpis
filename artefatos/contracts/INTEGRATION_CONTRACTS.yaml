@@ -1,7 +1,8 @@
 # INTEGRATION_CONTRACTS.yaml
 #
 # Registro das integrações (MCP, CLI, API) que os ativos da Elpis podem chamar.
-# Tasks declaram `integrations: [{id}]`; scripts/validar-ativos.py confere que o
+# Tasks declaram `integrations: [{id}]`; scripts/engenharia/validar-ativos.py
+# confere que o
 # id existe e que as tools citadas no corpo da task estão declaradas.
 # As sete peças de uma integração estão em artefatos/diretriz-de-criacao.md.
 #

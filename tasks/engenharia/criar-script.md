@@ -32,8 +32,8 @@ cálculo determinístico ou wrapper de CLI ou API com efeito declarado.
 
 ## Execução
 
-1. Arquivo em `scripts/{verbo-objeto}.py` (ou `.sh`), kebab-case. Script de
-   skill fica em `scripts/` da própria skill.
+1. Arquivo em `scripts/{topico}/{verbo-objeto}.py` (ou `.sh`), kebab-case.
+   Script de skill fica em `scripts/` da própria skill.
 2. `python3` do sistema, biblioteca padrão e `python3-yaml`. Pacote novo só com
    versão fixa e aprovação do Nobel; runner dinâmico (`npx`, `uvx`) nunca.
 3. Docstring no topo com o que faz e o uso. Saída diferente de zero em falha.
@@ -57,8 +57,8 @@ cálculo determinístico ou wrapper de CLI ou API com efeito declarado.
 
 ## Saída
 
-`scripts/{verbo-objeto}.py` e as duas citações. Na resposta: o comando de uso e
-a comparação com o caso manual.
+`scripts/{topico}/{verbo-objeto}.py` e as duas citações. Na resposta: o comando
+de uso e a comparação com o caso manual.
 
 ## Falhas conhecidas
 

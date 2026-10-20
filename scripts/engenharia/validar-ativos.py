@@ -7,7 +7,7 @@ import argparse
 import re
 from pathlib import Path
 
-from ativos import MARCA, NAMESPACE, RAIZ, Inventario, carregar, caminho_local, commands_existentes
+from ativos import ID, NAMESPACE, RAIZ, Inventario, carregar, caminho_local, command_gerado, commands_existentes
 
 
 def texto(valor: object) -> bool:
@@ -53,8 +53,12 @@ class Validador:
 
     def referencia(self, valor: object, origem: str, campo: str, tipo: str) -> None:
         pasta, ext = {"task": ("tasks", "md"), "workflow": ("workflows", "yaml")}[tipo]
-        if not texto(valor) or not re.fullmatch(rf"{pasta}/[a-z0-9]+(?:-[a-z0-9]+)*\.{ext}", valor):
-            self.erro(origem, f"{campo} deve usar {pasta}/{{id}}.{ext}")
+        match = re.fullmatch(rf"{pasta}/({ID})/{ID}\.{ext}", valor) if texto(valor) else None
+        if not match:
+            self.erro(origem, f"{campo} deve usar {pasta}/{{topico}}/{{id}}.{ext}")
+            return
+        if match[1] not in self.inv.topicos:
+            self.erro(origem, f"{campo}: tópico '{match[1]}' não registrado")
             return
         self.caminho(valor, origem, campo)
 
@@ -73,6 +77,9 @@ class Validador:
     def kb(self) -> set[str]:
         origem = "kb/_index.yaml"
         dados = self.inv.kb
+        for p in sorted((self.inv.raiz / "kb").glob("*")):
+            if p.is_dir() and p.name != "_template" and p.name not in self.inv.topicos:
+                self.erro(p.relative_to(self.inv.raiz).as_posix(), "pasta não é tópico registrado nem _template")
         domains = self.mapa(dados.get("domains"), origem, "domains")
         pendentes = self.strings(dados.get("pending_domains"), origem, "pending_domains")
         limites = self.mapa(dados.get("limits"), origem, "limits")
@@ -85,7 +92,15 @@ class Validador:
                 self.erro(origem, "id de domínio inválido")
                 continue
             info = self.mapa(bruto, origem, dominio)
-            base = self.caminho(info.get("path"), origem, f"{dominio}.path", self.inv.raiz / "kb", pasta=True)
+            path = info.get("path")
+            match = re.fullmatch(rf"({ID})/{ID}/?", path) if texto(path) else None
+            base = None
+            if not match:
+                self.erro(origem, f"{dominio}.path deve usar {{topico}}/{{dominio}}/ relativo a kb/")
+            elif match[1] not in self.inv.topicos:
+                self.erro(origem, f"{dominio}.path: tópico '{match[1]}' não registrado")
+            else:
+                base = self.caminho(path, origem, f"{dominio}.path", self.inv.raiz / "kb", pasta=True)
             entrada = self.mapa(info.get("entry_points"), origem, f"{dominio}.entry_points")
             arquivos = [("index", entrada.get("index")), ("quick_reference", entrada.get("quick_reference"))]
             for secao, tipo in (("concepts", "concept"), ("patterns", "pattern"), ("references", "reference")):
@@ -108,6 +123,15 @@ class Validador:
                     if not re.search(r"^\s*(?:>\s*)?\*\*Fonte\*\*:\s*\S", cabecalho, re.M):
                         self.erro(str(p.relative_to(self.inv.raiz)), "cabeçalho sem **Fonte**:")
         return {d for d in domains if texto(d)} | set(pendentes)
+
+    def scripts(self) -> None:
+        base = self.inv.raiz / "scripts"
+        for p in sorted(base.glob("*")):
+            origem = p.relative_to(self.inv.raiz).as_posix()
+            if p.is_file() and p.suffix in (".py", ".sh"):
+                self.erro(origem, "script na raiz; use scripts/{topico}/")
+            elif p.is_dir() and not p.name.startswith(("_", ".")) and p.name not in self.inv.topicos:
+                self.erro(origem, "pasta de scripts não é tópico registrado nem reservada")
 
     def integracoes(self) -> dict[str, str]:
         origem = "artefatos/contracts/INTEGRATION_CONTRACTS.yaml"
@@ -136,6 +160,7 @@ class Validador:
         return ids
 
     def executar(self) -> tuple[list[str], list[str]]:
+        self.scripts()
         dominios = self.kb()
         integracoes = self.integracoes()
         contratos = self.contratos()
@@ -207,7 +232,12 @@ class Validador:
                 self.erro(origem, f"id '{m.get('id')}' difere do arquivo")
             agente(m.get("conductor"), origem, "conductor")
             dono_lista(m.get("conductor"), w, "workflows")
-            define = self.caminho(m.get("define_ref"), origem, "define_ref")
+            esperado = f"workflows/{w.caminho.parent.name}/define/{w.nome}.md"
+            define = None
+            if m.get("define_ref") != esperado:
+                self.erro(origem, f"define_ref deve ser '{esperado}' (mesmo tópico e id do workflow)")
+            else:
+                define = self.caminho(m.get("define_ref"), origem, "define_ref")
             if define:
                 # Suporta **12**/15, **12/15** e tabela com rótulo em negrito.
                 score = re.search(r"Clarity Score(?:\*\*)?\s*\|\s*(?:\*\*)?(\d+)(?:\*\*)?\s*/\s*15\b", self.ler(define))
@@ -263,7 +293,7 @@ class Validador:
         for a in self.inv.commands:
             self.caminho(a.command.relative_to(self.inv.raiz).as_posix(), a.relativo, "command")
         for cmd in commands_existentes(self.inv.raiz):
-            if MARCA in self.ler(cmd) and cmd not in esperados:
+            if command_gerado(self.ler(cmd)) and cmd not in esperados:
                 self.erro(str(cmd.relative_to(self.inv.raiz)), "command gerado órfão")
         return self.erros, self.avisos
 

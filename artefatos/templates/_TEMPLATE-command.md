@@ -1,7 +1,8 @@
 <!--
   MOLDE DE COMMAND — v2
 
-  Commands de ativo não se escrevem à mão: scripts/sincronizar-commands.py gera
+  Commands de ativo não se escrevem à mão:
+  scripts/engenharia/sincronizar-commands.py gera
   /agente:{papel}, /wf:{processo} e /task:{id} para todo ativo,
   em .claude/commands/{agente,wf,task}/. Este molde serve ao command avulso, escrito à
   mão em .claude/commands/{verbo}.md → /{verbo} (kebab-case), que o gerador preserva.
@@ -23,7 +24,7 @@ argument-hint: "[{argumento}]"
 {Uma frase: o que este command entrega.}
 
 Leia
-`{.claude/agents/{papel}.md | workflows/{processo}.yaml | tasks/{verbo-objeto}.md}`
+`{.claude/agents/{papel}.md | workflows/{topico}/{processo}.yaml | tasks/{topico}/{verbo-objeto}.md}`
 por inteiro e execute-o com a entrada: $ARGUMENTS
 <!-- Se o alvo for workflow, acrescente: -->
 Antes do primeiro step, confirme que o DEFINE em `define_ref` tem Clarity Score

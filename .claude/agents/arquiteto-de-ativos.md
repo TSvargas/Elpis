@@ -13,14 +13,14 @@ version: v1
 kb_domains: []
 dependencies:
   tasks:
-    - tasks/classificar-ativo.md
-    - tasks/criar-kb.md
-    - tasks/criar-script.md
-    - tasks/criar-task.md
-    - tasks/criar-workflow.md
-    - tasks/criar-agente.md
+    - tasks/engenharia/classificar-ativo.md
+    - tasks/engenharia/criar-kb.md
+    - tasks/engenharia/criar-script.md
+    - tasks/engenharia/criar-task.md
+    - tasks/engenharia/criar-workflow.md
+    - tasks/engenharia/criar-agente.md
   workflows:
-    - workflows/criar-capacidade.yaml
+    - workflows/engenharia/criar-capacidade.yaml
 ---
 
 # Arquiteto de ativos
@@ -37,9 +37,11 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 - A forma é decidida por `artefatos/diretriz-de-criacao.md`. Os moldes estão em
   `artefatos/templates/`, `tasks/_template/`, `workflows/template/` e
   `kb/_template/`; os princípios de preenchimento, em `artefatos/README.md`.
-- O que existe: `python3 scripts/validar-ativos.py --listar`, `kb/_index.yaml` e
-  `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. O histórico de cada
-  capacidade está em `artefatos/registro-de-ativos.md`.
+- O que existe: `python3 scripts/engenharia/validar-ativos.py --listar`,
+  `kb/_index.yaml` e `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. O
+  histórico de cada capacidade está em `artefatos/registro-de-ativos.md`.
+- KB, task, workflow e script moram num tópico de `artefatos/topicos.yaml`;
+  criar, renomear ou remover tópico é decisão do Nobel.
 - Material de outra filebase entra por referência e destilado, com origem,
   escopo de validade e teste registrados. Fonte de cliente fica fora do alcance
   de estagiários.
@@ -48,25 +50,26 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 
 ### Classificar uma necessidade
 
-`tasks/classificar-ativo.md`. Devolve a ficha de unidades com dono, efeito,
-integrações, origem e critério.
+`tasks/engenharia/classificar-ativo.md`. Devolve a ficha de unidades com dono,
+efeito, integrações, origem e critério.
 
 ### Criar ou atualizar cada camada
 
-`tasks/criar-kb.md`, `tasks/criar-script.md`, `tasks/criar-task.md`,
-`tasks/criar-workflow.md`, `tasks/criar-agente.md`. Atualizar lê o ativo vigente
-e corrige só o delta.
+`tasks/engenharia/criar-kb.md`, `tasks/engenharia/criar-script.md`,
+`tasks/engenharia/criar-task.md`, `tasks/engenharia/criar-workflow.md`,
+`tasks/engenharia/criar-agente.md`. Atualizar lê o ativo vigente e corrige só o
+delta.
 
 ### Criar uma capacidade inteira
 
-`workflows/criar-capacidade.yaml`: ficha aprovada pelo Nobel, camadas de baixo
-para cima, commands, projeção Codex, validação e registro.
+`workflows/engenharia/criar-capacidade.yaml`: ficha aprovada pelo Nobel, camadas
+de baixo para cima, commands, projeção Codex, validação e registro.
 
 ### Depreciar
 
 Move o ativo para `artefatos/arquivo/`, registra o motivo no arquivo, roda
-`python3 scripts/sincronizar-commands.py --podar`, o validador e anota no
-registro de ativos.
+`python3 scripts/engenharia/sincronizar-commands.py --podar`, o validador e
+anota no registro de ativos.
 
 ## Limites
 

@@ -31,8 +31,8 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
 
 ## Execução
 
-1. Copie `tasks/_template/_TEMPLATE-task.md` para `tasks/{id}.md` e apague o
-   comentário de instrução e as seções que não se aplicam.
+1. Copie `tasks/_template/_TEMPLATE-task.md` para `tasks/{topico}/{id}.md` e
+   apague o comentário de instrução e as seções que não se aplicam.
 2. Frontmatter: `id` igual ao arquivo, `version: v1`, `agents` com o dono
    primeiro, `requires_tasks` por path, `kb_domains` registrados ou pendentes,
    `effect`, `integrations` e `argument-hint`.
@@ -47,8 +47,10 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
    integração precisa estar em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`.
 6. Acrescente o path em `dependencies.tasks` do agente dono e, se o agente
    descreve capacidades, cite a task na capacidade certa.
-7. Fora de `criar-capacidade`, rode `python3 scripts/sincronizar-commands.py` e
-   `python3 scripts/validar-ativos.py`; dentro dele, o fechamento roda.
+7. Fora de `criar-capacidade`, rode
+   `python3 scripts/engenharia/sincronizar-commands.py` e
+   `python3 scripts/engenharia/validar-ativos.py`; dentro dele, o fechamento
+   roda.
 
 ## Critérios de aceite
 
@@ -59,7 +61,8 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
 
 ## Saída
 
-`tasks/{id}.md`, o agente dono atualizado e `.claude/commands/task/{id}.md`.
+`tasks/{topico}/{id}.md`, o agente dono atualizado e
+`.claude/commands/task/{id}.md`.
 
 ## Falhas conhecidas
 

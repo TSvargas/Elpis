@@ -31,7 +31,7 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
 ## Execução
 
 1. Procure o que já existe antes de propor algo novo:
-   `python3 scripts/validar-ativos.py --listar`, `kb/_index.yaml`,
+   `python3 scripts/engenharia/validar-ativos.py --listar`, `kb/_index.yaml`,
    `artefatos/contracts/INTEGRATION_CONTRACTS.yaml` e busca por palavra-chave em
    `tasks/`, `workflows/`, `.claude/agents/` e `.claude/skills/`. Ativo que já
    cobre a necessidade vira atualização, não duplicata.
@@ -48,7 +48,12 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    Integração que não está no registro vira unidade própria, com as sete peças
    da diretriz; permissões e hooks entram como proposta ao Nobel.
 6. Nomeie em kebab-case: task como verbo no infinitivo mais objeto específico,
-   workflow como processo, agente como papel, domínio de KB como assunto.
+   workflow como processo, agente como papel, domínio de KB como assunto. O id é
+   único na Elpis inteira.
+7. Escolha o tópico de cada KB, task, workflow e script em
+   `artefatos/topicos.yaml` pela função do ativo no loop, não pelo dono nem por
+   departamento. Ativo que não cabe em nenhum tópico vira pergunta ao Nobel, não
+   tópico novo.
 
 ## Critérios de aceite
 

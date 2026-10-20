@@ -88,5 +88,5 @@
 <!-- KBs de outros domínios que este domínio referencia com frequência.
      Liste apenas dependências reais — não "pode ser útil". -->
 
-- `kb/{{outro-dominio}}/` — {{por que referencia}}
+- `kb/{{topico}}/{{outro-dominio}}/` — {{por que referencia}}
 - {{ou: "Nenhuma dependência externa"}}

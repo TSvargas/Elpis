@@ -3,6 +3,6 @@ description: "Decide o que uma necessidade precisa virar (KB, script, task, work
 argument-hint: "[necessidade a atender, ou fonte a promover]"
 ---
 
-Leia `tasks/classificar-ativo.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/engenharia/classificar-ativo.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
-<!-- gerado por scripts/sincronizar-commands.py; edite o ativo de origem -->
+<!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

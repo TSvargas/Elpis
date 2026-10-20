@@ -10,8 +10,10 @@
 
 A **Elpis** é o sistema operacional agêntico da Orison: o plano de lógica e
 execução onde vivem agentes, KBs, tasks, workflows e commands. É um módulo
-único, sem divisão departamental — a Orison é um organismo único e os ativos se
-organizam por capacidade, não por departamento.
+único, organizado em quatro tópicos funcionais tirados do loop do Gate A
+(Conselho, Comercial, Campo, Engenharia; §3). Os tópicos não reproduzem os
+departamentos da Orison: a Orison é um organismo único, e a pasta de um ativo
+serve à navegação, não à autoridade.
 
 ```
 elpis-core (núcleo nativo) + Moldes Orison (anatomia cognitiva) + Conhecimento governado (OrisonOS) = Elpis
@@ -40,12 +42,12 @@ execução, reconciliação, audit e lifecycle
 executáveis. A Elpis é a oficina; o entregável para clientes é o produto. O
 harness nunca sai do ambiente Orison.
 
-**Estado (outubro de 2026):** base em reconstrução. Os ativos de inteligência
-anteriores foram removidos; a Elpis está sendo populada sobre os moldes, pela
-camada de criação (`artefatos/diretriz-de-criacao.md`,
-`workflows/criar-capacidade.yaml`), a partir de outras filebases e do material
-teórico do Programa Palantir. O legado é recuperável pela tag git
-`base-pre-reforma`.
+**Estado (outubro de 2026):** nova base em construção, marcada pela tag git
+`crafting-a-new-age` (19-10-2026). A Elpis está sendo populada com o
+conhecimento do Programa Palantir, uma unidade por vez, pela camada de criação
+(`artefatos/diretriz-de-criacao.md`,
+`workflows/engenharia/criar-capacidade.yaml`). O legado anterior à reforma é
+recuperável pela tag `base-pre-reforma`.
 
 ---
 
@@ -91,6 +93,61 @@ autoridades, um vocabulário ontológico canônico.
 **Natureza:** A construir na conversão; padrões a extrair da instância AIOX
 preservada fora do repositório (§6)
 
+### Tópicos
+
+KBs, tasks, workflows e scripts vivem numa pasta de tópico, registrada em
+`artefatos/topicos.yaml`. A divisão segue o loop mestre do Gate A (MAP-GA-CC-A),
+decidida pelo Nobel em 19-10-2026 e ajustável em tempo real:
+
+```text
+CONSELHO     por que e quanto · doutrina, doutrina da seleção, economia
+COMERCIAL    qual conta · aquisição, operação da Selection Function
+CAMPO        o loop com o cliente · deployment, adoption, outcome, sustain
+ENGENHARIA   a máquina · representação, engine, toolchain, Productization
+```
+
+#### Tópico: Conselho
+
+**Fontes Palantir:** DR-00.1 (constituição), DR-01 (doutrina e Selection
+Function como doutrina); depois DR-09, DR-10 e DR-12
+
+**Integrações previstas:** Asaas (financeiro)
+
+#### Tópico: Comercial
+
+**Fontes Palantir:** DR-07 (aquisição e conversão comercial); depois DR-08
+
+**Integrações previstas:** Apollo; Meta Ads no padrão validado na Bluesmart
+
+#### Tópico: Campo
+
+**Fontes Palantir:** DR-04 (deployment lifecycle), DR-05 (Field System e
+aprendizado de campo)
+
+**Integrações previstas:** Trello e canais com a equipe do cliente
+
+#### Tópico: Engenharia
+
+**Fontes Palantir:** DR-02, DR-03, DR-06 (arquitetura funcional, Ontology
+Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
+
+**Integrações previstas:** Obsidian, GitHub, Supabase
+
+**Regras:**
+
+- Tópico não é departamento: não concede autoridade nem define dono, e todo
+  mecanismo continua passando pelas quatro lentes (DC-GA-003, PG-GA-00.1-03). Um
+  agente pode ser dono de ativos em vários tópicos.
+- A seleção se divide: a doutrina da Selection Function (vetos não compensáveis,
+  Admissibility, horizonte) fica em Conselho; a operação sobre uma conta fica em
+  Comercial, sempre referenciando a doutrina.
+- A camada de criação fica em Engenharia como toolchain compartilhada; atende
+  todos os tópicos.
+- Agentes ficam flat (o runtime não escaneia subpastas) e commands não levam o
+  tópico: mudar um ativo de tópico não muda a interface pública. Por isso o id é
+  único na Elpis inteira.
+- O estado de execução dos workflows fica em `workflows/.estado/`, sem tópico.
+
 ---
 
 ## 4. Fluxo Agêntico
@@ -129,7 +186,8 @@ skills por matching semântico
 ### Elo: **Workflow**
 
 **O que é:** Sequência declarativa de tasks com handoffs formais, conduzida por
-agente
+agente. No Léxico do programa é um Execution Workflow (orquestração digital da
+Elpis); o Operational Workflow é o processo do cliente, onde a adoção é julgada
 
 **Conexão com o próximo:** Commands disparam workflows
 
@@ -169,9 +227,10 @@ para os modelos atuais (Opus 5.5, GPT-6 Astra): menos andaime, mais critério.
 Qual molde usar, em que ordem e com que regras é decidido por
 `artefatos/diretriz-de-criacao.md`. A camada de criação aplica a diretriz:
 agente `arquiteto-de-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
-`criar-capacidade`. A verificação é feita por `scripts/validar-ativos.py`; os
-commands são gerados por `scripts/sincronizar-commands.py`; cada capacidade fica
-em `artefatos/registro-de-ativos.md`.
+`criar-capacidade`. A verificação é feita por
+`scripts/engenharia/validar-ativos.py`; os commands são gerados por
+`scripts/engenharia/sincronizar-commands.py`; cada capacidade fica em
+`artefatos/registro-de-ativos.md`.
 
 **Skills** não têm molde: seguem a spec agentskills.io (`name` + `description`
 no frontmatter, corpo Markdown) e vivem em `.claude/skills/{nome}/`.
@@ -216,7 +275,13 @@ peças de uma integração estão na diretriz de criação.
 
 ### Elemento: Knowledge Bases
 
-**Path:** `kb/{dominio}/` + `kb/_index.yaml`
+**Path:** `kb/{topico}/{dominio}/` + `kb/_index.yaml`
+
+**Status:** 🟢 Definível
+
+### Elemento: Tópicos
+
+**Path:** `artefatos/topicos.yaml` (registro das pastas de tópico, §3)
 
 **Status:** 🟢 Definível
 
@@ -228,34 +293,43 @@ peças de uma integração estão na diretriz de criação.
 
 ### Elemento: Tasks Orison
 
-**Path:** `tasks/{verbo-objeto}.md`
+**Path:** `tasks/{topico}/{verbo-objeto}.md`
 
 **Status:** 🟢 Definível
 
 ### Elemento: Workflows Orison
 
-**Path:** `workflows/{processo}.yaml`
+**Path:** `workflows/{topico}/{processo}.yaml`
 
 **Status:** 🟢 Definível
 
 ### Elemento: DEFINE
 
-**Path:** `workflows/define/{processo}.md`
+**Path:** `workflows/{topico}/define/{processo}.md`
 
 **Status:** 🟢 Definível
 
 ### Elemento: Commands Orison
 
 **Path:** `.claude/commands/{agente,wf,task}/{id}.md` (gerados por
-`scripts/sincronizar-commands.py`) · `.claude/commands/{verbo}.md` (avulsos)
+`scripts/engenharia/sincronizar-commands.py`, sem tópico) ·
+`.claude/commands/{verbo}.md` (avulsos)
 
 **Status:** 🟢 Definível
 
 ### Elemento: Scripts Orison
 
-**Path:** `scripts/{verbo-objeto}.py` · testes em `scripts/testes/`
+**Path:** `scripts/{topico}/{verbo-objeto}.py` · testes em
+`scripts/{topico}/testes/`
 
 **Status:** 🟢 Definível
+
+### Elemento: Mapas de conversão Palantir
+
+**Path:** `artefatos/conversao/{unidade}.md` (intermediários; saem quando a
+conversão terminar)
+
+**Status:** 🟡 Transitório
 
 ### Elemento: Skills Orison
 
@@ -352,24 +426,25 @@ Codex entra por despacho do Claude (`despachar --para codex`, ver
 
 ## 9. Convenção de Nomenclatura
 
-**Princípio:** o path diz o que o ativo é e que tipo tem, sem precisar abri-lo.
-Arquivos e identificadores em kebab-case; o `id` de um ativo é o nome do arquivo
-sem extensão.
+**Princípio:** o path diz o que o ativo é, que tipo tem e em que tópico mora,
+sem precisar abri-lo. Arquivos e identificadores em kebab-case; o `id` de um
+ativo é o nome do arquivo sem extensão e é único na Elpis inteira.
 
-**Sem divisão departamental:** nenhum prefixo, pasta, namespace ou campo de
-frontmatter por departamento. Quando a área de negócio importa, ela aparece no
-conteúdo do ativo (escopo, capacidade, gatilhos), não na estrutura.
+**Tópico, não departamento:** a pasta intermediária é o tópico funcional (§3).
+Nenhum prefixo, pasta, namespace ou campo de frontmatter por departamento da
+Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 
-| Artefato          | Convenção                                   | Exemplo                       |
-| ----------------- | ------------------------------------------- | ----------------------------- |
-| Agente            | `.claude/agents/{papel}.md`                 | `prospector.md`               |
-| Domínio KB        | `kb/{dominio}/`                             | `kb/metodologia/`             |
-| Concept / Pattern | `concepts/{nome}.md` · `patterns/{nome}.md` | `concepts/icp.md`             |
-| Task              | `tasks/{verbo-objeto}.md`                   | `tasks/qualificar-lead.md`    |
-| Workflow          | `workflows/{processo}.yaml`                 | `workflows/closing.yaml`      |
-| DEFINE            | `workflows/define/{processo}.md`            | `workflows/define/closing.md` |
-| Command           | `.claude/commands/{agente,wf,task}/{id}.md` | `/wf:criar-capacidade`        |
-| Script            | `scripts/{verbo-objeto}.py`                 | `scripts/validar-ativos.py`   |
+| Artefato   | Convenção                                   | Exemplo                                           |
+| ---------- | ------------------------------------------- | ------------------------------------------------- |
+| Agente     | `.claude/agents/{papel}.md`                 | `arquiteto-de-ativos.md`                          |
+| Domínio KB | `kb/{topico}/{dominio}/`                    | `kb/conselho/constituicao/`                       |
+| Concept    | `concepts/{nome}.md`                        | `concepts/loop-causal.md`                         |
+| Pattern    | `patterns/{nome}.md`                        | `patterns/{nome}.md`                              |
+| Task       | `tasks/{topico}/{verbo-objeto}.md`          | `tasks/engenharia/criar-kb.md`                    |
+| Workflow   | `workflows/{topico}/{processo}.yaml`        | `workflows/engenharia/criar-capacidade.yaml`      |
+| DEFINE     | `workflows/{topico}/define/{processo}.md`   | `workflows/engenharia/define/criar-capacidade.md` |
+| Command    | `.claude/commands/{agente,wf,task}/{id}.md` | `/wf:criar-capacidade`                            |
+| Script     | `scripts/{topico}/{verbo-objeto}.py`        | `scripts/engenharia/validar-ativos.py`            |
 
 ---
 
@@ -387,10 +462,23 @@ extraídos e reescritos, e o AIOX é descartado depois
 custavam ~5 mil tokens por sessão com instruções de desenvolvimento, uma delas
 contrária à política de segredos; as convenções vivem no `AGENTS.md`
 
-### Decisão: Módulo único, sem divisão departamental (12-10-2026)
+### Decisão: Tópicos funcionais do Gate A (19-10-2026)
 
-**Rationale:** A Orison é organismo único; estrutura por departamento criava
-silos e nomenclatura rígida
+**Rationale:** Decisão do Nobel para a nova Elpis, com volume de ativos maior
+que o da Bluesmart. Conselho, Comercial, Campo e Engenharia seguem o loop mestre
+do Gate A (MAP-GA-CC-A), não as áreas da Orison. Tópico agrupa para navegação e
+não concede autoridade (DC-GA-003, DC-GA-110); commands e agentes ficam sem
+tópico. Revisado pelo Codex em 19-10-2026. Refina a decisão de 12-10-2026
+"Módulo único, sem divisão departamental": a Elpis continua um módulo único e
+sem departamentos
+
+### Decisão: Conversão Palantir uma unidade por vez (19-10-2026)
+
+**Rationale:** Decisão do Nobel: DR-00.1 como piloto e depois uma DR por vez, na
+sequência do programa, pela camada de criação. Cada unidade tem mapa de destino
+com cobertura total dos IDs e revisão adversarial do Codex; o corpus não vai a
+estagiário. A fonte Palantir fica na KB, e o canon ratificado no OrisonOS entra
+como referência separada, revisada no delta
 
 ### Decisão: `AGENTS.md` canônico, `CLAUDE.md` importa (12-10-2026)
 
@@ -472,22 +560,26 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 
 ## 11. Estado Atual & Próximas Fases
 
-| Camada                                 | Estado                                                     |
-| -------------------------------------- | ---------------------------------------------------------- |
-| Núcleo                                 | `elpis-core` a construir; padrões AIOX em `~/AIOX`         |
-| Agentes                                | `arquiteto-de-ativos`                                      |
-| Camada de criação                      | Pronta: diretriz, `criar-*`, `criar-capacidade`, validador |
-| KBs, tasks, workflows, commands Orison | Só os da camada de criação — população pendente            |
-| Moldes                                 | Atualizados em 19-10-2026; contratos do Gate A pendentes   |
+| Camada             | Estado                                                           |
+| ------------------ | ---------------------------------------------------------------- |
+| Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`               |
+| Tópicos            | `conselho`, `comercial`, `campo`, `engenharia` (19-10-2026)      |
+| Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador          |
+| Conversão Palantir | Em curso, uma unidade por vez (estado em `artefatos/conversao/`) |
+| Moldes             | Atualizados em 19-10-2026; contratos do Gate A pendentes         |
 
 **Próximas fases:**
 
-1. População da Elpis a partir de outras filebases, por `/wf:criar-capacidade`.
-2. Conversão do Gate A (`~/Palantir/conversao-umbrella.md`): moldes v3 com os
-   contratos (Function/Action, authority envelope), KBs, agentes, tasks,
-   workflows e DEFINEs.
+1. Conversão do Gate A, uma unidade por vez: DR-00.1 (piloto), DR-01 a DR-06 e
+   Closure Check. Antes das DRs de contrato, especificação dos moldes v3 com
+   DR-03, DR-06 e as correções do Closure (Function/Action, authority envelope,
+   Three-Axis Model).
+2. DR-07 e Bloco II, pesquisas (`~/Palantir/pesquisas/`) e os adiamentos de
+   ambiente de `~/Palantir/conversao-umbrella.md`.
 3. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
    `~/AIOX`.
+4. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e
+   revisão do delta em cada KB convertida.
 
 ---
 
