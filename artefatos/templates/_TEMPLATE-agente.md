@@ -52,7 +52,8 @@ agente procura.}
 ### {Capacidade}
 
 {Quando se aplica e o que entrega, apontando a task ou o workflow que a executa
-(`tasks/{topico}/{verbo-objeto}.md`). Passos só quando a ordem é regra do
+(`tasks/{topico}/{verbo-objeto}.md`). Uma capacidade por item de
+`dependencies`: o greeting do agente e o índice do README saem dessa lista. Passos só quando a ordem é regra do
 domínio (ex.:
 conciliar antes de reportar), não roteiro de trabalho.}
 

@@ -52,6 +52,11 @@ ou pelas tasks `criar-*` do `arquiteto-de-ativos`, e só está pronto com
 `artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
 origem, escopo de validade e teste; material de cliente não vai a estagiário.
 
+O `README.md` lista os ativos por agente, as KBs e os scripts num bloco gerado
+por `scripts/engenharia/sincronizar-commands.py`; o command de cada agente
+embute as capacidades dele, que o agente lista ao ser chamado sem pedido. Os
+dois se atualizam no fechamento de toda capacidade e não se editam à mão.
+
 ## Tópicos
 
 KBs, tasks, workflows e scripts vivem numa pasta de tópico, registrada em
@@ -71,8 +76,14 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
   nenhuma lacuna preenchida por inferência, nenhuma pendência encerrada.
   Inconsistência vira observação sobre a origem.
 - Cada unidade tem um mapa em `artefatos/conversao/{unidade}.md`: uma linha por
-  ID e handoff, com o destino na Elpis e o canon futuro no OrisonOS. Um ID pode
-  ir para vários destinos.
+  ID e handoff, com o destino na Elpis (path a partir da raiz) e o canon futuro
+  no OrisonOS. Um ID pode ir para vários destinos.
+- Por unidade: ficha aprovada pelo Nobel, construção, cobertura
+  (`/task:verificar-cobertura`, 0 erro), revisão adversarial de fidelidade pelo
+  Codex, registro de ativos, commit e a linha "Implementação na Elpis" no
+  `~/Palantir/README.md`. Termos do Léxico (`~/Palantir/fontes/lexico/`)
+  CANDIDATO ou NÃO TRADUZIDO vêm marcados onde aparecem; `workflow` sempre
+  qualificado.
 - A KB guarda a fonte Palantir. O canon ratificado no OrisonOS entra como
   referência separada, e a destilação é revisada contra ele no delta.
 - Pendência recebida não é pendência resolvida: só a adjudicação que cita o ID a
@@ -97,6 +108,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 | Contrato       | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                                         | Regras comuns, estado e handoffs entre workflows                                |
 | Integração     | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                                      | Registro de MCP, CLI e API que as tasks declaram em `integrations`              |
 | Conversão      | `artefatos/conversao/{unidade}.md`                                                    | Mapa de destino de cada unidade Palantir; intermediário                         |
+| Índice         | `README.md` (bloco `ativos:inicio`…`ativos:fim`)                                      | Ativos por agente, KBs e scripts; gerado, não editar à mão                      |
 | Moldes         | `artefatos/templates/` · `kb/_template/` · `tasks/_template/` · `workflows/template/` | Templates de construção, não ativos                                             |
 
 ## Convenções

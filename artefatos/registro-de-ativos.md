@@ -158,3 +158,32 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   aviso (2 agentes, 9 tasks, 1 workflow, 1 KB); 56 testes aprovados;
   `audit-codex-parity.cjs` OK.
 — [Claude Code · 20-10-2026]
+
+## 20-10-2026 · Índice de ativos, greeting dos agentes e cobertura da conversão
+
+- Necessidade: seguir o padrão da Bluesmart (ativos listados para o Nobel e
+  agentes que citam as capacidades no greeting), pedido do Nobel, retroativo e
+  padrão para as próximas DRs; e trocar a conferência manual de cobertura do
+  piloto por um script.
+- Ativos criados: `README.md` (atalhos e bloco gerado `ativos:inicio` …
+  `ativos:fim`); `scripts/engenharia/verificar-cobertura.py`;
+  `tasks/engenharia/verificar-cobertura.md` (intermediária, sai com os mapas).
+- Ativos atualizados: `scripts/engenharia/sincronizar-commands.py` (índice do
+  README e lista de capacidades embutida no command de cada agente); testes;
+  `scripts/README.md`; `arquiteto-de-ativos` (dono da nova task); diretriz,
+  `AGENTS.md`, `ARCHITECTURE.md`, molde de agente e `criar-capacidade`
+  (fechamento atualiza commands, greeting e índice).
+- Origem: `~/Bluesmart/scripts/sincronizar-commands.py` (funções `indice`,
+  `linha`, `titulo`, `atualizar_readme`) e `~/Bluesmart/README.md`, versão de
+  19-10-2026; o script de cobertura reproduz a conferência manual da DR-00.1.
+- Escopo de validade: geral (camada de criação). O script e a task de
+  cobertura valem só durante a conversão Palantir.
+- Teste: 66 testes aprovados; cobertura da DR-00.1 com 31 IDs, 9 handoffs e 0
+  erro; contagem de IDs definidos por tipo idêntica à linha "Conteúdo" do
+  `~/Palantir/README.md` nas oito unidades do Gate A, e 82 IDs na DR-07.
+- Revisão: Codex, execução (despacho `261020-002000-codex`); o Kilo, acionado
+  por ele em diretório isolado só com exemplos fictícios, não entregou nada.
+  Observação: a DR-03 tem cinco handoffs `DR-XX` e um sexto "Implementação
+  pós-Gate", que o mapa da DR-03 terá de tratar.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
+— [Claude Code · 20-10-2026]

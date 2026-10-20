@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Gera commands Orison; preserva arquivos manuais e permite verificar/podar."""
+"""Gera commands e índice de ativos; preserva manuais e verifica pendências."""
 
 from __future__ import annotations
 
 import argparse
+import ast
 import json
+import re
 from pathlib import Path
 
-from ativos import MARCA, RAIZ, Ativo, carregar, caminho_local, command_gerado, commands_existentes, primeira_frase, resumo_task
+from ativos import MARCA, NAMESPACE, RAIZ, Ativo, Inventario, carregar, caminho_local, command_gerado, commands_existentes, primeira_frase, resumo_task
 
 CORPO = {
     "agente": (
         "Leia `{rel}` por inteiro e atue como esse agente nesta conversa, com o "
         "pedido: $ARGUMENTS\n\n"
-        "Pedido vazio: apresente em poucas linhas as tasks e os workflows do agente "
-        "e pergunte qual executar.\n"
+        "Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as\n"
+        "capacidades abaixo com o command de cada uma e pergunte qual executar.\n\n"
+        "{capacidades}\n"
     ),
     "task": "Leia `{rel}` por inteiro e execute a task com a entrada: $ARGUMENTS\n",
     "workflow": (
@@ -24,18 +27,114 @@ CORPO = {
     ),
 }
 DICA_PADRAO = {"agente": "[pedido]", "task": "[entrada]", "workflow": "[entrada]"}
+INICIO = "<!-- ativos:inicio — gerado por scripts/engenharia/sincronizar-commands.py; não edite à mão -->"
+FIM = "<!-- ativos:fim -->"
 
 
-def conteudo(ativo: Ativo) -> str:
+def titulo(ativo: Ativo) -> str:
+    if ativo.tipo == "workflow":
+        return str(ativo.meta.get("name") or ativo.nome)
+    match = re.search(r"^# (.+)$", ativo.corpo, re.M)
+    return match[1].strip() if match else ativo.nome
+
+
+def linha(ativo: Ativo, inv: Inventario) -> str:
+    topico = ativo.caminho.parent.name
+    rotulos = {i["id"]: i.get("name") or i["id"]
+               for i in inv.integracoes.get("integrations") or []}
+    integracoes = "".join(f" · {rotulos.get(i, i)}"
+                         for i in ativo.meta.get("integrations") or [])
+    return (f"- `/{NAMESPACE[ativo.tipo]}:{ativo.nome}` — {titulo(ativo)}"
+            f" · {inv.topicos[topico]['nome']}{integracoes}")
+
+
+def capacidades(agente: Ativo, inv: Inventario) -> list[Ativo]:
+    por_path = {a.relativo: a for a in inv.workflows + inv.tasks}
+    deps = agente.meta.get("dependencies") or {}
+    return [por_path[rel] for chave in ("workflows", "tasks")
+            for rel in deps.get(chave) or [] if rel in por_path]
+
+
+def executavel(arvore: ast.Module) -> bool:
+    # Apenas um guard real no nível do módulo; comentários e strings não contam.
+    for node in arvore.body:
+        if not isinstance(node, ast.If) or not isinstance(node.test, ast.Compare):
+            continue
+        teste = node.test
+        if len(teste.ops) != 1 or not isinstance(teste.ops[0], ast.Eq):
+            continue
+        esquerda, direita = teste.left, teste.comparators[0]
+        if (isinstance(esquerda, ast.Name) and esquerda.id == "__name__"
+                and isinstance(direita, ast.Constant) and direita.value == "__main__"):
+            return True
+    return False
+
+
+def indice(inv: Inventario) -> str:
+    """Porta o bloco de índice da Bluesmart para tópicos e registros da Elpis."""
+    partes = [INICIO, "", "## Ativos por agente", ""]
+    usados = set()
+    for agente in sorted(inv.agentes, key=lambda a: a.nome):
+        itens = capacidades(agente, inv)
+        partes += [f"### {titulo(agente)} — `/agente:{agente.nome}`", ""]
+        partes += [linha(a, inv) for a in itens] + [""]
+        usados.update(a.relativo for a in itens)
+    soltos = [a for a in inv.workflows + inv.tasks if a.relativo not in usados]
+    if soltos:
+        partes += ["### Sem agente dono", ""]
+        partes += [linha(a, inv) for a in soltos] + [""]
+    partes += ["## Conhecimento", ""]
+    dominios = inv.kb.get("domains") or {}
+    for topico, info in inv.topicos.items():
+        itens = [f"- `kb/{d['path'].rstrip('/')}/` — {d.get('name') or ident}"
+                 for ident, d in dominios.items()
+                 if d["path"].split("/")[0] == topico]
+        if itens:
+            partes += [f"### {info['nome']}", ""] + itens + [""]
+    partes += ["## Scripts", ""]
+    for topico, info in inv.topicos.items():
+        itens = []
+        for p in sorted((inv.raiz / "scripts" / topico).glob("*.py")):
+            arvore = ast.parse(inv.ler(p), filename=str(p))
+            if executavel(arvore):
+                doc = ast.get_docstring(arvore) or p.stem
+                itens.append(f"- `{p.relative_to(inv.raiz).as_posix()}` — {doc.splitlines()[0]}")
+        if itens:
+            partes += [f"### {info['nome']}", ""] + itens + [""]
+    return "\n".join(partes + [FIM])
+
+
+def atualizar_readme(inv: Inventario) -> str | None:
+    """Planeja o conteúdo; a escrita participa do mesmo lote dos commands."""
+    readme = inv.raiz / "README.md"
+    if not readme.exists():
+        return None
+    atual = inv.ler(readme)
+    if INICIO not in atual or FIM not in atual:
+        return None
+    inicio = atual.index(INICIO)
+    fim = atual.find(FIM, inicio + len(INICIO))
+    if fim < 0:
+        return None
+    novo = atual[:inicio] + indice(inv) + atual[fim + len(FIM):]
+    return novo if novo != atual else None
+
+
+def conteudo(ativo: Ativo, inv: Inventario) -> str:
     descricao = resumo_task(ativo) if ativo.tipo == "task" else primeira_frase(str(ativo.meta.get("description", ativo.nome)))
     dica = str(ativo.meta.get("argument-hint") or DICA_PADRAO[ativo.tipo])
+    itens = capacidades(ativo, inv) if ativo.tipo == "agente" else []
     # JSON strings são escalares YAML válidos, inclusive com aspas e quebras.
     return (
         "---\n"
         f"description: {json.dumps(descricao, ensure_ascii=False)}\n"
         f"argument-hint: {json.dumps(dica, ensure_ascii=False)}\n"
         "---\n\n"
-        + CORPO[ativo.tipo].format(rel=ativo.relativo)
+        + CORPO[ativo.tipo].format(
+            rel=ativo.relativo,
+            capacidades="\n".join(linha(a, inv) for a in itens)
+            or "(nenhuma task ou workflow ainda)",
+        )
         + f"\n{MARCA}\n"
     )
 
@@ -56,7 +155,7 @@ def sincronizar(raiz: Path = RAIZ, verificar: bool = False, podar: bool = False)
         for ativo in inv.commands:
             destino = ativo.command
             caminho_local(inv.raiz, destino.relative_to(inv.raiz).as_posix())
-            novo = conteudo(ativo)
+            novo = conteudo(ativo, inv)
             if destino.exists():
                 atual = inv.ler(destino)
                 if not command_gerado(atual) or atual == novo:
@@ -75,13 +174,17 @@ def sincronizar(raiz: Path = RAIZ, verificar: bool = False, podar: bool = False)
                 remover.append(cmd)
             else:
                 mudancas.append(f"órfão {cmd.relative_to(inv.raiz)} (use --podar)")
+        readme = atualizar_readme(inv)
+        if readme is not None:
+            mudancas.append("atualizar README.md (índice de ativos)")
+            gravar.append((inv.raiz / "README.md", readme))
         if not verificar:
             for destino, novo in gravar:
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 destino.write_text(novo, encoding="utf-8")
             for cmd in remover:
                 cmd.unlink()
-    except (OSError, UnicodeError, ValueError) as exc:
+    except (OSError, UnicodeError, ValueError, SyntaxError) as exc:
         print(f"erro: sincronização interrompida ({exc})")
         return 1
     for mudanca in mudancas:

@@ -19,6 +19,7 @@ dependencies:
     - tasks/engenharia/criar-task.md
     - tasks/engenharia/criar-workflow.md
     - tasks/engenharia/criar-agente.md
+    - tasks/engenharia/verificar-cobertura.md
   workflows:
     - workflows/engenharia/criar-capacidade.yaml
 ---
@@ -59,6 +60,11 @@ efeito, integrações, origem e critério.
 `tasks/engenharia/criar-task.md`, `tasks/engenharia/criar-workflow.md`,
 `tasks/engenharia/criar-agente.md`. Atualizar lê o ativo vigente e corrige só o
 delta.
+
+### Verificar cobertura de uma conversão Palantir
+
+`tasks/engenharia/verificar-cobertura.md`. Confere que todo ID e handoff da
+unidade tem destino que o cita. Intermediária: sai com os mapas de conversão.
 
 ### Criar uma capacidade inteira
 

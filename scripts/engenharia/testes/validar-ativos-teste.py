@@ -32,6 +32,7 @@ def importar(nome: str):
 
 validador = importar("validar-ativos")
 gerador = importar("sincronizar-commands")
+cobertura = importar("verificar-cobertura")
 
 
 class AtivosTeste(unittest.TestCase):
@@ -395,6 +396,90 @@ class AtivosTeste(unittest.TestCase):
         self.assertEqual(subprocess.run(comando + ["--verificar"], capture_output=True).returncode, 0)
         self.assertEqual(readme.read_text(), "# Permanece\n")
 
+    def test_indice_e_greeting_compartilham_capacidades(self):
+        self.agente(dependencies={"tasks": ["tasks/campo/segunda.md", "tasks/engenharia/primeira.md"],
+                                  "workflows": ["workflows/engenharia/revisar.yaml"]})
+        self.agente("zeta")
+        self.task("primeira", integrations=["canal", "sem-rotulo"])
+        self.task("segunda", topico="campo", corpo="# Segunda task\n")
+        self.task("solta", corpo="# Task solta\n")
+        self.workflow(name="Revisão completa", integrations=["canal"])
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {
+            "integrations": [{"id": "canal", "name": "Canal de teste"},
+                             {"id": "sem-rotulo"}],
+        })
+        self.kb()
+        kb = self.ler_yaml("kb/_index.yaml")
+        kb["domains"]["teste"]["name"] = "Base de teste"
+        kb["domains"]["outro"] = {"path": "campo/outro", "name": "Base de campo"}
+        self.yaml("kb/_index.yaml", kb)
+        self.escrever("scripts/engenharia/executar.py",
+                      '\"\"\"Executa o teste.\nSegunda linha.\"\"\"\nif __name__ == "__main__":\n    pass\n')
+        self.escrever("scripts/campo/operar.py",
+                      '\"\"\"Opera no campo.\"\"\"\nif __name__ == "__main__":\n    pass\n')
+        self.escrever("scripts/engenharia/modulo.py", '\"\"\"Módulo importado.\"\"\"\n')
+        self.escrever("scripts/engenharia/falso.py", '# if __name__ == "__main__":\n')
+        self.escrever("scripts/engenharia/testes/teste.py", 'if __name__ == "__main__":\n    pass\n')
+        readme = self.escrever("README.md", "# Início\n\n" + gerador.INICIO + "\nvelho\n" + gerador.FIM + "\n\nFim preservado.\n")
+        linhas = [
+            "- `/wf:revisar` — Revisão completa · Engenharia · Canal de teste",
+            "- `/task:segunda` — Segunda task · Campo",
+            "- `/task:primeira` — Ler ativo · Engenharia · Canal de teste · sem-rotulo",
+        ]
+        self.assertEqual(self.gerar(), 0)
+        texto = readme.read_text()
+        self.assertTrue(texto.startswith("# Início\n\n"))
+        self.assertTrue(texto.endswith("\n\nFim preservado.\n"))
+        self.assertIn("### autor — `/agente:autor`\n\n" + "\n".join(linhas), texto)
+        self.assertLess(texto.index("/agente:autor"), texto.index("/agente:zeta"))
+        self.assertIn("### Sem agente dono\n\n- `/task:solta` — Task solta · Engenharia", texto)
+        self.assertIn("## Conhecimento\n\n### Engenharia\n\n- `kb/engenharia/teste/` — Base de teste", texto)
+        self.assertIn("### Campo\n\n- `kb/campo/outro/` — Base de campo", texto)
+        self.assertIn("## Scripts\n\n### Engenharia\n\n- `scripts/engenharia/executar.py` — Executa o teste.", texto)
+        self.assertIn("- `scripts/campo/operar.py` — Opera no campo.", texto)
+        for fora in ("modulo.py", "falso.py", "testes/teste.py", "Segunda linha."):
+            self.assertNotIn(fora, texto)
+        command = (self.raiz / ".claude/commands/agente/autor.md").read_text()
+        self.assertIn("apresente-se em uma frase (o papel e o que entrega)", command)
+        self.assertIn("\n".join(linhas), command)
+        self.assertIn("(nenhuma task ou workflow ainda)",
+                      (self.raiz / ".claude/commands/agente/zeta.md").read_text())
+        self.assertEqual(self.gerar(verificar=True), 0)
+
+    def test_readme_verificar_planeja_sem_escrever(self):
+        self.agente()
+        self.assertEqual(self.gerar(), 0)
+        readme = self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM + "\n")
+        antes = self.foto()
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida):
+            self.assertEqual(gerador.sincronizar(self.raiz, verificar=True), 1)
+        self.assertIn("atualizar README.md (índice de ativos)", saida.getvalue())
+        self.assertEqual(self.foto(), antes)
+        self.assertEqual(self.gerar(), 0)
+        self.assertIn("## Ativos por agente", readme.read_text())
+        self.assertEqual(self.gerar(verificar=True), 0)
+
+    def test_readme_marcadores_ausentes_ou_invertidos(self):
+        self.agente()
+        self.assertEqual(self.gerar(), 0)
+        self.assertFalse((self.raiz / "README.md").exists())
+        for texto in ("# Manual\n", gerador.INICIO, gerador.FIM,
+                      gerador.FIM + "\n" + gerador.INICIO):
+            with self.subTest(texto=texto):
+                readme = self.escrever("README.md", texto)
+                self.assertEqual(self.gerar(verificar=True), 0)
+                self.assertEqual(self.gerar(), 0)
+                self.assertEqual(readme.read_text(), texto)
+
+    def test_falha_no_indice_nao_escreve_commands(self):
+        self.agente()
+        self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM)
+        self.escrever("scripts/engenharia/invalido.py", "if :\n")
+        antes = self.foto()
+        self.assertEqual(self.gerar(), 1)
+        self.assertEqual(self.foto(), antes)
+
     def foto(self):
         return {p.relative_to(self.raiz).as_posix(): p.read_bytes() if p.is_file() else None
                 for p in self.raiz.rglob("*")}
@@ -403,6 +488,7 @@ class AtivosTeste(unittest.TestCase):
         # Uma falha deve impedir criação, atualização e poda, inclusive no modo real.
         self.escrever(".claude/commands/task/orfao.md", MARCA_ANTIGA)
         self.escrever(".claude/commands/agente/autor.md", MARCA_ANTIGA + "\nantigo\n")
+        self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM + "\n")
         antes = self.foto()
         inv = carregar(self.raiz)
         self.assertTrue(any(trecho in e for e in inv.erros), inv.erros)
@@ -610,6 +696,117 @@ class AtivosTeste(unittest.TestCase):
         self.erro("command gerado órfão")
         self.assertEqual(self.gerar(podar=True), 0)
         self.assertFalse(orfao.exists())
+
+
+class LeituraCoberturaTeste(unittest.TestCase):
+    def test_cada_erro_de_cobertura_isoladamente(self):
+        fonte = "# F-GA-99-01 · Finding\n"
+        item = "- F-GA-99-01 · finding → kb/um.md · pendente\n"
+        casos = [
+            (fonte, "", "F-GA-99-01", "sem item no mapa"),
+            (fonte, item * 2, "F-GA-99-01", "mais de um item"),
+            (fonte, item + "- CT-GA-999 · contradição → kb/um.md · pendente\n",
+             "CT-GA-999", "não definido na fonte"),
+            (fonte, item.replace("kb/um.md", "kb/ausente.md"), "F-GA-99-01", "inexistente"),
+            (fonte, item.replace("kb/um.md", "kb/vazio.md"), "F-GA-99-01", "não contém"),
+            (fonte + "## Handoffs\n- **DR-98/99:** Outro\n", item,
+             "DR-98/99", "handoff da fonte sem item"),
+            (fonte, "- F-GA-99-01 · finding → pendente · canon\n", "F-GA-99-01", "sem destino"),
+        ]
+        with tempfile.TemporaryDirectory(prefix="elpis-erros-cobertura-") as tmp:
+            raiz = Path(tmp)
+            (raiz / "kb").mkdir()
+            (raiz / "kb/um.md").write_text("F-GA-99-01 CT-GA-999", encoding="utf-8")
+            (raiz / "kb/vazio.md").write_text("Sem referências.", encoding="utf-8")
+            for src, mapa, ident, mensagem in casos:
+                with self.subTest(mensagem=mensagem):
+                    erros, _ = cobertura.conferir(src, mapa, raiz)
+                    self.assertEqual(len(erros), 1, erros)
+                    self.assertIn(ident, erros[0])
+                    self.assertIn(mensagem, erros[0])
+
+    def test_destino_fora_da_raiz_e_symlink(self):
+        with tempfile.TemporaryDirectory(prefix="elpis-limites-cobertura-") as tmp:
+            base = Path(tmp)
+            raiz = base / "elpis"
+            (raiz / "kb").mkdir(parents=True)
+            externo = base / "externo.md"
+            externo.write_text("F-GA-99-01", encoding="utf-8")
+            (raiz / "kb/link.md").symlink_to(externo)
+            for path in ("kb/../../externo.md", "kb/link.md"):
+                with self.subTest(path=path):
+                    erros, _ = cobertura.conferir("# F-GA-99-01 · Finding",
+                        f"- F-GA-99-01 · finding → {path} · canon", raiz)
+                    self.assertEqual(len(erros), 1, erros)
+                    self.assertIn("fora da raiz", erros[0])
+
+    def test_cli_cobertura_sucesso_e_falha_de_leitura(self):
+        with tempfile.TemporaryDirectory(prefix="elpis-cli-cobertura-") as tmp:
+            raiz = Path(tmp)
+            (raiz / "kb").mkdir()
+            for nome in ("um.md", "dois.md"):
+                (raiz / "kb" / nome).write_text("F-GA-99-01", encoding="utf-8")
+            fonte = raiz / "fonte.md"
+            fonte.write_text("# F-GA-99-01 · Finding\n## Handoffs\n- **DR-98/99:** Próximo\n", encoding="utf-8")
+            mapa = raiz / "mapa.md"
+            mapa.write_text("- F-GA-99-01 · finding → `kb/um.md` (via nota),\n"
+                            "  kb/dois.md · canon\n- handoff DR-98/99 · recebido\n", encoding="utf-8")
+            comando = [sys.executable, "-B", str(SCRIPTS / "verificar-cobertura.py"),
+                       "--fonte", str(fonte), "--mapa", str(mapa), "--raiz", str(raiz)]
+            antes = {p: p.read_bytes() for p in raiz.rglob("*") if p.is_file()}
+            resultado = subprocess.run(comando, text=True, capture_output=True)
+            self.assertEqual(resultado.returncode, 0, resultado.stdout + resultado.stderr)
+            self.assertIn("1 IDs (F: 1); 1 handoffs; 2 destinos conferidos; 0 erro(s)", resultado.stdout)
+            self.assertEqual({p: p.read_bytes() for p in raiz.rglob("*") if p.is_file()}, antes)
+            comando[comando.index("--fonte") + 1] = str(raiz / "ausente.md")
+            resultado = subprocess.run(comando, text=True, capture_output=True)
+            self.assertEqual(resultado.returncode, 1)
+            self.assertNotIn("Traceback", resultado.stderr)
+            self.assertIn("1 erro(s)", resultado.stdout)
+
+    def test_series_e_decoracao_sem_referencias(self):
+        ids, handoffs = cobertura.ler_fonte('''# DR-99 · Documento fictício
+- <span color="green">**F-GA-99-01 · Finding**</span>
+**CT-GA-999 · Contradição**
+2. GP-GA-999 · Lacuna
+## MC-99-001 · Mecanismo
+## MAP-GA-CC-Z · Mapa
+## WI-GA-99 · Watch item
+# CT-GC-99 · Título da série, sem item
+- **CT-GC-99-01 · Contradição comercial**
+Prosa cita F-GA-99-02 · mas não o define.
+- Texto que referencia DC-GA-999 · também não define.
+<!--
+## PG-GA-99-01 · Comentário
+-->
+```markdown
+## HP-GA-999 · Código
+```
+    **HP-GA-998 · Código indentado**
+''')
+        self.assertEqual(ids, {"F-GA-99-01", "CT-GA-999", "GP-GA-999", "MC-99-001",
+                               "MAP-GA-CC-Z", "WI-GA-99", "CT-GC-99-01"})
+        self.assertEqual(handoffs, set())
+
+    def test_handoffs_sob_subtitulos_e_limite_da_secao(self):
+        _, handoffs = cobertura.ler_fonte('''- **DR-90:** fora da seção
+## Handoffs pós-Gate
+- **DR-91/92:** combinado
+### Detalhe
+- **DR-93:** outro
+- **Implementação pós-Gate:** não tem rótulo DR
+## Outra seção
+- **DR-94:** fora da seção
+''')
+        self.assertEqual(handoffs, {"DR-91/92", "DR-93"})
+
+    def test_destinos_notas_e_canon_nao_entram(self):
+        item = ("F-GA-99-01 · finding → `kb/engenharia/teste/um.md` "
+                "(via tasks/engenharia/ignorar.md (nota)),\n"
+                "tasks/engenharia/dois.md e .claude/agents/tres.md "
+                "· canon artefatos/ignorar.md")
+        self.assertEqual(cobertura.destinos(item), ["kb/engenharia/teste/um.md",
+                         "tasks/engenharia/dois.md", ".claude/agents/tres.md"])
 
 
 class ConversorTeste(unittest.TestCase):

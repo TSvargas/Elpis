@@ -135,8 +135,12 @@ A porta de entrada, gerada por `scripts/engenharia/sincronizar-commands.py`:
 | Workflow | `/wf:{processo}`       |
 | Task     | `/task:{verbo-objeto}` |
 
-Todo agente, workflow e task tem command. O command de agente sem pedido lista
-as tasks e os workflows de que ele é dono.
+Todo agente, workflow e task tem command. O command de agente embute a lista das
+tasks e dos workflows de que ele é dono: chamado sem pedido, o agente se
+apresenta e lista essas capacidades, com o command de cada uma. No mesmo passo,
+o gerador reescreve o índice de ativos do `README.md` (bloco entre os marcadores
+`ativos:inicio` e `ativos:fim`): ativos por agente, KBs e scripts, por tópico.
+Nenhum dos dois se edita à mão.
 
 O command de agente carrega o papel na conversa principal, para a operação
 interativa. Carregar um papel não instancia o agente: o campo `tools` não é

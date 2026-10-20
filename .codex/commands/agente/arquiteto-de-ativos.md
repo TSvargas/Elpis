@@ -5,6 +5,16 @@ argument-hint: "[pedido]"
 
 Leia `.claude/agents/arquiteto-de-ativos.md` por inteiro e atue como esse agente nesta conversa, com o pedido: $ARGUMENTS
 
-Pedido vazio: apresente em poucas linhas as tasks e os workflows do agente e pergunte qual executar.
+Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
+capacidades abaixo com o command de cada uma e pergunte qual executar.
+
+- `/wf:criar-capacidade` — Criar capacidade · Engenharia
+- `/task:classificar-ativo` — Classificar ativo · Engenharia
+- `/task:criar-kb` — Criar KB · Engenharia
+- `/task:criar-script` — Criar script · Engenharia
+- `/task:criar-task` — Criar task · Engenharia
+- `/task:criar-workflow` — Criar workflow · Engenharia
+- `/task:criar-agente` — Criar agente · Engenharia
+- `/task:verificar-cobertura` — Verificar cobertura · Engenharia
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

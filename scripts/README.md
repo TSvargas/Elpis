@@ -18,7 +18,14 @@ ativos. Chamado no fechamento e pelas tasks `criar-*`.
 ### Gerador de commands
 
 `scripts/engenharia/sincronizar-commands.py` gera commands de agente, workflow e
-task. Chamado no fechamento e pelas tasks `criar-*`.
+task e o índice de ativos do README raiz. Chamado no fechamento e pelas tasks
+`criar-*`.
+
+### Cobertura da conversão
+
+`scripts/engenharia/verificar-cobertura.py` confere IDs definidos, handoffs e
+destinos de um mapa Palantir. Chamado pela task
+`tasks/engenharia/verificar-cobertura.md`. Usa somente a biblioteca padrão.
 
 ### Leitor
 
@@ -114,12 +121,67 @@ gerador troca a marca antiga pela atual.
 `--verificar` não escreve e sai com código 1 se houver diferenças ou gerados
 órfãos. `--podar` remove somente commands gerados sem alvo, como os de ativos
 depreciados. Juntas, as opções apenas relatam a poda pendente. O README do
-repositório não é alterado.
+repositório é atualizado somente dentro do bloco delimitado abaixo; sem arquivo
+ou sem o par de marcadores ordenados, o gerador o preserva.
+
+```html
+<!-- ativos:inicio — gerado por scripts/engenharia/sincronizar-commands.py; não edite à mão -->
+<!-- ativos:fim -->
+```
+
+O índice lista os agentes por identificador e suas dependências na ordem
+declarada: workflows antes de tasks. Cada linha traz command, título, nome do
+tópico e nomes das integrações registradas, com fallback para o id. Ativos sem
+dependência declarada por agente aparecem em "Sem agente dono". O greeting do
+command de agente embute as mesmas linhas e orienta a apresentação do papel
+quando o pedido estiver vazio.
+
+Conhecimento e scripts são agrupados pelos tópicos registrados. Domínios vêm de
+`kb/_index.yaml`; scripts vêm de `scripts/{topico}/*.py`, com guard
+`if __name__ == "__main__"` no nível do módulo e a primeira linha da docstring.
+Módulos sem esse guard e testes em subpastas não entram no índice. A diferença
+do bloco conta em `--verificar` como `atualizar README.md (índice de ativos)`.
 
 Uma falha de leitura interrompe a geração antes das escritas. O gerador não
 substitui a validação dos contratos: valide depois de sincronizar. O validador
 exige a existência dos commands e denuncia gerados órfãos; `--verificar` detecta
 conteúdo gerado desatualizado.
+
+## Cobertura da conversão Palantir
+
+```sh
+python3 scripts/engenharia/verificar-cobertura.py --fonte ~/Palantir/conversao/dr-00.1.md --mapa artefatos/conversao/dr-00.1.md
+python3 scripts/engenharia/verificar-cobertura.py --fonte /tmp/fonte.md --mapa /tmp/mapa.md --raiz /tmp/elpis-fixture
+```
+
+A raiz padrão é a Elpis onde o script está instalado. `--raiz` muda a base dos
+destinos; `--fonte` e `--mapa` são caminhos relativos ao diretório de execução
+ou absolutos. Os três argumentos aceitam expansão de `~`.
+
+Uma definição começa em título Markdown, item de lista ou negrito, com o ID
+seguido de ` ·`. O leitor reconhece as séries GA, MC por DR e GC por item;
+referências em prosa, comentários HTML e blocos de código cercados não contam.
+Tags `span` são decoração transparente. IDs repetidos na fonte contam uma vez.
+Handoffs são itens `- **DR-XX:**` na seção Handoffs, inclusive sob subtítulos;
+`DR-XX/YY` é uma chave única, preservada no mapa. Handoffs sem rótulo DR não
+entram nessa contagem.
+
+O mapa contém itens `- ID · natureza → destinos · canon`, com continuações
+indentadas, e itens `- handoff DR-XX · ...`. Destinos aceitam crases, vírgula ou
+"e" como separador e notas entre parênteses. São paths de arquivos sob `kb/`,
+`tasks/`, `workflows/`, `scripts/`, `artefatos/` ou `.claude/`, dentro da raiz,
+inclusive ao resolver symlinks.
+
+Sai 1 e imprime um erro por linha quando um ID definido não tem item, tem mais
+de um item, não é definido pela fonte, não tem destino, aponta para arquivo
+inexistente ou ilegível, ou aponta para arquivo sem a string do ID. Handoff da
+fonte sem item também é erro. A linha final informa IDs por tipo, handoffs,
+destinos conferidos e erros. Destinos são contados por ocorrência no mapa,
+inclusive quando falham na conferência.
+
+A conferência é literal: a presença da string do ID não prova fidelidade da
+destilação nem resolução de pendência. O script é somente leitura e não altera
+mapas ou fontes.
 
 ## Testes isolados
 
@@ -133,9 +195,12 @@ integrações, limites, commands manuais e gerados, verificação sem escrita e
 poda. Cobre também tópicos inválidos, ids duplicados entre tópicos, níveis de
 pasta indevidos, paridade de DEFINE, paths de KB e organização de scripts.
 Confere a ausência de mutações quando o inventário contém erros. Também executa
-uma cópia temporária do conversor Codex para conferir os quatro indicadores de
-bloco YAML: `>`, `>-`, `|` e `|-`. Esse teste usa Node.js, já necessário ao
-conversor, e não grava em `.codex/agents/` do repositório.
+fixtures para índice, greeting e cobertura: ordem, títulos, tópicos,
+integrações, preservação do README fora do bloco, ausência de marcadores,
+verificação sem escrita, cada erro de cobertura e contenção dos destinos.
+Executa ainda uma cópia temporária do conversor Codex para conferir os quatro
+indicadores de bloco YAML: `>`, `>-`, `|` e `|-`. Esse teste usa Node.js, já
+necessário ao conversor, e não grava em `.codex/agents/` do repositório.
 
 ## Conversor alternativo nos testes
 

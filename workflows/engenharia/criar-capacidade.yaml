@@ -79,7 +79,8 @@ steps:
     agent: "arquiteto-de-ativos"
     inline: true
     does: >-
-      Roda python3 scripts/engenharia/sincronizar-commands.py, a projeção Codex dos agentes
+      Roda python3 scripts/engenharia/sincronizar-commands.py (commands, greeting
+      dos agentes e índice do README), a projeção Codex dos agentes
       novos ou alterados (node .codex/tools/convert-claude-agents.cjs) e
       python3 scripts/engenharia/validar-ativos.py, corrige o que o validador acusar e anexa
       a entrada da capacidade em artefatos/registro-de-ativos.md, com origem,

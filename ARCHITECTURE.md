@@ -279,6 +279,14 @@ peças de uma integração estão na diretriz de criação.
 
 **Status:** 🟢 Definível
 
+### Elemento: Índice de ativos
+
+**Path:** `README.md`, bloco entre `ativos:inicio` e `ativos:fim`, gerado por
+`scripts/engenharia/sincronizar-commands.py` (ativos por agente, KBs e scripts
+por tópico)
+
+**Status:** 🟡 Derivada
+
 ### Elemento: Tópicos
 
 **Path:** `artefatos/topicos.yaml` (registro das pastas de tópico, §3)
@@ -471,6 +479,14 @@ não concede autoridade (DC-GA-003, DC-GA-110); commands e agentes ficam sem
 tópico. Revisado pelo Codex em 19-10-2026. Refina a decisão de 12-10-2026
 "Módulo único, sem divisão departamental": a Elpis continua um módulo único e
 sem departamentos
+
+### Decisão: Índice de ativos no README e greeting com capacidades (20-10-2026)
+
+**Rationale:** Padrão validado na Bluesmart, pedido do Nobel. O README lista os
+ativos por agente, as KBs e os scripts num bloco gerado; o command de cada
+agente embute as capacidades, que o agente lista ao ser chamado sem pedido. O
+índice fica no README, não aqui: este documento é o mapa estável e aponta, e o
+índice muda a cada ativo
 
 ### Decisão: Conversão Palantir uma unidade por vez (19-10-2026)
 
