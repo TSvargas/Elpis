@@ -88,7 +88,43 @@ templates:
 #         path: nome-da-referencia.md
 #         note: o que consultar aqui (sem limite de linhas)
 
-domains: {}
+domains:
+  constituicao:
+    name: Constituição
+    description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A): loop causal, quatro lentes, três unidades, gates e método do Gate"
+    path: conselho/constituicao
+    version: v1
+    primary_agent: revisor-de-doutrina
+    validated: "2026-10-19"
+    source: "~/Palantir/conversao/dr-00.1.md (Gate A, fechada em 2026-09-19, versão pós-Closure de 2026-10-01) e ~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md; mapa em artefatos/conversao/dr-00.1.md"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: loop-causal
+        path: concepts/loop-causal.md
+        confidence: 0.85
+      - name: quatro-lentes
+        path: concepts/quatro-lentes.md
+        confidence: 0.85
+      - name: tres-unidades
+        path: concepts/tres-unidades.md
+        confidence: 0.85
+      - name: resultado-como-produto
+        path: concepts/resultado-como-produto.md
+        confidence: 0.85
+      - name: gates-constitucionais
+        path: concepts/gates-constitucionais.md
+        confidence: 0.85
+      - name: metodo-do-gate
+        path: concepts/metodo-do-gate.md
+        confidence: 0.85
+    patterns: []
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Hipóteses, contradição, lacunas, F-GA-00.1-02 e DC-GA-007 com o estado declarado na origem; nada aqui é regra"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

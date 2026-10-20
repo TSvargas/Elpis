@@ -3,7 +3,7 @@ id: classificar-ativo
 version: v1
 agents: [arquiteto-de-ativos]
 requires_tasks: []
-kb_domains: []
+kb_domains: [constituicao]
 effect: read
 integrations: []
 argument-hint: "[necessidade a atender, ou fonte a promover]"
@@ -43,7 +43,10 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    rápida" da diretriz. Uma capacidade costuma render conhecimento (KB), ações
    (tasks) e, às vezes, uma sequência (workflow).
 4. Para cada task e workflow, indique o agente dono: primeiro um existente;
-   agente novo só pelo critério da diretriz.
+   agente novo só pelo critério da diretriz. Agente, Execution Workflow, script
+   ou integração externa nova passa antes pelo Simplicity Gate (PG-GA-00.1-02,
+   `tasks/conselho/testar-simplicidade.md`); o veredito entra no critério da
+   linha.
 5. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
    Integração que não está no registro vira unidade própria, com as sete peças
    da diretriz; permissões e hooks entram como proposta ao Nobel.

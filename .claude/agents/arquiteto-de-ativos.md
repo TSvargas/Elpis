@@ -10,7 +10,7 @@ description: >-
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
 version: v1
-kb_domains: []
+kb_domains: [constituicao]
 dependencies:
   tasks:
     - tasks/engenharia/classificar-ativo.md

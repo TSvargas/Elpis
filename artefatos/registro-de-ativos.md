@@ -117,3 +117,44 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   aviso; `scripts/engenharia/testes/validar-ativos-teste.py` com 56 testes
   aprovados; `audit-codex-parity.cjs` OK.
 — [Claude Code · 19-10-2026]
+
+## 20-10-2026 · Constituição (DR-00.1, piloto da conversão Palantir)
+
+- Necessidade: converter a DR-00.1 do Gate A em ativos e validar o padrão de
+  conversão antes da DR-01.
+- Ativos criados: KB `constituicao` em `kb/conselho/constituicao/` (index,
+  quick-reference, `abertos-na-origem.md` e os concepts `loop-causal`,
+  `quatro-lentes`, `tres-unidades`, `resultado-como-produto`,
+  `gates-constitucionais` e `metodo-do-gate`);
+  `tasks/conselho/testar-simplicidade.md`, `verificar-completude.md` e
+  `testar-afirmacao-estrutural.md`; agente `revisor-de-doutrina`; mapa
+  `artefatos/conversao/dr-00.1.md`.
+- Ativos atualizados: diretriz e `classificar-ativo` (agente, Execution
+  Workflow, script ou integração externa nova passa pelo Simplicity Gate;
+  workflow da Elpis definido como Execution Workflow); `arquiteto-de-ativos` e
+  `classificar-ativo` com `kb_domains: [constituicao]`; `artefatos/topicos.yaml`
+  (problema, benefício e owner do registro, lacuna apontada no teste).
+- Origem: `~/Palantir/conversao/dr-00.1.md` (fechada em 19-09-2026, versão
+  pós-Closure de 01-10-2026) e
+  `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md`; vocabulário do
+  Léxico capturado em `~/Palantir/fontes/lexico/` (19-10-2026).
+- Escopo de validade: geral (constituição da Orison). Canon no OrisonOS
+  pendente.
+- Teste: cobertura dos 31 IDs e 9 handoffs por grep (cada destino existe e
+  cita o ID). As três tasks executadas pelo Codex em casos reais da própria
+  Elpis: Simplicity Gate sobre `topicos.yaml` → ADIAR (sem problema pagador,
+  mínimo e owner documentados; corrigido no arquivo); Completeness Check sobre
+  a estrutura por tópico → incompleto (manutenção, custo, uso e feedback ainda
+  sem evidência); Structural Claim Gate sobre "tópico não é departamento" →
+  não apta como afirmação de funcionamento (norma do Nobel; falta execução e
+  resultado). As sete ambiguidades achadas viraram regra nas tasks (benefício
+  esperado, precedência do veredito, escopo desenho × operação, norma ×
+  afirmação empírica, evidência incompleta, autoverificação).
+- Revisão: Codex, mapa independente e revisão adversarial da proposta
+  (`261019-232614-codex`) e revisão de fidelidade (`261020-000500-codex`,
+  redespacho do `261020-000029-codex`, interrompido). Acolhido tudo; detalhe
+  no mapa da unidade.
+- Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 0
+  aviso (2 agentes, 9 tasks, 1 workflow, 1 KB); 56 testes aprovados;
+  `audit-codex-parity.cjs` OK.
+— [Claude Code · 20-10-2026]

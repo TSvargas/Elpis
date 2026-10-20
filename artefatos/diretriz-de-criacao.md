@@ -13,6 +13,11 @@ promovida em 19-10-2026 com as correções da revisão do Codex.
 Ativos que executam trabalho começam no degrau mais baixo e só sobem quando o de
 baixo comprovadamente não comporta o trabalho.
 
+É o Simplicity Gate da constituição (DC-GA-006, PG-GA-00.1-02) aplicado aos
+ativos: agente, Execution Workflow, script ou integração externa nova passa por
+`tasks/conselho/testar-simplicidade.md` na classificação, e o veredito entra no
+critério da linha da ficha.
+
 ```text
 task  ──não cabe──>  workflow
 ```
@@ -40,6 +45,10 @@ Toda task declara o efeito:
   autorização necessária antes da primeira mutação.
 
 ### Workflow
+
+No Léxico do programa, o workflow da Elpis é um Execution Workflow: orquestração
+digital da Elpis. O processo do cliente é o Operational Workflow, onde a adoção
+é julgada; não confundir os dois.
 
 Quando a task não comporta o trabalho. Basta uma condição:
 

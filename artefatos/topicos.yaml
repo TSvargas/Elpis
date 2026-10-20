@@ -13,6 +13,12 @@
 #
 # Tópico novo, renomeado ou removido é decisão do Nobel. O validador recusa
 # ativo em pasta que não esteja aqui.
+#
+# Por que o registro existe (lacuna apontada pelo Simplicity Gate em
+# 20-10-2026): sem esta lista, o validador não distingue um tópico de um erro
+# de digitação ou de uma pasta criada sem decisão. Benefício: a divisão muda
+# num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
+# decide os tópicos; o arquiteto-de-ativos mantém este arquivo e o validador.
 
 version: "1.0"
 last_updated: "2026-10-19"
