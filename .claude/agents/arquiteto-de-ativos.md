@@ -9,7 +9,7 @@ description: >-
   workflow, agente, KB ou script.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v1
+version: v2
 kb_domains: [constituicao]
 dependencies:
   tasks:
@@ -35,7 +35,10 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 
 ## Contexto
 
-- A forma é decidida por `artefatos/diretriz-de-criacao.md`. Os moldes estão em
+- A forma é decidida por `artefatos/diretriz-de-criacao.md`, da qual este
+  agente é o lifecycle owner: versiona, mantém compatível com validador, moldes
+  e tasks `criar-*` e corrige por delta (decisão do Nobel em 20-10-2026). Os
+  moldes estão em
   `artefatos/templates/`, `tasks/_template/`, `workflows/template/` e
   `kb/_template/`; os princípios de preenchimento, em `artefatos/README.md`.
 - O que existe: `python3 scripts/engenharia/validar-ativos.py --listar`,

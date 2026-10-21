@@ -295,3 +295,23 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (3 agentes, 19 tasks, 1 workflow, 3 KBs);
   `audit-codex-parity.cjs` OK; suíte com 72 testes OK.
 — [Claude Code · 20-10-2026]
+
+## 20-10-2026 · Lifecycle owner da diretriz de criação
+
+- Necessidade: a avaliação retrospectiva da promoção da diretriz de criação,
+  vinda da Bluesmart (`testar-promocao`, revisão do Codex de 20-10-2026),
+  encontrou evidência incompleta: lifecycle owner e custo de manutenção não
+  registrados.
+- Ativos atualizados: `artefatos/diretriz-de-criacao.md` (linha de lifecycle
+  owner); `arquiteto-de-ativos` v2 (assume a diretriz).
+- Origem: decisão do Nobel em 20-10-2026.
+- Escopo de validade: geral.
+- Evidência de promoção (retrospectiva; a promoção de 19-10-2026 continua):
+  recurrence em dois contextos, a Bluesmart e a Elpis; invariant nas regras de
+  classificação e criação, sem Meta Ads, espelho Trello nem paths do cliente;
+  segundo alvo na Elpis, por uso documentado (três unidades da conversão
+  criadas por ela); lifecycle owner `arquiteto-de-ativos`; custo de manutenção
+  por delta quando uma unidade da conversão ou decisão do Nobel muda regra de
+  criação, sem estimativa numérica.
+- Validador: 0 erro e 0 aviso.
+— [Claude Code · 20-10-2026]

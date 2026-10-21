@@ -8,6 +8,10 @@ usar, em que ordem e com que regras.
 Origem: versão de teste criada e usada na Bluesmart em 18-10-2026 e 19-10-2026,
 promovida em 19-10-2026 com as correções da revisão do Codex.
 
+Lifecycle owner: `arquiteto-de-ativos`, que versiona, mantém a compatibilidade
+com validador, moldes e tasks `criar-*` e faz a manutenção por delta (decisão do
+Nobel em 20-10-2026).
+
 ## Execução: task e workflow
 
 Ativos que executam trabalho começam no degrau mais baixo e só sobem quando o de
