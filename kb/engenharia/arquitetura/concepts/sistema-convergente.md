@@ -64,7 +64,7 @@ em mais de um use case ou domínio; se é impossível resolver por composição 
 configuração sem distorcer as boundaries atuais; se a nova camada tem contract,
 owner e lifecycle próprios; e se o benefício supera o custo de uma nova
 abstraction boundary. Sem respostas fortes, não se cria a camada. Execução em
-`tasks/engenharia/testar-nova-camada.md`.
+`tasks/engenharia/arquitetura/testar-nova-camada.md`.
 
 Aplicação na Elpis, decisão do Nobel em 20-10-2026 e não da fonte: camada ou
 módulo de topo novo da Elpis passa por esse gate na classificação, inclusive a

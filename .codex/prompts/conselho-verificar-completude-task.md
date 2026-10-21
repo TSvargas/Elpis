@@ -3,12 +3,12 @@ description: "Executa a task Orison conselho-verificar-completude"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/conselho/verificar-completude.md.
+Generated from tasks/conselho/constituicao/verificar-completude.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task conselho-verificar-completude
 
-Execute a task em `tasks/conselho/verificar-completude.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/conselho/constituicao/verificar-completude.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

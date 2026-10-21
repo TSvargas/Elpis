@@ -1,8 +1,9 @@
 # MOLDE DE WORKFLOW — v2
 #
-# Destino: workflows/{topico}/{processo}.yaml — kebab-case; o id é o nome do
+# Destino: workflows/{topico}/{subtopico}/{processo}.yaml (sem subtópico no
+# tópico: workflows/{topico}/{processo}.yaml) — kebab-case; o id é o nome do
 # arquivo, único na Elpis; tópico e subtópico de artefatos/topicos.yaml.
-# Par obrigatório: workflows/{topico}/define/{processo}.md, mesmo tópico e id
+# Par obrigatório: define/{processo}.md na mesma pasta, mesmo id
 # (molde em workflows/template/define/).
 # Execução declarativa: o agente condutor lê este YAML e conduz os steps; não há motor automático.
 # Regras comuns e contratos de handoff: artefatos/contracts/WORKFLOW_CONTRACTS.yaml.
@@ -14,8 +15,6 @@
 id: "{processo}"
 name: "{Nome legível}"
 version: v1
-subtopico: "{subtopico}"
-# De artefatos/topicos.yaml; omita se o tópico ainda não tem um para o workflow.
 description: >-
   {O que o workflow entrega e quando usá-lo.}
 argument-hint: "[{entrada}]"
@@ -23,7 +22,7 @@ argument-hint: "[{entrada}]"
 conductor: "{agente}"
 # Quem lê este YAML e conduz a sequência. Declara o workflow em dependencies.workflows.
 
-define_ref: "workflows/{topico}/define/{processo}.md"
+define_ref: "workflows/{topico}/{subtopico}/define/{processo}.md"
 # O condutor carrega o DEFINE antes do primeiro step e não executa com Clarity Score < 12/15.
 # Não copie seções do DEFINE para cá.
 
@@ -34,7 +33,7 @@ mode: interactive
 steps:
   - id: "{step-id}"
     agent: "{agente}"
-    task: "tasks/{topico}/{verbo-objeto}.md"
+    task: "tasks/{topico}/{subtopico}/{verbo-objeto}.md"
     # Ou `inline`: o próprio agente executa o que está em `does`, sem task delegada.
     does: "{o que o step entrega, em uma frase}"
     inputs:

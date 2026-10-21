@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-nome-fronteira"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-nome-fronteira.md.
+Generated from tasks/engenharia/arquitetura/testar-nome-fronteira.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-nome-fronteira
 
-Execute a task em `tasks/engenharia/testar-nome-fronteira.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/arquitetura/testar-nome-fronteira.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

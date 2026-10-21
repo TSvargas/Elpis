@@ -3,12 +3,12 @@ description: "Executa a task Orison conselho-testar-afirmacao-estrutural"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/conselho/testar-afirmacao-estrutural.md.
+Generated from tasks/conselho/constituicao/testar-afirmacao-estrutural.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task conselho-testar-afirmacao-estrutural
 
-Execute a task em `tasks/conselho/testar-afirmacao-estrutural.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/conselho/constituicao/testar-afirmacao-estrutural.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

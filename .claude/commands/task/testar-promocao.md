@@ -3,6 +3,6 @@ description: "Diz se uma solução nascida de um problema interno ou de campo po
 argument-hint: "[solução ou artifact local, origem (interna ou campo) e onde mais se quer usar]"
 ---
 
-Leia `tasks/engenharia/testar-promocao.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/engenharia/arquitetura/testar-promocao.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

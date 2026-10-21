@@ -46,7 +46,7 @@ harness nunca sai do ambiente Orison.
 `crafting-a-new-age` (19-10-2026). A Elpis está sendo populada com o
 conhecimento do Programa Palantir, uma unidade por vez, pela camada de criação
 (`artefatos/diretriz-de-criacao.md`,
-`workflows/engenharia/criar-capacidade.yaml`). O legado anterior à reforma é
+`workflows/engenharia/criacao/criar-capacidade.yaml`). O legado anterior à reforma é
 recuperável pela tag `base-pre-reforma`.
 
 ---
@@ -152,11 +152,11 @@ Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
   tópico: mudar um ativo de tópico não muda a interface pública. Por isso o id é
   único na Elpis inteira.
 - O estado de execução dos workflows fica em `workflows/.estado/`, sem tópico.
-- Subtópico separa por função dentro do tópico, no mesmo registro: campo
-  `subtopico` em task e workflow, e a KB do subtópico em
-  `kb/{topico}/{subtopico}/`. Nasce com a unidade que fixa a fronteira dele
-  (F-GA-02-18; a DR-02 adia nomear layers antes da DR-03/06); Comercial e Campo
-  ainda não têm. Pasta por subtópico está adiada, com gatilho no registro.
+- Subtópico separa por função dentro do tópico, no mesmo registro, e é pasta em
+  `kb/`, `tasks/` e `workflows/`: a pasta é a fonte, sem campo no frontmatter.
+  Nasce com a unidade que fixa a fronteira dele (F-GA-02-18; a DR-02 adia
+  nomear layers antes da DR-03/06); Comercial e Campo ainda não têm. Handoff
+  entre tópicos é campo do workflow e contrato, não pasta.
 
 ---
 
@@ -312,19 +312,19 @@ por tópico)
 
 ### Elemento: Tasks Orison
 
-**Path:** `tasks/{topico}/{verbo-objeto}.md`
+**Path:** `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`
 
 **Status:** 🟢 Definível
 
 ### Elemento: Workflows Orison
 
-**Path:** `workflows/{topico}/{processo}.yaml`
+**Path:** `workflows/{topico}/[{subtopico}/]{processo}.yaml`
 
 **Status:** 🟢 Definível
 
 ### Elemento: DEFINE
 
-**Path:** `workflows/{topico}/define/{processo}.md`
+**Path:** `workflows/{topico}/[{subtopico}/]define/{processo}.md`
 
 **Status:** 🟢 Definível
 
@@ -453,17 +453,17 @@ ativo é o nome do arquivo sem extensão e é único na Elpis inteira.
 Nenhum prefixo, pasta, namespace ou campo de frontmatter por departamento da
 Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 
-| Artefato   | Convenção                                   | Exemplo                                           |
-| ---------- | ------------------------------------------- | ------------------------------------------------- |
-| Agente     | `.claude/agents/{papel}.md`                 | `arquiteto-de-ativos.md`                          |
-| Domínio KB | `kb/{topico}/{dominio}/`                    | `kb/conselho/constituicao/`                       |
-| Concept    | `concepts/{nome}.md`                        | `concepts/loop-causal.md`                         |
-| Pattern    | `patterns/{nome}.md`                        | `patterns/{nome}.md`                              |
-| Task       | `tasks/{topico}/{verbo-objeto}.md`          | `tasks/engenharia/criar-kb.md`                    |
-| Workflow   | `workflows/{topico}/{processo}.yaml`        | `workflows/engenharia/criar-capacidade.yaml`      |
-| DEFINE     | `workflows/{topico}/define/{processo}.md`   | `workflows/engenharia/define/criar-capacidade.md` |
-| Command    | `.claude/commands/{agente,wf,task}/{id}.md` | `/wf:criar-capacidade`                            |
-| Script     | `scripts/{topico}/{verbo-objeto}.py`        | `scripts/engenharia/validar-ativos.py`            |
+| Artefato   | Convenção                                               | Exemplo                                                   |
+| ---------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| Agente     | `.claude/agents/{papel}.md`                             | `arquiteto-de-ativos.md`                                  |
+| Domínio KB | `kb/{topico}/{subtopico}/`                              | `kb/conselho/constituicao/`                               |
+| Concept    | `concepts/{nome}.md`                                    | `concepts/loop-causal.md`                                 |
+| Pattern    | `patterns/{nome}.md`                                    | `patterns/{nome}.md`                                      |
+| Task       | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`        | `tasks/engenharia/criacao/criar-kb.md`                    |
+| Workflow   | `workflows/{topico}/[{subtopico}/]{processo}.yaml`      | `workflows/engenharia/criacao/criar-capacidade.yaml`      |
+| DEFINE     | `workflows/{topico}/[{subtopico}/]define/{processo}.md` | `workflows/engenharia/criacao/define/criar-capacidade.md` |
+| Command    | `.claude/commands/{agente,wf,task}/{id}.md`             | `/wf:criar-capacidade`                                    |
+| Script     | `scripts/{topico}/{verbo-objeto}.py`                    | `scripts/engenharia/validar-ativos.py`                    |
 
 ---
 
@@ -491,14 +491,16 @@ tópico. Revisado pelo Codex em 19-10-2026. Refina a decisão de 12-10-2026
 "Módulo único, sem divisão departamental": a Elpis continua um módulo único e
 sem departamentos
 
-### Decisão: Subtópicos por campo, KB igual ao subtópico (20-10-2026)
+### Decisão: Subtópicos como pasta, KB igual ao subtópico (20-10-2026, revista em 21-10-2026)
 
 **Rationale:** Pedido do Nobel para separar por função dentro de cada tópico.
-Simplicity Gate: o campo separa e valida sem mover arquivo nem mudar command;
-pasta por subtópico fica ADIADA até uma pasta de tópico passar de 12 ativos do
-mesmo tipo ou o Nobel relatar atrito. Subtópico só nasce com a unidade que fixa
-a fronteira (F-GA-02-18), por isso Ontology, interfaces e Productization esperam
-a DR-03/04/06
+Em 20-10-2026 o subtópico entrou como campo, com a pasta adiada até uma pasta de
+tópico passar de 12 ativos do mesmo tipo ou o Nobel relatar atrito. Em
+21-10-2026 os dois gatilhos ocorreram (Engenharia com 18 tasks), e a pasta
+substituiu o campo em tasks e workflows; ids e commands não mudaram. Subtópico
+só nasce com a unidade que fixa a fronteira (F-GA-02-18). Pasta por handoff
+entre tópicos foi recusada: um workflow pertence a um tópico, e o handoff já é
+campo (`handoffs`) com contrato em `WORKFLOW_CONTRACTS.yaml`
 
 ### Decisão: Índice de ativos no README e greeting com capacidades (20-10-2026)
 
@@ -599,7 +601,7 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 | Camada             | Estado                                                           |
 | ------------------ | ---------------------------------------------------------------- |
 | Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`               |
-| Tópicos            | 4 tópicos (19-10-2026); subtópicos por campo (20-10-2026)        |
+| Tópicos            | 4 tópicos (19-10-2026); subtópicos como pasta (21-10-2026)       |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador          |
 | Conversão Palantir | Em curso, uma unidade por vez (estado em `artefatos/conversao/`) |
 | Moldes             | 19-10-2026; cartões da DR-03 em 21-10-2026; moldes v3 pendentes  |

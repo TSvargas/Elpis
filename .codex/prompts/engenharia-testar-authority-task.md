@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-authority"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-authority.md.
+Generated from tasks/engenharia/ontologia/testar-authority.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-authority
 
-Execute a task em `tasks/engenharia/testar-authority.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ontologia/testar-authority.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

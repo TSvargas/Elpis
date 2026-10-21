@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-verificar-cobertura"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/verificar-cobertura.md.
+Generated from tasks/engenharia/conversao/verificar-cobertura.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-verificar-cobertura
 
-Execute a task em `tasks/engenharia/verificar-cobertura.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/conversao/verificar-cobertura.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

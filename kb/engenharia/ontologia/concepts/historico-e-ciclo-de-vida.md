@@ -69,7 +69,7 @@ mudança; quem é o semantic owner; ela quebra Objects, Functions ou Actions
 existentes; como testar; quem aprova conforme o risco; como observar regressão;
 que deprecation ou migração é realmente necessária. Tooling de branch ou
 proposal só nasce se este gate não puder ser cumprido com mudança controlada
-simples. Execução em `tasks/engenharia/testar-mudanca-ontology.md`, cartão em
+simples. Execução em `tasks/engenharia/ontologia/testar-mudanca-ontology.md`, cartão em
 `artefatos/templates/ontologia/mudanca.md`.
 
 ### Na Elpis e no OrisonOS

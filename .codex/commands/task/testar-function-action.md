@@ -3,6 +3,6 @@ description: "Aplica o Function/Action Boundary Gate (PG-GA-03-03) a uma operaç
 argument-hint: "[operação, task, tool ou etapa a classificar]"
 ---
 
-Leia `tasks/engenharia/testar-function-action.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/engenharia/ontologia/testar-function-action.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

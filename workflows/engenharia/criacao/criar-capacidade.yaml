@@ -1,0 +1,106 @@
+id: "criar-capacidade"
+name: "Criar capacidade"
+version: v1
+description: >-
+  Transforma uma necessidade de trabalho, ou material de outra filebase, em
+  ativos de inteligência (KB, script, task, workflow, agente e commands),
+  classificados pela diretriz, criados de baixo para cima e validados no
+  fechamento.
+argument-hint: "[necessidade a atender, ou fonte a promover]"
+
+conductor: "arquiteto-de-ativos"
+
+define_ref: "workflows/engenharia/criacao/define/criar-capacidade.md"
+
+mode: interactive
+
+steps:
+  - id: classificar
+    agent: "arquiteto-de-ativos"
+    task: "tasks/engenharia/criacao/classificar-ativo.md"
+    does: "Decompõe a necessidade em unidades classificadas, com dono, efeito, integrações e origem."
+    inputs:
+      necessidade: "{entrada do command}"
+    outputs: ["ficha"]
+    gate: "Nobel aprova a ficha; toda unidade cita o critério da diretriz e a origem"
+    on_fail: return_to:classificar
+
+  - id: kb
+    agent: "arquiteto-de-ativos"
+    task: "tasks/engenharia/criacao/criar-kb.md"
+    does: "Cria ou atualiza as unidades de KB da ficha. Pula se não houver."
+    inputs:
+      unidades: "{steps.classificar.outputs.ficha}"
+    outputs: ["arquivos de kb/", "kb/_index.yaml"]
+    gate: "unidades de KB criadas, dentro do limite e registradas em kb/_index.yaml"
+    on_fail: escalate
+
+  - id: script
+    agent: "arquiteto-de-ativos"
+    task: "tasks/engenharia/criacao/criar-script.md"
+    does: "Cria os scripts da ficha cujo passo já rodou à mão. Pula se não houver."
+    inputs:
+      unidades: "{steps.classificar.outputs.ficha}"
+    outputs: ["scripts/"]
+    gate: "cada script reproduz o resultado manual de referência"
+    on_fail: escalate
+
+  - id: tasks
+    agent: "arquiteto-de-ativos"
+    task: "tasks/engenharia/criacao/criar-task.md"
+    does: "Cria ou atualiza as tasks da ficha. Pula se não houver."
+    inputs:
+      unidades: "{steps.classificar.outputs.ficha}"
+    outputs: ["tasks/"]
+    gate: "toda task da ficha existe com frontmatter completo e as seções do molde"
+    on_fail: escalate
+
+  - id: workflow
+    agent: "arquiteto-de-ativos"
+    task: "tasks/engenharia/criacao/criar-workflow.md"
+    does: "Cria ou atualiza workflow e DEFINE da ficha. Pula se não houver."
+    inputs:
+      unidades: "{steps.classificar.outputs.ficha}"
+    outputs: ["workflows/{topico}/{subtopico}/", "workflows/{topico}/{subtopico}/define/"]
+    gate: "DEFINE com Clarity Score de pelo menos 12/15 e todo step com gate e on_fail"
+    on_fail: escalate
+
+  - id: agente
+    agent: "arquiteto-de-ativos"
+    task: "tasks/engenharia/criacao/criar-agente.md"
+    does: "Cria o agente novo ou atualiza o dono existente. Pula se não houver."
+    inputs:
+      unidades: "{steps.classificar.outputs.ficha}"
+    outputs: [".claude/agents/"]
+    gate: "toda capacidade do agente aponta para task ou workflow da ficha ou existente"
+    on_fail: escalate
+
+  - id: fechar
+    agent: "arquiteto-de-ativos"
+    inline: true
+    does: >-
+      Roda python3 scripts/engenharia/sincronizar-commands.py (commands, greeting
+      dos agentes e índice do README), a projeção Codex dos agentes
+      novos ou alterados (node .codex/tools/convert-claude-agents.cjs) e
+      python3 scripts/engenharia/validar-ativos.py, corrige o que o validador acusar e anexa
+      a entrada da capacidade em artefatos/registro-de-ativos.md, com origem,
+      escopo de validade e teste de cada unidade promovida.
+    outputs: [".claude/commands/", ".codex/agents/", "artefatos/registro-de-ativos.md"]
+    gate: "validar-ativos com 0 erro e entrada da capacidade no registro"
+    on_fail: return_to:tasks
+
+handoffs: []
+
+completion:
+  condition: "validar-ativos com 0 erro e entrada da capacidade no registro de ativos"
+  artifacts: ["ativos da ficha", "artefatos/registro-de-ativos.md"]
+  next_steps: ["Usar o ativo num caso real e ajustar pela falha observada"]
+
+errors:
+  define_insuficiente: halt
+  agente_indisponivel: escalate
+  ficha_recusada: "return_to:classificar"
+  fonte_contraditoria: "escalate (anotar as versões; decisão do Nobel)"
+
+resume:
+  state_file: "workflows/.estado/criar-capacidade.md"

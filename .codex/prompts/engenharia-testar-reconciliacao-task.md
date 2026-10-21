@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-reconciliacao"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-reconciliacao.md.
+Generated from tasks/engenharia/ontologia/testar-reconciliacao.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-reconciliacao
 
-Execute a task em `tasks/engenharia/testar-reconciliacao.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ontologia/testar-reconciliacao.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

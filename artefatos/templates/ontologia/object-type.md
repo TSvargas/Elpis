@@ -1,7 +1,7 @@
 # Object Type · {nome}
 
 Cartão do Template v0 (DC-GA-049, DC-GA-050, PG-GA-03-01). Preenchido por
-`tasks/engenharia/testar-admissao-object.md`. Object Type é schema; Object é
+`tasks/engenharia/ontologia/testar-admissao-object.md`. Object Type é schema; Object é
 instância (F-GA-03-04). Object, Object Type, Property e Link são CANDIDATO no
 Léxico.
 

@@ -32,7 +32,7 @@ usados no sentido da fonte, sem tradução Orison aprovada (seção Linguagem do
 Toda afirmação arquitetural forte passa por Descrição → Execução → Resultado →
 Adversarial antes de ser canonizada. Afirmação elegante sem execução nem
 resultado continua hipótese. Task:
-`tasks/conselho/testar-afirmacao-estrutural.md` (PG-GA-00.1-01).
+`tasks/conselho/constituicao/testar-afirmacao-estrutural.md` (PG-GA-00.1-01).
 
 ### Simplicity Gate e Complexity Budget (DC-GA-006 · ADAPTAR/ADICIONAR)
 
@@ -44,7 +44,7 @@ não importa a complexidade necessária à escala e ao contexto Palantir; preser
 a função causal pela implementação mínima suficiente (F-GA-00.1-06). Sem
 resposta suficiente, a proposta é ADIAR com gatilho objetivo; DESCARTAR exige
 razão causal ou econômica e a premissa que reabriria a decisão. Task:
-`tasks/conselho/testar-simplicidade.md` (PG-GA-00.1-02).
+`tasks/conselho/constituicao/testar-simplicidade.md` (PG-GA-00.1-02).
 
 ### Completeness Check (PG-GA-00.1-03)
 
@@ -55,7 +55,7 @@ Reconciliation → State Change → Adoption → Outcome → Feedback →
 Sustain/Deepen/Learn. Authority é gate constitucional independente: capacidade
 técnica de calcular ou propor não equivale a legitimidade para executar. A forma
 concreta desse envelope é adjudicada nas DR-03/04. Task:
-`tasks/conselho/verificar-completude.md`.
+`tasks/conselho/constituicao/verificar-completude.md`.
 
 ### Ordem natural
 

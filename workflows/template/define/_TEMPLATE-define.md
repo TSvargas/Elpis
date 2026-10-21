@@ -1,8 +1,8 @@
 <!--
   MOLDE DE DEFINE — v2
 
-  Destino: workflows/{topico}/define/{processo}.md — par do
-  workflows/{topico}/{processo}.yaml, que o
+  Destino: workflows/{topico}/{subtopico}/define/{processo}.md — par do
+  workflows/{topico}/{subtopico}/{processo}.yaml, que o
   referencia em `define_ref`. O DEFINE é a fonte única de problema, escopo e testes;
   o workflow não copia nada daqui.
   Gate: o workflow só executa com Clarity Score ≥ 12/15.
@@ -15,7 +15,7 @@
 
 | Campo         | Valor                                                      |
 | ------------- | ---------------------------------------------------------- |
-| Workflow      | `workflows/{topico}/{processo}.yaml`                       |
+| Workflow      | `workflows/{topico}/{subtopico}/{processo}.yaml`           |
 | Estado        | {Rascunho \| Precisa clarificação \| Pronto para execução} |
 | Clarity Score | {X}/15                                                     |
 | Data          | {DD-MM-AAAA}                                               |

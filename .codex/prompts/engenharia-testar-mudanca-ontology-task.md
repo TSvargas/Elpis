@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-mudanca-ontology"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-mudanca-ontology.md.
+Generated from tasks/engenharia/ontologia/testar-mudanca-ontology.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-mudanca-ontology
 
-Execute a task em `tasks/engenharia/testar-mudanca-ontology.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ontologia/testar-mudanca-ontology.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

@@ -61,7 +61,7 @@ pessoas nem autoridade.
 
 A lente sem resposta é lacuna do mecanismo, registrada como tal. O teste
 completo, junto com a cadeia do loop, está em
-`tasks/conselho/verificar-completude.md` (PG-GA-00.1-03).
+`tasks/conselho/constituicao/verificar-completude.md` (PG-GA-00.1-03).
 
 ---
 
@@ -99,4 +99,4 @@ está escrito. Só então completo.
 
 - [Loop causal](loop-causal.md)
 - [Gates constitucionais](gates-constitucionais.md)
-- `tasks/conselho/verificar-completude.md`
+- `tasks/conselho/constituicao/verificar-completude.md`

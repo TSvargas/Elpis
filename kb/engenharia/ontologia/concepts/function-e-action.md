@@ -61,7 +61,7 @@ STATE CHANGE / SIDE EFFECT
 A operação só lê, calcula ou infere? É Function. Muda estado operacional ou o
 mundo externo? É Action. Se uma Function produz edits, eles seguem como proposta
 até uma Action autorizada. Nenhum agent ou tool ganha write implícito por
-conveniência. Execução em `tasks/engenharia/testar-function-action.md`.
+conveniência. Execução em `tasks/engenharia/ontologia/testar-function-action.md`.
 
 ### Action Contract v0
 
@@ -108,7 +108,7 @@ esperada; inputs e preconditions; execution principal; right ou authority
 exigida; risk tier definido no design; writeback externo com +1 tier por
 padrão, salvo justificativa; side effects declarados; postcondition esperada;
 audit proporcional ao risco; caminho de falha e reconciliação. Execução em
-`tasks/engenharia/testar-action-contract.md`, cartão em
+`tasks/engenharia/ontologia/testar-action-contract.md`, cartão em
 `artefatos/templates/ontologia/action-contract.md`.
 
 ### A Elpis já tem Actions em miniatura

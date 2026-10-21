@@ -3,6 +3,6 @@ description: "Confere que cada ID e cada handoff de uma unidade do Programa Pala
 argument-hint: "[unidade Palantir: arquivo de conversão e mapa]"
 ---
 
-Leia `tasks/engenharia/verificar-cobertura.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/engenharia/conversao/verificar-cobertura.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-admissao-object"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-admissao-object.md.
+Generated from tasks/engenharia/ontologia/testar-admissao-object.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-admissao-object
 
-Execute a task em `tasks/engenharia/testar-admissao-object.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ontologia/testar-admissao-object.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

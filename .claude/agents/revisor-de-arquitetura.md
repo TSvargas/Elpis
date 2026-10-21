@@ -14,17 +14,17 @@ version: v2
 kb_domains: [arquitetura, ontologia, constituicao]
 dependencies:
   tasks:
-    - tasks/engenharia/testar-nova-camada.md
-    - tasks/engenharia/testar-promocao.md
-    - tasks/engenharia/testar-composicao-vertical.md
-    - tasks/engenharia/testar-nome-fronteira.md
-    - tasks/engenharia/testar-admissao-object.md
-    - tasks/engenharia/testar-state-contract.md
-    - tasks/engenharia/testar-function-action.md
-    - tasks/engenharia/testar-action-contract.md
-    - tasks/engenharia/testar-authority.md
-    - tasks/engenharia/testar-reconciliacao.md
-    - tasks/engenharia/testar-mudanca-ontology.md
+    - tasks/engenharia/arquitetura/testar-nova-camada.md
+    - tasks/engenharia/arquitetura/testar-promocao.md
+    - tasks/engenharia/arquitetura/testar-composicao-vertical.md
+    - tasks/engenharia/arquitetura/testar-nome-fronteira.md
+    - tasks/engenharia/ontologia/testar-admissao-object.md
+    - tasks/engenharia/ontologia/testar-state-contract.md
+    - tasks/engenharia/ontologia/testar-function-action.md
+    - tasks/engenharia/ontologia/testar-action-contract.md
+    - tasks/engenharia/ontologia/testar-authority.md
+    - tasks/engenharia/ontologia/testar-reconciliacao.md
+    - tasks/engenharia/ontologia/testar-mudanca-ontology.md
   workflows: []
 ---
 
@@ -64,58 +64,58 @@ evidência ou o gate usado para barrar o que a Orison ainda não tem.
 
 ### Testar nova camada
 
-`tasks/engenharia/testar-nova-camada.md`. New Architecture Layer Gate: a
+`tasks/engenharia/arquitetura/testar-nova-camada.md`. New Architecture Layer Gate: a
 proposta passa para decisão do Nobel ou o problema se resolve por composição.
 
 ### Testar promoção
 
-`tasks/engenharia/testar-promocao.md`. Internal Capability Promotion Gate para
+`tasks/engenharia/arquitetura/testar-promocao.md`. Internal Capability Promotion Gate para
 origem interna e registro de MC-02-001 e DC-GA-045 para origem de campo:
 candidata, tooling interno ou fica local, com a entrada para o registro.
 
 ### Testar composição vertical
 
-`tasks/engenharia/testar-composicao-vertical.md`. Vertical Composition Gate: a
+`tasks/engenharia/arquitetura/testar-composicao-vertical.md`. Vertical Composition Gate: a
 vertical ou offering decomposta no MAP-GA-02-C, sem novo "core".
 
 ### Testar nome e fronteira
 
-`tasks/engenharia/testar-nome-fronteira.md`. Naming/Boundary Gate: reutilizar,
+`tasks/engenharia/arquitetura/testar-nome-fronteira.md`. Naming/Boundary Gate: reutilizar,
 qualificar, renomear ou adiar o nome.
 
 ### Testar admissão de Object Type
 
-`tasks/engenharia/testar-admissao-object.md`. Object Admission Gate: o Object
+`tasks/engenharia/ontologia/testar-admissao-object.md`. Object Admission Gate: o Object
 Type entra porque um loop o exige, ou não se modela ainda.
 
 ### Testar State Contract
 
-`tasks/engenharia/testar-state-contract.md`. State Contract Gate: semantic owner
+`tasks/engenharia/ontologia/testar-state-contract.md`. State Contract Gate: semantic owner
 e data owner separados, freshness, write e gatilhos de revalidação.
 
 ### Testar Function ou Action
 
-`tasks/engenharia/testar-function-action.md`. A operação só propõe ou muta
+`tasks/engenharia/ontologia/testar-function-action.md`. A operação só propõe ou muta
 estado e precisa de Action Contract.
 
 ### Testar Action Contract
 
-`tasks/engenharia/testar-action-contract.md`. Os dez itens do Action Contract e
+`tasks/engenharia/ontologia/testar-action-contract.md`. Os dez itens do Action Contract e
 o risk tier por reversibilidade × alcance, com +1 para writeback.
 
 ### Testar authority
 
-`tasks/engenharia/testar-authority.md`. Authority Gate: legitimidade, rights v0
+`tasks/engenharia/ontologia/testar-authority.md`. Authority Gate: legitimidade, rights v0
 por principal, delegação por risco e credential ceiling.
 
 ### Testar reconciliação
 
-`tasks/engenharia/testar-reconciliacao.md`. Reconciliation Gate: as duas pontas,
+`tasks/engenharia/ontologia/testar-reconciliacao.md`. Reconciliation Gate: as duas pontas,
 `consistent`, `pending` ou `failed`, e revalidação semântica.
 
 ### Testar mudança na Ontology
 
-`tasks/engenharia/testar-mudanca-ontology.md`. Ontology Change Gate: mudança
+`tasks/engenharia/ontologia/testar-mudanca-ontology.md`. Ontology Change Gate: mudança
 controlada simples ou gatilho da maquinaria adiada.
 
 ## Por que é um agente próprio

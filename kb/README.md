@@ -71,7 +71,7 @@ existem.
 
 ## Criando um novo domínio
 
-Pela task `tasks/engenharia/criar-kb.md` (ou pelo workflow `criar-capacidade`),
+Pela task `tasks/engenharia/criacao/criar-kb.md` (ou pelo workflow `criar-capacidade`),
 que aplica `artefatos/diretriz-de-criacao.md`:
 
 1. Copie `_template/` para `kb/{topico}/{subtopico}/`: o domínio é um subtópico

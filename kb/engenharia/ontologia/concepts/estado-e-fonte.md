@@ -64,7 +64,7 @@ de onde vem o dado; quem ou qual sistema é data/source authority em conflito
 factual; que freshness é necessária; quem pode escrever; onde a mudança deve
 pousar; como divergência técnica será detectada e reconciliada; que eventos
 exigem revalidação semântica mesmo sem divergência técnica. Execução em
-`tasks/engenharia/testar-state-contract.md`, cartão em
+`tasks/engenharia/ontologia/testar-state-contract.md`, cartão em
 `artefatos/templates/ontologia/state-contract.md`.
 
 ### Na Orison

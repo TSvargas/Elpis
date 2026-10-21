@@ -27,9 +27,9 @@ kb_domains: []
 # pending_domains no mesmo arquivo — débito explícito, nunca fingido.
 dependencies:
   tasks: []
-  # Tasks de que é dono, por path (tasks/{topico}/{verbo-objeto}.md).
+  # Tasks de que é dono, por path (tasks/{topico}/[{subtopico}/]{verbo-objeto}.md).
   workflows: []
-  # Workflows que conduz, por path (workflows/{topico}/{processo}.yaml).
+  # Workflows que conduz, por path (workflows/{topico}/[{subtopico}/]{processo}.yaml).
 ---
 
 # {Nome legível}
@@ -52,7 +52,7 @@ agente procura.}
 ### {Capacidade}
 
 {Quando se aplica e o que entrega, apontando a task ou o workflow que a executa
-(`tasks/{topico}/{verbo-objeto}.md`). Uma capacidade por item de
+(`tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`). Uma capacidade por item de
 `dependencies`: o greeting do agente e o índice do README saem dessa lista. Passos só quando a ordem é regra do
 domínio (ex.:
 conciliar antes de reportar), não roteiro de trabalho.}

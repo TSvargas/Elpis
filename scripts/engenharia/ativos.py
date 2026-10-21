@@ -69,7 +69,13 @@ class Ativo:
 
     @property
     def topico(self) -> str | None:
-        return None if self.tipo == "agente" else self.caminho.parent.name
+        return None if self.tipo == "agente" else self.caminho.relative_to(self.raiz).parts[1]
+
+    @property
+    def subtopico(self) -> str | None:
+        # A pasta é a fonte: {tasks,workflows}/{topico}/{subtopico}/{id}.
+        partes = self.caminho.relative_to(self.raiz).parts
+        return partes[2] if self.tipo != "agente" and len(partes) == 4 else None
 
 
 @dataclass
@@ -138,7 +144,8 @@ def carregar_topicos(inv: Inventario) -> None:
             continue
         validos = {}
         for sub, dados_sub in subtopicos.items():
-            if not isinstance(sub, str) or not re.fullmatch(ID, sub):
+            if not isinstance(sub, str) or not re.fullmatch(ID, sub) or sub == "define":
+                # `define` é a pasta dos DEFINEs de workflow.
                 inv.erros.append(f"{origem}: tópico '{ident}': id de subtópico inválido '{sub}'")
             elif not entrada_valida(dados_sub):
                 inv.erros.append(f"{origem}: subtópico '{sub}' exige nome, escopo e fontes válidos")
@@ -166,14 +173,17 @@ def caminhos_ativos(inv: Inventario, tipo: str, pasta: str, extensao: str) -> li
             p = Path(atual) / nome
             partes = p.relative_to(base).parts
             origem = p.relative_to(inv.raiz).as_posix()
+            layout = f"{pasta}/{{topico}}/[{{subtopico}}/]{{id}}.{extensao}"
             if len(partes) == 1:
-                inv.erros.append(f"{origem}: ativo na raiz; use {pasta}/{{topico}}/{{id}}.{extensao}")
+                inv.erros.append(f"{origem}: ativo na raiz; use {layout}")
             elif partes[0] not in inv.topicos:
                 inv.erros.append(f"{origem}: tópico '{partes[0]}' não registrado")
             elif tipo == "workflow" and "define" in partes[1:-1]:
                 inv.erros.append(f"{origem}: .yaml dentro de define/ não é permitido")
-            elif len(partes) != 2:
-                inv.erros.append(f"{origem}: nível profundo; use {pasta}/{{topico}}/{{id}}.{extensao}")
+            elif len(partes) > 3:
+                inv.erros.append(f"{origem}: nível profundo; use {layout}")
+            elif len(partes) == 3 and partes[1] not in inv.topicos[partes[0]]["subtopicos"]:
+                inv.erros.append(f"{origem}: subtópico '{partes[1]}' não registrado em '{partes[0]}'")
             else:
                 caminhos.append(p)
     return sorted(caminhos)

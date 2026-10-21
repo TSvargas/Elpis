@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-action-contract"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-action-contract.md.
+Generated from tasks/engenharia/ontologia/testar-action-contract.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-action-contract
 
-Execute a task em `tasks/engenharia/testar-action-contract.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ontologia/testar-action-contract.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

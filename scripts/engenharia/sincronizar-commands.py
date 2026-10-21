@@ -41,8 +41,7 @@ def titulo(ativo: Ativo) -> str:
 def linha(ativo: Ativo, inv: Inventario) -> str:
     topico = inv.topicos[ativo.topico]
     lugar = topico["nome"]
-    chave = ativo.meta.get("subtopico")
-    sub = topico["subtopicos"].get(chave) if isinstance(chave, str) else None
+    sub = topico["subtopicos"].get(ativo.subtopico)
     if sub:
         lugar += f" › {sub['nome']}"
     rotulos = {i["id"]: i.get("name") or i["id"]

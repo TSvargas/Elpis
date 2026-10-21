@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-criar-kb"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/criar-kb.md.
+Generated from tasks/engenharia/criacao/criar-kb.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-criar-kb
 
-Execute a task em `tasks/engenharia/criar-kb.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/criacao/criar-kb.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

@@ -53,12 +53,15 @@ class Validador:
 
     def referencia(self, valor: object, origem: str, campo: str, tipo: str) -> None:
         pasta, ext = {"task": ("tasks", "md"), "workflow": ("workflows", "yaml")}[tipo]
-        match = re.fullmatch(rf"{pasta}/({ID})/{ID}\.{ext}", valor) if texto(valor) else None
+        match = re.fullmatch(rf"{pasta}/({ID})/(?:({ID})/)?{ID}\.{ext}", valor) if texto(valor) else None
         if not match:
-            self.erro(origem, f"{campo} deve usar {pasta}/{{topico}}/{{id}}.{ext}")
+            self.erro(origem, f"{campo} deve usar {pasta}/{{topico}}/[{{subtopico}}/]{{id}}.{ext}")
             return
         if match[1] not in self.inv.topicos:
             self.erro(origem, f"{campo}: tópico '{match[1]}' não registrado")
+            return
+        if match[2] and match[2] not in self.inv.topicos[match[1]]["subtopicos"]:
+            self.erro(origem, f"{campo}: subtópico '{match[2]}' não registrado em '{match[1]}'")
             return
         self.caminho(valor, origem, campo)
 
@@ -165,20 +168,12 @@ class Validador:
         return ids
 
     def subtopico(self, ativo) -> None:
-        # Opcional enquanto a fronteira não está estável; ausente vira aviso
-        # só no tópico que já registrou subtópicos.
-        subtopicos = self.inv.topicos[ativo.topico]["subtopicos"]
-        if "subtopico" not in ativo.meta:
-            if subtopicos:
-                self.avisos.append(f"{ativo.relativo}: sem subtópico em '{ativo.topico}'")
-            return
-        valor = ativo.meta["subtopico"]
-        if not texto(valor):
-            self.erro(ativo.relativo, "subtopico deve ser string não vazia")
-        elif valor not in subtopicos:
-            outro = next((t for t, info in self.inv.topicos.items() if valor in info["subtopicos"]), None)
-            detalhe = f"pertence a '{outro}'" if outro else "não registrado"
-            self.erro(ativo.relativo, f"subtópico '{valor}' {detalhe}, não a '{ativo.topico}'")
+        # A pasta é a fonte do subtópico. Fora de um, vira aviso só no tópico
+        # que já registrou subtópicos (a fronteira ainda pode não estar estável).
+        if "subtopico" in ativo.meta:
+            self.erro(ativo.relativo, "campo subtopico não é usado: o subtópico vem da pasta")
+        if ativo.subtopico is None and self.inv.topicos[ativo.topico]["subtopicos"]:
+            self.avisos.append(f"{ativo.relativo}: sem subtópico em '{ativo.topico}'")
 
     def executar(self) -> tuple[list[str], list[str]]:
         self.scripts()
@@ -255,10 +250,11 @@ class Validador:
             self.subtopico(w)
             agente(m.get("conductor"), origem, "conductor")
             dono_lista(m.get("conductor"), w, "workflows")
-            esperado = f"workflows/{w.caminho.parent.name}/define/{w.nome}.md"
+            pasta = w.caminho.parent.relative_to(self.inv.raiz).as_posix()
+            esperado = f"{pasta}/define/{w.nome}.md"
             define = None
             if m.get("define_ref") != esperado:
-                self.erro(origem, f"define_ref deve ser '{esperado}' (mesmo tópico e id do workflow)")
+                self.erro(origem, f"define_ref deve ser '{esperado}' (mesma pasta e id do workflow)")
             else:
                 define = self.caminho(m.get("define_ref"), origem, "define_ref")
             if define:
@@ -332,8 +328,7 @@ def listar(inv: Inventario) -> None:
             command = f"/{NAMESPACE[a.tipo]}:{a.nome}"
             integracoes = a.meta.get("integrations", [])
             marcas = "".join(f" [integração:{i}]" for i in integracoes if texto(i)) if isinstance(integracoes, list) else ""
-            sub = a.meta.get("subtopico")
-            marcas = (f" [subtópico:{sub}]" if texto(sub) else "") + marcas
+            marcas = (f" [subtópico:{a.subtopico}]" if a.subtopico else "") + marcas
             print(f"  {a.relativo} → {command}{marcas}")
     dominios = inv.kb.get("domains", {})
     print(f"\nKBs ({len(dominios) if isinstance(dominios, dict) else 0})")

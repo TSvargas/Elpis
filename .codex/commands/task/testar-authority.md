@@ -3,6 +3,6 @@ description: "Aplica o Authority Gate (PG-GA-03-05) a uma Action ou escopo, pree
 argument-hint: "[Action ou escopo, e quem quer executá-la]"
 ---
 
-Leia `tasks/engenharia/testar-authority.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/engenharia/ontologia/testar-authority.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

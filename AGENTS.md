@@ -68,12 +68,12 @@ substitui as quatro lentes (DC-GA-003). Agentes e commands não têm tópico.
 Tópico novo ou renomeado é decisão do Nobel; o validador recusa pasta fora do
 registro.
 
-Dentro do tópico, o subtópico (mesmo registro) separa por função: task e
-workflow o declaram no campo `subtopico`, e a KB de um subtópico vive em
-`kb/{topico}/{subtopico}/`, com o id do domínio igual ao do subtópico. Paths,
-ids e commands não mudam com ele. Subtópico nasce com a unidade que fixa a
-fronteira dele (F-GA-02-18) e é decisão do Nobel; até lá o ativo fica sem o
-campo. Pasta por subtópico está adiada (gatilho no registro).
+Dentro do tópico, o subtópico (mesmo registro) separa por função e é uma pasta:
+`kb/{topico}/{subtopico}/`, `tasks/{topico}/{subtopico}/` e
+`workflows/{topico}/{subtopico}/`, com o id do domínio de KB igual ao do
+subtópico. A pasta é a fonte; não há campo no frontmatter. Ids e commands não
+mudam com ele. Subtópico nasce com a unidade que fixa a fronteira dele
+(F-GA-02-18) e é decisão do Nobel; até lá o ativo fica na pasta do tópico.
 
 ## Conversão Palantir
 
@@ -106,9 +106,9 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 | -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Knowledge Base | `kb/{topico}/{subtopico}/`                                                            | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                   |
 | Agente         | `.claude/agents/{papel}.md`                                                           | Flat: subpastas não são escaneadas. Projeção Codex em `.codex/agents/`          |
-| Task           | `tasks/{topico}/{verbo-objeto}.md`                                                    | Referenciada por path completo em `dependencies.tasks`                          |
-| Workflow       | `workflows/{topico}/{processo}.yaml`                                                  | Declarativo, conduzido por agente                                               |
-| DEFINE         | `workflows/{topico}/define/{processo}.md`                                             | Par do workflow, mesmo tópico e id, referenciado via `define_ref`               |
+| Task           | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`                                      | Referenciada por path completo em `dependencies.tasks`                          |
+| Workflow       | `workflows/{topico}/[{subtopico}/]{processo}.yaml`                                    | Declarativo, conduzido por agente                                               |
+| DEFINE         | `workflows/{topico}/[{subtopico}/]define/{processo}.md`                               | Par do workflow, mesma pasta e id, referenciado via `define_ref`                |
 | Command        | `.claude/commands/{agente,wf,task}/{id}.md`                                           | Gerado por `scripts/engenharia/sincronizar-commands.py`; avulso em `{verbo}.md` |
 | Script         | `scripts/{topico}/{verbo-objeto}.py`                                                  | Chamado por task; `python3` com biblioteca padrão e `python3-yaml`              |
 | Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                             |

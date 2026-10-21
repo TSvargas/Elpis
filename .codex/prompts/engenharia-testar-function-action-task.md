@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-function-action"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-function-action.md.
+Generated from tasks/engenharia/ontologia/testar-function-action.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-function-action
 
-Execute a task em `tasks/engenharia/testar-function-action.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ontologia/testar-function-action.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

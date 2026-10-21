@@ -8,7 +8,7 @@ de ambiente virtual nem de pacotes instalados por pip.
 ## Inventário
 
 Todo script novo entra no inventário, com a task que o chama
-(`tasks/engenharia/criar-script.md`).
+(`tasks/engenharia/criacao/criar-script.md`).
 
 ### Validador
 
@@ -25,7 +25,7 @@ task e o índice de ativos do README raiz. Chamado no fechamento e pelas tasks
 
 `scripts/engenharia/verificar-cobertura.py` confere IDs definidos, handoffs e
 destinos de um mapa Palantir. Chamado pela task
-`tasks/engenharia/verificar-cobertura.md`. Usa somente a biblioteca padrão.
+`tasks/engenharia/conversao/verificar-cobertura.md`. Usa somente a biblioteca padrão.
 
 ### Leitor
 
@@ -44,10 +44,11 @@ frontmatter e YAML completo. Cada inventário tem uma raiz explícita; referênc
 de arquivos não podem escapar dela.
 
 O inventário lê agentes flat em `.claude/agents/`, tasks em
-`tasks/{topico}/{id}.md` e workflows em `workflows/{topico}/{id}.yaml`,
-exatamente um nível, com tópicos registrados em `artefatos/topicos.yaml`.
-DEFINEs ficam em `workflows/{topico}/define/{id}.md`, no mesmo tópico e com o
-mesmo id do workflow; `.yaml` dentro de `define/` é erro. Ignora `README.md`,
+`tasks/{topico}/[{subtopico}/]{id}.md` e workflows em
+`workflows/{topico}/[{subtopico}/]{id}.yaml`, com tópicos e subtópicos
+registrados em `artefatos/topicos.yaml`; pasta de subtópico não registrado ou
+nível mais fundo é erro. DEFINEs ficam em `define/{id}.md` na mesma pasta do
+workflow; `.yaml` dentro de `define/` é erro. Ignora `README.md`,
 nomes iniciados por `_` ou `.` e `workflows/template/`. Duplicados do mesmo tipo
 em tópicos diferentes, paths fora do layout e registro inválido são erros que
 impedem geração. Domínios de KB usam path `{topico}/{subtopico}/` relativo a
@@ -64,9 +65,9 @@ vazias; a lista pode ser vazia. O mapa opcional `subtopicos` de cada tópico
 segue o mesmo formato, com ids únicos na Elpis inteira. A ausência do arquivo ou
 uma estrutura inválida impede a geração antes de qualquer escrita ou poda.
 
-O campo `subtopico` de task e workflow é opcional; presente, precisa estar
-registrado no tópico da pasta, ou é erro. Ausente num tópico que já registrou
-subtópicos, vira aviso.
+O subtópico de task e workflow vem da pasta; o campo `subtopico` no frontmatter
+é erro. Ativo direto na pasta de um tópico que já registrou subtópicos vira
+aviso.
 
 ## Validação e inventário
 
@@ -137,7 +138,7 @@ ou sem o par de marcadores ordenados, o gerador o preserva.
 
 O índice lista os agentes por identificador e suas dependências na ordem
 declarada: workflows antes de tasks. Cada linha traz command, título, nome do
-tópico (com "› subtópico" quando declarado) e nomes das integrações
+tópico (com "› subtópico" quando o ativo está numa pasta de subtópico) e nomes das integrações
 registradas, com fallback para o id. Ativos sem
 dependência declarada por agente aparecem em "Sem agente dono". O greeting do
 command de agente embute as mesmas linhas e orienta a apresentação do papel

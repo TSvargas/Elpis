@@ -71,7 +71,7 @@ entidade ou evento real ela representa; que chave permanece estável; que
 Properties o loop precisa e quais são só curiosidade; que Links mudam decisão ou
 Action; quem tem legitimidade semântica para validar o significado. Sem loop ou
 semantic owner, não modelar ainda. Execução em
-`tasks/engenharia/testar-admissao-object.md`, cartão em
+`tasks/engenharia/ontologia/testar-admissao-object.md`, cartão em
 `artefatos/templates/ontologia/object-type.md`.
 
 ### Connections·Relações vira candidato a Link tipado

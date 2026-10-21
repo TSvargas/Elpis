@@ -3,12 +3,12 @@ description: "Executa a task Orison conselho-tratar-excecao-doutrina"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/conselho/tratar-excecao-doutrina.md.
+Generated from tasks/conselho/doutrina/tratar-excecao-doutrina.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task conselho-tratar-excecao-doutrina
 
-Execute a task em `tasks/conselho/tratar-excecao-doutrina.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/conselho/doutrina/tratar-excecao-doutrina.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

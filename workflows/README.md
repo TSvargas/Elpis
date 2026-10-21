@@ -7,14 +7,15 @@ conduz os steps.
 ## Convenção
 
 ```
-workflows/{topico}/{processo}.yaml          # o workflow
-workflows/{topico}/define/{processo}.md     # o DEFINE, par obrigatório
+workflows/{topico}/{subtopico}/{processo}.yaml          # o workflow
+workflows/{topico}/{subtopico}/define/{processo}.md     # o DEFINE, par obrigatório
 ```
 
-Um nível de tópico (registrado em `artefatos/topicos.yaml`), kebab-case; o `id`
-é o nome do arquivo, único na Elpis, e o DEFINE fica no mesmo tópico com o mesmo
-id. O subtópico vai no campo `subtopico`, não no path. O estado de execução
-fica em `workflows/.estado/{processo}.md`, sem tópico.
+Tópico e subtópico registrados em `artefatos/topicos.yaml` (tópico ainda sem
+subtópico: sem a pasta do meio), kebab-case; o `id` é o nome do arquivo, único
+na Elpis, e o DEFINE fica em `define/` na mesma pasta, com o mesmo id. O estado
+de execução fica em `workflows/.estado/{processo}.md`, sem tópico. Handoff entre
+tópicos não vira pasta: o workflow pertence a um tópico e declara o handoff.
 Tópico não é departamento: um workflow que entrega a outro declara `handoffs`, e
 o contrato vive em `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
 
@@ -40,7 +41,7 @@ nunca usa `retry`: reconcilia lendo o sistema antes.
 
 ## Criando um workflow
 
-Pela task `tasks/engenharia/criar-workflow.md` (ou pelo workflow
+Pela task `tasks/engenharia/criacao/criar-workflow.md` (ou pelo workflow
 `criar-capacidade`):
 
 1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e

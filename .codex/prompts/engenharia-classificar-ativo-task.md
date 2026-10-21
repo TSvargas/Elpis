@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-classificar-ativo"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/classificar-ativo.md.
+Generated from tasks/engenharia/criacao/classificar-ativo.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-classificar-ativo
 
-Execute a task em `tasks/engenharia/classificar-ativo.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/criacao/classificar-ativo.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

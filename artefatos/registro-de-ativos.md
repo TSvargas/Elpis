@@ -365,3 +365,31 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (3 agentes, 26 tasks, 1 workflow, 4 KBs);
   `audit-codex-parity.cjs` OK; suíte com 72 testes OK.
 — [Claude Code · 21-10-2026]
+
+## 21-10-2026 · Subtópicos como pasta
+
+- Necessidade: navegar as tasks por subtópico (pedido do Nobel em 21-10-2026);
+  Engenharia tinha 18 tasks numa pasta só. Os dois gatilhos registrados na
+  decisão de 20-10-2026 ocorreram (mais de 12 ativos do mesmo tipo e atrito
+  relatado pelo Nobel).
+- Ativos atualizados: 25 tasks e o workflow `criar-capacidade` (com o DEFINE)
+  movidos para `tasks/{topico}/{subtopico}/` e
+  `workflows/{topico}/{subtopico}/`, sem o campo `subtopico`; ids e commands
+  iguais. Comercial e Campo seguem sem subtópico. Paths reescritos nos agentes,
+  KBs, mapas de conversão, cartões, diretriz e documentos; as entradas antigas
+  deste registro guardam os paths da época. `ativos.py`, `validar-ativos.py`,
+  `sincronizar-commands.py` e a suíte (73 testes) passam a ler o subtópico da
+  pasta: campo `subtopico` é erro, pasta de subtópico não registrado é erro,
+  ativo na pasta do tópico que já tem subtópicos é aviso, `define` é nome
+  reservado. Moldes de task, workflow, DEFINE, agente e command; `topicos.yaml`
+  v1.2; `AGENTS.md`, `ARCHITECTURE.md`, READMEs de `tasks/`, `workflows/` e
+  `scripts/`.
+- Recusado: pasta por handoff entre tópicos para workflows. Um workflow
+  pertence a um tópico; o handoff já é o campo `handoffs` com contrato em
+  `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
+- Origem: decisão do Nobel em 21-10-2026.
+- Escopo de validade: geral (organização da Elpis).
+- Teste: inventário com as 26 tasks nas pastas certas; cobertura das DR-00.1 a
+  03 com 0 erro depois da reescrita dos paths.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
+— [Claude Code · 21-10-2026]

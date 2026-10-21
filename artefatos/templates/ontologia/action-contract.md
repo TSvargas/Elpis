@@ -1,7 +1,7 @@
 # Action Contract · {nome da Action}
 
 Cartão do Template v0 (DC-GA-053, PG-GA-03-04). Preenchido por
-`tasks/engenharia/testar-action-contract.md`. Action é a mutação técnica
+`tasks/engenharia/ontologia/testar-action-contract.md`. Action é a mutação técnica
 governada; Function só propõe (DC-GA-052). Write-back e Audit são CANDIDATO no
 Léxico.
 

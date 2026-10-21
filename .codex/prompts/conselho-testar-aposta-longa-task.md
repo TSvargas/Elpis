@@ -3,12 +3,12 @@ description: "Executa a task Orison conselho-testar-aposta-longa"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/conselho/testar-aposta-longa.md.
+Generated from tasks/conselho/doutrina/testar-aposta-longa.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task conselho-testar-aposta-longa
 
-Execute a task em `tasks/conselho/testar-aposta-longa.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/conselho/doutrina/testar-aposta-longa.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

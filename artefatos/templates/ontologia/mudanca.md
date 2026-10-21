@@ -1,7 +1,7 @@
 # Mudança · {schema, significado ou Action alterado}
 
 Cartão do Template v0 (DC-GA-061, PG-GA-03-07). Preenchido por
-`tasks/engenharia/testar-mudanca-ontology.md`. Lifecycle v0: Create → Inspect →
+`tasks/engenharia/ontologia/testar-mudanca-ontology.md`. Lifecycle v0: Create → Inspect →
 Validate → Change → Test → Approve → Activate/Execute → Observe →
 Evolve/Deprecate.
 

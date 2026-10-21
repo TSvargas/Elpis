@@ -24,7 +24,7 @@ argument-hint: "[{argumento}]"
 {Uma frase: o que este command entrega.}
 
 Leia
-`{.claude/agents/{papel}.md | workflows/{topico}/{processo}.yaml | tasks/{topico}/{verbo-objeto}.md}`
+`{.claude/agents/{papel}.md | workflows/{topico}/[{subtopico}/]{processo}.yaml | tasks/{topico}/[{subtopico}/]{verbo-objeto}.md}`
 por inteiro e execute-o com a entrada: $ARGUMENTS
 <!-- Se o alvo for workflow, acrescente: -->
 Antes do primeiro step, confirme que o DEFINE em `define_ref` tem Clarity Score

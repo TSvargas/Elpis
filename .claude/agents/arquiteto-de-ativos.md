@@ -13,15 +13,15 @@ version: v2
 kb_domains: [constituicao]
 dependencies:
   tasks:
-    - tasks/engenharia/classificar-ativo.md
-    - tasks/engenharia/criar-kb.md
-    - tasks/engenharia/criar-script.md
-    - tasks/engenharia/criar-task.md
-    - tasks/engenharia/criar-workflow.md
-    - tasks/engenharia/criar-agente.md
-    - tasks/engenharia/verificar-cobertura.md
+    - tasks/engenharia/criacao/classificar-ativo.md
+    - tasks/engenharia/criacao/criar-kb.md
+    - tasks/engenharia/criacao/criar-script.md
+    - tasks/engenharia/criacao/criar-task.md
+    - tasks/engenharia/criacao/criar-workflow.md
+    - tasks/engenharia/criacao/criar-agente.md
+    - tasks/engenharia/conversao/verificar-cobertura.md
   workflows:
-    - workflows/engenharia/criar-capacidade.yaml
+    - workflows/engenharia/criacao/criar-capacidade.yaml
 ---
 
 # Arquiteto de ativos
@@ -54,24 +54,24 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 
 ### Classificar uma necessidade
 
-`tasks/engenharia/classificar-ativo.md`. Devolve a ficha de unidades com dono,
+`tasks/engenharia/criacao/classificar-ativo.md`. Devolve a ficha de unidades com dono,
 efeito, integrações, origem e critério.
 
 ### Criar ou atualizar cada camada
 
-`tasks/engenharia/criar-kb.md`, `tasks/engenharia/criar-script.md`,
-`tasks/engenharia/criar-task.md`, `tasks/engenharia/criar-workflow.md`,
-`tasks/engenharia/criar-agente.md`. Atualizar lê o ativo vigente e corrige só o
+`tasks/engenharia/criacao/criar-kb.md`, `tasks/engenharia/criacao/criar-script.md`,
+`tasks/engenharia/criacao/criar-task.md`, `tasks/engenharia/criacao/criar-workflow.md`,
+`tasks/engenharia/criacao/criar-agente.md`. Atualizar lê o ativo vigente e corrige só o
 delta.
 
 ### Verificar cobertura de uma conversão Palantir
 
-`tasks/engenharia/verificar-cobertura.md`. Confere que todo ID e handoff da
+`tasks/engenharia/conversao/verificar-cobertura.md`. Confere que todo ID e handoff da
 unidade tem destino que o cita. Intermediária: sai com os mapas de conversão.
 
 ### Criar uma capacidade inteira
 
-`workflows/engenharia/criar-capacidade.yaml`: ficha aprovada pelo Nobel, camadas
+`workflows/engenharia/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel, camadas
 de baixo para cima, commands, projeção Codex, validação e registro.
 
 ### Depreciar

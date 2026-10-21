@@ -1,8 +1,9 @@
 # Registro de tópicos da Elpis
 #
 # Tópico é a pasta intermediária de kb/, tasks/, workflows/ e scripts/:
-# kb/{topico}/{dominio}/, tasks/{topico}/{id}.md, workflows/{topico}/{id}.yaml,
-# workflows/{topico}/define/{id}.md e scripts/{topico}/. Agentes e commands não
+# kb/{topico}/{subtopico}/, tasks/{topico}/[{subtopico}/]{id}.md,
+# workflows/{topico}/[{subtopico}/]{id}.yaml (DEFINE em define/ ao lado) e
+# scripts/{topico}/. Agentes e commands não
 # têm tópico.
 #
 # Tópico não é departamento: agrupa ativos por função no loop do Gate A
@@ -15,15 +16,16 @@
 # ativo em pasta que não esteja aqui.
 #
 # Subtópico é a subdivisão funcional dentro do tópico (decisão do Nobel em
-# 20-10-2026). Task e workflow o declaram no campo `subtopico`; a KB de um
-# subtópico vive em kb/{topico}/{subtopico}/, e o id do domínio é o subtópico.
-# Paths, ids e commands não mudam com ele. O id de subtópico é único na Elpis
-# inteira, como o domínio de KB. Subtópico nasce com a unidade que fixa a
-# fronteira dele (F-GA-02-18; a DR-02 adia nomear layers antes da DR-03/06):
-# tópico sem subtópico registrado é permitido, e os ativos dele ficam sem o
-# campo até lá. Pasta por subtópico em tasks/ e workflows/ está ADIADA;
-# gatilho: uma pasta de tópico passar de 12 ativos do mesmo tipo, ou o Nobel
-# relatar atrito para achar um ativo.
+# 20-10-2026) e é uma pasta: kb/{topico}/{subtopico}/,
+# tasks/{topico}/{subtopico}/{id}.md, workflows/{topico}/{subtopico}/{id}.yaml
+# e o DEFINE em workflows/{topico}/{subtopico}/define/{id}.md. A pasta é a fonte
+# do subtópico; não há campo no frontmatter. Ids e commands não mudam com ele.
+# O id de subtópico é único na Elpis inteira, como o domínio de KB, e `define`
+# é reservado. Subtópico nasce com a unidade que fixa a fronteira dele
+# (F-GA-02-18): tópico sem subtópico registrado é permitido, e os ativos dele
+# ficam na pasta do tópico até lá. A pasta substituiu o campo em 21-10-2026,
+# quando o gatilho registrado ocorreu (Engenharia com 18 tasks e atrito
+# relatado pelo Nobel).
 #
 # Por que o registro existe (lacuna apontada pelo Simplicity Gate em
 # 20-10-2026): sem esta lista, o validador não distingue um tópico de um erro
@@ -31,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-de-ativos mantém este arquivo e o validador.
 
-version: "1.1"
-last_updated: "2026-10-20"
+version: "1.2"
+last_updated: "2026-10-21"
 
 topicos:
   conselho:

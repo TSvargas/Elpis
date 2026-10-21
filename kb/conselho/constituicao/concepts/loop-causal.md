@@ -128,4 +128,4 @@ Outcome → Feedback ─┬─→ SUSTAIN
 - [Quatro lentes](quatro-lentes.md)
 - [Três unidades](tres-unidades.md)
 - [Gates constitucionais](gates-constitucionais.md)
-- `tasks/conselho/verificar-completude.md`
+- `tasks/conselho/constituicao/verificar-completude.md`

@@ -1,7 +1,7 @@
 # State Contract · {Object Type}.{Property}
 
 Cartão do Template v0 (DC-GA-058, PG-GA-03-02). Preenchido por
-`tasks/engenharia/testar-state-contract.md`. Um cartão por Property ou state
+`tasks/engenharia/ontologia/testar-state-contract.md`. Um cartão por Property ou state
 material. State, Property e Provenance são CANDIDATO no Léxico.
 
 ## Significado

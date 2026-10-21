@@ -3,6 +3,6 @@ description: "Aplica o Doctrine Reality Test (PG-GA-01-02) a um princípio decla
 argument-hint: "[princípio declarado e onde ele aparece]"
 ---
 
-Leia `tasks/conselho/testar-doutrina.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/conselho/doutrina/testar-doutrina.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-testar-nova-camada"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/testar-nova-camada.md.
+Generated from tasks/engenharia/arquitetura/testar-nova-camada.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-testar-nova-camada
 
-Execute a task em `tasks/engenharia/testar-nova-camada.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/arquitetura/testar-nova-camada.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

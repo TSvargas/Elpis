@@ -36,6 +36,11 @@ cobertura = importar("verificar-cobertura")
 
 
 class AtivosTeste(unittest.TestCase):
+    # O conjunto válido mora no subtópico `teste`, registrado com a KB.
+    T = "tasks/engenharia/teste/ler-ativo.md"
+    W = "workflows/engenharia/teste/revisar.yaml"
+    WD = "workflows/engenharia/teste/define/revisar.md"
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="elpis-ativos-teste-")
         self.addCleanup(self.tmp.cleanup)
@@ -72,17 +77,19 @@ class AtivosTeste(unittest.TestCase):
         meta.update(delta)
         self.fm(f".claude/agents/{nome}.md", meta, f"# {nome}\n", comentario=True)
 
-    def task(self, nome="ler-ativo", corpo=None, topico="engenharia", **delta):
+    def task(self, nome="ler-ativo", corpo=None, topico="engenharia", sub=None, **delta):
         meta = {"id": nome, "version": "v1", "agents": ["autor"], "requires_tasks": [], "kb_domains": [], "effect": "read", "integrations": []}
         meta.update(delta)
         corpo = corpo if corpo is not None else "# Ler ativo\n\nLê um ativo.\n\n## Execução\n\nLeia.\n\n## Critérios de aceite\n\nLeu.\n\n## Saída\n\nRelatório.\n"
-        self.fm(f"tasks/{topico}/{nome}.md", meta, corpo)
+        pasta = f"{topico}/{sub}" if sub else topico
+        self.fm(f"tasks/{pasta}/{nome}.md", meta, corpo)
 
-    def workflow(self, nome="revisar", topico="engenharia", **delta):
-        dados = {"id": nome, "conductor": "autor", "define_ref": f"workflows/{topico}/define/{nome}.md", "steps": [{"id": "ler", "agent": "autor", "task": "tasks/engenharia/ler-ativo.md", "gate": "Leitura concluída", "on_fail": "halt"}], "handoffs": [], "resume": {"state_file": f"workflows/.estado/{nome}.json"}}
+    def workflow(self, nome="revisar", topico="engenharia", sub=None, passo="tasks/engenharia/ler-ativo.md", **delta):
+        pasta = f"{topico}/{sub}" if sub else topico
+        dados = {"id": nome, "conductor": "autor", "define_ref": f"workflows/{pasta}/define/{nome}.md", "steps": [{"id": "ler", "agent": "autor", "task": passo, "gate": "Leitura concluída", "on_fail": "halt"}], "handoffs": [], "resume": {"state_file": f"workflows/.estado/{nome}.json"}}
         dados.update(delta)
-        self.yaml(f"workflows/{topico}/{nome}.yaml", dados)
-        self.escrever(f"workflows/{topico}/define/{nome}.md", "# DEFINE\n\n| Clarity Score | **12/15** |\n")
+        self.yaml(f"workflows/{pasta}/{nome}.yaml", dados)
+        self.escrever(f"workflows/{pasta}/define/{nome}.md", "# DEFINE\n\n| Clarity Score | **12/15** |\n")
 
     def subtopico(self, topico, sub, nome=None):
         dados = self.ler_yaml("artefatos/topicos.yaml")
@@ -106,9 +113,9 @@ class AtivosTeste(unittest.TestCase):
         return validador.validar(self.raiz)
 
     def valido(self):
-        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md"], "workflows": ["workflows/engenharia/revisar.yaml"]}, kb_domains=["teste"])
-        self.task(kb_domains=["teste"], subtopico="teste")
-        self.workflow(subtopico="teste")
+        self.agente(dependencies={"tasks": [self.T], "workflows": [self.W]}, kb_domains=["teste"])
+        self.task(kb_domains=["teste"], sub="teste")
+        self.workflow(sub="teste", passo=self.T)
         self.kb()
         self.assertEqual(self.gerar(), 0)
 
@@ -117,21 +124,21 @@ class AtivosTeste(unittest.TestCase):
         self.assertTrue(any(trecho in e for e in erros), (trecho, erros))
 
     def mudar_task(self, campo, valor=None, remover=False):
-        p = self.raiz / "tasks/engenharia/ler-ativo.md"
+        p = self.raiz / self.T
         meta, corpo = separar_frontmatter(p.read_text(encoding="utf-8"))
         if remover:
             meta.pop(campo)
         else:
             meta[campo] = valor
-        self.fm("tasks/engenharia/ler-ativo.md", meta, corpo)
+        self.fm(self.T, meta, corpo)
 
     def mudar_step(self, campo, valor=None, remover=False):
-        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+        dados = self.ler_yaml(self.W)
         if remover:
             dados["steps"][0].pop(campo)
         else:
             dados["steps"][0][campo] = valor
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.yaml(self.W, dados)
 
     def test_conjunto_valido(self):
         self.valido()
@@ -151,9 +158,9 @@ class AtivosTeste(unittest.TestCase):
 
     def test_dono_lista_task_e_workflow(self):
         self.valido()
-        self.agente(dependencies={"tasks": [], "workflows": ["workflows/engenharia/revisar.yaml"]}, kb_domains=["teste"])
+        self.agente(dependencies={"tasks": [], "workflows": [self.W]}, kb_domains=["teste"])
         self.erro("dono 'autor' não lista o ativo em dependencies.tasks")
-        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md"]}, kb_domains=["teste"])
+        self.agente(dependencies={"tasks": [self.T]}, kb_domains=["teste"])
         self.erro("dono 'autor' não lista o ativo em dependencies.workflows")
 
     def test_coautor_nao_precisa_listar(self):
@@ -199,14 +206,14 @@ class AtivosTeste(unittest.TestCase):
 
     def test_clarity_11(self):
         self.valido()
-        self.escrever("workflows/engenharia/define/revisar.md", "| Clarity Score | **11**/15 |\n")
+        self.escrever(self.WD, "| Clarity Score | **11**/15 |\n")
         self.erro("11/15 abaixo")
 
     def test_clarity_formatos(self):
         self.valido()
         for score in ("12/15", "**12**/15", "**12/15**", "15/15"):
             with self.subTest(score=score):
-                self.escrever("workflows/engenharia/define/revisar.md", f"| **Clarity Score** | {score} |\n")
+                self.escrever(self.WD, f"| **Clarity Score** | {score} |\n")
                 self.assertEqual(self.validar(), ([], []))
 
     def test_kb_limites_do_registro(self):
@@ -250,7 +257,7 @@ class AtivosTeste(unittest.TestCase):
     def test_tools_avisos_e_inventario(self):
         self.valido()
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__"}]})
-        p = self.raiz / "tasks/engenharia/ler-ativo.md"
+        p = self.raiz / self.T
         p.write_text(p.read_text(encoding="utf-8") + "\nUse `mcp__servico__ler` e `mcp__outro__ler`.\n", encoding="utf-8")
         erros, avisos = self.validar()
         self.assertEqual(erros, [])
@@ -319,31 +326,31 @@ class AtivosTeste(unittest.TestCase):
         self.valido()
         self.mudar_task("effect", "write")
         self.erro("## Pré-condições")
-        p = self.raiz / "tasks/engenharia/ler-ativo.md"
+        p = self.raiz / self.T
         p.write_text(p.read_text() + "\n## Pré-condições\n\nAutorizado.\n")
         self.assertEqual(self.validar(), ([], []))
 
     def test_inline_e_return_to(self):
         self.valido()
-        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+        dados = self.ler_yaml(self.W)
         dados["steps"] = [{"id": "um", "agent": "autor", "inline": True, "does": "Ler.", "gate": "Leu.", "on_fail": "return_to:um"}]
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.yaml(self.W, dados)
         self.assertEqual(self.validar(), ([], []))
         self.mudar_step("on_fail", "return_to:ausente")
         self.erro("step de retorno inexistente")
 
     def test_handoff_contratos(self):
         self.valido()
-        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md"], "workflows": ["workflows/engenharia/revisar.yaml", "workflows/engenharia/outro.yaml"]}, kb_domains=["teste"])
-        self.workflow("outro", subtopico="teste")
-        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+        self.agente(dependencies={"tasks": [self.T], "workflows": [self.W, "workflows/engenharia/teste/outro.yaml"]}, kb_domains=["teste"])
+        self.workflow("outro", sub="teste", passo=self.T)
+        dados = self.ler_yaml(self.W)
         dados["handoffs"] = [{"to": "outro", "contract": "HC-001"}]
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.yaml(self.W, dados)
         self.yaml("artefatos/contracts/WORKFLOW_CONTRACTS.yaml", {"handoffs": {"contracts": [{"id": "HC-001"}]}})
         self.gerar()
         self.assertEqual(self.validar(), ([], []))
         dados["handoffs"] = [{"to": "ausente", "contract": "HC-002"}]
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.yaml(self.W, dados)
         self.erro("handoff para workflow inexistente")
         self.erro("contrato 'HC-002'")
 
@@ -351,9 +358,9 @@ class AtivosTeste(unittest.TestCase):
         self.valido()
         for caminho in ("outro/estado.json", "workflows/.estado/../fora.json", "/tmp/fora.json", "workflows/.estado"):
             with self.subTest(caminho=caminho):
-                dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+                dados = self.ler_yaml(self.W)
                 dados["resume"] = {"state_file": caminho}
-                self.yaml("workflows/engenharia/revisar.yaml", dados)
+                self.yaml(self.W, dados)
                 self.erro("resume.state_file inválido")
 
     def test_yaml_completo_e_multiline(self):
@@ -529,8 +536,8 @@ class AtivosTeste(unittest.TestCase):
 
     def test_ativos_na_raiz_recusados(self):
         self.valido()
-        for origem, destino in (("tasks/engenharia/ler-ativo.md", "tasks/ler-ativo.md"),
-                                ("workflows/engenharia/revisar.yaml", "workflows/revisar.yaml")):
+        for origem, destino in ((self.T, "tasks/ler-ativo.md"),
+                                (self.W, "workflows/revisar.yaml")):
             with self.subTest(destino=destino):
                 self.escrever(destino, (self.raiz / origem).read_text())
                 self.recusar_inventario(f"{destino}: ativo na raiz")
@@ -544,11 +551,22 @@ class AtivosTeste(unittest.TestCase):
 
     def test_ativos_em_nivel_profundo(self):
         self.valido()
-        for origem, destino in (("tasks/engenharia/ler-ativo.md", "tasks/engenharia/sub/ler-ativo.md"),
-                                ("workflows/engenharia/revisar.yaml", "workflows/engenharia/sub/revisar.yaml")):
+        for origem, destino in ((self.T, "tasks/engenharia/teste/sub/ler-ativo.md"),
+                                (self.W, "workflows/engenharia/teste/sub/revisar.yaml")):
             with self.subTest(destino=destino):
                 self.escrever(destino, (self.raiz / origem).read_text())
                 self.recusar_inventario(f"{destino}: nível profundo")
+
+    def test_pasta_de_subtopico_nao_registrado(self):
+        self.valido()
+        self.subtopico("campo", "fora")
+        for origem, destino in ((self.T, "tasks/engenharia/fora/ler-ativo.md"),
+                                (self.W, "workflows/engenharia/sub/revisar.yaml")):
+            with self.subTest(destino=destino):
+                self.escrever(destino, (self.raiz / origem).read_text())
+                pasta = destino.split("/")[2]
+                self.recusar_inventario(f"{destino}: subtópico '{pasta}' não registrado em 'engenharia'")
+                (self.raiz / destino).unlink()
 
     def test_yaml_dentro_de_define_recusado(self):
         self.valido()
@@ -559,8 +577,8 @@ class AtivosTeste(unittest.TestCase):
 
     def test_ids_duplicados_recusados_sem_mutacao(self):
         self.valido()
-        for tipo, caminhos in (("task", ("tasks/campo/ler-ativo.md", "tasks/engenharia/ler-ativo.md")),
-                               ("workflow", ("workflows/campo/revisar.yaml", "workflows/engenharia/revisar.yaml"))):
+        for tipo, caminhos in (("task", ("tasks/campo/ler-ativo.md", self.T)),
+                               ("workflow", ("workflows/campo/revisar.yaml", self.W))):
             with self.subTest(tipo=tipo):
                 if tipo == "task":
                     self.task(topico="campo")
@@ -576,18 +594,18 @@ class AtivosTeste(unittest.TestCase):
 
     def test_ids_iguais_de_tipos_distintos(self):
         self.valido()
-        self.task("revisar", subtopico="teste")
-        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md", "tasks/engenharia/revisar.md"],
-                                  "workflows": ["workflows/engenharia/revisar.yaml"]})
+        self.task("revisar", sub="teste")
+        self.agente(dependencies={"tasks": [self.T, "tasks/engenharia/teste/revisar.md"],
+                                  "workflows": [self.W]})
         self.assertEqual(self.gerar(), 0)
         self.assertEqual(self.validar(), ([], []))
 
     def test_topicos_distintos_e_commands_flat(self):
         self.valido()
-        self.task("outra", topico="campo", requires_tasks=["tasks/engenharia/ler-ativo.md"])
-        self.workflow("outro", topico="campo")
-        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md", "tasks/campo/outra.md"],
-                                  "workflows": ["workflows/engenharia/revisar.yaml", "workflows/campo/outro.yaml"]})
+        self.task("outra", topico="campo", requires_tasks=[self.T])
+        self.workflow("outro", topico="campo", passo=self.T)
+        self.agente(dependencies={"tasks": [self.T, "tasks/campo/outra.md"],
+                                  "workflows": [self.W, "workflows/campo/outro.yaml"]})
         self.assertEqual(self.gerar(), 0)
         self.assertEqual(self.validar(), ([], []))
         for command, ref in (("task/outra", "tasks/campo/outra.md"),
@@ -598,35 +616,42 @@ class AtivosTeste(unittest.TestCase):
     def test_dependencias_exigem_layout_e_topico(self):
         self.valido()
         for campo, pasta, ext in (("tasks", "tasks", "md"), ("workflows", "workflows", "yaml")):
-            for ref in (f"{pasta}/ativo.{ext}", f"{pasta}/engenharia/sub/ativo.{ext}",
-                        f"{pasta}/desconhecido/ativo.{ext}", f"{pasta}/engenharia/../ativo.{ext}"):
+            casos = ((f"{pasta}/ativo.{ext}", " deve usar"),
+                     (f"{pasta}/engenharia/teste/sub/ativo.{ext}", " deve usar"),
+                     (f"{pasta}/engenharia/../ativo.{ext}", " deve usar"),
+                     (f"{pasta}/desconhecido/ativo.{ext}", ": tópico 'desconhecido' não registrado"),
+                     (f"{pasta}/engenharia/sub/ativo.{ext}", ": subtópico 'sub' não registrado em 'engenharia'"))
+            for ref, mensagem in casos:
                 with self.subTest(campo=campo, ref=ref):
                     self.agente(dependencies={campo: [ref]})
-                    mensagem = ": tópico 'desconhecido' não registrado" if "desconhecido" in ref else " deve usar"
                     self.erro(f"dependencies.{campo}{mensagem}")
 
     def test_requires_tasks_e_step_exigem_layout_e_topico(self):
         self.valido()
-        for ref in ("tasks/ler-ativo.md", "tasks/engenharia/sub/ler-ativo.md",
-                    "tasks/desconhecido/ler-ativo.md", "tasks/engenharia/ler-ativo.yaml",
-                    "tasks/engenharia/../ler-ativo.md"):
+        casos = (("tasks/ler-ativo.md", " deve usar"),
+                 ("tasks/engenharia/teste/sub/ler-ativo.md", " deve usar"),
+                 ("tasks/engenharia/ler-ativo.yaml", " deve usar"),
+                 ("tasks/engenharia/../ler-ativo.md", " deve usar"),
+                 ("tasks/desconhecido/ler-ativo.md", ": tópico 'desconhecido' não registrado"),
+                 ("tasks/engenharia/sub/ler-ativo.md", ": subtópico 'sub' não registrado em 'engenharia'"))
+        for ref, mensagem in casos:
             with self.subTest(ref=ref):
                 self.mudar_task("requires_tasks", [ref])
                 self.mudar_step("task", ref)
-                mensagem = ": tópico 'desconhecido' não registrado" if "desconhecido" in ref else " deve usar"
                 self.erro(f"requires_tasks{mensagem}")
                 self.erro(f"steps[0].task{mensagem}")
 
     def test_define_mesmo_topico_e_id(self):
         self.valido()
-        for ref in ("workflows/campo/define/revisar.md", "workflows/engenharia/define/outro.md",
-                    "workflows/define/revisar.md", "workflows/engenharia/define/sub/revisar.md"):
+        for ref in ("workflows/campo/define/revisar.md", "workflows/engenharia/define/revisar.md",
+                    "workflows/engenharia/teste/define/outro.md", "workflows/define/revisar.md",
+                    "workflows/engenharia/teste/define/sub/revisar.md"):
             with self.subTest(ref=ref):
                 self.escrever(ref, "| Clarity Score | 15/15 |\n")
-                dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+                dados = self.ler_yaml(self.W)
                 dados["define_ref"] = ref
-                self.yaml("workflows/engenharia/revisar.yaml", dados)
-                self.erro("define_ref deve ser 'workflows/engenharia/define/revisar.md'")
+                self.yaml(self.W, dados)
+                self.erro(f"define_ref deve ser '{self.WD}' (mesma pasta e id do workflow)")
 
     def test_kb_path_exige_topico_e_um_dominio(self):
         self.kb()
@@ -662,39 +687,32 @@ class AtivosTeste(unittest.TestCase):
         self.subtopico("campo", "comum")
         self.recusar_inventario("subtópico 'comum' repetido em 'engenharia' e 'campo'")
 
-    def test_subtopico_do_ativo(self):
+    def test_campo_subtopico_recusado(self):
+        # A pasta é a fonte do subtópico; o campo criaria uma segunda fonte.
         self.valido()
-        self.subtopico("campo", "fora")
-        casos = (("fora", "subtópico 'fora' pertence a 'campo', não a 'engenharia'"),
-                 ("ausente", "subtópico 'ausente' não registrado, não a 'engenharia'"),
-                 (["teste"], "subtopico deve ser string não vazia"))
-        for valor, mensagem in casos:
-            with self.subTest(valor=valor):
-                self.mudar_task("subtopico", valor)
-                self.erro(f"tasks/engenharia/ler-ativo.md: {mensagem}")
-                # O retorno 1 vem da diferença do rótulo, não de rejeição: o
-                # gerador não valida schema; quem recusa é o validador.
-                self.assertEqual(self.gerar(verificar=True), 1)
-        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
-        dados["subtopico"] = "fora"
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
-        self.erro("workflows/engenharia/revisar.yaml: subtópico 'fora' pertence a 'campo'")
+        self.mudar_task("subtopico", "teste")
+        self.erro(f"{self.T}: campo subtopico não é usado: o subtópico vem da pasta")
+        dados = self.ler_yaml(self.W)
+        dados["subtopico"] = "teste"
+        self.yaml(self.W, dados)
+        self.erro(f"{self.W}: campo subtopico não é usado")
 
     def test_sem_subtopico_avisa_so_onde_ha_registro(self):
         self.valido()
-        self.mudar_task("subtopico", remover=True)
+        self.task("solta")
+        self.task("outra", topico="campo")
+        self.agente(dependencies={"tasks": [self.T, "tasks/engenharia/solta.md", "tasks/campo/outra.md"],
+                                  "workflows": [self.W]})
+        self.gerar()
         erros, avisos = self.validar()
         self.assertEqual(erros, [])
-        self.assertEqual(avisos, ["tasks/engenharia/ler-ativo.md: sem subtópico em 'engenharia'"])
-        self.task("outra", topico="campo")
-        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md", "tasks/campo/outra.md"],
-                                  "workflows": ["workflows/engenharia/revisar.yaml"]})
-        self.assertEqual(self.validar()[1], avisos)
-        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
-        dados.pop("subtopico")
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
-        self.assertIn("workflows/engenharia/revisar.yaml: sem subtópico em 'engenharia'",
-                      self.validar()[1])
+        self.assertEqual(avisos, ["tasks/engenharia/solta.md: sem subtópico em 'engenharia'"])
+        self.workflow("solto", passo=self.T)
+        self.agente(dependencies={"tasks": [self.T], "workflows": [self.W, "workflows/engenharia/solto.yaml"]})
+        (self.raiz / "tasks/engenharia/solta.md").unlink()
+        (self.raiz / "tasks/campo/outra.md").unlink()
+        self.gerar(podar=True)
+        self.assertEqual(self.validar()[1], ["workflows/engenharia/solto.yaml: sem subtópico em 'engenharia'"])
 
     def test_kb_dominio_e_o_subtopico(self):
         self.kb()
@@ -756,9 +774,9 @@ class AtivosTeste(unittest.TestCase):
         self.valido()
         self.assertFalse((self.raiz / "workflows/.estado/revisar.json").exists())
         self.assertEqual(self.validar(), ([], []))
-        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+        dados = self.ler_yaml(self.W)
         dados["resume"]["state_file"] = "workflows/engenharia/.estado/revisar.json"
-        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.yaml(self.W, dados)
         self.erro("resume.state_file inválido")
 
     def test_marcas_antigas_migram_e_orfaos_continuam_detectados(self):

@@ -3,12 +3,12 @@ description: "Executa a task Orison engenharia-criar-task"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/criar-task.md.
+Generated from tasks/engenharia/criacao/criar-task.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
 # Task engenharia-criar-task
 
-Execute a task em `tasks/engenharia/criar-task.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/criacao/criar-task.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

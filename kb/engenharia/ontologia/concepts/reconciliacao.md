@@ -69,7 +69,7 @@ reabrir o significado quando houver gatilho registrado no State Contract:
 mudança de processo, regra, owner, policy, definição operacional ou exceção
 recorrente. Consistência técnica não prova correção semântica (F-GA-03-24).
 
-Execução em `tasks/engenharia/testar-reconciliacao.md`, que inspeciona a
+Execução em `tasks/engenharia/ontologia/testar-reconciliacao.md`, que inspeciona a
 evidência e propõe o tratamento; compensar e fechar a execução exigem executor
 autorizado.
 

@@ -85,7 +85,7 @@ O problema interno é real e recorrente? A solução local funciona? Qual parte 
 invariant? A abstração funciona para pelo menos um segundo alvo? Quem assume
 versioning, compatibility e maintenance? Sem multi-target ou owner, é tooling
 interno, não shared product capability. Execução em
-`tasks/engenharia/testar-promocao.md`, que também prepara o registro de campo
+`tasks/engenharia/arquitetura/testar-promocao.md`, que também prepara o registro de campo
 de MC-02-001 e DC-GA-045.
 
 ### Na Elpis

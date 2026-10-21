@@ -3,6 +3,6 @@ description: "Aplica o Long-Horizon Bet Gate (PG-GA-01-05) a uma aposta que se q
 argument-hint: "[aposta que se quer sustentar e por que precisa de tempo]"
 ---
 
-Leia `tasks/conselho/testar-aposta-longa.md` por inteiro e execute a task com a entrada: $ARGUMENTS
+Leia `tasks/conselho/doutrina/testar-aposta-longa.md` por inteiro e execute a task com a entrada: $ARGUMENTS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

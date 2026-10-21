@@ -38,7 +38,7 @@ a Orison aceita por ele; que evidência o falsifica ou exige reabri-lo; e como s
 saberá depois que ele deixou de governar comportamento. Sem respostas concretas,
 o princípio é narrativa ou posicionamento, não doutrina operacional. Toda
 doutrina admitida carrega sua própria condição de falsificação ou revisão. Task:
-`tasks/conselho/testar-doutrina.md`.
+`tasks/conselho/doutrina/testar-doutrina.md`.
 
 ### Exceção explícita, não deriva
 
@@ -53,7 +53,7 @@ O Doctrine Exception Gate (PG-GA-01-03), diante de uma decisão material que
 viola um princípio: identifica o princípio; registra a exceção e o rationale;
 registra quem tem authority para a exceção; trata a decisão como exceção, não
 como nova regra; e reabre o princípio se a exceção se repetir ou revelar
-premissa errada. Task: `tasks/conselho/tratar-excecao-doutrina.md`.
+premissa errada. Task: `tasks/conselho/doutrina/tratar-excecao-doutrina.md`.
 
 A implementação mínima na fonte era "decisão explícita no Notion; nenhum
 committee, votação ou estrutura adicional". O Notion deixou de ser fonte da

@@ -130,4 +130,4 @@ foi usada como atalho para resolver dúvida teórica.
 ## Relacionados
 
 - [Gates constitucionais](gates-constitucionais.md)
-- `tasks/conselho/testar-simplicidade.md`
+- `tasks/conselho/constituicao/testar-simplicidade.md`

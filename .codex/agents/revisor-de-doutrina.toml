@@ -36,18 +36,18 @@ usado para bloquear o que a Orison ainda não tem.
 
 ### Testar simplicidade
 
-`tasks/conselho/testar-simplicidade.md`. Antes de criar ou importar
+`tasks/conselho/constituicao/testar-simplicidade.md`. Antes de criar ou importar
 complexidade: prosseguir com o mínimo, ADIAR com gatilho ou DESCARTAR com razão
 e premissa.
 
 ### Verificar completude
 
-`tasks/conselho/verificar-completude.md`. Antes de dar um mecanismo como
+`tasks/conselho/constituicao/verificar-completude.md`. Antes de dar um mecanismo como
 completo: quatro lentes, cadeia do loop e Authority.
 
 ### Testar afirmação estrutural
 
-`tasks/conselho/testar-afirmacao-estrutural.md`. Antes de canonizar uma
+`tasks/conselho/constituicao/testar-afirmacao-estrutural.md`. Antes de canonizar uma
 afirmação arquitetural: descrição, execução, resultado e adversarial.
 
 ### Avaliar problema e conta
@@ -58,17 +58,17 @@ candidato.
 
 ### Testar doutrina
 
-`tasks/conselho/testar-doutrina.md`. Doctrine Reality Test: um princípio
+`tasks/conselho/doutrina/testar-doutrina.md`. Doctrine Reality Test: um princípio
 declarado é doutrina operacional ou narrativa.
 
 ### Tratar exceção doutrinária
 
-`tasks/conselho/tratar-excecao-doutrina.md`. Doctrine Exception Gate: exceção
+`tasks/conselho/doutrina/tratar-excecao-doutrina.md`. Doctrine Exception Gate: exceção
 explícita, com rationale e authority; reincidência reabre o princípio.
 
 ### Testar aposta longa
 
-`tasks/conselho/testar-aposta-longa.md`. Long-Horizon Bet Gate: hipótese,
+`tasks/conselho/doutrina/testar-aposta-longa.md`. Long-Horizon Bet Gate: hipótese,
 orçamento, evidência, condição de encerramento e revisão antes de sustentar.
 
 ### Avaliar trabalho humano

@@ -1,7 +1,7 @@
 # Authority Contract · {Action ou escopo}
 
 Cartão do Template v0 (DC-GA-054, DC-GA-055, DC-GA-056, MAP-GA-03-D,
-PG-GA-03-05). Preenchido por `tasks/engenharia/testar-authority.md`. Authority
+PG-GA-03-05). Preenchido por `tasks/engenharia/ontologia/testar-authority.md`. Authority
 é contract composto; Permission é só uma parte. Permission, Object e Property
 são CANDIDATO no Léxico.
 

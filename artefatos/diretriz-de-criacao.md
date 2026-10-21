@@ -19,14 +19,14 @@ baixo comprovadamente não comporta o trabalho.
 
 É o Simplicity Gate da constituição (DC-GA-006, PG-GA-00.1-02) aplicado aos
 ativos: agente, Execution Workflow, script ou integração externa nova passa por
-`tasks/conselho/testar-simplicidade.md` na classificação, e o veredito entra no
+`tasks/conselho/constituicao/testar-simplicidade.md` na classificação, e o veredito entra no
 critério da linha da ficha.
 
 Os gates da arquitetura (DR-02) entram no mesmo ponto, por decisão do Nobel em
 20-10-2026: camada ou módulo de topo novo, inclusive a `elpis-core`, passa por
-`tasks/engenharia/testar-nova-camada.md`; nome de arquitetura novo ou
-reaproveitado, inclusive subtópico, por `tasks/engenharia/testar-nome-fronteira.md`;
-material promovido de outra filebase, por `tasks/engenharia/testar-promocao.md`.
+`tasks/engenharia/arquitetura/testar-nova-camada.md`; nome de arquitetura novo ou
+reaproveitado, inclusive subtópico, por `tasks/engenharia/arquitetura/testar-nome-fronteira.md`;
+material promovido de outra filebase, por `tasks/engenharia/arquitetura/testar-promocao.md`.
 
 ```text
 task  ──não cabe──>  workflow
@@ -224,7 +224,7 @@ outra filebase para a Elpis:
 
 - registre em `artefatos/registro-de-ativos.md` a origem (caminho e data ou
   revisão da fonte), o escopo de validade e o teste realizado, com a evidência
-  de `tasks/engenharia/testar-promocao.md` (recurrence, invariant, segundo alvo
+  de `tasks/engenharia/arquitetura/testar-promocao.md` (recurrence, invariant, segundo alvo
   e lifecycle owner), inclusive quando a promoção é recusada;
 - regra de um cliente só vira regra geral com segunda ocorrência ou decisão do
   Nobel; até lá, fica como aplicação no domínio do cliente;
@@ -242,7 +242,7 @@ Uma capacidade é planejada inteira, construída de baixo para cima e validada n
 fechamento:
 
 1. **Ficha**: unidades classificadas, com ids, donos e dependências, aprovada
-   pelo Nobel (`tasks/engenharia/classificar-ativo.md`).
+   pelo Nobel (`tasks/engenharia/criacao/classificar-ativo.md`).
 2. **Construção**, cada camada referenciando a anterior: KB, script, task,
    workflow e DEFINE, agente. Durante a construção o validador pode acusar
    referências a unidades da mesma ficha que ainda não existem; o que vale é o
@@ -252,7 +252,7 @@ fechamento:
    `scripts/engenharia/validar-ativos.py` com 0 erro e entrada no registro de
    ativos.
 
-O workflow `workflows/engenharia/criar-capacidade.yaml` conduz essa sequência;
+O workflow `workflows/engenharia/criacao/criar-capacidade.yaml` conduz essa sequência;
 cada camada tem sua task (`tasks/engenharia/criar-*.md`). Validador limpo prova
 consistência, não qualidade: o ativo se prova no primeiro uso real e se ajusta
 pela falha observada.
@@ -266,10 +266,11 @@ pela falha observada.
   `artefatos/topicos.yaml`, escolhida pela função do ativo no loop. Tópico não é
   departamento: não define dono nem autoridade, e o id continua único na Elpis.
   Departamento da Orison nunca aparece no path, no nome ou num campo.
-- Dentro do tópico, o subtópico separa por função: task e workflow o declaram no
-  campo `subtopico`, e a KB de um subtópico vive em `kb/{topico}/{subtopico}/`.
-  Subtópico nasce com a unidade que fixa a fronteira dele (F-GA-02-18); antes
-  disso o ativo fica sem o campo. Subtópico novo é decisão do Nobel.
+- Dentro do tópico, o subtópico separa por função e é pasta:
+  `kb/{topico}/{subtopico}/`, `tasks/{topico}/{subtopico}/` e
+  `workflows/{topico}/{subtopico}/`. Subtópico nasce com a unidade que fixa a
+  fronteira dele (F-GA-02-18); antes disso o ativo fica na pasta do tópico.
+  Subtópico novo é decisão do Nobel.
 
 ## Ciclo de vida
 

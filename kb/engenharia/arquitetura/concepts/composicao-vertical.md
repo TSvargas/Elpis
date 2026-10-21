@@ -78,7 +78,7 @@ Para qualquer vertical ou offering nova: que mecanismos compartilhados ela
 reutiliza; o que é específico de domínio e reutilizável; o que é integration
 binding; o que é legitimamente específico do cliente; e se algum componente
 exige mesmo arquitetura nova, caso em que se volta ao New Architecture Layer
-Gate. Execução em `tasks/engenharia/testar-composicao-vertical.md`.
+Gate. Execução em `tasks/engenharia/arquitetura/testar-composicao-vertical.md`.
 
 ---
 

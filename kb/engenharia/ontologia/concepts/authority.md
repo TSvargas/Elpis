@@ -88,7 +88,7 @@ explícita posterior (DC-GA-056 · ADAPTAR/ADICIONAR).
 Quem legitima significado e regra? Quem pode READ? PROPOSE? EXECUTE? Quem deve
 APPROVE? Em que scope e estado? Que risco permite delegar a agent ou sistema?
 Permission técnica sem as respostas 1 e 4 a 7 não é authority suficiente.
-Execução em `tasks/engenharia/testar-authority.md`, cartão em
+Execução em `tasks/engenharia/ontologia/testar-authority.md`, cartão em
 `artefatos/templates/ontologia/authority-contract.md`.
 
 ### Credential ceiling, a testar
