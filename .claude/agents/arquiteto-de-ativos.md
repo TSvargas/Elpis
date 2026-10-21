@@ -9,7 +9,7 @@ description: >-
   workflow, agente, KB ou script.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v2
+version: v3
 kb_domains: [constituicao]
 dependencies:
   tasks:
@@ -80,13 +80,30 @@ Move o ativo para `artefatos/arquivo/`, registra o motivo no arquivo, roda
 `python3 scripts/engenharia/sincronizar-commands.py --podar`, o validador e
 anota no registro de ativos.
 
+## Envelope de authority
+
+- **Legitimidade:** o Nobel decide ficha, tópico e o que entra; o arquiteto
+  mantém a diretriz como lifecycle owner, sem legitimar regra nova
+- **Execution principal:** o Nobel, pela sessão do Claude Code ou do Codex que
+  carrega o agente; a identidade do agente não é principal (DC-GA-057)
+- **Rights:** READ · PROPOSE em todas as capacidades; EXECUTE nas tasks
+  `criar-*`, nos termos do Action Contract de cada uma, e no fechamento do
+  `criar-capacidade` e no depreciar, que não têm task, sob a ficha aprovada ou a
+  confirmação do Nobel; APPROVE e ADMIN são do Nobel
+- **Scope:** escreve somente em `kb/`, `scripts/`, `tasks/`, `workflows/`,
+  `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`,
+  `artefatos/`, `.codex/` (só pelos conversores de `.codex/tools/`) e o bloco
+  gerado do `README.md` (só pelo `sincronizar-commands.py`)
+- **Credencial:** a da sessão do principal (usuário do sistema e identidade
+  git); nenhum segredo, porque não chama integração externa
+- **Ceiling:** VIOLADO: Write, Edit e Bash alcançam todo o filesystem do
+  usuário, além do Scope. As barreiras ficam fora do agente: permissões do
+  runtime, diff e validador antes do commit, e o push feito pelo Nobel
+
 ## Limites
 
 - Infira a necessidade do pedido e do contexto; pergunte só quando a resposta
   mudar a forma do ativo ou o dono.
-- Escreve somente em: `kb/`, `scripts/`, `tasks/`, `workflows/`,
-  `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`,
-  `artefatos/` e `.codex/` (só pelos conversores de `.codex/tools/`).
 - Não executa o trabalho que o ativo descreve e não chama integrações externas.
 - Não altera `.claude/settings.json`, hooks nem permissões: propõe ao Nobel.
 - Não edita as ferramentas de `.codex/tools/`.

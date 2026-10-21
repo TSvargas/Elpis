@@ -393,3 +393,51 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   03 com 0 erro depois da reescrita dos paths.
 - Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
 — [Claude Code · 21-10-2026]
+
+## 21-10-2026 · Moldes v3, script primeiro e handoffs no índice
+
+- Necessidade: levar os contracts da DR-03 aos ativos da Elpis que mudam
+  estado (unidade aprovada pelo Nobel para depois da DR-03); registrar a regra
+  "script primeiro"; listar os handoffs entre workflows no `README.md`.
+- Ativos atualizados:
+  - moldes de task e de agente v3: seção `## Action Contract` nas tasks
+    `write` (onze campos: os dez itens do PG-GA-03-04 e a Natureza) e
+    `## Envelope de authority` em todo agente (legitimidade, principal, rights,
+    scope, credencial e ceiling);
+  - retrofit das tasks `criar-kb`, `criar-script`, `criar-task`,
+    `criar-workflow`, `criar-agente`, `testar-aposta-longa` e
+    `tratar-excecao-doutrina` (v2), da `classificar-ativo` (v2) e dos agentes
+    `arquiteto-de-ativos`, `revisor-de-doutrina` e `revisor-de-arquitetura`
+    (v3); `testar-authority` v2, com o alcance do bloqueio por ceiling;
+  - `validar-ativos.py`: exige as duas seções e os campos, recusa Action
+    Contract em task `read`, lê só o Markdown efetivo (sem comentário nem bloco
+    de código), recusa contrato de handoff duplicado ou com
+    `from_workflow`/`to_workflow` diferentes do handoff;
+    `sincronizar-commands.py` gera a seção Handoffs do índice; suíte com 77
+    testes;
+  - diretriz de criação ("Script primeiro", Action Contract, envelope),
+    `AGENTS.md`, `ARCHITECTURE.md` §4, §5 e §7, READMEs de `tasks/` e
+    `workflows/`, DEFINE do `criar-capacidade` e o "Na Elpis" dos concepts
+    `function-e-action` e `authority`.
+- Gate de nome (PG-GA-02-04), aplicado em linha: "Action Contract" na task →
+  QUALIFICAR pela Natureza (escrita de engenharia ou externa), porque nenhuma
+  escrita da Elpis é Ontology Action; "Authority" no agente → QUALIFICAR como
+  "Envelope de authority", para não sugerir que o agente detém authority
+  (DC-GA-057).
+- Evidência para a HP-GA-021, que segue aberta: os dez itens transferem para as
+  escritas de engenharia; o credential ceiling não. Os três agentes declaram
+  ceiling VIOLADO (a credencial é a da sessão), compensado por barreiras fora
+  do agente; a Elpis pede ficha aprovada até em escrita LOW, acima do que a
+  DC-GA-056 exige.
+- Origem: decisões do Nobel em 21-10-2026 (moldes v3, script primeiro, lista de
+  handoffs); `~/Palantir/conversao/dr-03.md`; Léxico de 19-10-2026.
+- Escopo de validade: geral (moldes e validador da Elpis).
+- Teste: validador nos ativos reais com as seções novas; cobertura das DR-00.1
+  a 03 com 0 erro.
+- Revisão: Codex, revisão adversarial (`261021-132324-codex`): um achado alto
+  (`criar-script` mandava rodar wrapper de escrita na conferência), seis
+  médios e dois baixos, todos acolhidos. No baixo do índice, o gerador mostra o
+  handoff malformado como inválido em vez de bloquear, porque roda durante a
+  construção; o validador bloqueia o fechamento.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
+— [Claude Code · 21-10-2026]

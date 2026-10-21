@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v1
+version: v2
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
@@ -52,7 +52,12 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    promovido de outra filebase por `tasks/engenharia/arquitetura/testar-promocao.md`.
 5. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
    Integração que não está no registro vira unidade própria, com as sete peças
-   da diretriz; permissões e hooks entram como proposta ao Nobel.
+   da diretriz; permissões e hooks entram como proposta ao Nobel. Passo
+   determinístico já feito à mão vira script; o que ainda não rodou fica na
+   task até o primeiro uso conferido (diretriz, "Script primeiro"). O risk tier
+   do Action Contract de cada task `criar-*` vale para o caso estreito: unidade
+   que mexe em gate, contrato compartilhado, authority ou ativo com vários
+   consumidores traz o tier reavaliado no critério da linha.
 6. Nomeie em kebab-case: task como verbo no infinitivo mais objeto específico,
    workflow como processo, agente como papel, domínio de KB como assunto. O id é
    único na Elpis inteira.

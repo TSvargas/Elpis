@@ -53,7 +53,16 @@ ou pelas tasks `criar-*` do `arquiteto-de-ativos`, e só está pronto com
 origem, escopo de validade e teste, com a evidência de `/task:testar-promocao`;
 material de cliente não vai a estagiário.
 
-O `README.md` lista os ativos por agente, as KBs e os scripts num bloco gerado
+Script primeiro (decisão do Nobel em 21-10-2026): o que um script resolve, um
+script resolve. Cálculo, comparação, validação, leitura de volta e reconciliação
+técnica rodam em código; o modelo prepara o ambiente, roda o script e trata a
+exceção, e o operador decide o que é dele. Vale para os ativos e para a sessão.
+
+Moldes v3: task `write` declara o Action Contract da escrita e todo agente
+declara o envelope de authority; o validador exige as duas seções.
+
+O `README.md` lista os ativos por agente, os handoffs entre workflows, as KBs e
+os scripts num bloco gerado
 por `scripts/engenharia/sincronizar-commands.py`; o command de cada agente
 embute as capacidades dele, que o agente lista ao ser chamado sem pedido. Os
 dois se atualizam no fechamento de toda capacidade e não se editam à mão.

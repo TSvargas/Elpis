@@ -34,6 +34,20 @@ validador = importar("validar-ativos")
 gerador = importar("sincronizar-commands")
 cobertura = importar("verificar-cobertura")
 
+ENVELOPE = (
+    "\n## Envelope de authority\n\n- **Legitimidade:** Nobel.\n- **Execution principal:** Nobel, pela sessão.\n"
+    "- **Rights:** READ · PROPOSE.\n- **Scope:** não escreve.\n- **Credencial:** a da sessão.\n"
+    "- **Ceiling:** DENTRO: só leitura.\n"
+)
+ACTION = (
+    "\n## Entradas\n\nPedido.\n\n## Pré-condições\n\nAutorizado.\n\n## Action Contract\n\n"
+    "- **Natureza:** escrita de engenharia (Git, diff, validador)\n- **Alvo e mudança:** um arquivo,\n"
+    "  de ausente para v1\n- **Execution principal:** Nobel\n- **Right exigido:** EXECUTE\n"
+    "- **Risk tier:** LOW: reversível × estreito\n- **Writeback externo:** não\n"
+    "- **Execução pelo tier:** delegada + audit\n- **Side effects:** nenhum\n- **Postcondition:** arquivo existe\n"
+    "- **Audit:** commit\n- **Reconciliação:** validador\n"
+)
+
 
 class AtivosTeste(unittest.TestCase):
     # O conjunto válido mora no subtópico `teste`, registrado com a KB.
@@ -75,7 +89,7 @@ class AtivosTeste(unittest.TestCase):
     def agente(self, nome="autor", **delta):
         meta = {"name": nome, "description": "Atua no teste.", "version": "v1", "kb_domains": []}
         meta.update(delta)
-        self.fm(f".claude/agents/{nome}.md", meta, f"# {nome}\n", comentario=True)
+        self.fm(f".claude/agents/{nome}.md", meta, f"# {nome}\n" + ENVELOPE, comentario=True)
 
     def task(self, nome="ler-ativo", corpo=None, topico="engenharia", sub=None, **delta):
         meta = {"id": nome, "version": "v1", "agents": ["autor"], "requires_tasks": [], "kb_domains": [], "effect": "read", "integrations": []}
@@ -322,13 +336,67 @@ class AtivosTeste(unittest.TestCase):
         self.assertIn("Descrição nova.", p.read_text())
         self.assertEqual(self.gerar(verificar=True), 0)
 
-    def test_write_exige_pre_condicoes(self):
+    def test_write_exige_secoes_e_action_contract(self):
         self.valido()
         self.mudar_task("effect", "write")
-        self.erro("## Pré-condições")
+        for secao in ("## Entradas", "## Pré-condições", "## Action Contract"):
+            self.erro(secao)
         p = self.raiz / self.T
-        p.write_text(p.read_text() + "\n## Pré-condições\n\nAutorizado.\n")
+        base = p.read_text()
+        p.write_text(base + ACTION)
         self.assertEqual(self.validar(), ([], []))
+        for antes, depois, trecho in (
+            ("- **Audit:** commit\n", "", "sem o campo 'Audit'"),
+            ("  de ausente para v1\n", "", None),
+            ("- **Risk tier:** LOW", "- **Risk tier:** baixo", "'Risk tier' deve começar por LOW"),
+            ("escrita de engenharia", "Ontology Action", "'Natureza' deve começar por"),
+        ):
+            with self.subTest(trecho=trecho or antes):
+                p.write_text(base + ACTION.replace(antes, depois))
+                if trecho:
+                    self.erro(trecho)
+                else:
+                    self.assertEqual(self.validar(), ([], []))
+
+    def test_contrato_so_no_markdown_efetivo(self):
+        self.valido()
+        self.mudar_task("effect", "write")
+        p = self.raiz / self.T
+        base = p.read_text()
+        cercado = ACTION.replace("## Action Contract\n\n", "## Action Contract\n\n```text\n## Exemplo\n```\n\n")
+        p.write_text(base + cercado)
+        self.assertEqual(self.validar(), ([], []))
+        for nome, corpo in (
+            ("cerca", ACTION.replace("## Action Contract\n\n", "```markdown\n## Action Contract\n\n") + "```\n"),
+            ("til", ACTION.replace("## Action Contract\n\n", "~~~\n## Action Contract\n\n") + "~~~\n"),
+            ("comentário", ACTION.replace("## Action Contract\n\n", "<!--\n## Action Contract\n\n") + "-->\n"),
+        ):
+            with self.subTest(nome=nome):
+                p.write_text(base + corpo)
+                self.erro("falta a seção '## Action Contract'")
+        p.write_text(base + ACTION.replace("- **Audit:** commit\n", "- **Audit:**\n```\ncommit\n```\n"))
+        self.erro("sem o campo 'Audit'")
+        p.write_text(base + ACTION.replace("- **Audit:** commit\n", "- **Audit:**\n\n  commit\n"))
+        self.erro("sem o campo 'Audit'")
+        p.write_text(base + ACTION.replace("- **Risk tier:** LOW", "- **Risk tier:** LOWER"))
+        self.erro("'Risk tier' deve começar por LOW")
+
+    def test_read_nao_tem_action_contract(self):
+        self.valido()
+        p = self.raiz / self.T
+        p.write_text(p.read_text() + ACTION)
+        self.erro("task read não tem Action Contract")
+
+    def test_agente_exige_envelope_de_authority(self):
+        self.valido()
+        p = self.raiz / ".claude/agents/autor.md"
+        com = p.read_text()
+        p.write_text(com.replace(ENVELOPE, ""))
+        self.erro("falta a seção '## Envelope de authority'")
+        p.write_text(com.replace("- **Credencial:** a da sessão.\n", ""))
+        self.erro("Envelope de authority sem o campo 'Credencial'")
+        p.write_text(com.replace("DENTRO: só leitura", "talvez"))
+        self.erro("'Ceiling' deve começar por DENTRO | VIOLADO | PENDENTE")
 
     def test_inline_e_return_to(self):
         self.valido()
@@ -346,13 +414,34 @@ class AtivosTeste(unittest.TestCase):
         dados = self.ler_yaml(self.W)
         dados["handoffs"] = [{"to": "outro", "contract": "HC-001"}]
         self.yaml(self.W, dados)
-        self.yaml("artefatos/contracts/WORKFLOW_CONTRACTS.yaml", {"handoffs": {"contracts": [{"id": "HC-001"}]}})
+        contrato = {"id": "HC-001", "from_workflow": "revisar", "to_workflow": "outro"}
+        self.yaml("artefatos/contracts/WORKFLOW_CONTRACTS.yaml", {"handoffs": {"contracts": [contrato]}})
         self.gerar()
         self.assertEqual(self.validar(), ([], []))
+        self.yaml("artefatos/contracts/WORKFLOW_CONTRACTS.yaml", {"handoffs": {"contracts": [{**contrato, "to_workflow": "revisar"}]}})
+        self.erro("contrato 'HC-001' não liga revisar → outro")
+        self.yaml("artefatos/contracts/WORKFLOW_CONTRACTS.yaml", {"handoffs": {"contracts": [{**contrato, "to_workflow": "revisar"}, contrato]}})
+        self.erro("id de contrato duplicado 'HC-001'")
         dados["handoffs"] = [{"to": "ausente", "contract": "HC-002"}]
         self.yaml(self.W, dados)
         self.erro("handoff para workflow inexistente")
         self.erro("contrato 'HC-002'")
+
+    def test_indice_lista_handoffs(self):
+        self.valido()
+        self.subtopico("campo", "entrega", "Entrega")
+        self.agente(dependencies={"tasks": [self.T], "workflows": [self.W, "workflows/campo/entrega/receber.yaml"]}, kb_domains=["teste"])
+        self.workflow("receber", topico="campo", sub="entrega", passo=self.T)
+        readme = self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM + "\n")
+        self.assertEqual(self.gerar(), 0)
+        self.assertIn("## Handoffs\n\nNenhum handoff entre Execution Workflows declarado.\n", readme.read_text())
+        dados = self.ler_yaml(self.W)
+        dados["handoffs"] = [{"to": "receber", "contract": "HC-001"}, {"to": ["lista"], "contract": "HC-X"}]
+        self.yaml(self.W, dados)
+        self.assertEqual(self.gerar(), 0)
+        self.assertIn("## Handoffs\n\n- `/wf:revisar` · Engenharia › Teste → `/wf:receber` · Campo › Entrega — `HC-001`\n"
+                      "- `/wf:revisar` · Engenharia › Teste → handoff inválido (veja o validador)\n\n## Conhecimento",
+                      readme.read_text())
 
     def test_resume_fora_do_diretorio(self):
         self.valido()
@@ -366,7 +455,7 @@ class AtivosTeste(unittest.TestCase):
     def test_yaml_completo_e_multiline(self):
         self.agente()
         p = self.raiz / ".claude/agents/autor.md"
-        p.write_text("<!-- molde -->\n---\nname: autor\ndescription: >-\n  Primeira linha\n  e segunda.\nversion: v1\nkb_domains: []\ndependencies:\n  tasks: []\n---\n# Autor\n", encoding="utf-8")
+        p.write_text("<!-- molde -->\n---\nname: autor\ndescription: >-\n  Primeira linha\n  e segunda.\nversion: v1\nkb_domains: []\ndependencies:\n  tasks: []\n---\n# Autor\n" + ENVELOPE, encoding="utf-8")
         self.gerar()
         self.assertEqual(carregar(self.raiz).agentes[0].meta["description"], "Primeira linha e segunda.")
         self.assertEqual(self.validar(), ([], []))
@@ -448,6 +537,7 @@ class AtivosTeste(unittest.TestCase):
         self.assertIn("### autor — `/agente:autor`\n\n" + "\n".join(linhas), texto)
         self.assertLess(texto.index("/agente:autor"), texto.index("/agente:zeta"))
         self.assertIn("### Sem agente dono\n\n- `/task:solta` — Task solta · Engenharia", texto)
+        self.assertIn("## Handoffs\n\nNenhum handoff entre Execution Workflows declarado.\n\n## Conhecimento", texto)
         self.assertIn("## Conhecimento\n\n### Engenharia\n\n- `kb/engenharia/teste/` — Base de teste", texto)
         self.assertIn("### Campo\n\n- `kb/campo/outro/` — Base de campo", texto)
         self.assertIn("## Scripts\n\n### Engenharia\n\n- `scripts/engenharia/executar.py` — Executa o teste.", texto)

@@ -32,6 +32,29 @@ material promovido de outra filebase, por `tasks/engenharia/arquitetura/testar-p
 task  ──não cabe──>  workflow
 ```
 
+### Script primeiro
+
+Scripts e automações são a base da cadeia (decisão do Nobel em 21-10-2026). O
+que um script resolve, um script resolve; o modelo entra onde há julgamento ou
+exceção, e o operador humano onde a decisão é dele.
+
+```text
+script  ──exceção ou julgamento──>  modelo  ──decisão──>  operador
+```
+
+- O modelo prepara o ambiente para o script rodar (entradas, contexto, qual
+  script), lê o resultado e trata a exceção. Não refaz à mão o que o script faz.
+- Cálculo, comparação, validação, transformação, leitura de volta e
+  reconciliação técnica são de script. Reconciliar é responsabilidade da engine
+  (MAP-GA-03-G), não do modelo.
+- O script nasce depois do primeiro passo à mão conferido (condição 1 de
+  Script): o passo determinístico que ainda não rodou fica na task até lá.
+- O motivo é custo e confiabilidade. Cada passo que o modelo refaz gasta tokens
+  em toda execução e, no cliente, chamadas de API.
+
+Regra local, coerente com a Logic plural da DR-02 (F-GA-02-08, MAP-GA-02-A);
+não adjudica a CT-GA-010.
+
 ### Task
 
 Uma ação repetível, com resultado verificável. É task quando as quatro condições
@@ -51,8 +74,16 @@ Toda task declara o efeito:
 
 - `read`: lê, calcula ou propõe; grava só o próprio artefato de saída.
 - `write`: muda estado fora do próprio artefato (sistema externo, conta, quadro
-  de tarefas, ativo governado da Elpis). Exige a seção Pré-condições com a
-  autorização necessária antes da primeira mutação.
+  de tarefas, ativo governado da Elpis). Exige as seções Entradas, Pré-condições
+  (com a autorização necessária antes da primeira mutação) e Action Contract.
+
+O Action Contract da task (moldes v3, 21-10-2026) aplica à escrita dela o Action
+Contract Gate da DR-03 (PG-GA-03-04): alvo, principal, right, risk tier,
+writeback, side effects, postcondition, audit e reconciliação. Nenhuma escrita
+da Elpis é Ontology Action enquanto o Action substrate não existe; por isso a
+seção começa pela Natureza (escrita de engenharia ou escrita externa), que
+qualifica o nome (PG-GA-02-04). Task `read` não tem Action Contract: Function
+não muta estado (DC-GA-052).
 
 ### Workflow
 
@@ -88,6 +119,14 @@ agente dono. A pergunta do dono vem depois do degrau:
 Um papel com uma task só é uma task. Persona sem tasks não é agente. Dividir
 trabalho em arquivos para alcançar três tasks não cria um papel. Agente se
 define por contrato, ferramentas e contexto, nunca por analogia a cargo.
+
+Todo agente declara o envelope de authority (moldes v3, 21-10-2026):
+legitimidade, execution principal, rights, scope, credencial e ceiling
+(DC-GA-054 a 057). A identidade do agente não é principal, e ter tools não dá
+authority. O ceiling compara o que a credencial alcança com o scope (`tools`
+restrito é barreira, não reduz a credencial); VIOLADO se declara, com as
+barreiras que existem fora do agente. O alcance do bloqueio por ceiling VIOLADO
+está em `tasks/engenharia/ontologia/testar-authority.md`.
 
 ## Fora da execução
 
@@ -154,7 +193,8 @@ Todo agente, workflow e task tem command. O command de agente embute a lista das
 tasks e dos workflows de que ele é dono: chamado sem pedido, o agente se
 apresenta e lista essas capacidades, com o command de cada uma. No mesmo passo,
 o gerador reescreve o índice de ativos do `README.md` (bloco entre os marcadores
-`ativos:inicio` e `ativos:fim`): ativos por agente, KBs e scripts, por tópico.
+`ativos:inicio` e `ativos:fim`): ativos por agente, handoffs entre workflows,
+KBs e scripts, por tópico.
 Nenhum dos dois se edita à mão.
 
 O command de agente carrega o papel na conversa principal, para a operação

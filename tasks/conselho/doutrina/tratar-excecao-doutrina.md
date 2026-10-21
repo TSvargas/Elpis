@@ -1,6 +1,6 @@
 ---
 id: tratar-excecao-doutrina
-version: v1
+version: v2
 agents: [revisor-de-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]
@@ -33,6 +33,29 @@ Origem: PG-GA-01-03, DC-GA-023, F-GA-01-13 e GP-GA-004, em
 - Escrita: só no registro `artefatos/decisoes-doutrina.md`, depois que o Nobel
   aprovar o texto da entrada. A gravação acontece na conversa principal; como
   subagente, o revisor entrega a entrada pronta e não grava.
+
+## Action Contract
+
+- **Natureza:** escrita de engenharia (Git, diff, validador)
+- **Alvo e mudança:** a seção Exceções de `artefatos/decisoes-doutrina.md`, que
+  ganha uma entrada no fim
+- **Execution principal:** o Nobel, pela conversa principal; o revisor não
+  grava
+- **Right exigido:** EXECUTE da conversa principal, depois do APPROVE do Nobel
+  sobre o texto
+- **Risk tier:** MEDIUM: reversibilidade parcial (registro append-only, que se
+  corrige com nova entrada) × alcance estreito (um registro interno)
+- **Writeback externo:** não; nada sai do repositório
+- **Execução pelo tier:** MEDIUM: o revisor propõe a entrada, o Nobel aprova, a
+  conversa principal grava
+- **Side effects:** nenhum; reincidência vira pedido de reabertura, não escrita
+- **Postcondition:** a entrada está no fim da seção, igual ao texto aprovado
+- **Audit:** a própria entrada, com princípio, rationale e authority, e o
+  commit no Git
+- **Reconciliação:** `git diff` do registro contra o texto aprovado; diferença
+  se corrige antes do commit
+
+Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 

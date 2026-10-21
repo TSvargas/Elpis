@@ -28,7 +28,8 @@ dependencies:
 
 `dependencies.tasks` (no agente) lista capacidades; `requires_tasks` (na task)
 lista pré-requisitos de execução. Toda task declara `effect` (`read` ou `write`)
-e as `integrations` que chama.
+e as `integrations` que chama. Task `write` tem as seções Entradas, Pré-condições
+e Action Contract (moldes v3); task `read` não tem Action Contract.
 
 ## Task e DEFINE
 

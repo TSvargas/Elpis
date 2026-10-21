@@ -1,5 +1,5 @@
 <!--
-  MOLDE DE TASK — v2
+  MOLDE DE TASK — v3
 
   Destino: tasks/{topico}/{subtopico}/{verbo-objeto}.md (sem subtópico no
   tópico: tasks/{topico}/{verbo-objeto}.md) — kebab-case; o id é o nome do
@@ -39,10 +39,42 @@ argument-hint: "[{entrada}]"
 - {Com `effect: write`: a autorização exigida antes da primeira mutação e o
   registro feito antes de escrever.}
 
+## Action Contract
+
+<!-- Só com `effect: write`, e então obrigatória; task `read` não tem esta
+  seção. É o Action Contract Gate (PG-GA-03-04) aplicado à escrita da task;
+  Entradas e Pré-condições são as seções acima. Nenhuma escrita da Elpis é
+  Ontology Action enquanto o Action substrate não existe, e a Natureza qualifica
+  o nome. Tier pela reversibilidade × alcance; sem evidência, NÃO DEFINIDO.
+  Writeback externo sobe +1 tier, salvo justificativa. Um item por campo; a
+  continuação é indentada, sem linha vazia antes. Regras completas em
+  tasks/engenharia/ontologia/testar-action-contract.md. -->
+
+- **Natureza:** {escrita de engenharia (Git, diff, validador) | escrita externa
+  (integração)}
+- **Alvo e mudança:** {o que muda, de → para}
+- **Execution principal:** {quem responde pela execução: o Nobel pela sessão,
+  uma service identity, uma automação; a identidade do agente não é principal}
+- **Right exigido:** {EXECUTE, sob que aprovação}
+- **Risk tier:** {LOW | MEDIUM | HIGH | NÃO DEFINIDO}: {reversibilidade} ×
+  {alcance}
+- **Writeback externo:** {não | sim, +1 tier | sim, sem +1: justificativa}
+- **Execução pelo tier:** {LOW delegada + audit | MEDIUM agente propõe, humano
+  aprova | HIGH humano decide e executa, salvo delegação explícita}
+- **Side effects:** {o que muda além do alvo}
+- **Postcondition:** {o que se observa depois, e como}
+- **Audit:** {o que fica registrado e onde}
+- **Reconciliação:** {o script que lê as duas pontas e compara; o que fazer se
+  divergir}
+
+Linguagem: write-back e Audit são CANDIDATO no Léxico.
+
 ## Execução
 
-{O que precisa ser feito. Passos numerados só quando a ordem ou o método é regra
-de negócio; caso contrário, deixe o como ao agente.}
+{O que precisa ser feito. Passo determinístico já feito à mão roda por script, e
+a Execução diz qual rodar e como tratar a exceção (diretriz, "Script primeiro").
+Passos numerados só quando a ordem ou o método é regra de negócio; caso
+contrário, deixe o como ao agente.}
 
 ## Critérios de aceite
 

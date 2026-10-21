@@ -38,18 +38,41 @@ def titulo(ativo: Ativo) -> str:
     return match[1].strip() if match else ativo.nome
 
 
-def linha(ativo: Ativo, inv: Inventario) -> str:
+def lugar(ativo: Ativo, inv: Inventario) -> str:
     topico = inv.topicos[ativo.topico]
-    lugar = topico["nome"]
     sub = topico["subtopicos"].get(ativo.subtopico)
-    if sub:
-        lugar += f" › {sub['nome']}"
+    return topico["nome"] + (f" › {sub['nome']}" if sub else "")
+
+
+def linha(ativo: Ativo, inv: Inventario) -> str:
     rotulos = {i["id"]: i.get("name") or i["id"]
                for i in inv.integracoes.get("integrations") or []}
     integracoes = "".join(f" · {rotulos.get(i, i)}"
                          for i in ativo.meta.get("integrations") or [])
     return (f"- `/{NAMESPACE[ativo.tipo]}:{ativo.nome}` — {titulo(ativo)}"
-            f" · {lugar}{integracoes}")
+            f" · {lugar(ativo, inv)}{integracoes}")
+
+
+def handoffs(inv: Inventario) -> list[str]:
+    # Lê o campo `handoffs` de cada workflow. Declaração malformada aparece como
+    # inválida, nunca some: o índice não bloqueia a construção, o validador bloqueia o fechamento.
+    por_id = {w.nome: w for w in inv.workflows}
+    itens = []
+    for origem in inv.workflows:
+        declarados = origem.meta.get("handoffs") or []
+        inicio = f"- `/wf:{origem.nome}` · {lugar(origem, inv)} → "
+        if not isinstance(declarados, list):
+            itens.append(inicio + "handoffs inválidos (veja o validador)")
+            continue
+        for h in declarados:
+            alvo = h.get("to") if isinstance(h, dict) else None
+            destino = por_id.get(alvo) if isinstance(alvo, str) else None
+            contrato = h.get("contract") if isinstance(h, dict) else None
+            if not destino or not isinstance(contrato, str) or not contrato.strip():
+                itens.append(inicio + "handoff inválido (veja o validador)")
+            else:
+                itens.append(inicio + f"`/wf:{destino.nome}` · {lugar(destino, inv)} — `{contrato}`")
+    return itens or ["Nenhum handoff entre Execution Workflows declarado."]
 
 
 def capacidades(agente: Ativo, inv: Inventario) -> list[Ativo]:
@@ -87,6 +110,7 @@ def indice(inv: Inventario) -> str:
     if soltos:
         partes += ["### Sem agente dono", ""]
         partes += [linha(a, inv) for a in soltos] + [""]
+    partes += ["## Handoffs", ""] + handoffs(inv) + [""]
     partes += ["## Conhecimento", ""]
     dominios = inv.kb.get("domains") or {}
     for topico, info in inv.topicos.items():

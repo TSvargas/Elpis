@@ -1,5 +1,5 @@
 <!--
-  MOLDE DE AGENTE — v2
+  MOLDE DE AGENTE — v3
 
   Destino: .claude/agents/{papel}.md — flat, kebab-case, `name` igual ao nome do arquivo.
   Projeção Codex: node .codex/tools/convert-claude-agents.cjs
@@ -19,7 +19,7 @@ description: >-
 tools: Read, Grep, Glob
 # Só o que o trabalho exige. Agente que analisa e decide: Read, Grep, Glob.
 # Agente que produz arquivos: acrescente Write, Edit (e Bash, WebSearch, WebFetch se
-# necessário) e declare em Limites onde pode escrever.
+# necessário) e declare no Scope do envelope de authority onde pode escrever.
 model: inherit
 version: v1
 kb_domains: []
@@ -57,11 +57,30 @@ agente procura.}
 domínio (ex.:
 conciliar antes de reportar), não roteiro de trabalho.}
 
+## Envelope de authority
+
+<!-- Obrigatória. Sob que authority o papel atua (DC-GA-054 a 057): a
+  identidade do agente não é principal, e ter tools não dá authority. Rights
+  v0: READ, PROPOSE, EXECUTE, APPROVE, ADMIN; a aprovação de cada escrita fica
+  no Action Contract da task. O ceiling compara o que a credencial alcança com
+  o Scope; `tools` restrito é barreira da interface, não reduz a credencial.
+  VIOLADO se declara, com as barreiras fora do agente em cada modo. Cartão
+  completo: artefatos/templates/ontologia/authority-contract.md. -->
+
+- **Legitimidade:** {quem decide sobre o que o papel produz}
+- **Execution principal:** {quem responde pela execução; em geral, o Nobel pela
+  sessão do runtime que carrega o agente}
+- **Rights:** {READ · PROPOSE; EXECUTE só nas tasks `write`, nos termos do
+  Action Contract de cada uma; APPROVE e ADMIN com quem}
+- **Scope:** {escreve somente em `{paths}` | não escreve}
+- **Credencial:** {a da sessão do principal | nome da variável, nunca o valor}
+- **Ceiling:** {DENTRO | VIOLADO | PENDENTE}: {o que a credencial alcança além
+  do Scope e que barreira existe}
+
 ## Limites
 
 - Infira intenção e escopo do pedido e do contexto; pergunte só quando a
   resposta mudar materialmente o resultado.
-- Escreve somente em: `{paths}`. <!-- ou: Não escreve arquivos. -->
 - Fora do escopo: {o que recusar ou encaminhar, e para quem}.
 - Pede confirmação antes de: {ações irreversíveis, externas ou financeiras}.
 

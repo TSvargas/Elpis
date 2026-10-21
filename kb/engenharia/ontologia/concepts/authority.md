@@ -103,9 +103,11 @@ fechamento da DR; o teste é da DR-05.
 Em 09-2026 a separação Decisor/Produtor da Elpis era boa, mas parte do scope de
 write era contract em prosa e permission de tooling, sem representar a
 legitimidade institucional (CT-GA-013). Não havia modelo geral de
-read/propose/execute/approve/admin (GP-GA-017). Em 10-2026, os agentes da Elpis
-declaram `tools` e limites de escrita em prosa; o revisor que só lê tem `tools`
-restrito a leitura quando roda como subagente.
+read/propose/execute/approve/admin (GP-GA-017). Desde 21-10-2026 (moldes v3),
+cada agente da Elpis declara o envelope de authority: legitimidade, principal,
+rights, scope, credencial e ceiling. Os três declaram ceiling VIOLADO: a
+credencial é a da sessão, que alcança o filesystem do usuário; `tools` de
+leitura nos revisores é barreira de interface, não reduz a credencial.
 
 ---
 

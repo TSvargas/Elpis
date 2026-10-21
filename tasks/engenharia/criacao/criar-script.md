@@ -1,6 +1,6 @@
 ---
 id: criar-script
-version: v1
+version: v2
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []
@@ -30,7 +30,36 @@ cálculo determinístico ou wrapper de CLI ou API com efeito declarado.
 - Escrita em ativo governado: dentro de `criar-capacidade`, a ficha aprovada
   autoriza; fora dele, confirme com o Nobel.
 
+## Action Contract
+
+- **Natureza:** escrita de engenharia (Git, diff, validador)
+- **Alvo e mudança:** `scripts/{topico}/{verbo-objeto}.py`, de ausente ou
+  vigente para a versão nova. Criar não produz efeito externo: o efeito real de
+  um wrapper fica no Action Contract da task que o chama
+- **Execution principal:** o Nobel, pela sessão que carrega o
+  `arquiteto-de-ativos`
+- **Right exigido:** EXECUTE, sob a ficha aprovada ou a confirmação do Nobel
+  (Pré-condições)
+- **Risk tier:** LOW no caso estreito: reversível pelo Git × alcance estreito
+  (um arquivo interno, conferido sem efeito externo); a ficha reavalia quando o
+  script é compartilhado por várias tasks
+- **Writeback externo:** não; nada sai do repositório
+- **Execução pelo tier:** LOW admite delegada + audit; a Elpis pede mais, a
+  ficha aprovada (regra local)
+- **Side effects:** citação na Execução da task consumidora e em
+  `scripts/README.md`
+- **Postcondition:** o script reproduz o resultado manual de referência, sem
+  efeito externo novo
+- **Audit:** diff e commit no Git; entrada no registro de ativos no fechamento
+- **Reconciliação:** rodar o script na conferência do passo 6 e comparar com a
+  referência; divergência volta ao código antes do commit
+
+Linguagem: write-back e Audit são CANDIDATO no Léxico.
+
 ## Execução
+
+O script é a base da cadeia: o que ele resolve não volta ao modelo (diretriz,
+"Script primeiro").
 
 1. Arquivo em `scripts/{topico}/{verbo-objeto}.py` (ou `.sh`), kebab-case.
    Script de skill fica em `scripts/` da própria skill.
@@ -44,13 +73,16 @@ cálculo determinístico ou wrapper de CLI ou API com efeito declarado.
    seguro entra por lista de comandos permitidos.
 5. Segredo só por nome de variável, injetado por `secret-run`; nunca no código,
    no argumento impresso nem no log.
-6. Rode com a entrada do caso manual e compare com o resultado de referência.
+6. Confira contra o resultado de referência sem repetir efeito externo:
+   cálculo roda com a entrada do caso manual; wrapper que escreve roda contra
+   fixture, simulação ou ambiente de teste. Validação que exige efeito real
+   acontece depois, pela task consumidora, sob o Action Contract dela.
 7. Cite o script na seção Execução da task consumidora e numa linha de
    `scripts/README.md`.
 
 ## Critérios de aceite
 
-- [ ] Reproduz o resultado manual de referência.
+- [ ] Reproduz o resultado manual de referência, sem efeito externo novo.
 - [ ] Falha com código diferente de zero e mensagem clara em entrada inválida.
 - [ ] Wrapper declara efeito, escopo e retomada na docstring.
 - [ ] Citado na task consumidora e em `scripts/README.md`.

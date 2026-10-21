@@ -1,6 +1,6 @@
 ---
 id: testar-authority
-version: v1
+version: v2
 agents: [revisor-de-arquitetura]
 requires_tasks: []
 kb_domains: [ontologia]
@@ -72,6 +72,11 @@ Regras locais, não da fonte, com três resultados separados:
   PENDENTE com ceiling PENDENTE; SEM BLOQUEIO DO ENVELOPE só com envelope
   SUFICIENTE e ceiling DENTRO. Mesmo assim, a execução segue o tier do Action
   Contract e quem aprova por ele.
+- **Alcance do bloqueio:** vale para a Action ou o escopo avaliado por este
+  gate. Escrita de engenharia da Elpis (Natureza `escrita de engenharia` no
+  Action Contract da task) não é Ontology Action e segue a governança própria:
+  Git, diff, validador e ratificação compensam o ceiling VIOLADO declarado no
+  envelope do agente, sem torná-lo DENTRO.
 
 ## Critérios de aceite
 

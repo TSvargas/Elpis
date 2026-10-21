@@ -163,7 +163,7 @@ Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 ## 4. Fluxo Agêntico
 
 ```
-KB → Agentes → Tasks → Skills → Workflows → Commands
+KB → Agentes → Tasks → Scripts → Skills → Workflows → Commands
 ```
 
 ### Elo: **KB**
@@ -185,6 +185,14 @@ skills por matching semântico
 **O que é:** O que fazer — passos executáveis com critérios de aceite
 
 **Conexão com o próximo:** Tasks compõem as fases de um workflow
+
+### Elo: **Script**
+
+**O que é:** Código determinístico que a task chama; a base da cadeia (script
+primeiro, decisão do Nobel em 21-10-2026)
+
+**Conexão com o próximo:** A task prepara a entrada, roda o script e trata a
+exceção; o que o script resolve não volta ao modelo
 
 ### Elo: **Skill**
 
@@ -222,6 +230,11 @@ está correto?).
 
 Todo ativo Orison nasce do preenchimento de um molde. Os moldes estão em revisão
 para os modelos atuais (Opus 5.5, GPT-6 Astra): menos andaime, mais critério.
+
+Moldes v3 (21-10-2026) trazem a DR-03 para os ativos que mudam estado: task
+`write` declara o Action Contract da escrita (PG-GA-03-04), qualificado pela
+Natureza, porque escrita da Elpis não é Ontology Action; todo agente declara o
+envelope de authority (DC-GA-054 a 057).
 
 | Molde                   | Path                                                                      |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -293,8 +306,8 @@ peças de uma integração estão na diretriz de criação.
 ### Elemento: Índice de ativos
 
 **Path:** `README.md`, bloco entre `ativos:inicio` e `ativos:fim`, gerado por
-`scripts/engenharia/sincronizar-commands.py` (ativos por agente, KBs e scripts
-por tópico)
+`scripts/engenharia/sincronizar-commands.py` (ativos por agente, handoffs, KBs e
+scripts por tópico)
 
 **Status:** 🟡 Derivada
 

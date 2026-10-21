@@ -9,9 +9,63 @@ from pathlib import Path
 
 from ativos import ID, NAMESPACE, RAIZ, Inventario, carregar, caminho_local, command_gerado, commands_existentes
 
+# Moldes v3: campos da seção, na ordem do molde, e o início exigido de alguns valores.
+ACTION_CONTRACT = ("Natureza", "Alvo e mudança", "Execution principal", "Right exigido", "Risk tier",
+                   "Writeback externo", "Execução pelo tier", "Side effects", "Postcondition", "Audit",
+                   "Reconciliação")
+ACTION_VALORES = {"Natureza": ("escrita de engenharia", "escrita externa"),
+                  "Risk tier": ("LOW", "MEDIUM", "HIGH", "NÃO DEFINIDO")}
+ENVELOPE = ("Legitimidade", "Execution principal", "Rights", "Scope", "Credencial", "Ceiling")
+ENVELOPE_VALORES = {"Ceiling": ("DENTRO", "VIOLADO", "PENDENTE")}
+
 
 def texto(valor: object) -> bool:
     return isinstance(valor, str) and bool(valor.strip())
+
+
+def efetivo(corpo: str) -> str:
+    """Markdown que vale: comentários HTML e blocos de código viram linhas vazias."""
+    sem_comentarios = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), corpo, flags=re.S)
+    linhas, cerca = [], None
+    for linha in sem_comentarios.splitlines():
+        marca = re.match(r"\s*(`{3,}|~{3,})", linha)
+        if cerca:
+            if marca and marca[1][0] == cerca[0] and len(marca[1]) >= len(cerca):
+                cerca = None
+            linha = ""
+        elif marca:
+            cerca, linha = marca[1], ""
+        linhas.append(linha)
+    return "\n".join(linhas)
+
+
+def enumerado(valor: str, opcoes: tuple) -> bool:
+    # A opção precisa terminar ali: "LOW:" vale, "LOWER" não.
+    return any(re.match(rf"{re.escape(o)}(?!\w)", valor) for o in opcoes)
+
+
+def secao(corpo: str, titulo: str) -> str | None:
+    inicio = re.search(rf"^## {re.escape(titulo)}[ \t]*$", corpo, re.M)
+    if not inicio:
+        return None
+    fim = re.search(r"^## ", corpo[inicio.end():], re.M)
+    return corpo[inicio.end():inicio.end() + fim.start()] if fim else corpo[inicio.end():]
+
+
+def campos(trecho: str) -> dict[str, str]:
+    """Lê itens `- **Campo:** valor`; a continuação é indentada e sem linha vazia antes."""
+    valores: dict[str, str] = {}
+    atual = None
+    for linha in trecho.splitlines():
+        item = re.match(r"- \*\*([^*]+?):\*\*\s*(.*)$", linha)
+        if item:
+            atual = item[1].strip()
+            valores[atual] = item[2].strip()
+        elif atual and linha.startswith("  ") and linha.strip():
+            valores[atual] = f"{valores[atual]} {linha.strip()}".strip()
+        else:
+            atual = None
+    return valores
 
 
 class Validador:
@@ -155,17 +209,32 @@ class Validador:
             registro[ident] = prefixo
         return registro
 
-    def contratos(self) -> set[str]:
+    def contratos(self) -> dict[str, dict]:
         origem = "artefatos/contracts/WORKFLOW_CONTRACTS.yaml"
         handoffs = self.mapa(self.inv.contratos.get("handoffs"), origem, "handoffs")
-        ids = set()
+        por_id = {}
         for i, bruto in enumerate(self.lista(handoffs.get("contracts"), origem, "handoffs.contracts")):
             item = self.mapa(bruto, origem, f"handoffs.contracts[{i}]")
             if not texto(item.get("id")):
                 self.erro(origem, f"handoffs.contracts[{i}] sem id")
+            elif item["id"] in por_id:
+                self.erro(origem, f"id de contrato duplicado '{item['id']}'")
             else:
-                ids.add(item["id"])
-        return ids
+                por_id[item["id"]] = item
+        return por_id
+
+    def ficha(self, origem: str, corpo: str, titulo: str, exigidos: tuple, inicios: dict) -> None:
+        trecho = secao(corpo, titulo)
+        if trecho is None:
+            self.erro(origem, f"falta a seção '## {titulo}'")
+            return
+        valores = campos(trecho)
+        for campo in exigidos:
+            if not valores.get(campo):
+                self.erro(origem, f"{titulo} sem o campo '{campo}'")
+        for campo, opcoes in inicios.items():
+            if valores.get(campo) and not enumerado(valores[campo], opcoes):
+                self.erro(origem, f"{titulo}: '{campo}' deve começar por {' | '.join(opcoes)}")
 
     def subtopico(self, ativo) -> None:
         # A pasta é a fonte do subtópico. Fora de um, vira aviso só no tópico
@@ -211,6 +280,7 @@ class Validador:
                 for campo, tipo in (("tasks", "task"), ("workflows", "workflow")):
                     for ref in self.strings(deps.get(campo, []), origem, f"dependencies.{campo}"):
                         self.referencia(ref, origem, f"dependencies.{campo}", tipo)
+                self.ficha(origem, efetivo(a.corpo), "Envelope de authority", ENVELOPE, ENVELOPE_VALORES)
                 continue
             self.subtopico(a)
             nomes = self.strings(m.get("agents"), origem, "agents")
@@ -236,12 +306,16 @@ class Validador:
                         self.avisos.append(f"{origem}: tool `{tool}` sem declarar integração '{ident}'")
                 if re.match(r"mcp__[^\s`]+?__", tool) and not encontradas:
                     self.avisos.append(f"{origem}: tool `{tool}` sem integração registrada com esse prefixo")
+            corpo = efetivo(a.corpo)
             secoes = ["Execução", "Critérios de aceite", "Saída"]
             if m.get("effect") == "write":
-                secoes.append("Pré-condições")
-            for secao in secoes:
-                if not re.search(rf"^## {re.escape(secao)}\s*$", a.corpo, re.M):
-                    self.erro(origem, f"falta a seção '## {secao}'")
+                secoes += ["Entradas", "Pré-condições"]
+                self.ficha(origem, corpo, "Action Contract", ACTION_CONTRACT, ACTION_VALORES)
+            elif secao(corpo, "Action Contract") is not None:
+                self.erro(origem, "task read não tem Action Contract: Function não muta estado (DC-GA-052)")
+            for titulo in secoes:
+                if secao(corpo, titulo) is None:
+                    self.erro(origem, f"falta a seção '## {titulo}'")
 
         for w in self.inv.workflows:
             m, origem = w.meta, w.relativo
@@ -298,6 +372,9 @@ class Validador:
                     self.erro(origem, f"handoff para workflow inexistente '{destino}'")
                 if not texto(contrato) or contrato not in contratos:
                     self.erro(origem, f"contrato '{contrato}' ausente em handoffs.contracts")
+                elif (contratos[contrato].get("from_workflow"), contratos[contrato].get("to_workflow")) != (w.nome, destino):
+                    # O índice do README lista o handoff a partir dos dois lados; eles precisam concordar.
+                    self.erro(origem, f"contrato '{contrato}' não liga {w.nome} → {destino} em from_workflow/to_workflow")
             resume = self.mapa(m.get("resume"), origem, "resume")
             estado = resume.get("state_file")
             try:

@@ -1,6 +1,6 @@
 ---
 id: criar-workflow
-version: v1
+version: v2
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []
@@ -29,6 +29,33 @@ step.
   ficha, crie antes por `criar-task`.
 - Escrita em ativo governado: dentro de `criar-capacidade`, a ficha aprovada
   autoriza; fora dele, confirme com o Nobel.
+
+## Action Contract
+
+- **Natureza:** escrita de engenharia (Git, diff, validador)
+- **Alvo e mudança:** o workflow e o DEFINE em
+  `workflows/{topico}/[{subtopico}/]`, de ausentes ou vigentes para a versão
+  nova
+- **Execution principal:** o Nobel, pela sessão que carrega o
+  `arquiteto-de-ativos`
+- **Right exigido:** EXECUTE, sob a ficha aprovada ou a confirmação do Nobel
+  (Pré-condições)
+- **Risk tier:** LOW no caso estreito: reversível pelo Git × alcance estreito
+  (um processo interno, sem terceiro); mudança em gate, contrato compartilhado ou
+  ativo com vários consumidores reavalia o tier na ficha
+- **Writeback externo:** não; nada sai do repositório
+- **Execução pelo tier:** LOW admite delegada + audit; a Elpis pede mais, a
+  ficha aprovada (regra local)
+- **Side effects:** `dependencies.workflows` do condutor, o command
+  `/wf:{id}`, o índice do `README.md` e, com handoff, o contrato em
+  `WORKFLOW_CONTRACTS.yaml`
+- **Postcondition:** workflow e DEFINE na mesma pasta, Clarity Score de pelo
+  menos 12/15, todo step com `gate` e `on_fail`
+- **Audit:** diff e commit no Git; entrada no registro de ativos no fechamento
+- **Reconciliação:** `validar-ativos.py` (steps, DEFINE, handoffs × contratos)
+  e `sincronizar-commands.py --verificar`; diferença se corrige antes do commit
+
+Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 

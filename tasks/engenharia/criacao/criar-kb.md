@@ -1,6 +1,6 @@
 ---
 id: criar-kb
-version: v1
+version: v2
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []
@@ -29,6 +29,30 @@ fonte verificada, e o registra em `kb/_index.yaml`.
   número não entram; aponte o destino certo e pare.
 - Escrita em ativo governado: dentro de `criar-capacidade`, a ficha aprovada
   autoriza; fora dele, confirme com o Nobel o domínio e o arquivo.
+
+## Action Contract
+
+- **Natureza:** escrita de engenharia (Git, diff, validador)
+- **Alvo e mudança:** domínio ou arquivo em `kb/{topico}/{subtopico}/` e a
+  entrada em `kb/_index.yaml`, de ausente ou vigente para a versão nova
+- **Execution principal:** o Nobel, pela sessão que carrega o
+  `arquiteto-de-ativos`
+- **Right exigido:** EXECUTE, sob a ficha aprovada ou a confirmação do Nobel
+  (Pré-condições)
+- **Risk tier:** LOW no caso estreito: reversível pelo Git × alcance estreito
+  (um domínio interno, sem terceiro); mudança em gate, contrato compartilhado ou
+  ativo com vários consumidores reavalia o tier na ficha
+- **Writeback externo:** não; nada sai do repositório
+- **Execução pelo tier:** LOW admite delegada + audit; a Elpis pede mais, a
+  ficha aprovada (regra local)
+- **Side effects:** navegação do `index.md` do domínio
+- **Postcondition:** arquivo registrado em `kb/_index.yaml`, no limite de
+  linhas do tipo, com fonte no cabeçalho
+- **Audit:** diff e commit no Git; entrada no registro de ativos no fechamento
+- **Reconciliação:** `python3 scripts/engenharia/validar-ativos.py` compara o
+  registro com os arquivos; erro se corrige antes do commit
+
+Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 

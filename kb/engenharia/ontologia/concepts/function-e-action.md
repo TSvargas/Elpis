@@ -123,7 +123,9 @@ e o campo `effect: read | write` das tasks separa leitura de escrita. São
 direct writes de engenharia (Git, diff, validador), não Ontology Actions; o
 `atualizar-*` e a separação Decisor × Produtor citados na DR são da Elpis
 anterior à reforma (tag `base-pre-reforma`). Em 09-2026 não existia template
-geral de Action Contract (GP-GA-016).
+geral de Action Contract (GP-GA-016). Desde 21-10-2026 (moldes v3), toda task
+`write` declara um Action Contract com os dez itens do gate e a Natureza da
+escrita; é evidência para a HP-GA-021, que segue aberta.
 
 ---
 

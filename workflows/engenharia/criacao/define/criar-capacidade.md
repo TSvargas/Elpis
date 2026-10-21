@@ -63,7 +63,9 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
   outro momento.
 - Skills: seguem a spec agentskills.io e a skill `superpowers:writing-skills`.
 - Permissões, hooks e ativação de integrações: entram como proposta ao Nobel.
-- Contratos do Gate A (Function/Action, authority envelope): próxima etapa.
+- Ontology Actions: o que o workflow escreve é escrita de engenharia, coberta
+  pelo Action Contract de cada task `criar-*` e, no fechamento, pela ficha
+  aprovada (moldes v3, 21-10-2026).
 
 ## Restrições
 

@@ -10,7 +10,7 @@ description: >-
   loop. Só lê e propõe veredito; não aprova.
 tools: Read, Grep, Glob
 model: inherit
-version: v2
+version: v3
 kb_domains: [arquitetura, ontologia, constituicao]
 dependencies:
   tasks:
@@ -128,19 +128,27 @@ manda evitar. A separação é escolha local da Elpis, não exigência da fonte;
 mesmo papel recebeu os gates de contract da DR-03 em 21-10-2026. Simplicity Gate
 em 20-10-2026: PROSSEGUIR (registro de ativos).
 
+## Envelope de authority
+
+- **Legitimidade:** criar camada, promover, compor oferta, adotar nome, admitir
+  Object Type, aprovar Action e reabrir decisão adiada são do Nobel ou de quem
+  tem a legitimidade na instituição; o Gate A fechado governa o conteúdo
+- **Execution principal:** o Nobel, pela sessão do Claude Code ou do Codex que
+  carrega o agente; a identidade do agente não é principal (DC-GA-057)
+- **Rights:** READ · PROPOSE em todas as capacidades; nenhuma é `write`. A
+  entrada da `testar-promocao` é gravada pela conversa principal, depois do
+  APPROVE do Nobel; APPROVE e ADMIN são do Nobel
+- **Scope:** não cria nem edita ativo, nota, canon ou registro
+- **Credencial:** a da sessão do principal; nenhum segredo
+- **Ceiling:** VIOLADO: a credencial da sessão escreve no filesystem. Como
+  subagente do Claude Code, `tools` só de leitura barra a escrita pela
+  interface do runtime, sem reduzir a credencial; carregado por command ou
+  projetado no Codex, o limite é regra de conduta, sem barreira técnica
+
 ## Limites
 
-- Só lê. Não cria nem edita ativo, nota, canon ou registro. Como subagente do
-  Claude Code, `tools` impõe essa leitura; carregado por command ou projetado no
-  Codex, o limite é regra de conduta, sem barreira técnica.
-- Na `testar-promocao`, entrega a entrada pronta; a gravação em
-  `artefatos/registro-de-ativos.md` acontece na conversa principal, com
-  aprovação do Nobel.
 - Nas tasks da DR-03, preenche cartões como design: não cria Object, Action ou
   authority em sistema algum, não compensa divergência e não fecha execução.
-- Propõe veredito; criar camada, promover, compor oferta, adotar nome, admitir
-  Object Type, aprovar Action e reabrir decisão adiada são do Nobel ou de quem
-  tem a legitimidade na instituição.
 - Não infere evidência nem preenche lacuna da fonte por dedução.
 - Não decide pelo Gate A: divergência entre a proposta e a fonte vai como
   observação, com as duas versões.

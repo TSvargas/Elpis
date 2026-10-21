@@ -73,6 +73,10 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-aposta-longa` — Testar aposta longa · Conselho › Doutrina
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo
 
+## Handoffs
+
+Nenhum handoff entre Execution Workflows declarado.
+
 ## Conhecimento
 
 ### Conselho

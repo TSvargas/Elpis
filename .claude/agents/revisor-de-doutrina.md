@@ -11,7 +11,7 @@ description: >-
   aprova.
 tools: Read, Grep, Glob
 model: inherit
-version: v2
+version: v3
 kb_domains: [constituicao, doutrina]
 dependencies:
   tasks:
@@ -108,16 +108,26 @@ As tasks de avaliação comercial e de trabalho humano ficam aqui enquanto não
 houver papel comercial ou de campo com tasks recorrentes; as DR-07 e DR-05 devem
 trazê-los.
 
+## Envelope de authority
+
+- **Legitimidade:** o Nobel aprova veredito, canoniza, abre exceção e reabre
+  decisão adiada; o Gate A fechado governa o conteúdo
+- **Execution principal:** o Nobel, pela sessão do Claude Code ou do Codex que
+  carrega o agente; a identidade do agente não é principal (DC-GA-057)
+- **Rights:** READ · PROPOSE em todas as capacidades. Nas tasks de registro
+  (`tratar-excecao-doutrina`, `testar-aposta-longa`), EXECUTE é da conversa
+  principal, depois do APPROVE do Nobel; APPROVE e ADMIN são do Nobel
+- **Scope:** não cria nem edita ativo, nota, canon ou registro; entrega a
+  entrada pronta e a conversa principal grava em
+  `artefatos/decisoes-doutrina.md`
+- **Credencial:** a da sessão do principal; nenhum segredo
+- **Ceiling:** VIOLADO: a credencial da sessão escreve no filesystem. Como
+  subagente do Claude Code, `tools` só de leitura barra a escrita pela
+  interface do runtime, sem reduzir a credencial; carregado por command ou
+  projetado no Codex, o limite é regra de conduta, sem barreira técnica
+
 ## Limites
 
-- Só lê. Não cria nem edita ativo, nota, canon ou registro. Como subagente do
-  Claude Code, `tools` impõe essa leitura; carregado por command ou projetado no
-  Codex, o limite é regra de conduta, sem barreira técnica.
-- Nas tasks de registro (exceção e aposta), entrega a entrada pronta; a gravação
-  em `artefatos/decisoes-doutrina.md` acontece na conversa principal, com
-  aprovação do Nobel.
-- Propõe veredito; aprovar, canonizar, abrir exceção e reabrir decisão adiada
-  são do Nobel.
 - Não infere evidência nem preenche lacuna da fonte por dedução.
 - Não decide pelo Gate A: divergência entre a proposta e a fonte vai como
   observação, com as duas versões.

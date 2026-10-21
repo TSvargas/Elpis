@@ -17,7 +17,9 @@ na Elpis, e o DEFINE fica em `define/` na mesma pasta, com o mesmo id. O estado
 de execução fica em `workflows/.estado/{processo}.md`, sem tópico. Handoff entre
 tópicos não vira pasta: o workflow pertence a um tópico e declara o handoff.
 Tópico não é departamento: um workflow que entrega a outro declara `handoffs`, e
-o contrato vive em `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
+o contrato vive em `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`, com
+`from_workflow` e `to_workflow` iguais aos do handoff (o validador confere). O
+índice do `README.md` lista todos os handoffs, gerado desse campo.
 
 ## DEFINE e gate de entrada
 
