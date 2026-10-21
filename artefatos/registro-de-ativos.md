@@ -8,7 +8,9 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 ## DD-MM-AAAA · {capacidade}
 - Necessidade:
 - Ativos: criados, atualizados, depreciados (paths)
-- Origem: fonte de cada unidade promovida (caminho e data ou revisão)
+- Origem: fonte de cada unidade promovida (caminho e data ou revisão); em
+  promoção, recurrence, invariant, segundo alvo e lifecycle owner
+  (`tasks/engenharia/testar-promocao.md`), também quando recusada
 - Escopo de validade: onde a unidade vale (geral, plataforma, cliente)
 - Teste: caso real ou sintético que a exercitou, e o resultado
 - Revisão: quem revisou e o que mudou
@@ -248,4 +250,48 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   pasta por subtópico ADIAR, com gatilho de 12 ativos do mesmo tipo numa pasta
   de tópico ou atrito relatado pelo Nobel. Suíte com 72 testes OK.
 - Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
+— [Claude Code · 20-10-2026]
+
+## 20-10-2026 · Arquitetura (DR-02)
+
+- Necessidade: converter a DR-02 do Gate A (Taxonomia e Evolução das
+  Plataformas).
+- Ativos criados: KB `arquitetura` em `kb/engenharia/arquitetura/` (index,
+  quick-reference, `abertos-na-origem.md` e os concepts `loop-funcional`,
+  `logica-e-ia`, `sistema-convergente`, `composicao-vertical`, `promocao`,
+  `tipo-e-ciclo-de-vida` e `nomes-e-fronteiras`); tasks
+  `tasks/engenharia/testar-nova-camada.md`, `testar-promocao.md`,
+  `testar-composicao-vertical.md` e `testar-nome-fronteira.md`, no subtópico
+  `arquitetura`; agente `revisor-de-arquitetura` (só leitura); mapa
+  `artefatos/conversao/dr-02.md`.
+- Ativos atualizados: subtópico `arquitetura` em `artefatos/topicos.yaml`;
+  diretriz de criação e `classificar-ativo` chamam os gates da DR-02 (camada ou
+  módulo de topo, nome, promoção) e qualificam "plataforma" como sistema
+  externo de terceiro (decisão do Nobel em 20-10-2026); cabeçalho deste registro
+  com a evidência de promoção, inclusive recusa; `AGENTS.md`,
+  `ARCHITECTURE.md` e "Comece por aqui" do `README.md`; mapas da DR-00.1 e da
+  DR-01 com o handoff DR-02 recebido (HP-GA-001, HP-GA-003 e HP-GA-005 seguem
+  abertas).
+- Origem: `~/Palantir/conversao/dr-02.md` (fechada em 28-09-2026, versão
+  pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026).
+- Escopo de validade: geral (arquitetura da Orison e organização da Elpis).
+  Canon no OrisonOS pendente.
+- Teste: Simplicity Gate do agente novo → PROSSEGUIR (estender o
+  `revisor-de-doutrina` deixaria nome e contrato errados; dar os gates ao
+  `arquiteto-de-ativos` o faria julgar as próprias propostas; owner do custo: o
+  Nobel decide, o arquiteto mantém). Cobertura de 75 IDs, 7 handoffs e 138
+  destinos, 0 erro. As tasks executadas pelo Codex: pastas de subtópico → fora
+  do escopo do gate de camada (virou o veredito NÃO APLICÁVEL); `elpis-core` →
+  NÃO CRIAR por evidência insuficiente, sem revogar a decisão de construir (a
+  proposta precisa trazer constraint, contract e owner quando a construção
+  começar); `verificar-cobertura.py` → TOOLING INTERNO; diretriz de criação
+  vinda da Bluesmart, em avaliação retrospectiva → evidência incompleta
+  (lifecycle owner e custo de manutenção não registrados), pendência levada ao
+  Nobel; oferta sintética para clínicas odontológicas → composição proposta,
+  sem inventário do que já existe; subtópico "interfaces" → ADIAR O NOME;
+  "capacidade" × capability → QUALIFICAR, sem renomear `criar-capacidade`.
+- Revisão: Codex, revisão adversarial de fidelidade
+  (`261020-223817-codex`), sem achado grave; acolhido tudo, detalhe no mapa.
+- Validador: 0 erro e 0 aviso (3 agentes, 19 tasks, 1 workflow, 3 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 72 testes OK.
 — [Claude Code · 20-10-2026]

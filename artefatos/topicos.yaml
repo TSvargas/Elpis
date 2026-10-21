@@ -68,6 +68,10 @@ topicos:
         nome: Criação de ativos
         escopo: "A camada de criação: classificar, criar e validar ativos da Elpis."
         fontes: []
+      arquitetura:
+        nome: Arquitetura
+        escopo: "Arquitetura funcional mínima: sistema convergente, loop funcional, composição, promoção e nomes."
+        fontes: [DR-02]
       conversao:
         nome: Conversão Palantir
         escopo: "Ferramentas e mapas da conversão do Programa Palantir; intermediário, sai quando a conversão terminar."

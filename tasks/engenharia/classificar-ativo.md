@@ -47,7 +47,10 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    agente novo só pelo critério da diretriz. Agente, Execution Workflow, script
    ou integração externa nova passa antes pelo Simplicity Gate (PG-GA-00.1-02,
    `tasks/conselho/testar-simplicidade.md`); o veredito entra no critério da
-   linha.
+   linha. Camada ou módulo de topo novo passa também por
+   `tasks/engenharia/testar-nova-camada.md`, nome de arquitetura novo ou
+   reaproveitado por `tasks/engenharia/testar-nome-fronteira.md`, e material
+   promovido de outra filebase por `tasks/engenharia/testar-promocao.md`.
 5. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
    Integração que não está no registro vira unidade própria, com as sete peças
    da diretriz; permissões e hooks entram como proposta ao Nobel.

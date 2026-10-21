@@ -13,6 +13,9 @@ Nobel achar tudo rápido.
 | Propor camada, agente ou mecanismo novo  | `/task:testar-simplicidade`         |
 | Dar um mecanismo como completo           | `/task:verificar-completude`        |
 | Levar uma afirmação arquitetural a canon | `/task:testar-afirmacao-estrutural` |
+| Criar camada ou módulo de topo           | `/task:testar-nova-camada`          |
+| Reaproveitar ou criar um nome            | `/task:testar-nome-fronteira`       |
+| Promover material de outra filebase      | `/task:testar-promocao`             |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -44,6 +47,13 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
 - `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
 
+### Revisor de arquitetura — `/agente:revisor-de-arquitetura`
+
+- `/task:testar-nova-camada` — Testar nova camada · Engenharia › Arquitetura
+- `/task:testar-promocao` — Testar promoção · Engenharia › Arquitetura
+- `/task:testar-composicao-vertical` — Testar composição vertical · Engenharia › Arquitetura
+- `/task:testar-nome-fronteira` — Testar nome e fronteira · Engenharia › Arquitetura
+
 ### Revisor de doutrina — `/agente:revisor-de-doutrina`
 
 - `/task:testar-simplicidade` — Testar simplicidade · Conselho › Constituição
@@ -61,6 +71,10 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 - `kb/conselho/constituicao/` — Constituição
 - `kb/conselho/doutrina/` — Doutrina
+
+### Engenharia
+
+- `kb/engenharia/arquitetura/` — Arquitetura
 
 ## Scripts
 

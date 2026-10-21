@@ -133,7 +133,7 @@ aprendizado de campo)
 **Fontes Palantir:** DR-02, DR-03, DR-06 (arquitetura funcional, Ontology
 Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 
-**Subtópicos:** `criacao`, `conversao` (intermediário)
+**Subtópicos:** `criacao`, `arquitetura` (DR-02), `conversao` (intermediário)
 
 **Integrações previstas:** Obsidian, GitHub, Supabase
 

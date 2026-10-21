@@ -672,7 +672,8 @@ class AtivosTeste(unittest.TestCase):
             with self.subTest(valor=valor):
                 self.mudar_task("subtopico", valor)
                 self.erro(f"tasks/engenharia/ler-ativo.md: {mensagem}")
-                # O rótulo perde o subtópico inválido sem derrubar o gerador.
+                # O retorno 1 vem da diferença do rótulo, não de rejeição: o
+                # gerador não valida schema; quem recusa é o validador.
                 self.assertEqual(self.gerar(verificar=True), 1)
         dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
         dados["subtopico"] = "fora"
@@ -689,6 +690,11 @@ class AtivosTeste(unittest.TestCase):
         self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md", "tasks/campo/outra.md"],
                                   "workflows": ["workflows/engenharia/revisar.yaml"]})
         self.assertEqual(self.validar()[1], avisos)
+        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+        dados.pop("subtopico")
+        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.assertIn("workflows/engenharia/revisar.yaml: sem subtópico em 'engenharia'",
+                      self.validar()[1])
 
     def test_kb_dominio_e_o_subtopico(self):
         self.kb()
@@ -705,9 +711,10 @@ class AtivosTeste(unittest.TestCase):
         self.subtopico("engenharia", "teste", "Base de teste")
         self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM + "\n")
         self.assertEqual(self.gerar(), 0)
-        esperado = "- `/task:ler-ativo` — Ler ativo · Engenharia › Base de teste"
-        self.assertIn(esperado, (self.raiz / "README.md").read_text())
-        self.assertIn(esperado, (self.raiz / ".claude/commands/agente/autor.md").read_text())
+        for esperado in ("- `/task:ler-ativo` — Ler ativo · Engenharia › Base de teste",
+                         "- `/wf:revisar` — revisar · Engenharia › Base de teste"):
+            self.assertIn(esperado, (self.raiz / "README.md").read_text())
+            self.assertIn(esperado, (self.raiz / ".claude/commands/agente/autor.md").read_text())
         resultado = subprocess.run([sys.executable, "-B", str(SCRIPTS / "validar-ativos.py"),
                                     "--raiz", str(self.raiz), "--listar"], text=True, capture_output=True)
         self.assertIn("/task:ler-ativo [subtópico:teste]", resultado.stdout)

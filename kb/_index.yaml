@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-10-19"
+last_updated: "2026-10-20"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -161,6 +161,45 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradições encaminhadas, lacunas, DC-GA-021 e DC-GA-024 (ADIAR), DC-GA-022 (DESCARTAR) com o estado declarado na origem; nada aqui é regra"
+  arquitetura:
+    name: Arquitetura
+    description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras"
+    path: engenharia/arquitetura
+    version: v1
+    primary_agent: revisor-de-arquitetura
+    validated: "2026-10-20"
+    source: "~/Palantir/conversao/dr-02.md (Gate A, fechada em 2026-09-28; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-02.md"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: loop-funcional
+        path: concepts/loop-funcional.md
+        confidence: 0.85
+      - name: logica-e-ia
+        path: concepts/logica-e-ia.md
+        confidence: 0.85
+      - name: sistema-convergente
+        path: concepts/sistema-convergente.md
+        confidence: 0.85
+      - name: composicao-vertical
+        path: concepts/composicao-vertical.md
+        confidence: 0.85
+      - name: promocao
+        path: concepts/promocao.md
+        confidence: 0.85
+      - name: tipo-e-ciclo-de-vida
+        path: concepts/tipo-e-ciclo-de-vida.md
+        confidence: 0.85
+      - name: nomes-e-fronteiras
+        path: concepts/nomes-e-fronteiras.md
+        confidence: 0.85
+    patterns: []
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Hipóteses, contradições, lacunas, DC-GA-036 (ADIAR), DC-GA-038 (superada), DC-GA-040 (DESCARTAR) e pendências de DRs anteriores com o estado declarado na origem; nada aqui é regra"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

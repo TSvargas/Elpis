@@ -50,7 +50,8 @@ O que cada peça precisa ser (KB, script, task, workflow, agente) é decidido po
 ou pelas tasks `criar-*` do `arquiteto-de-ativos`, e só está pronto com
 `python3 scripts/engenharia/validar-ativos.py` em 0 erro e entrada em
 `artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
-origem, escopo de validade e teste; material de cliente não vai a estagiário.
+origem, escopo de validade e teste, com a evidência de `/task:testar-promocao`;
+material de cliente não vai a estagiário.
 
 O `README.md` lista os ativos por agente, as KBs e os scripts num bloco gerado
 por `scripts/engenharia/sincronizar-commands.py`; o command de cada agente

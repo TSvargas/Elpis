@@ -18,6 +18,12 @@ ativos: agente, Execution Workflow, script ou integração externa nova passa po
 `tasks/conselho/testar-simplicidade.md` na classificação, e o veredito entra no
 critério da linha da ficha.
 
+Os gates da arquitetura (DR-02) entram no mesmo ponto, por decisão do Nobel em
+20-10-2026: camada ou módulo de topo novo, inclusive a `elpis-core`, passa por
+`tasks/engenharia/testar-nova-camada.md`; nome de arquitetura novo ou
+reaproveitado, inclusive subtópico, por `tasks/engenharia/testar-nome-fronteira.md`;
+material promovido de outra filebase, por `tasks/engenharia/testar-promocao.md`.
+
 ```text
 task  ──não cabe──>  workflow
 ```
@@ -98,6 +104,11 @@ uma frente; esses ficam no workspace onde o trabalho acontece. Conteúdo de blog
 ou agência entra com confiança abaixo de 0.85 até ser confirmado na documentação
 oficial ou na prática. Conhecimento de plataforma (independe de cliente) e
 aplicação num cliente são domínios separados.
+
+Plataforma, na Elpis, é um sistema externo de terceiro (Meta Ads, Asaas,
+Apollo), decisão do Nobel em 20-10-2026. Não é a "platform" da Palantir, que o
+Léxico rejeita como categoria arquitetural da Orison: mesmo nome, função
+diferente, por isso qualificado aqui (PG-GA-02-04).
 
 ### Script
 
@@ -208,7 +219,9 @@ Todo ativo cita a fonte e destila; nunca copia verbatim. Ao promover algo de
 outra filebase para a Elpis:
 
 - registre em `artefatos/registro-de-ativos.md` a origem (caminho e data ou
-  revisão da fonte), o escopo de validade e o teste realizado;
+  revisão da fonte), o escopo de validade e o teste realizado, com a evidência
+  de `tasks/engenharia/testar-promocao.md` (recurrence, invariant, segundo alvo
+  e lifecycle owner), inclusive quando a promoção é recusada;
 - regra de um cliente só vira regra geral com segunda ocorrência ou decisão do
   Nobel; até lá, fica como aplicação no domínio do cliente;
 - fontes que se contradizem não se arbitram em silêncio: as duas versões ficam
