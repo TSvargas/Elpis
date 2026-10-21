@@ -27,7 +27,7 @@ concreta.
 Cada domínio segue o molde em `_template/`:
 
 ```
-kb/{topico}/{dominio}/
+kb/{topico}/{subtopico}/
 ├── index.md            # porta de entrada: navegação, conceitos-chave, ordem de carregamento
 ├── quick-reference.md  # cheat sheet — resolve 80% das consultas (limite: 100 linhas)
 ├── concepts/           # modelos mentais e definições (limite: 150 linhas por arquivo)
@@ -74,14 +74,15 @@ existem.
 Pela task `tasks/engenharia/criar-kb.md` (ou pelo workflow `criar-capacidade`),
 que aplica `artefatos/diretriz-de-criacao.md`:
 
-1. Copie `_template/` para `kb/{topico}/{dominio}/`.
+1. Copie `_template/` para `kb/{topico}/{subtopico}/`: o domínio é um subtópico
+   registrado em `artefatos/topicos.yaml`, uma KB por subtópico.
 2. Preencha a partir da fonte de verdade (OrisonOS, sistema de origem ou
    filebase): destile, cite a fonte na linha `**Fonte**:` do cabeçalho, não
    copie verbatim. Datas do texto em DD-MM-AAAA.
-3. Registre o domínio em `_index.yaml` com `path: {topico}/{dominio}`,
+3. Registre o domínio em `_index.yaml` com `path: {topico}/{subtopico}`,
    `version: v1`, `validated`, `source`, `canon` e `primary_agent`, e salde o
-   débito em `pending_domains`, se houver. A chave do domínio é única na Elpis;
-   o tópico vem de `artefatos/topicos.yaml`.
+   débito em `pending_domains`, se houver. A chave do domínio é o id do
+   subtópico, único na Elpis.
 4. Remova os comentários de instrução e rode
    `python3 scripts/engenharia/validar-ativos.py`.
 

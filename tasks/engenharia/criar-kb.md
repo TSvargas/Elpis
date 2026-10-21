@@ -1,6 +1,7 @@
 ---
 id: criar-kb
 version: v1
+subtopico: criacao
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []
@@ -32,7 +33,9 @@ fonte verificada, e o registra em `kb/_index.yaml`.
 
 ## Execução
 
-1. Domínio novo: copie `kb/_template/` para `kb/{topico}/{dominio}/`, preencha
+1. Domínio novo: o domínio é um subtópico registrado em
+   `artefatos/topicos.yaml`, e o id do domínio é o do subtópico. Copie
+   `kb/_template/` para `kb/{topico}/{subtopico}/`, preencha
    `index.md` e `quick-reference.md`, apague os comentários de instrução e
    registre o domínio em `kb/_index.yaml` com `version: v1`, `validated`
    (AAAA-MM-DD), `source` e `primary_agent`. Se o domínio estava em

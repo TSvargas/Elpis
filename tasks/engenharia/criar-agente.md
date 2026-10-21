@@ -1,6 +1,7 @@
 ---
 id: criar-agente
 version: v1
+subtopico: criacao
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []

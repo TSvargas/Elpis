@@ -1,6 +1,7 @@
 ---
 id: testar-afirmacao-estrutural
 version: v1
+subtopico: constituicao
 agents: [revisor-de-doutrina]
 requires_tasks: []
 kb_domains: [constituicao]

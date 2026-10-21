@@ -35,24 +35,24 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Arquiteto de ativos — `/agente:arquiteto-de-ativos`
 
-- `/wf:criar-capacidade` — Criar capacidade · Engenharia
-- `/task:classificar-ativo` — Classificar ativo · Engenharia
-- `/task:criar-kb` — Criar KB · Engenharia
-- `/task:criar-script` — Criar script · Engenharia
-- `/task:criar-task` — Criar task · Engenharia
-- `/task:criar-workflow` — Criar workflow · Engenharia
-- `/task:criar-agente` — Criar agente · Engenharia
-- `/task:verificar-cobertura` — Verificar cobertura · Engenharia
+- `/wf:criar-capacidade` — Criar capacidade · Engenharia › Criação de ativos
+- `/task:classificar-ativo` — Classificar ativo · Engenharia › Criação de ativos
+- `/task:criar-kb` — Criar KB · Engenharia › Criação de ativos
+- `/task:criar-script` — Criar script · Engenharia › Criação de ativos
+- `/task:criar-task` — Criar task · Engenharia › Criação de ativos
+- `/task:criar-workflow` — Criar workflow · Engenharia › Criação de ativos
+- `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
+- `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
 
 ### Revisor de doutrina — `/agente:revisor-de-doutrina`
 
-- `/task:testar-simplicidade` — Testar simplicidade · Conselho
-- `/task:verificar-completude` — Verificar completude · Conselho
-- `/task:testar-afirmacao-estrutural` — Testar afirmação estrutural · Conselho
+- `/task:testar-simplicidade` — Testar simplicidade · Conselho › Constituição
+- `/task:verificar-completude` — Verificar completude · Conselho › Constituição
+- `/task:testar-afirmacao-estrutural` — Testar afirmação estrutural · Conselho › Constituição
 - `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial
-- `/task:testar-doutrina` — Testar doutrina · Conselho
-- `/task:tratar-excecao-doutrina` — Tratar exceção doutrinária · Conselho
-- `/task:testar-aposta-longa` — Testar aposta longa · Conselho
+- `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
+- `/task:tratar-excecao-doutrina` — Tratar exceção doutrinária · Conselho › Doutrina
+- `/task:testar-aposta-longa` — Testar aposta longa · Conselho › Doutrina
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo
 
 ## Conhecimento

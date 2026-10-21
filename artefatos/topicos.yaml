@@ -14,20 +14,40 @@
 # Tópico novo, renomeado ou removido é decisão do Nobel. O validador recusa
 # ativo em pasta que não esteja aqui.
 #
+# Subtópico é a subdivisão funcional dentro do tópico (decisão do Nobel em
+# 20-10-2026). Task e workflow o declaram no campo `subtopico`; a KB de um
+# subtópico vive em kb/{topico}/{subtopico}/, e o id do domínio é o subtópico.
+# Paths, ids e commands não mudam com ele. O id de subtópico é único na Elpis
+# inteira, como o domínio de KB. Subtópico nasce com a unidade que fixa a
+# fronteira dele (F-GA-02-18; a DR-02 adia nomear layers antes da DR-03/06):
+# tópico sem subtópico registrado é permitido, e os ativos dele ficam sem o
+# campo até lá. Pasta por subtópico em tasks/ e workflows/ está ADIADA;
+# gatilho: uma pasta de tópico passar de 12 ativos do mesmo tipo, ou o Nobel
+# relatar atrito para achar um ativo.
+#
 # Por que o registro existe (lacuna apontada pelo Simplicity Gate em
 # 20-10-2026): sem esta lista, o validador não distingue um tópico de um erro
 # de digitação ou de uma pasta criada sem decisão. Benefício: a divisão muda
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-de-ativos mantém este arquivo e o validador.
 
-version: "1.0"
-last_updated: "2026-10-19"
+version: "1.1"
+last_updated: "2026-10-20"
 
 topicos:
   conselho:
     nome: Conselho
     escopo: "Por que e quanto: constituição, doutrina, doutrina da seleção, economia e finanças."
     fontes: [DR-00.1, DR-01, DR-09, DR-10, DR-12]
+    subtopicos:
+      constituicao:
+        nome: Constituição
+        escopo: "Loop causal, quatro lentes, três unidades e os gates constitucionais."
+        fontes: [DR-00.1]
+      doutrina:
+        nome: Doutrina
+        escopo: "Doutrina como decisão, Selection Function, expansão, trabalho humano e horizonte longo."
+        fontes: [DR-01]
 
   comercial:
     nome: Comercial
@@ -43,3 +63,12 @@ topicos:
     nome: Engenharia
     escopo: "A máquina: representação, engine e toolchain, stewardship técnico, Productization e a camada de criação."
     fontes: [DR-02, DR-03, DR-06, DR-11, DR-13]
+    subtopicos:
+      criacao:
+        nome: Criação de ativos
+        escopo: "A camada de criação: classificar, criar e validar ativos da Elpis."
+        fontes: []
+      conversao:
+        nome: Conversão Palantir
+        escopo: "Ferramentas e mapas da conversão do Programa Palantir; intermediário, sai quando a conversão terminar."
+        fontes: []

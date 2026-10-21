@@ -13,7 +13,8 @@ workflows/{topico}/define/{processo}.md     # o DEFINE, par obrigatório
 
 Um nível de tópico (registrado em `artefatos/topicos.yaml`), kebab-case; o `id`
 é o nome do arquivo, único na Elpis, e o DEFINE fica no mesmo tópico com o mesmo
-id. O estado de execução fica em `workflows/.estado/{processo}.md`, sem tópico.
+id. O subtópico vai no campo `subtopico`, não no path. O estado de execução
+fica em `workflows/.estado/{processo}.md`, sem tópico.
 Tópico não é departamento: um workflow que entrega a outro declara `handoffs`, e
 o contrato vive em `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
 

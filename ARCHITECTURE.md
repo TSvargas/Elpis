@@ -111,6 +111,8 @@ ENGENHARIA   a máquina · representação, engine, toolchain, Productization
 **Fontes Palantir:** DR-00.1 (constituição), DR-01 (doutrina e Selection
 Function como doutrina); depois DR-09, DR-10 e DR-12
 
+**Subtópicos:** `constituicao`, `doutrina`
+
 **Integrações previstas:** Asaas (financeiro)
 
 #### Tópico: Comercial
@@ -131,6 +133,8 @@ aprendizado de campo)
 **Fontes Palantir:** DR-02, DR-03, DR-06 (arquitetura funcional, Ontology
 Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 
+**Subtópicos:** `criacao`, `conversao` (intermediário)
+
 **Integrações previstas:** Obsidian, GitHub, Supabase
 
 **Regras:**
@@ -147,6 +151,11 @@ Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
   tópico: mudar um ativo de tópico não muda a interface pública. Por isso o id é
   único na Elpis inteira.
 - O estado de execução dos workflows fica em `workflows/.estado/`, sem tópico.
+- Subtópico separa por função dentro do tópico, no mesmo registro: campo
+  `subtopico` em task e workflow, e a KB do subtópico em
+  `kb/{topico}/{subtopico}/`. Nasce com a unidade que fixa a fronteira dele
+  (F-GA-02-18; a DR-02 adia nomear layers antes da DR-03/06); Comercial e Campo
+  ainda não têm. Pasta por subtópico está adiada, com gatilho no registro.
 
 ---
 
@@ -275,7 +284,7 @@ peças de uma integração estão na diretriz de criação.
 
 ### Elemento: Knowledge Bases
 
-**Path:** `kb/{topico}/{dominio}/` + `kb/_index.yaml`
+**Path:** `kb/{topico}/{subtopico}/` + `kb/_index.yaml`
 
 **Status:** 🟢 Definível
 
@@ -289,7 +298,7 @@ por tópico)
 
 ### Elemento: Tópicos
 
-**Path:** `artefatos/topicos.yaml` (registro das pastas de tópico, §3)
+**Path:** `artefatos/topicos.yaml` (registro dos tópicos e subtópicos, §3)
 
 **Status:** 🟢 Definível
 
@@ -480,6 +489,15 @@ tópico. Revisado pelo Codex em 19-10-2026. Refina a decisão de 12-10-2026
 "Módulo único, sem divisão departamental": a Elpis continua um módulo único e
 sem departamentos
 
+### Decisão: Subtópicos por campo, KB igual ao subtópico (20-10-2026)
+
+**Rationale:** Pedido do Nobel para separar por função dentro de cada tópico.
+Simplicity Gate: o campo separa e valida sem mover arquivo nem mudar command;
+pasta por subtópico fica ADIADA até uma pasta de tópico passar de 12 ativos do
+mesmo tipo ou o Nobel relatar atrito. Subtópico só nasce com a unidade que fixa
+a fronteira (F-GA-02-18), por isso Ontology, interfaces e Productization esperam
+a DR-03/04/06
+
 ### Decisão: Índice de ativos no README e greeting com capacidades (20-10-2026)
 
 **Rationale:** Padrão validado na Bluesmart, pedido do Nobel. O README lista os
@@ -579,7 +597,7 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 | Camada             | Estado                                                           |
 | ------------------ | ---------------------------------------------------------------- |
 | Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`               |
-| Tópicos            | `conselho`, `comercial`, `campo`, `engenharia` (19-10-2026)      |
+| Tópicos            | 4 tópicos (19-10-2026); subtópicos por campo (20-10-2026)        |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador          |
 | Conversão Palantir | Em curso, uma unidade por vez (estado em `artefatos/conversao/`) |
 | Moldes             | Atualizados em 19-10-2026; contratos do Gate A pendentes         |

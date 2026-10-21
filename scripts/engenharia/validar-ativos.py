@@ -93,12 +93,17 @@ class Validador:
                 continue
             info = self.mapa(bruto, origem, dominio)
             path = info.get("path")
-            match = re.fullmatch(rf"({ID})/{ID}/?", path) if texto(path) else None
+            match = re.fullmatch(rf"({ID})/({ID})/?", path) if texto(path) else None
             base = None
             if not match:
                 self.erro(origem, f"{dominio}.path deve usar {{topico}}/{{dominio}}/ relativo a kb/")
             elif match[1] not in self.inv.topicos:
                 self.erro(origem, f"{dominio}.path: tópico '{match[1]}' não registrado")
+            elif match[2] not in self.inv.topicos[match[1]]["subtopicos"]:
+                # O domínio de KB é o subtópico: kb/{topico}/{subtopico}/.
+                self.erro(origem, f"{dominio}.path: '{match[2]}' não é subtópico registrado de '{match[1]}'")
+            elif match[2] != dominio:
+                self.erro(origem, f"{dominio}: o id do domínio deve ser o subtópico '{match[2]}'")
             else:
                 base = self.caminho(path, origem, f"{dominio}.path", self.inv.raiz / "kb", pasta=True)
             entrada = self.mapa(info.get("entry_points"), origem, f"{dominio}.entry_points")
@@ -159,6 +164,22 @@ class Validador:
                 ids.add(item["id"])
         return ids
 
+    def subtopico(self, ativo) -> None:
+        # Opcional enquanto a fronteira não está estável; ausente vira aviso
+        # só no tópico que já registrou subtópicos.
+        subtopicos = self.inv.topicos[ativo.topico]["subtopicos"]
+        if "subtopico" not in ativo.meta:
+            if subtopicos:
+                self.avisos.append(f"{ativo.relativo}: sem subtópico em '{ativo.topico}'")
+            return
+        valor = ativo.meta["subtopico"]
+        if not texto(valor):
+            self.erro(ativo.relativo, "subtopico deve ser string não vazia")
+        elif valor not in subtopicos:
+            outro = next((t for t, info in self.inv.topicos.items() if valor in info["subtopicos"]), None)
+            detalhe = f"pertence a '{outro}'" if outro else "não registrado"
+            self.erro(ativo.relativo, f"subtópico '{valor}' {detalhe}, não a '{ativo.topico}'")
+
     def executar(self) -> tuple[list[str], list[str]]:
         self.scripts()
         dominios = self.kb()
@@ -196,6 +217,7 @@ class Validador:
                     for ref in self.strings(deps.get(campo, []), origem, f"dependencies.{campo}"):
                         self.referencia(ref, origem, f"dependencies.{campo}", tipo)
                 continue
+            self.subtopico(a)
             nomes = self.strings(m.get("agents"), origem, "agents")
             if not nomes:
                 self.erro(origem, "agents exige pelo menos um agente existente")
@@ -230,6 +252,7 @@ class Validador:
             m, origem = w.meta, w.relativo
             if m.get("id") != w.nome:
                 self.erro(origem, f"id '{m.get('id')}' difere do arquivo")
+            self.subtopico(w)
             agente(m.get("conductor"), origem, "conductor")
             dono_lista(m.get("conductor"), w, "workflows")
             esperado = f"workflows/{w.caminho.parent.name}/define/{w.nome}.md"
@@ -309,6 +332,8 @@ def listar(inv: Inventario) -> None:
             command = f"/{NAMESPACE[a.tipo]}:{a.nome}"
             integracoes = a.meta.get("integrations", [])
             marcas = "".join(f" [integração:{i}]" for i in integracoes if texto(i)) if isinstance(integracoes, list) else ""
+            sub = a.meta.get("subtopico")
+            marcas = (f" [subtópico:{sub}]" if texto(sub) else "") + marcas
             print(f"  {a.relativo} → {command}{marcas}")
     dominios = inv.kb.get("domains", {})
     print(f"\nKBs ({len(dominios) if isinstance(dominios, dict) else 0})")

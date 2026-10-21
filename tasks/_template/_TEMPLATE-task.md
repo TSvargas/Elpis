@@ -2,7 +2,7 @@
   MOLDE DE TASK — v2
 
   Destino: tasks/{topico}/{verbo-objeto}.md — kebab-case; o id é o nome do
-  arquivo, único na Elpis; tópico de artefatos/topicos.yaml.
+  arquivo, único na Elpis; tópico e subtópico de artefatos/topicos.yaml.
   O agente dono referencia a task por path em `dependencies.tasks`.
   Crie uma task quando a ação se repete e tem resultado verificável; ação única ou
   exploratória não vira task. Classificação: artefatos/diretriz-de-criacao.md.
@@ -13,6 +13,7 @@
 ---
 id: {verbo-objeto}
 version: v1
+subtopico: {subtopico}  # de artefatos/topicos.yaml; omita se o tópico ainda não tem um para a task
 agents: [{agente}]      # dono primeiro; informativo, não restringe acesso
 requires_tasks: []      # tasks que precisam ter rodado antes desta, por path
 kb_domains: []

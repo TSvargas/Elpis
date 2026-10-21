@@ -1,6 +1,7 @@
 ---
 id: testar-aposta-longa
 version: v1
+subtopico: doutrina
 agents: [revisor-de-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]

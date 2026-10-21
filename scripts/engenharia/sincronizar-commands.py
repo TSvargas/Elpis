@@ -39,13 +39,18 @@ def titulo(ativo: Ativo) -> str:
 
 
 def linha(ativo: Ativo, inv: Inventario) -> str:
-    topico = ativo.caminho.parent.name
+    topico = inv.topicos[ativo.topico]
+    lugar = topico["nome"]
+    chave = ativo.meta.get("subtopico")
+    sub = topico["subtopicos"].get(chave) if isinstance(chave, str) else None
+    if sub:
+        lugar += f" › {sub['nome']}"
     rotulos = {i["id"]: i.get("name") or i["id"]
                for i in inv.integracoes.get("integrations") or []}
     integracoes = "".join(f" · {rotulos.get(i, i)}"
                          for i in ativo.meta.get("integrations") or [])
     return (f"- `/{NAMESPACE[ativo.tipo]}:{ativo.nome}` — {titulo(ativo)}"
-            f" · {inv.topicos[topico]['nome']}{integracoes}")
+            f" · {lugar}{integracoes}")
 
 
 def capacidades(agente: Ativo, inv: Inventario) -> list[Ativo]:

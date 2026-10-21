@@ -1,6 +1,7 @@
 ---
 id: tratar-excecao-doutrina
 version: v1
+subtopico: doutrina
 agents: [revisor-de-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]

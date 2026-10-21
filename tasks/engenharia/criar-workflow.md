@@ -1,6 +1,7 @@
 ---
 id: criar-workflow
 version: v1
+subtopico: criacao
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []
@@ -36,7 +37,8 @@ step.
    `workflows/{topico}/define/{id}.md`. Pontue o Clarity Score com honestidade.
    Abaixo de 12/15, pare e leve as perguntas abertas ao Nobel.
 2. Copie `workflows/template/_TEMPLATE-workflow.yaml` para
-   `workflows/{topico}/{id}.yaml`. Não repita no YAML nada que está no DEFINE.
+   `workflows/{topico}/{id}.yaml`, com `subtopico` quando a ficha indicar um.
+   Não repita no YAML nada que está no DEFINE.
 3. Todo step tem `agent`, `task` (ou `inline: true` com `does`), saídas, um
    `gate` que se confere e `on_fail`. O gate se lê sozinho, como um item de
    checklist.

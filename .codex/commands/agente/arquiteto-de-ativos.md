@@ -8,13 +8,13 @@ Leia `.claude/agents/arquiteto-de-ativos.md` por inteiro e atue como esse agente
 Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
 capacidades abaixo com o command de cada uma e pergunte qual executar.
 
-- `/wf:criar-capacidade` — Criar capacidade · Engenharia
-- `/task:classificar-ativo` — Classificar ativo · Engenharia
-- `/task:criar-kb` — Criar KB · Engenharia
-- `/task:criar-script` — Criar script · Engenharia
-- `/task:criar-task` — Criar task · Engenharia
-- `/task:criar-workflow` — Criar workflow · Engenharia
-- `/task:criar-agente` — Criar agente · Engenharia
-- `/task:verificar-cobertura` — Verificar cobertura · Engenharia
+- `/wf:criar-capacidade` — Criar capacidade · Engenharia › Criação de ativos
+- `/task:classificar-ativo` — Classificar ativo · Engenharia › Criação de ativos
+- `/task:criar-kb` — Criar KB · Engenharia › Criação de ativos
+- `/task:criar-script` — Criar script · Engenharia › Criação de ativos
+- `/task:criar-task` — Criar task · Engenharia › Criação de ativos
+- `/task:criar-workflow` — Criar workflow · Engenharia › Criação de ativos
+- `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
+- `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

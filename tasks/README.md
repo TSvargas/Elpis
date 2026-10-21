@@ -13,7 +13,8 @@ tasks/{topico}/{verbo-objeto}.md
 Um nível de tópico (registrado em `artefatos/topicos.yaml`), kebab-case, verbo
 no infinitivo e objeto específico (`qualificar-lead.md`,
 `reconciliar-receita.md`). O `id` é o nome do arquivo e é único na Elpis: o
-command `/task:{id}` não leva o tópico. Tópico não é departamento.
+command `/task:{id}` não leva o tópico. Tópico não é departamento. O subtópico
+vai no campo `subtopico` do frontmatter, não no path.
 
 ## Referência pelo agente
 

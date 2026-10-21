@@ -67,6 +67,13 @@ substitui as quatro lentes (DC-GA-003). Agentes e commands não têm tópico.
 Tópico novo ou renomeado é decisão do Nobel; o validador recusa pasta fora do
 registro.
 
+Dentro do tópico, o subtópico (mesmo registro) separa por função: task e
+workflow o declaram no campo `subtopico`, e a KB de um subtópico vive em
+`kb/{topico}/{subtopico}/`, com o id do domínio igual ao do subtópico. Paths,
+ids e commands não mudam com ele. Subtópico nasce com a unidade que fixa a
+fronteira dele (F-GA-02-18) e é decisão do Nobel; até lá o ativo fica sem o
+campo. Pasta por subtópico está adiada (gatilho no registro).
+
 ## Conversão Palantir
 
 O conhecimento do Programa Palantir (`~/Palantir`) entra na Elpis uma unidade
@@ -96,7 +103,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 
 | Ativo          | Path                                                                                  | Observação                                                                      |
 | -------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Knowledge Base | `kb/{topico}/{dominio}/`                                                              | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                   |
+| Knowledge Base | `kb/{topico}/{subtopico}/`                                                            | On-demand; consultar `kb/_index.yaml` antes de abrir arquivos                   |
 | Agente         | `.claude/agents/{papel}.md`                                                           | Flat: subpastas não são escaneadas. Projeção Codex em `.codex/agents/`          |
 | Task           | `tasks/{topico}/{verbo-objeto}.md`                                                    | Referenciada por path completo em `dependencies.tasks`                          |
 | Workflow       | `workflows/{topico}/{processo}.yaml`                                                  | Declarativo, conduzido por agente                                               |
@@ -104,7 +111,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 | Command        | `.claude/commands/{agente,wf,task}/{id}.md`                                           | Gerado por `scripts/engenharia/sincronizar-commands.py`; avulso em `{verbo}.md` |
 | Script         | `scripts/{topico}/{verbo-objeto}.py`                                                  | Chamado por task; `python3` com biblioteca padrão e `python3-yaml`              |
 | Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                             |
-| Tópicos        | `artefatos/topicos.yaml`                                                              | Registro das pastas de tópico                                                   |
+| Tópicos        | `artefatos/topicos.yaml`                                                              | Registro dos tópicos e subtópicos                                               |
 | Contrato       | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                                         | Regras comuns, estado e handoffs entre workflows                                |
 | Integração     | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                                      | Registro de MCP, CLI e API que as tasks declaram em `integrations`              |
 | Conversão      | `artefatos/conversao/{unidade}.md`                                                    | Mapa de destino de cada unidade Palantir; intermediário                         |
@@ -136,7 +143,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 ## KB — estrutura por domínio
 
 ```
-kb/{topico}/{dominio}/
+kb/{topico}/{subtopico}/
 ├── index.md            # porta de entrada
 ├── quick-reference.md  # ≤ 100 linhas
 ├── concepts/           # um arquivo por conceito, ≤ 150 linhas

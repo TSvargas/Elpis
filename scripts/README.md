@@ -50,8 +50,9 @@ DEFINEs ficam em `workflows/{topico}/define/{id}.md`, no mesmo tópico e com o
 mesmo id do workflow; `.yaml` dentro de `define/` é erro. Ignora `README.md`,
 nomes iniciados por `_` ou `.` e `workflows/template/`. Duplicados do mesmo tipo
 em tópicos diferentes, paths fora do layout e registro inválido são erros que
-impedem geração. Domínios de KB usam path `{topico}/{dominio}/` relativo a
-`kb/`. Scripts `.py`/`.sh` na raiz são erro; subpastas precisam ser tópicos ou
+impedem geração. Domínios de KB usam path `{topico}/{subtopico}/` relativo a
+`kb/`: o segundo segmento é subtópico registrado do tópico e é a chave do
+domínio. Scripts `.py`/`.sh` na raiz são erro; subpastas precisam ser tópicos ou
 reservadas (nomes iniciados por `_` ou `.`, incluindo `__pycache__`). Pastas
 direto em `kb/` precisam ser tópicos registrados ou `_template`. Commands
 continuam flat nos namespaces `agente/`, `task/` e `wf/`. `resume.state_file`
@@ -59,8 +60,13 @@ continua em `workflows/.estado/`.
 
 O registro de tópicos exige o mapa `topicos`, com ids em kebab-case. Cada
 entrada contém `nome` e `escopo` não vazios e uma lista `fontes` de strings não
-vazias; a lista pode ser vazia. A ausência do arquivo ou uma estrutura inválida
-impede a geração antes de qualquer escrita ou poda.
+vazias; a lista pode ser vazia. O mapa opcional `subtopicos` de cada tópico
+segue o mesmo formato, com ids únicos na Elpis inteira. A ausência do arquivo ou
+uma estrutura inválida impede a geração antes de qualquer escrita ou poda.
+
+O campo `subtopico` de task e workflow é opcional; presente, precisa estar
+registrado no tópico da pasta, ou é erro. Ausente num tópico que já registrou
+subtópicos, vira aviso.
 
 ## Validação e inventário
 
@@ -131,7 +137,8 @@ ou sem o par de marcadores ordenados, o gerador o preserva.
 
 O índice lista os agentes por identificador e suas dependências na ordem
 declarada: workflows antes de tasks. Cada linha traz command, título, nome do
-tópico e nomes das integrações registradas, com fallback para o id. Ativos sem
+tópico (com "› subtópico" quando declarado) e nomes das integrações
+registradas, com fallback para o id. Ativos sem
 dependência declarada por agente aparecem em "Sem agente dono". O greeting do
 command de agente embute as mesmas linhas e orienta a apresentação do papel
 quando o pedido estiver vazio.
@@ -192,8 +199,9 @@ python3 scripts/engenharia/testes/validar-ativos-teste.py
 As fixtures nascem em diretórios temporários. A suíte cobre ativos válidos,
 capacidade somente de KB, referências entre papéis e tasks, erros de contrato,
 integrações, limites, commands manuais e gerados, verificação sem escrita e
-poda. Cobre também tópicos inválidos, ids duplicados entre tópicos, níveis de
-pasta indevidos, paridade de DEFINE, paths de KB e organização de scripts.
+poda. Cobre também tópicos e subtópicos inválidos, ids duplicados entre
+tópicos, níveis de pasta indevidos, paridade de DEFINE, paths de KB e
+organização de scripts.
 Confere a ausência de mutações quando o inventário contém erros. Também executa
 fixtures para índice, greeting e cobertura: ordem, títulos, tópicos,
 integrações, preservação do README fora do bloco, ausência de marcadores,

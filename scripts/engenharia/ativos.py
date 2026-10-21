@@ -67,6 +67,10 @@ class Ativo:
     def command(self) -> Path:
         return self.raiz / ".claude/commands" / NAMESPACE[self.tipo] / f"{self.nome}.md"
 
+    @property
+    def topico(self) -> str | None:
+        return None if self.tipo == "agente" else self.caminho.parent.name
+
 
 @dataclass
 class Inventario:
@@ -106,6 +110,13 @@ def reservado(nome: str) -> bool:
     return nome.startswith(("_", ".")) or nome == "README.md"
 
 
+def entrada_valida(info: object) -> bool:
+    return (isinstance(info, dict)
+            and all(isinstance(info.get(c), str) and info[c].strip() for c in ("nome", "escopo"))
+            and isinstance(info.get("fontes"), list)
+            and all(isinstance(f, str) and f.strip() for f in info["fontes"]))
+
+
 def carregar_topicos(inv: Inventario) -> None:
     origem = "artefatos/topicos.yaml"
     dados = inv.registro(origem)
@@ -113,18 +124,31 @@ def carregar_topicos(inv: Inventario) -> None:
     if not isinstance(topicos, dict):
         inv.erros.append(f"{origem}: topicos deve ser mapa")
         return
+    donos = {}
     for ident, info in topicos.items():
         if not isinstance(ident, str) or not re.fullmatch(ID, ident):
             inv.erros.append(f"{origem}: id de tópico inválido '{ident}'")
             continue
-        if (not isinstance(info, dict)
-                or any(not isinstance(info.get(c), str) or not info[c].strip()
-                       for c in ("nome", "escopo"))
-                or not isinstance(info.get("fontes"), list)
-                or any(not isinstance(f, str) or not f.strip() for f in info["fontes"])):
+        if not entrada_valida(info):
             inv.erros.append(f"{origem}: tópico '{ident}' exige nome, escopo e fontes válidos")
             continue
-        inv.topicos[ident] = info
+        subtopicos = info.get("subtopicos", {})
+        if not isinstance(subtopicos, dict):
+            inv.erros.append(f"{origem}: tópico '{ident}': subtopicos deve ser mapa")
+            continue
+        validos = {}
+        for sub, dados_sub in subtopicos.items():
+            if not isinstance(sub, str) or not re.fullmatch(ID, sub):
+                inv.erros.append(f"{origem}: tópico '{ident}': id de subtópico inválido '{sub}'")
+            elif not entrada_valida(dados_sub):
+                inv.erros.append(f"{origem}: subtópico '{sub}' exige nome, escopo e fontes válidos")
+            elif sub in donos:
+                # O subtópico dá nome ao domínio de KB, cuja chave é global.
+                inv.erros.append(f"{origem}: subtópico '{sub}' repetido em '{donos[sub]}' e '{ident}'")
+            else:
+                donos[sub] = ident
+                validos[sub] = dados_sub
+        inv.topicos[ident] = {**info, "subtopicos": validos}
 
 
 def caminhos_ativos(inv: Inventario, tipo: str, pasta: str, extensao: str) -> list[Path]:

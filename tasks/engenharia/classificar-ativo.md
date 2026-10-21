@@ -1,6 +1,7 @@
 ---
 id: classificar-ativo
 version: v1
+subtopico: criacao
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
@@ -57,6 +58,10 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    `artefatos/topicos.yaml` pela função do ativo no loop, não pelo dono nem por
    departamento. Ativo que não cabe em nenhum tópico vira pergunta ao Nobel, não
    tópico novo.
+8. Dentro do tópico, escolha o subtópico registrado que cobre a função; a KB de
+   um subtópico é `kb/{topico}/{subtopico}/`. Subtópico nasce com a unidade que
+   fixa a fronteira dele: sem um que caiba, a task ou o workflow fica sem o
+   campo, e subtópico novo vai como proposta ao Nobel na ficha.
 
 ## Critérios de aceite
 

@@ -226,3 +226,26 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (2 agentes, 15 tasks, 1 workflow, 2 KBs);
   `audit-codex-parity.cjs` OK.
 — [Claude Code · 20-10-2026]
+
+## 20-10-2026 · Subtópicos
+
+- Necessidade: separar os ativos por função dentro de cada tópico (pedido do
+  Nobel, aprovado na ficha da DR-02).
+- Ativos atualizados: `artefatos/topicos.yaml` v1.1 com `subtopicos` em
+  Conselho (`constituicao`, `doutrina`) e Engenharia (`criacao`, `conversao`);
+  campo `subtopico` nas 13 tasks e no workflow desses tópicos; moldes de task e
+  workflow; `classificar-ativo`, `criar-task`, `criar-workflow`, `criar-kb`;
+  `validar-ativos.py`, `ativos.py`, `sincronizar-commands.py` e a suíte de
+  testes; diretriz, `AGENTS.md`, `ARCHITECTURE.md` e os READMEs de `kb/`,
+  `tasks/`, `workflows/` e `scripts/`.
+- Regras: a KB de um subtópico vive em `kb/{topico}/{subtopico}/`, com o id do
+  domínio igual ao do subtópico; o campo é opcional, e sem ele num tópico que
+  já registrou subtópicos o validador avisa. Subtópico nasce com a unidade que
+  fixa a fronteira (F-GA-02-18): Comercial e Campo ainda não têm.
+- Origem: decisão do Nobel em 20-10-2026.
+- Escopo de validade: geral (organização da Elpis).
+- Teste: Simplicity Gate (`testar-simplicidade`) → PROSSEGUIR com o campo;
+  pasta por subtópico ADIAR, com gatilho de 12 ativos do mesmo tipo numa pasta
+  de tópico ou atrito relatado pelo Nobel. Suíte com 72 testes OK.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
+— [Claude Code · 20-10-2026]

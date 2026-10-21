@@ -249,6 +249,10 @@ pela falha observada.
   `artefatos/topicos.yaml`, escolhida pela função do ativo no loop. Tópico não é
   departamento: não define dono nem autoridade, e o id continua único na Elpis.
   Departamento da Orison nunca aparece no path, no nome ou num campo.
+- Dentro do tópico, o subtópico separa por função: task e workflow o declaram no
+  campo `subtopico`, e a KB de um subtópico vive em `kb/{topico}/{subtopico}/`.
+  Subtópico nasce com a unidade que fixa a fronteira dele (F-GA-02-18); antes
+  disso o ativo fica sem o campo. Subtópico novo é decisão do Nobel.
 
 ## Ciclo de vida
 

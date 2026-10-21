@@ -1,6 +1,7 @@
 id: "criar-capacidade"
 name: "Criar capacidade"
 version: v1
+subtopico: criacao
 description: >-
   Transforma uma necessidade de trabalho, ou material de outra filebase, em
   ativos de inteligência (KB, script, task, workflow, agente e commands),

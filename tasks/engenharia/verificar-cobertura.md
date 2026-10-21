@@ -1,6 +1,7 @@
 ---
 id: verificar-cobertura
 version: v1
+subtopico: conversao
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []

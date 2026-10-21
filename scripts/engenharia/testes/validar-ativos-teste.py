@@ -84,7 +84,14 @@ class AtivosTeste(unittest.TestCase):
         self.yaml(f"workflows/{topico}/{nome}.yaml", dados)
         self.escrever(f"workflows/{topico}/define/{nome}.md", "# DEFINE\n\n| Clarity Score | **12/15** |\n")
 
+    def subtopico(self, topico, sub, nome=None):
+        dados = self.ler_yaml("artefatos/topicos.yaml")
+        dados["topicos"][topico].setdefault("subtopicos", {})[sub] = {
+            "nome": nome or sub.capitalize(), "escopo": "Fixture.", "fontes": []}
+        self.yaml("artefatos/topicos.yaml", dados)
+
     def kb(self):
+        self.subtopico("engenharia", "teste")
         indice = self.ler_yaml("kb/_index.yaml")
         indice["domains"] = {"teste": {"path": "engenharia/teste/", "entry_points": {"index": "index.md", "quick_reference": "quick-reference.md"}, "concepts": [{"path": "concepts/um.md"}], "patterns": [{"path": "patterns/um.md"}], "references": [{"path": "references/um.md"}]}}
         self.yaml("kb/_index.yaml", indice)
@@ -100,8 +107,8 @@ class AtivosTeste(unittest.TestCase):
 
     def valido(self):
         self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md"], "workflows": ["workflows/engenharia/revisar.yaml"]}, kb_domains=["teste"])
-        self.task(kb_domains=["teste"])
-        self.workflow()
+        self.task(kb_domains=["teste"], subtopico="teste")
+        self.workflow(subtopico="teste")
         self.kb()
         self.assertEqual(self.gerar(), 0)
 
@@ -328,7 +335,7 @@ class AtivosTeste(unittest.TestCase):
     def test_handoff_contratos(self):
         self.valido()
         self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md"], "workflows": ["workflows/engenharia/revisar.yaml", "workflows/engenharia/outro.yaml"]}, kb_domains=["teste"])
-        self.workflow("outro")
+        self.workflow("outro", subtopico="teste")
         dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
         dados["handoffs"] = [{"to": "outro", "contract": "HC-001"}]
         self.yaml("workflows/engenharia/revisar.yaml", dados)
@@ -413,6 +420,7 @@ class AtivosTeste(unittest.TestCase):
         kb["domains"]["teste"]["name"] = "Base de teste"
         kb["domains"]["outro"] = {"path": "campo/outro", "name": "Base de campo"}
         self.yaml("kb/_index.yaml", kb)
+        self.subtopico("campo", "outro")
         self.escrever("scripts/engenharia/executar.py",
                       '\"\"\"Executa o teste.\nSegunda linha.\"\"\"\nif __name__ == "__main__":\n    pass\n')
         self.escrever("scripts/campo/operar.py",
@@ -568,7 +576,7 @@ class AtivosTeste(unittest.TestCase):
 
     def test_ids_iguais_de_tipos_distintos(self):
         self.valido()
-        self.task("revisar")
+        self.task("revisar", subtopico="teste")
         self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md", "tasks/engenharia/revisar.md"],
                                   "workflows": ["workflows/engenharia/revisar.yaml"]})
         self.assertEqual(self.gerar(), 0)
@@ -639,6 +647,70 @@ class AtivosTeste(unittest.TestCase):
                 indice["domains"]["teste"]["path"] = path
                 self.yaml("kb/_index.yaml", indice)
                 self.assertEqual(self.validar(), ([], []))
+
+    def test_subtopicos_schema_invalido(self):
+        base = "topicos: {engenharia: {nome: E, escopo: E, fontes: [], subtopicos: %s}}"
+        for valor in ("[]", "{Teste: {nome: T, escopo: T, fontes: []}}",
+                      "{teste: []}", "{teste: {nome: T, escopo: '', fontes: []}}",
+                      "{teste: {nome: T, escopo: T, fontes: texto}}"):
+            with self.subTest(valor=valor):
+                self.escrever("artefatos/topicos.yaml", base % valor)
+                self.recusar_inventario("artefatos/topicos.yaml")
+
+    def test_subtopico_repetido_entre_topicos(self):
+        self.subtopico("engenharia", "comum")
+        self.subtopico("campo", "comum")
+        self.recusar_inventario("subtópico 'comum' repetido em 'engenharia' e 'campo'")
+
+    def test_subtopico_do_ativo(self):
+        self.valido()
+        self.subtopico("campo", "fora")
+        casos = (("fora", "subtópico 'fora' pertence a 'campo', não a 'engenharia'"),
+                 ("ausente", "subtópico 'ausente' não registrado, não a 'engenharia'"),
+                 (["teste"], "subtopico deve ser string não vazia"))
+        for valor, mensagem in casos:
+            with self.subTest(valor=valor):
+                self.mudar_task("subtopico", valor)
+                self.erro(f"tasks/engenharia/ler-ativo.md: {mensagem}")
+                # O rótulo perde o subtópico inválido sem derrubar o gerador.
+                self.assertEqual(self.gerar(verificar=True), 1)
+        dados = self.ler_yaml("workflows/engenharia/revisar.yaml")
+        dados["subtopico"] = "fora"
+        self.yaml("workflows/engenharia/revisar.yaml", dados)
+        self.erro("workflows/engenharia/revisar.yaml: subtópico 'fora' pertence a 'campo'")
+
+    def test_sem_subtopico_avisa_so_onde_ha_registro(self):
+        self.valido()
+        self.mudar_task("subtopico", remover=True)
+        erros, avisos = self.validar()
+        self.assertEqual(erros, [])
+        self.assertEqual(avisos, ["tasks/engenharia/ler-ativo.md: sem subtópico em 'engenharia'"])
+        self.task("outra", topico="campo")
+        self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md", "tasks/campo/outra.md"],
+                                  "workflows": ["workflows/engenharia/revisar.yaml"]})
+        self.assertEqual(self.validar()[1], avisos)
+
+    def test_kb_dominio_e_o_subtopico(self):
+        self.kb()
+        indice = self.ler_yaml("kb/_index.yaml")
+        indice["domains"]["teste"]["path"] = "campo/teste"
+        self.yaml("kb/_index.yaml", indice)
+        self.erro("teste.path: 'teste' não é subtópico registrado de 'campo'")
+        indice["domains"] = {"outro": {**indice["domains"]["teste"], "path": "engenharia/teste"}}
+        self.yaml("kb/_index.yaml", indice)
+        self.erro("outro: o id do domínio deve ser o subtópico 'teste'")
+
+    def test_indice_mostra_subtopico(self):
+        self.valido()
+        self.subtopico("engenharia", "teste", "Base de teste")
+        self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM + "\n")
+        self.assertEqual(self.gerar(), 0)
+        esperado = "- `/task:ler-ativo` — Ler ativo · Engenharia › Base de teste"
+        self.assertIn(esperado, (self.raiz / "README.md").read_text())
+        self.assertIn(esperado, (self.raiz / ".claude/commands/agente/autor.md").read_text())
+        resultado = subprocess.run([sys.executable, "-B", str(SCRIPTS / "validar-ativos.py"),
+                                    "--raiz", str(self.raiz), "--listar"], text=True, capture_output=True)
+        self.assertIn("/task:ler-ativo [subtópico:teste]", resultado.stdout)
 
     def test_kb_pasta_nao_registrada(self):
         for nome in ("solta", "_outra", ".oculta"):

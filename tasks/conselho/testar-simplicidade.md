@@ -1,6 +1,7 @@
 ---
 id: testar-simplicidade
 version: v1
+subtopico: constituicao
 agents: [revisor-de-doutrina, arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: [constituicao]

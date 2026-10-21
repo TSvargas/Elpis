@@ -1,6 +1,7 @@
 ---
 id: criar-task
 version: v1
+subtopico: criacao
 agents: [arquiteto-de-ativos]
 requires_tasks: []
 kb_domains: []
@@ -34,8 +35,9 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
 1. Copie `tasks/_template/_TEMPLATE-task.md` para `tasks/{topico}/{id}.md` e
    apague o comentário de instrução e as seções que não se aplicam.
 2. Frontmatter: `id` igual ao arquivo, `version: v1`, `agents` com o dono
-   primeiro, `requires_tasks` por path, `kb_domains` registrados ou pendentes,
-   `effect`, `integrations` e `argument-hint`.
+   primeiro, `subtopico` quando a ficha indicar um, `requires_tasks` por path,
+   `kb_domains` registrados ou pendentes, `effect`, `integrations` e
+   `argument-hint`.
 3. Corpo pelos princípios dos moldes (`artefatos/README.md`): o que define o
    trabalho, regras de domínio que o executor não inferiria, critérios de aceite
    verificáveis. Passo numerado só quando a ordem é regra.
