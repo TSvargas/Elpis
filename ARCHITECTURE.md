@@ -126,6 +126,8 @@ Function como doutrina); depois DR-09, DR-10 e DR-12
 **Fontes Palantir:** DR-04 (deployment lifecycle), DR-05 (Field System e
 aprendizado de campo)
 
+**Subtópicos:** `implantacao` (DR-04)
+
 **Integrações previstas:** Trello e canais com a equipe do cliente
 
 #### Tópico: Engenharia
@@ -247,6 +249,7 @@ envelope de authority (DC-GA-054 a 057).
 | Contrato de workflows   | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                             |
 | Registro de integrações | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                          |
 | Template v0 da Ontology | `artefatos/templates/ontologia/` (cartões dos contracts técnicos, DR-03)  |
+| Cartões da implantação  | `artefatos/templates/implantacao/` (first loop, atores, adoption, DR-04)  |
 
 Qual molde usar, em que ordem e com que regras é decidido por
 `artefatos/diretriz-de-criacao.md`. A camada de criação aplica a diretriz:

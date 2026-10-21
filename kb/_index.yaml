@@ -245,6 +245,60 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradições, lacunas, DC-GA-062 a 064 (ADIAR), DC-GA-069 (reclassificada), DC-GA-065 e 066 (DESCARTAR) com o estado declarado na origem; nada aqui é regra"
+  implantacao:
+    name: Implantação
+    description: "Deployment lifecycle da Orison (DR-04 do Gate A): loop operacional, first loop, cobertura institucional do cliente, representação e lógica no deployment, ação operacional, production, adoption, outcome, tempo e bootstrap, três sistemas e macro × implantação"
+    path: campo/implantacao
+    version: v1
+    primary_agent: revisor-implantacao
+    validated: "2026-10-21"
+    source: "~/Palantir/conversao/dr-04.md (Gate A, fechada em 2026-09-30; edição de 2026-10-01); mapa em artefatos/conversao/dr-04.md; cartões em artefatos/templates/implantacao/"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: loop-operacional
+        path: concepts/loop-operacional.md
+        confidence: 0.85
+      - name: first-loop
+        path: concepts/first-loop.md
+        confidence: 0.85
+      - name: cobertura-institucional
+        path: concepts/cobertura-institucional.md
+        confidence: 0.85
+      - name: representacao-e-logica
+        path: concepts/representacao-e-logica.md
+        confidence: 0.85
+      - name: acao-operacional
+        path: concepts/acao-operacional.md
+        confidence: 0.85
+      - name: production
+        path: concepts/production.md
+        confidence: 0.85
+      - name: adoption
+        path: concepts/adoption.md
+        confidence: 0.85
+      - name: outcome
+        path: concepts/outcome.md
+        confidence: 0.85
+      - name: tempo-e-bootstrap
+        path: concepts/tempo-e-bootstrap.md
+        confidence: 0.85
+      - name: tres-sistemas
+        path: concepts/tres-sistemas.md
+        confidence: 0.85
+      - name: macro-e-implantacao
+        path: concepts/macro-e-implantacao.md
+        confidence: 0.80
+    patterns:
+      - name: conduzir-implantacao
+        path: patterns/conduzir-implantacao.md
+        confidence: 0.70
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Hipóteses HP-GA-022 a 027, tensões CT-GA-018 a 023, lacunas GP-GA-023 a 030, adiados do Simplicity Gate e pendências recebidas de unidades anteriores, com o estado declarado na origem; nada aqui é regra"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

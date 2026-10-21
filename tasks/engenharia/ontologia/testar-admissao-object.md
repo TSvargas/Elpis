@@ -1,6 +1,6 @@
 ---
 id: testar-admissao-object
-version: v2
+version: v3
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
@@ -16,7 +16,8 @@ ele entra na Ontology agora ou se ainda não deve ser modelado, preenchendo o
 cartão de Object Type.
 
 Origem: PG-GA-03-01, DC-GA-049, DC-GA-050, DC-GA-066, F-GA-03-04, F-GA-03-05,
-F-GA-03-21 e F-GA-03-22, em `~/Palantir/conversao/dr-03.md`.
+F-GA-03-21 e F-GA-03-22, em `~/Palantir/conversao/dr-03.md`; F-GA-04-04 e
+DC-GA-073, em `~/Palantir/conversao/dr-04.md`.
 
 Linguagem: Object, Object Type, Property e Link são CANDIDATO no Léxico; não
 usar "objeto" para qualquer registro interno da Orison.
@@ -52,6 +53,9 @@ Sem loop ou sem semantic owner: **NÃO MODELAR AINDA** (regra do gate). Contexto
 da fonte: a Ontology cresce por loop (F-GA-03-21); digital twin completo não é
 requisito (F-GA-03-22); modelar a empresa inteira é DESCARTAR (DC-GA-066);
 Object Type ≠ Object (F-GA-03-04); filename, título e path são labels, não chave.
+No deployment, a DR-04 faz disso regra operacional: só o que o first loop exige,
+expandindo por failure ou pelo próximo loop (F-GA-04-04, DC-GA-073); a pergunta
+1 aponta para o First Loop Contract quando ele existe.
 
 Regras locais, não da fonte: preencha o cartão de Object Type com as respostas;
 campo sem evidência fica `SEM EVIDÊNCIA`. ADMITIR exige evidência nas perguntas

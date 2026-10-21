@@ -36,6 +36,8 @@ para transformação operacional. O workflow em questão é o processo do client
 (Operational Workflow, no Léxico).
 
 - **Estado na origem:** aberta; adjudicar em DR-04.
+- **Observação da conversão:** a DR-04 trata o tema em DC-GA-079 (Minimum
+  Necessary Operational Change) e CT-GA-020, sem citar o ID; segue aberta.
 
 ### HP-GA-003 · Connections → Intelligence → Visualization pode não ser a arquitetura final
 
@@ -50,6 +52,8 @@ atribuição causal e o momento em que o outcome encerra ou expande um deploymen
 ficam por definir.
 
 - **Estado na origem:** aberta; definir em DR-04/12.
+- **Observação da conversão:** a DR-04 trata o tema em DC-GA-083, DC-GA-084 e
+  HP-GA-026, sem citar o ID; segue aberta.
 
 ## Contradição
 
@@ -61,6 +65,8 @@ transformação operacional real quando o processo do cliente precisa mudar. A
 DR-00.1 não adjudica.
 
 - **Estado na origem:** aberta; handoff DR-04.
+- **Observação da conversão:** a DR-04 trata o tema em DC-GA-079 e CT-GA-020,
+  sem citar o ID; segue aberta.
 
 ## Lacunas
 

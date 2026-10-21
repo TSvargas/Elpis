@@ -52,6 +52,7 @@ TRADUZIDO. "Contract" é contract técnico, não o Contract jurídico.
 | Quem pode executar e aprovar          | `/task:testar-authority`        |
 | Action externa desenhada ou executada | `/task:testar-reconciliacao`    |
 | Mudar schema, significado ou Action   | `/task:testar-mudanca-ontology` |
+| Significado mudou no deployment       | `/task:testar-revalidacao`      |
 
 Cartões preenchíveis: `artefatos/templates/ontologia/`.
 

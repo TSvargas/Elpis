@@ -486,3 +486,84 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK; suíte com 77
   testes OK.
 — [Claude Code · 21-10-2026]
+
+## 21-10-2026 · Implantação (DR-04)
+
+- Necessidade: converter a DR-04 do Gate A (Anatomia de uma Implantação), o
+  deployment lifecycle do first loop ao feedback, misturando Campo e
+  Engenharia.
+- Ativos criados:
+  - subtópico `campo/implantacao` (`topicos.yaml` v1.3);
+  - KB `implantacao` em `kb/campo/implantacao/`: index, quick-reference,
+    `abertos-na-origem.md`, os concepts `loop-operacional`, `first-loop`,
+    `cobertura-institucional`, `representacao-e-logica`, `acao-operacional`,
+    `production`, `adoption`, `outcome`, `tempo-e-bootstrap`, `tres-sistemas`
+    e `macro-e-implantacao`, e o pattern `conduzir-implantacao`;
+  - cartões em `artefatos/templates/implantacao/`: README,
+    `first-loop-contract`, `actor-coverage`, `adoption-evidence` e
+    `outcome-evidence`;
+  - tasks `testar-first-loop`, `testar-atores`, `testar-prontidao-build`,
+    `testar-mudanca-operacional`, `testar-prontidao-live`, `testar-adoption` e
+    `testar-outcome` em `tasks/campo/implantacao/`, e `testar-revalidacao` em
+    `tasks/engenharia/ontologia/`;
+  - agente `revisor-implantacao` (v1); mapa `artefatos/conversao/dr-04.md`.
+- Ativos atualizados:
+  - `ontologista` v2 (`testar-revalidacao`, KB `implantacao`);
+  - `testar-admissao-object` v3 e o concept `linguagem-primitiva`, com a regra
+    Ontology grows by loop (DC-GA-073, F-GA-04-04);
+  - quick-reference da KB `ontologia`;
+  - mapas da DR-00.1 a 03 com o handoff DR-04 recebido; `abertos-na-origem`
+    das KBs `constituicao` e `ontologia` com a observação sobre HP-GA-002,
+    HP-GA-004, CT-GA-001 e GP-GA-018, que seguem abertos;
+  - `kb/_index.yaml`, `ARCHITECTURE.md` (§3 e §5) e o "Comece por aqui" do
+    `README.md`.
+- Origem: `~/Palantir/conversao/dr-04.md` (fechada em 30-09-2026, edição de
+  01-10-2026); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
+  Check entra só como observação de compatibilidade (DC-GA-141, 146, 147,
+  CT-GA-041, WI-GA-01), sem converter os IDs dele.
+- Escopo de validade: geral (deployment lifecycle). Canon no OrisonOS
+  pendente; cartões preenchidos pertencem ao deployment, nunca à KB.
+- Decisões do Nobel em 21-10-2026:
+  - subtópico `campo/implantacao` e agente `revisor-implantacao`;
+  - revalidação semântica e DC-GA-073 com o `ontologista`;
+  - adoption com o mesmo peso de outcome: concept e cartão próprios;
+  - condução manual pelo pattern; Execution Workflow depois do primeiro loop
+    real, interno ou de cliente;
+  - mudança no molde de workflow (DC-GA-080) adiada até o primeiro Execution
+    Workflow que tocar um Operational Workflow; a obrigação de mapping já
+    vale;
+  - `avaliar-trabalho-humano` fica no `revisor-doutrina` até a DR-05; o aviso
+    do validador sobre a raiz de `campo` é esperado;
+  - ensaio documental no loop interno de cobranças da Orison.
+- Simplicity Gate do `revisor-implantacao`, em autoverificação: PROSSEGUIR.
+  Função: os sete gates do lifecycle com contexto de Campo. Mínimo: agente só
+  de leitura. Problema pagador: sem dono de Campo, os gates iriam para revisor
+  de outro domínio. Owner do custo: `arquiteto-ativos`. Benefício: contexto
+  isolado e fronteira clara com o `ontologista`.
+- Teste: cobertura de 90 IDs, 6 handoffs e 196 destinos, 0 erro; DR-00.1 a
+  03 seguem com 0 erro.
+  - Ensaio documental do Codex (`261021-142859-codex`) com dados FICTÍCIOS:
+    "Triagem matinal de cobranças vencidas", caminho humano por processo
+    institucional, o Nobel em quatro funções declaradas.
+  - Os bloqueios centrais funcionaram nas sete variações: função órfã,
+    threshold tardio, baseline ausente, planilha que neutraliza, recomendação
+    sem caminho, gatilho de revalidação e operator da Orison em cliente
+    externo.
+  - As ambiguidades viraram regra: veredito SEM CAMINHO; alcance de RECUSAR;
+    pendências depois de REVALIDAR; início do build como referência no First
+    Loop Contract; threshold operacional × success threshold.
+  - O ensaio prova preenchibilidade e detecção de faltas, não operação real.
+- Revisão:
+  - parecer adversarial sobre a ficha (`261021-140001-codex`): dois altos e
+    cinco médios acolhidos; divergência mantida no cartão `adoption-evidence`;
+  - revisão de fidelidade (`261021-142901-codex`): dois altos (lógica validada
+    além da fronteira Function/Action; caminho humano sem Action técnica no
+    item 7) e três médios (fechamento Falsified só com o veredito da task;
+    adoption como na fonte; marcas do Léxico e workflow qualificado), todos
+    acolhidos;
+  - dois achados parciais da primeira tentativa, que foi cortada por erro no
+    `--limite`, também acolhidos: exceção do loop interno em todas as tasks e
+    regras explícitas de veredito.
+- Validador: 0 erro e 1 aviso esperado (5 agentes, 34 tasks, 1 workflow, 5
+  KBs); `audit-codex-parity.cjs` OK; suíte com 77 testes OK.
+— [Claude Code · 21-10-2026]

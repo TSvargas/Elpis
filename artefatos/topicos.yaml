@@ -33,7 +33,7 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.2"
+version: "1.3"
 last_updated: "2026-10-21"
 
 topicos:
@@ -60,6 +60,11 @@ topicos:
     nome: Campo
     escopo: "O loop com o cliente: deployment, adoption, outcome, sustain operacional e aprendizado de campo."
     fontes: [DR-04, DR-05]
+    subtopicos:
+      implantacao:
+        nome: Implantação
+        escopo: "Deployment lifecycle (DR-04): first loop, cobertura institucional, prontidão, ação operacional, production, adoption, outcome e feedback. As quatro funções institucionais pertencem ao cliente."
+        fontes: [DR-04]
 
   engenharia:
     nome: Engenharia

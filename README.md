@@ -6,17 +6,19 @@ Nobel achar tudo rápido.
 
 ## Comece por aqui
 
-| Quando                                   | Command                        |
-| ---------------------------------------- | ------------------------------ |
-| Criar ou mudar um ativo                  | `/wf:criar-capacidade`         |
-| Decidir que forma uma necessidade toma   | `/task:classificar-ativo`      |
-| Propor camada, agente ou mecanismo novo  | `/task:testar-simplicidade`    |
-| Dar um mecanismo como completo           | `/task:verificar-completude`   |
-| Levar uma afirmação arquitetural a canon | `/task:testar-afirmacao`       |
-| Criar camada ou módulo de topo           | `/task:testar-camada`          |
-| Reaproveitar ou criar um nome            | `/task:testar-nome`            |
-| Promover material de outra filebase      | `/task:testar-promocao`        |
-| Modelar uma peça da Ontology de um loop  | `/task:testar-admissao-object` |
+| Quando                                     | Command                                         |
+| ------------------------------------------ | ----------------------------------------------- |
+| Criar ou mudar um ativo                    | `/wf:criar-capacidade`                          |
+| Decidir que forma uma necessidade toma     | `/task:classificar-ativo`                       |
+| Propor camada, agente ou mecanismo novo    | `/task:testar-simplicidade`                     |
+| Dar um mecanismo como completo             | `/task:verificar-completude`                    |
+| Levar uma afirmação arquitetural a canon   | `/task:testar-afirmacao`                        |
+| Criar camada ou módulo de topo             | `/task:testar-camada`                           |
+| Reaproveitar ou criar um nome              | `/task:testar-nome`                             |
+| Promover material de outra filebase        | `/task:testar-promocao`                         |
+| Modelar uma peça da Ontology de um loop    | `/task:testar-admissao-object`                  |
+| Delimitar o primeiro loop de um deployment | `/task:testar-first-loop`                       |
+| Declarar adoption ou resultado de um loop  | `/task:testar-adoption`, `/task:testar-outcome` |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -57,6 +59,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-authority` — Testar authority · Engenharia › Ontology
 - `/task:testar-reconciliacao` — Testar reconciliação · Engenharia › Ontology
 - `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
+- `/task:testar-revalidacao` — Testar revalidação semântica · Engenharia › Ontology
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
@@ -76,6 +79,16 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo
 
+### Revisor de implantação — `/agente:revisor-implantacao`
+
+- `/task:testar-first-loop` — Testar first loop · Campo › Implantação
+- `/task:testar-atores` — Testar cobertura de atores · Campo › Implantação
+- `/task:testar-prontidao-build` — Testar prontidão para build · Campo › Implantação
+- `/task:testar-mudanca-operacional` — Testar mudança operacional · Campo › Implantação
+- `/task:testar-prontidao-live` — Testar prontidão para live · Campo › Implantação
+- `/task:testar-adoption` — Testar adoption · Campo › Implantação
+- `/task:testar-outcome` — Testar outcome · Campo › Implantação
+
 ## Handoffs
 
 Nenhum handoff entre Execution Workflows declarado.
@@ -86,6 +99,10 @@ Nenhum handoff entre Execution Workflows declarado.
 
 - `kb/conselho/constituicao/` — Constituição
 - `kb/conselho/doutrina/` — Doutrina
+
+### Campo
+
+- `kb/campo/implantacao/` — Implantação
 
 ### Engenharia
 

@@ -62,7 +62,10 @@ de um loop observável de Function, decisão e Action; expandir sem loop produz
 taxonomy debt (F-GA-03-21). Digital twin completo não é requisito; a
 representação basta quando serve às decisões e Actions escolhidas (F-GA-03-22).
 Modelar a empresa inteira de antemão é DESCARTAR (DC-GA-066), razão em
-[abertos-na-origem.md](../abertos-na-origem.md).
+[abertos-na-origem.md](../abertos-na-origem.md). A DR-04 torna isso regra
+operacional do deployment: modelar só os Object Types, Properties e Links do
+first loop e expandir por failure ou pelo próximo loop (F-GA-04-04, DC-GA-073;
+`kb/campo/implantacao/concepts/first-loop.md`).
 
 ### PG-GA-03-01 · Object Admission Gate
 

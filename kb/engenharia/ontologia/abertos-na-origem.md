@@ -131,6 +131,10 @@ Havia Decisor/Produtor, sem modelo geral de read/propose/execute/approve/admin
 Quem valida significado, definições concorrentes e exceções com o SME ou owner
 do cliente fica para as DR-04/05.
 
+- **Observação da conversão:** a DR-04 nomeia a Data/Semantic Authority do
+  cliente e o semantic owner dos gatilhos (DC-GA-074, DC-GA-088), sem citar o
+  ID; segue aberta para a DR-05.
+
 ### GP-GA-019 · Reconciliation Protocol ausente
 
 Havia práticas locais, como a conciliação com o Asaas, sem protocolo
