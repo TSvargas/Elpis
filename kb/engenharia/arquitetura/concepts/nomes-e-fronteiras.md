@@ -60,7 +60,7 @@ mesmo? O authority envelope é o mesmo? O owner e o lifecycle são os mesmos? O
 nome reduz ou aumenta a ambiguidade? Se não, qualificar ou renomear: homonímia
 não autoriza fusão. Aplicações imediatas: `Connections` e `Workflow` exigem
 qualificação durante o Gate. Execução em
-`tasks/engenharia/arquitetura/testar-nome-fronteira.md`.
+`tasks/engenharia/arquitetura/testar-nome.md`.
 
 ### A Elpis sem classificação por analogia
 

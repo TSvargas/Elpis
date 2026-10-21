@@ -1,7 +1,7 @@
 ---
 id: avaliar-problema-conta
 version: v1
-agents: [revisor-de-doutrina]
+agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]
 effect: read

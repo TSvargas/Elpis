@@ -1,7 +1,7 @@
 ---
 id: criar-agente
 version: v2
-agents: [arquiteto-de-ativos]
+agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
@@ -36,7 +36,7 @@ autoridade explícitos.
 - **Alvo e mudança:** `.claude/agents/{papel}.md`, de ausente ou vigente para a
   versão nova
 - **Execution principal:** o Nobel, pela sessão que carrega o
-  `arquiteto-de-ativos`
+  `arquiteto-ativos`
 - **Right exigido:** EXECUTE, depois do APPROVE do Nobel (ficha ou
   confirmação)
 - **Risk tier:** MEDIUM: reversível pelo Git × alcance amplo (muda o papel em

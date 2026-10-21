@@ -13,7 +13,7 @@ Regras:
   própria entrada.
 - Sem committee, votação ou estrutura adicional (implementação mínima do
   PG-GA-01-03).
-- As tasks `tratar-excecao-doutrina` e `testar-aposta-longa` preparam a entrada;
+- As tasks `tratar-excecao` e `testar-aposta` preparam a entrada;
   a gravação acontece na conversa principal.
 
 ## Formato

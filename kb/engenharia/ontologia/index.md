@@ -77,9 +77,9 @@ Cartões do Template v0: `artefatos/templates/ontologia/`.
 
 ## Uso por agente
 
-| Agente                   | Arquivos primários                | Quando carrega                |
-| ------------------------ | --------------------------------- | ----------------------------- |
-| `revisor-de-arquitetura` | quick-reference, concept e cartão | Em toda task de gate da DR-03 |
+| Agente        | Arquivos primários                | Quando carrega                |
+| ------------- | --------------------------------- | ----------------------------- |
+| `ontologista` | quick-reference, concept e cartão | Em toda task de gate da DR-03 |
 
 ---
 

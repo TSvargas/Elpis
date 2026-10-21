@@ -8,7 +8,7 @@ Prefer native Codex skills for reusable workflows; this prompt is a compatibilit
 
 # Criar capacidade
 
-Conduza o workflow `criar-capacidade` com `arquiteto-de-ativos` como agente condutor quando ele estiver ativo no repo.
+Conduza o workflow `criar-capacidade` com `arquiteto-ativos` como agente condutor quando ele estiver ativo no repo.
 
 ## Ativação
 

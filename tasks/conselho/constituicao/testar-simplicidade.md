@@ -1,7 +1,7 @@
 ---
 id: testar-simplicidade
 version: v1
-agents: [revisor-de-doutrina, arquiteto-de-ativos]
+agents: [revisor-doutrina, arquiteto-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
 effect: read

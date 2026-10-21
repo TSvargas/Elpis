@@ -32,7 +32,7 @@ usados no sentido da fonte, sem tradução Orison aprovada (seção Linguagem do
 Toda afirmação arquitetural forte passa por Descrição → Execução → Resultado →
 Adversarial antes de ser canonizada. Afirmação elegante sem execução nem
 resultado continua hipótese. Task:
-`tasks/conselho/constituicao/testar-afirmacao-estrutural.md` (PG-GA-00.1-01).
+`tasks/conselho/constituicao/testar-afirmacao.md` (PG-GA-00.1-01).
 
 ### Simplicity Gate e Complexity Budget (DC-GA-006 · ADAPTAR/ADICIONAR)
 

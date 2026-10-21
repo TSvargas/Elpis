@@ -48,8 +48,8 @@ CANDIDATO no Léxico; Admissibility é NÃO TRADUZIDO, termo da fonte.
 | --------------------------------------- | -------------------------------- |
 | Avaliar uma conta e um problema         | `/task:avaliar-problema-conta`   |
 | Princípio novo ou declarado             | `/task:testar-doutrina`          |
-| Decisão material contraria um princípio | `/task:tratar-excecao-doutrina`  |
-| Aposta "precisa de tempo"               | `/task:testar-aposta-longa`      |
+| Decisão material contraria um princípio | `/task:tratar-excecao`           |
+| Aposta "precisa de tempo"               | `/task:testar-aposta`            |
 | Atividade humana repetida no campo      | `/task:avaliar-trabalho-humano`  |
 | Um veto falhou                          | Fora, sem compensar com leverage |
 

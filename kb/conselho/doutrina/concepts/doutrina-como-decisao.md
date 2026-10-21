@@ -53,7 +53,7 @@ O Doctrine Exception Gate (PG-GA-01-03), diante de uma decisão material que
 viola um princípio: identifica o princípio; registra a exceção e o rationale;
 registra quem tem authority para a exceção; trata a decisão como exceção, não
 como nova regra; e reabre o princípio se a exceção se repetir ou revelar
-premissa errada. Task: `tasks/conselho/doutrina/tratar-excecao-doutrina.md`.
+premissa errada. Task: `tasks/conselho/doutrina/tratar-excecao.md`.
 
 A implementação mínima na fonte era "decisão explícita no Notion; nenhum
 committee, votação ou estrutura adicional". O Notion deixou de ser fonte da
@@ -68,7 +68,7 @@ committee nem votação.
 | Situação                                | Faça                                      |
 | --------------------------------------- | ----------------------------------------- |
 | Princípio novo ou declarado             | `/task:testar-doutrina`                   |
-| Decisão material contraria um princípio | `/task:tratar-excecao-doutrina`           |
+| Decisão material contraria um princípio | `/task:tratar-excecao`                    |
 | A mesma exceção aparece de novo         | Reabrir o princípio, não empilhar exceção |
 
 I/O/C/R da fonte para a exceção doutrinária: input decisão incompatível com

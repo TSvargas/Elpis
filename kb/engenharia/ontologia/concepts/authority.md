@@ -105,9 +105,9 @@ write era contract em prosa e permission de tooling, sem representar a
 legitimidade institucional (CT-GA-013). Não havia modelo geral de
 read/propose/execute/approve/admin (GP-GA-017). Desde 21-10-2026 (moldes v3),
 cada agente da Elpis declara o envelope de authority: legitimidade, principal,
-rights, scope, credencial e ceiling. Os três declaram ceiling VIOLADO: a
-credencial é a da sessão, que alcança o filesystem do usuário; `tools` de
-leitura nos revisores é barreira de interface, não reduz a credencial.
+rights, scope, credencial e ceiling. Todos declaram ceiling VIOLADO: a
+credencial é a da sessão, que alcança o filesystem do usuário; `tools` só de
+leitura é barreira de interface, não reduz a credencial.
 
 ---
 

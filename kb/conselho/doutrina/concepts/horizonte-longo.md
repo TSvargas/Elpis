@@ -54,7 +54,7 @@ porque "precisa de tempo": que hipótese justifica o horizonte; que orçamento
 máximo se aceita; que evidência intermediária justifica continuar; que evidência
 ou condição encerra a aposta; quando a decisão será revista. Regra: persistência
 sem condição de saída é falha, não long-termism. Task:
-`tasks/conselho/doutrina/testar-aposta-longa.md`; o registro fica provisoriamente em
+`tasks/conselho/doutrina/testar-aposta.md`; o registro fica provisoriamente em
 `artefatos/decisoes-doutrina.md` (decisão do Nobel em 20-10-2026).
 
 O aparato formal de founder control está em ADIAR (DC-GA-021 · ADIAR/N/A), com

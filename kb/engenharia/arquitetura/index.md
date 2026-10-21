@@ -71,9 +71,9 @@ como hipótese testável); handoffs preservados para as DR-03/04/05/06/07/11/12.
 
 ## Uso por agente
 
-| Agente                   | Arquivos primários                  | Quando carrega                |
-| ------------------------ | ----------------------------------- | ----------------------------- |
-| `revisor-de-arquitetura` | quick-reference e o concept do gate | Em toda task de gate da DR-02 |
+| Agente                | Arquivos primários                  | Quando carrega                |
+| --------------------- | ----------------------------------- | ----------------------------- |
+| `revisor-arquitetura` | quick-reference e o concept do gate | Em toda task de gate da DR-02 |
 
 ---
 

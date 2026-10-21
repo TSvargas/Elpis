@@ -10,7 +10,7 @@ departamental. Este arquivo é a instrução canônica para Claude Code e Codex;
 Nova base em construção desde a tag `crafting-a-new-age` (19-10-2026): ativos
 organizados por tópico e populados a partir do Programa Palantir, uma unidade
 por vez (seção "Conversão Palantir"). Existe a camada de criação (agente
-`arquiteto-de-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
+`arquiteto-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
 `criar-capacidade`). Não presumir ativos que não existem: o inventário sai de
 `python3 scripts/engenharia/validar-ativos.py --listar`, e `kb/_index.yaml` é o
 registry de KBs. O legado anterior à reforma é recuperável pela tag
@@ -47,7 +47,7 @@ A inteligência Orison é definível: `kb/`, `tasks/`, `workflows/`, `scripts/`,
 
 O que cada peça precisa ser (KB, script, task, workflow, agente) é decidido por
 `artefatos/diretriz-de-criacao.md`. Ativo novo nasce por `/wf:criar-capacidade`
-ou pelas tasks `criar-*` do `arquiteto-de-ativos`, e só está pronto com
+ou pelas tasks `criar-*` do `arquiteto-ativos`, e só está pronto com
 `python3 scripts/engenharia/validar-ativos.py` em 0 erro e entrada em
 `artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
 origem, escopo de validade e teste, com a evidência de `/task:testar-promocao`;

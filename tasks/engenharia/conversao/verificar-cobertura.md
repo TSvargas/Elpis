@@ -1,7 +1,7 @@
 ---
 id: verificar-cobertura
 version: v1
-agents: [arquiteto-de-ativos]
+agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: read

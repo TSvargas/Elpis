@@ -45,14 +45,14 @@ agente da Elpis; capability não é a "capacidade" da camada de criação);
 
 ## Decisões frequentes
 
-| Situação                                  | Faça                               |
-| ----------------------------------------- | ---------------------------------- |
-| Proposta de camada ou módulo de topo      | `/task:testar-nova-camada`         |
-| Promover solução interna ou de campo      | `/task:testar-promocao`            |
-| Vertical ou offering nova                 | `/task:testar-composicao-vertical` |
-| Reutilizar ou criar nome de arquitetura   | `/task:testar-nome-fronteira`      |
-| Escrever `Connections` ou `workflow`      | Qualificar sempre                  |
-| Medir bootstrap técnico                   | Separado de adoption e outcome     |
+| Situação                                | Faça                           |
+| --------------------------------------- | ------------------------------ |
+| Proposta de camada ou módulo de topo    | `/task:testar-camada`          |
+| Promover solução interna ou de campo    | `/task:testar-promocao`        |
+| Vertical ou offering nova               | `/task:testar-vertical`        |
+| Reutilizar ou criar nome de arquitetura | `/task:testar-nome`            |
+| Escrever `Connections` ou `workflow`    | Qualificar sempre              |
+| Medir bootstrap técnico                 | Separado de adoption e outcome |
 
 ---
 

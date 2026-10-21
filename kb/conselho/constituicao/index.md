@@ -60,10 +60,10 @@ precisão na forma de modelar, testar e aprender.
 
 ## Uso por agente
 
-| Agente                | Arquivos primários                  | Quando carrega                                           |
-| --------------------- | ----------------------------------- | -------------------------------------------------------- |
-| `revisor-de-doutrina` | quick-reference, gates, lentes      | Em toda task de gate                                     |
-| `arquiteto-de-ativos` | `concepts/gates-constitucionais.md` | Ao classificar agente, Execution Workflow ou script novo |
+| Agente             | Arquivos primários                  | Quando carrega                                           |
+| ------------------ | ----------------------------------- | -------------------------------------------------------- |
+| `revisor-doutrina` | quick-reference, gates, lentes      | Em toda task de gate                                     |
+| `arquiteto-ativos` | `concepts/gates-constitucionais.md` | Ao classificar agente, Execution Workflow ou script novo |
 
 ---
 

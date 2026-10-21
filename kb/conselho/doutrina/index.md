@@ -62,9 +62,9 @@ definidas antes.
 
 ## Uso por agente
 
-| Agente                | Arquivos primários                  | Quando carrega                |
-| --------------------- | ----------------------------------- | ----------------------------- |
-| `revisor-de-doutrina` | quick-reference e o concept do gate | Em toda task de gate da DR-01 |
+| Agente             | Arquivos primários                  | Quando carrega                |
+| ------------------ | ----------------------------------- | ----------------------------- |
+| `revisor-doutrina` | quick-reference e o concept do gate | Em toda task de gate da DR-01 |
 
 ---
 

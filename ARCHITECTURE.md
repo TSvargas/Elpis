@@ -250,7 +250,7 @@ envelope de authority (DC-GA-054 a 057).
 
 Qual molde usar, em que ordem e com que regras é decidido por
 `artefatos/diretriz-de-criacao.md`. A camada de criação aplica a diretriz:
-agente `arquiteto-de-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
+agente `arquiteto-ativos`, tasks `classificar-ativo` e `criar-*`, workflow
 `criar-capacidade`. A verificação é feita por
 `scripts/engenharia/validar-ativos.py`; os commands são gerados por
 `scripts/engenharia/sincronizar-commands.py`; cada capacidade fica em
@@ -468,7 +468,7 @@ Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 
 | Artefato   | Convenção                                               | Exemplo                                                   |
 | ---------- | ------------------------------------------------------- | --------------------------------------------------------- |
-| Agente     | `.claude/agents/{papel}.md`                             | `arquiteto-de-ativos.md`                                  |
+| Agente     | `.claude/agents/{papel}.md`                             | `arquiteto-ativos.md`                                     |
 | Domínio KB | `kb/{topico}/{subtopico}/`                              | `kb/conselho/constituicao/`                               |
 | Concept    | `concepts/{nome}.md`                                    | `concepts/loop-causal.md`                                 |
 | Pattern    | `patterns/{nome}.md`                                    | `patterns/{nome}.md`                                      |
@@ -636,7 +636,7 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 3. DR-07 e Bloco II, pesquisas (`~/Palantir/pesquisas/`) e os adiamentos de
    ambiente de `~/Palantir/conversao-umbrella.md`.
 4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
-   `~/AIOX`; passa pelo `testar-nova-camada` quando começar.
+   `~/AIOX`; passa pelo `testar-camada` quando começar.
 5. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e
    revisão do delta em cada KB convertida.
 

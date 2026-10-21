@@ -1,7 +1,7 @@
 ---
 id: testar-authority
-version: v2
-agents: [revisor-de-arquitetura]
+version: v3
+agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read

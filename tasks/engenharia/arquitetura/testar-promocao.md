@@ -1,7 +1,7 @@
 ---
 id: testar-promocao
 version: v1
-agents: [revisor-de-arquitetura]
+agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [arquitetura]
 effect: read

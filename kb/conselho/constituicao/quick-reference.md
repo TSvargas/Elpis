@@ -44,7 +44,7 @@ aprovada (seção Linguagem do `index.md`).
 | --------------------------------------- | ------------------------------------------- |
 | Propor camada, agente ou mecanismo novo | `/task:testar-simplicidade`                 |
 | Declarar um mecanismo pronto            | `/task:verificar-completude`                |
-| Levar afirmação arquitetural ao canon   | `/task:testar-afirmacao-estrutural`         |
+| Levar afirmação arquitetural ao canon   | `/task:testar-afirmacao`                    |
 | Atribuir resultado a um mecanismo       | Evidência no loop (unidade causal primária) |
 | Mecanismo calcula ou propõe uma mudança | Authority separada antes de Action          |
 | Mudança entrou no sistema               | Ainda falta Adoption antes de Outcome       |

@@ -8,7 +8,7 @@ usar, em que ordem e com que regras.
 Origem: versão de teste criada e usada na Bluesmart em 18-10-2026 e 19-10-2026,
 promovida em 19-10-2026 com as correções da revisão do Codex.
 
-Lifecycle owner: `arquiteto-de-ativos`, que versiona, mantém a compatibilidade
+Lifecycle owner: `arquiteto-ativos`, que versiona, mantém a compatibilidade
 com validador, moldes e tasks `criar-*` e faz a manutenção por delta (decisão do
 Nobel em 20-10-2026).
 
@@ -24,8 +24,8 @@ critério da linha da ficha.
 
 Os gates da arquitetura (DR-02) entram no mesmo ponto, por decisão do Nobel em
 20-10-2026: camada ou módulo de topo novo, inclusive a `elpis-core`, passa por
-`tasks/engenharia/arquitetura/testar-nova-camada.md`; nome de arquitetura novo ou
-reaproveitado, inclusive subtópico, por `tasks/engenharia/arquitetura/testar-nome-fronteira.md`;
+`tasks/engenharia/arquitetura/testar-camada.md`; nome de arquitetura novo ou
+reaproveitado, inclusive subtópico, por `tasks/engenharia/arquitetura/testar-nome.md`;
 material promovido de outra filebase, por `tasks/engenharia/arquitetura/testar-promocao.md`.
 
 ```text

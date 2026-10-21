@@ -1,7 +1,7 @@
 ---
 id: criar-script
 version: v2
-agents: [arquiteto-de-ativos]
+agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
@@ -37,7 +37,7 @@ cálculo determinístico ou wrapper de CLI ou API com efeito declarado.
   vigente para a versão nova. Criar não produz efeito externo: o efeito real de
   um wrapper fica no Action Contract da task que o chama
 - **Execution principal:** o Nobel, pela sessão que carrega o
-  `arquiteto-de-ativos`
+  `arquiteto-ativos`
 - **Right exigido:** EXECUTE, sob a ficha aprovada ou a confirmação do Nobel
   (Pré-condições)
 - **Risk tier:** LOW no caso estreito: reversível pelo Git × alcance estreito

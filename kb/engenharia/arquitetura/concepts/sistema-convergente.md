@@ -64,7 +64,7 @@ em mais de um use case ou domínio; se é impossível resolver por composição 
 configuração sem distorcer as boundaries atuais; se a nova camada tem contract,
 owner e lifecycle próprios; e se o benefício supera o custo de uma nova
 abstraction boundary. Sem respostas fortes, não se cria a camada. Execução em
-`tasks/engenharia/arquitetura/testar-nova-camada.md`.
+`tasks/engenharia/arquitetura/testar-camada.md`.
 
 Aplicação na Elpis, decisão do Nobel em 20-10-2026 e não da fonte: camada ou
 módulo de topo novo da Elpis passa por esse gate na classificação, inclusive a
@@ -81,12 +81,12 @@ DC-GA-036, "Apollo-like control plane" no título da fonte · ADIAR). Gatilho em
 
 ## Referência rápida
 
-| Situação                                  | Faça                              |
-| ----------------------------------------- | --------------------------------- |
-| Problema novo                             | Compor o que existe primeiro      |
-| Proposta de camada ou módulo de topo      | `/task:testar-nova-camada`        |
-| Contract atual falhou uma vez             | Ainda não é camada (DC-GA-033)    |
-| Vontade de espelhar a taxonomia Palantir  | DESCARTAR (DC-GA-040)             |
+| Situação                                 | Faça                           |
+| ---------------------------------------- | ------------------------------ |
+| Problema novo                            | Compor o que existe primeiro   |
+| Proposta de camada ou módulo de topo     | `/task:testar-camada`          |
+| Contract atual falhou uma vez            | Ainda não é camada (DC-GA-033) |
+| Vontade de espelhar a taxonomia Palantir | DESCARTAR (DC-GA-040)          |
 
 I/O/C/R da fonte, Convergent architecture: input problemas e capabilities
 operacionais compartilhados; output um sistema com boundaries reutilizáveis;

@@ -1,7 +1,7 @@
 ---
 id: criar-workflow
 version: v2
-agents: [arquiteto-de-ativos]
+agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
@@ -37,7 +37,7 @@ step.
   `workflows/{topico}/[{subtopico}/]`, de ausentes ou vigentes para a versão
   nova
 - **Execution principal:** o Nobel, pela sessão que carrega o
-  `arquiteto-de-ativos`
+  `arquiteto-ativos`
 - **Right exigido:** EXECUTE, sob a ficha aprovada ou a confirmação do Nobel
   (Pré-condições)
 - **Risk tier:** LOW no caso estreito: reversível pelo Git × alcance estreito

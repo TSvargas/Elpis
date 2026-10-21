@@ -441,3 +441,48 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   construção; o validador bloqueia o fechamento.
 - Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
 — [Claude Code · 21-10-2026]
+
+## 21-10-2026 · Ontologista e nomes curtos
+
+- Necessidade: concentrar tudo de Ontology num agente só e encurtar nomes sem
+  perder o sentido (pedido do Nobel em 21-10-2026).
+- Ativo criado: agente `ontologista` (v1), dono das sete tasks de gate da DR-03
+  em `tasks/engenharia/ontologia/` e `primary_agent` da KB `ontologia`.
+- Ativos atualizados:
+  - `revisor-arquitetura` v4, só com os quatro gates da DR-02 e sem a KB
+    `ontologia`;
+  - renomeados, com id e command novos: `arquiteto-de-ativos` →
+    `arquiteto-ativos`, `revisor-de-doutrina` → `revisor-doutrina`,
+    `revisor-de-arquitetura` → `revisor-arquitetura`,
+    `testar-afirmacao-estrutural` → `testar-afirmacao`,
+    `testar-composicao-vertical` → `testar-vertical`, `testar-nome-fronteira`
+    → `testar-nome`, `testar-nova-camada` → `testar-camada`,
+    `tratar-excecao-doutrina` → `tratar-excecao`, `testar-aposta-longa` →
+    `testar-aposta`; versão sobe nos ativos renomeados e nas sete tasks de
+    Ontology;
+  - referências reescritas em agentes, tasks, KBs, mapas de conversão,
+    diretriz, `AGENTS.md`, `ARCHITECTURE.md`, `README.md` e `topicos.yaml`; as
+    entradas antigas deste registro guardam os nomes da época;
+  - `.codex/` regenerado do zero: os conversores não apagam saída antiga, e
+    saíram também shims órfãos da mudança para subtópicos.
+- Nomes (PG-GA-02-04):
+  - `ontologista` nomeia o papel pela especialidade, sem sugerir authority;
+    "administrador-ontologia" colidia com o right ADMIN do envelope;
+  - agentes passam a papel-objeto sem preposição;
+  - tasks perdem a palavra que o gate já carrega. As de Ontology ficam como
+    estão, porque encurtá-las deixava o id ambíguo na Elpis.
+- Simplicity Gate do `ontologista`, aplicado em linha: PROSSEGUIR.
+  - Função: os gates da DR-03 com contexto próprio (KB, cartões, delta do
+    OrisonOS).
+  - Mínimo: agente só de leitura que herda as tasks existentes.
+  - Problema pagador: um revisor com onze tasks de dois domínios, e a decisão
+    do Nobel.
+  - Owner do custo: `arquiteto-ativos`.
+  - Benefício: menos contexto por chamada e fronteira de papel clara.
+- Origem: decisão do Nobel em 21-10-2026.
+- Escopo de validade: geral (organização da Elpis).
+- Teste: inventário com 4 agentes e 26 tasks; nenhum nome antigo fora deste
+  registro; cobertura das DR-00.1 a 03 com 0 erro.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK; suíte com 77
+  testes OK.
+— [Claude Code · 21-10-2026]

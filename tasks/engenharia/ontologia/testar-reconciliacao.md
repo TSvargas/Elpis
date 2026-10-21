@@ -1,7 +1,7 @@
 ---
 id: testar-reconciliacao
-version: v1
-agents: [revisor-de-arquitetura]
+version: v2
+agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read

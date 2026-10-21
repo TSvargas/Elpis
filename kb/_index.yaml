@@ -94,7 +94,7 @@ domains:
     description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A): loop causal, quatro lentes, três unidades, gates e método do Gate"
     path: conselho/constituicao
     version: v1
-    primary_agent: revisor-de-doutrina
+    primary_agent: revisor-doutrina
     validated: "2026-10-19"
     source: "~/Palantir/conversao/dr-00.1.md (Gate A, fechada em 2026-09-19, versão pós-Closure de 2026-10-01) e ~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md; mapa em artefatos/conversao/dr-00.1.md"
     canon: pendente
@@ -130,7 +130,7 @@ domains:
     description: "Doutrina e teoria da empresa da Orison (DR-01 do Gate A): doutrina como decisão, Selection Function, expansão em dois eixos, software e trabalho humano, horizonte longo"
     path: conselho/doutrina
     version: v1
-    primary_agent: revisor-de-doutrina
+    primary_agent: revisor-doutrina
     validated: "2026-10-20"
     source: "~/Palantir/conversao/dr-01.md (Gate A, fechada em 2026-09-26); mapa em artefatos/conversao/dr-01.md"
     canon: pendente
@@ -166,7 +166,7 @@ domains:
     description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras"
     path: engenharia/arquitetura
     version: v1
-    primary_agent: revisor-de-arquitetura
+    primary_agent: revisor-arquitetura
     validated: "2026-10-20"
     source: "~/Palantir/conversao/dr-02.md (Gate A, fechada em 2026-09-28; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-02.md"
     canon: pendente
@@ -205,7 +205,7 @@ domains:
     description: "Ontology como protocolo operacional da Orison (DR-03 do Gate A): protocolo, mecânica × semântica, linguagem primitiva, State, Function e Action, authority, reconciliação, history e lifecycle, Engine + Toolchain Template v0"
     path: engenharia/ontologia
     version: v1
-    primary_agent: revisor-de-arquitetura
+    primary_agent: ontologista
     validated: "2026-10-21"
     source: "~/Palantir/conversao/dr-03.md (Gate A, fechada em 2026-09-29; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-03.md; cartões em artefatos/templates/ontologia/"
     canon: pendente
