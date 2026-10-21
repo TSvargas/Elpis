@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-10-20"
+last_updated: "2026-10-21"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -200,6 +200,51 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradições, lacunas, DC-GA-036 (ADIAR), DC-GA-038 (superada), DC-GA-040 (DESCARTAR) e pendências de DRs anteriores com o estado declarado na origem; nada aqui é regra"
+  ontologia:
+    name: Ontology
+    description: "Ontology como protocolo operacional da Orison (DR-03 do Gate A): protocolo, mecânica × semântica, linguagem primitiva, State, Function e Action, authority, reconciliação, history e lifecycle, Engine + Toolchain Template v0"
+    path: engenharia/ontologia
+    version: v1
+    primary_agent: revisor-de-arquitetura
+    validated: "2026-10-21"
+    source: "~/Palantir/conversao/dr-03.md (Gate A, fechada em 2026-09-29; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-03.md; cartões em artefatos/templates/ontologia/"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: protocolo
+        path: concepts/protocolo.md
+        confidence: 0.85
+      - name: mecanica-e-semantica
+        path: concepts/mecanica-e-semantica.md
+        confidence: 0.85
+      - name: linguagem-primitiva
+        path: concepts/linguagem-primitiva.md
+        confidence: 0.85
+      - name: estado-e-fonte
+        path: concepts/estado-e-fonte.md
+        confidence: 0.85
+      - name: function-e-action
+        path: concepts/function-e-action.md
+        confidence: 0.85
+      - name: authority
+        path: concepts/authority.md
+        confidence: 0.85
+      - name: reconciliacao
+        path: concepts/reconciliacao.md
+        confidence: 0.85
+      - name: historico-e-ciclo-de-vida
+        path: concepts/historico-e-ciclo-de-vida.md
+        confidence: 0.85
+      - name: engine-e-toolchain
+        path: concepts/engine-e-toolchain.md
+        confidence: 0.85
+    patterns: []
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Hipóteses, contradições, lacunas, DC-GA-062 a 064 (ADIAR), DC-GA-069 (reclassificada), DC-GA-065 e 066 (DESCARTAR) com o estado declarado na origem; nada aqui é regra"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

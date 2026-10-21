@@ -9,7 +9,7 @@ Ative o agente `revisor-de-arquitetura` no fluxo atual usando `.claude/agents/re
 
 ## Contexto do agente
 
-Testa propostas de camada, módulo de topo, promoção, vertical ou offering e nome arquitetural contra a arquitetura funcional da Orison (DR-02): New Architecture Layer Gate, Internal Capability Promotion Gate com o registro de campo, Vertical Composition Gate e Naming/Boundary Gate. Use antes de criar camada ou módulo de topo, promover uma solução interna ou de campo, compor uma vertical ou offering, ou reutilizar ou criar um nome de arquitetura. Só lê e propõe veredito; não aprova.
+Testa propostas contra a arquitetura funcional (DR-02) e a Ontology como protocolo (DR-03) da Orison: camada nova, promoção, vertical, nome arquitetural, admissão de Object Type, State Contract, fronteira Function/Action, Action Contract, authority, reconciliação e mudança na Ontology. Use antes de criar camada ou módulo de topo, promover uma solução, compor uma oferta, reutilizar um nome, ou modelar e mudar a Ontology de um loop. Só lê e propõe veredito; não aprova.
 
 ## Ativação
 

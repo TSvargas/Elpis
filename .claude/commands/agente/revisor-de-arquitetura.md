@@ -1,5 +1,5 @@
 ---
-description: "Testa propostas de camada, módulo de topo, promoção, vertical ou offering e nome arquitetural contra a arquitetura funcional da Orison (DR-02): New…"
+description: "Testa propostas contra a arquitetura funcional (DR-02) e a Ontology como protocolo (DR-03) da Orison: camada nova, promoção, vertical, nome arquitetural,…"
 argument-hint: "[pedido]"
 ---
 
@@ -12,5 +12,12 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-promocao` — Testar promoção · Engenharia › Arquitetura
 - `/task:testar-composicao-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome-fronteira` — Testar nome e fronteira · Engenharia › Arquitetura
+- `/task:testar-admissao-object` — Testar admissão de Object Type · Engenharia › Ontology
+- `/task:testar-state-contract` — Testar State Contract · Engenharia › Ontology
+- `/task:testar-function-action` — Testar Function ou Action · Engenharia › Ontology
+- `/task:testar-action-contract` — Testar Action Contract · Engenharia › Ontology
+- `/task:testar-authority` — Testar authority · Engenharia › Ontology
+- `/task:testar-reconciliacao` — Testar reconciliação · Engenharia › Ontology
+- `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

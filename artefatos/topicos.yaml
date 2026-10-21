@@ -72,6 +72,10 @@ topicos:
         nome: Arquitetura
         escopo: "Arquitetura funcional mínima: sistema convergente, loop funcional, composição, promoção e nomes."
         fontes: [DR-02]
+      ontologia:
+        nome: Ontology
+        escopo: "Ontology como protocolo operacional (DR-03): linguagem, contracts técnicos, gates e Template v0. O canon vive no OrisonOS; a semântica de cada cliente pertence ao cliente."
+        fontes: [DR-03]
       conversao:
         nome: Conversão Palantir
         escopo: "Ferramentas e mapas da conversão do Programa Palantir; intermediário, sai quando a conversão terminar."

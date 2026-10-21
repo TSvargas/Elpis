@@ -133,7 +133,8 @@ aprendizado de campo)
 **Fontes Palantir:** DR-02, DR-03, DR-06 (arquitetura funcional, Ontology
 Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 
-**Subtópicos:** `criacao`, `arquitetura` (DR-02), `conversao` (intermediário)
+**Subtópicos:** `criacao`, `arquitetura` (DR-02), `ontologia` (DR-03),
+`conversao` (intermediário)
 
 **Integrações previstas:** Obsidian, GitHub, Supabase
 
@@ -232,6 +233,7 @@ para os modelos atuais (Opus 5.5, GPT-6 Astra): menos andaime, mais critério.
 | Command                 | `artefatos/templates/_TEMPLATE-command.md`                                |
 | Contrato de workflows   | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                             |
 | Registro de integrações | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                          |
+| Template v0 da Ontology | `artefatos/templates/ontologia/` (cartões dos contracts técnicos, DR-03)  |
 
 Qual molde usar, em que ordem e com que regras é decidido por
 `artefatos/diretriz-de-criacao.md`. A camada de criação aplica a diretriz:
@@ -600,19 +602,27 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 | Tópicos            | 4 tópicos (19-10-2026); subtópicos por campo (20-10-2026)        |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador          |
 | Conversão Palantir | Em curso, uma unidade por vez (estado em `artefatos/conversao/`) |
-| Moldes             | Atualizados em 19-10-2026; contratos do Gate A pendentes         |
+| Moldes             | 19-10-2026; cartões da DR-03 em 21-10-2026; moldes v3 pendentes  |
+| Costura OrisonOS   | Só leitura por filesystem; física adiada (DC-GA-145)             |
 
 **Próximas fases:**
 
 1. Conversão do Gate A, uma unidade por vez: DR-00.1 (piloto), DR-01 a DR-06 e
-   Closure Check. Antes das DRs de contrato, especificação dos moldes v3 com
-   DR-03, DR-06 e as correções do Closure (Function/Action, authority envelope,
-   Three-Axis Model).
-2. DR-07 e Bloco II, pesquisas (`~/Palantir/pesquisas/`) e os adiamentos de
+   Closure Check. Logo depois da DR-03, numa unidade própria, os moldes v3
+   incorporam os cartões da DR-03 nos moldes da Elpis (Action Contract nas
+   tasks que escrevem, authority envelope nos agentes); o Three-Axis Model
+   entra com a DR-06 (decisão do Nobel em 21-10-2026).
+2. Costura com o OrisonOS, na sequência decidida em 21-10-2026: aplicação
+   documental do protocolo num loop interno; DR-04 a 06 e Closure; revisão do
+   delta do II-A (`artefatos/conversao/delta-orisonos-ii-a.md`) no vault; e o
+   desenho físico da DC-GA-145. A Elpis é a toolchain que constrói e atualiza o
+   OrisonOS, testando bridge e credential ceiling na prática; até lá, lê o vault
+   pelo sistema de arquivos e não escreve nele.
+3. DR-07 e Bloco II, pesquisas (`~/Palantir/pesquisas/`) e os adiamentos de
    ambiente de `~/Palantir/conversao-umbrella.md`.
-3. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
-   `~/AIOX`.
-4. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e
+4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
+   `~/AIOX`; passa pelo `testar-nova-camada` quando começar.
+5. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e
    revisão do delta em cada KB convertida.
 
 ---

@@ -16,6 +16,7 @@ Nobel achar tudo rápido.
 | Criar camada ou módulo de topo           | `/task:testar-nova-camada`          |
 | Reaproveitar ou criar um nome            | `/task:testar-nome-fronteira`       |
 | Promover material de outra filebase      | `/task:testar-promocao`             |
+| Modelar uma peça da Ontology de um loop  | `/task:testar-admissao-object`      |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -53,6 +54,13 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-promocao` — Testar promoção · Engenharia › Arquitetura
 - `/task:testar-composicao-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome-fronteira` — Testar nome e fronteira · Engenharia › Arquitetura
+- `/task:testar-admissao-object` — Testar admissão de Object Type · Engenharia › Ontology
+- `/task:testar-state-contract` — Testar State Contract · Engenharia › Ontology
+- `/task:testar-function-action` — Testar Function ou Action · Engenharia › Ontology
+- `/task:testar-action-contract` — Testar Action Contract · Engenharia › Ontology
+- `/task:testar-authority` — Testar authority · Engenharia › Ontology
+- `/task:testar-reconciliacao` — Testar reconciliação · Engenharia › Ontology
+- `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
 
 ### Revisor de doutrina — `/agente:revisor-de-doutrina`
 
@@ -75,6 +83,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Engenharia
 
 - `kb/engenharia/arquitetura/` — Arquitetura
+- `kb/engenharia/ontologia/` — Ontology
 
 ## Scripts
 

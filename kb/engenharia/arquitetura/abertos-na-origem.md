@@ -11,7 +11,8 @@
 O estado de cada item é o declarado na origem. Ele só muda quando uma DR
 posterior adjudica o item citando o ID; tratar o tema sem citar o ID não encerra
 nada e vira observação sobre a origem. Os handoffs da DR e a recepção nas DRs de
-destino ficam no mapa de conversão (`artefatos/conversao/dr-02.md`).
+destino ficam no mapa de conversão (`artefatos/conversao/dr-02.md`). "Observação
+da conversão" marca leitura da Elpis, não da fonte.
 
 Linguagem: "platform" é REJEITADO e "control plane", capability e environment
 são NÃO TRADUZIDO, todos como texto citado da fonte; Link, State e offering são
@@ -67,21 +68,21 @@ Operational e Execution Workflow até as DR-03/04 fecharem a posição.
 O mesmo nome designa integração de dados, relações interdepartamentais e
 orquestração interna. Homonímia não prova identidade funcional.
 
-- **Estado na origem:** a DR trata o tema em DC-GA-039, sem citar o ID.
+- **Observação da conversão:** a DR trata o tema em DC-GA-039, sem citar o ID.
 
 ### CT-GA-007 · Visualization como output × Action como transformação
 
 O modelo de 09-2026 trata visualização como camada final; a teoria emergente
 trata mudança de estado como terminal operacional.
 
-- **Estado na origem:** a DR trata o tema em DC-GA-029, sem citar o ID.
+- **Observação da conversão:** a DR trata o tema em DC-GA-029, sem citar o ID.
 
 ### CT-GA-008 · Vertical = Foundry temático × Vertical = composition
 
 A Ground Truth cria mini-plataformas; a DR-02 sustenta composição sobre
 mecanismos compartilhados.
 
-- **Estado na origem:** a DR trata o tema em DC-GA-032, sem citar o ID.
+- **Observação da conversão:** a DR trata o tema em DC-GA-032, sem citar o ID.
 
 ### CT-GA-009 · Elpis = FDE × Elpis como harness/toolchain
 
@@ -89,7 +90,7 @@ O Protocolo Macro declara "Elpis é o FDE"; a DR-05 mostrou que FDE é conjunto
 de funções com partes humanas e institucionais não automatizáveis. A
 equivalência literal não sobrevive.
 
-- **Estado na origem:** descartada no Simplicity Gate da DR-02; correção
+- **Observação da conversão:** descartada no Simplicity Gate da DR-02; correção
   definitiva encaminhada à DR-05.
 
 ### CT-GA-010 · LLM como núcleo operacional único × Logic plural
@@ -97,14 +98,14 @@ equivalência literal não sobrevive.
 O modelo de 09-2026 concentra cognição em LLM; a arquitetura Palantir e a DR-03
 exigem também rules, Functions, lógica determinística, models e authority.
 
-- **Estado na origem:** a DR trata o tema no MAP-GA-02-A (Logic/AI plural) e
+- **Observação da conversão:** a DR trata o tema no MAP-GA-02-A (Logic/AI plural) e
   em DC-GA-041, sem citar o ID.
 
 ### CT-GA-011 · Road Paving automático × selective productization
 
 Specificity repetida é signal, não promoção automática.
 
-- **Estado na origem:** a DR trata o tema em MC-02-001, sem citar o ID;
+- **Observação da conversão:** a DR trata o tema em MC-02-001, sem citar o ID;
   Road Paving é redefinido na DR-06.
 
 ## Lacunas

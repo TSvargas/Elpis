@@ -11,7 +11,8 @@
 O estado de cada item é o declarado na origem. Ele só muda quando uma DR
 posterior adjudica o item citando o ID; tratar o tema sem citar o ID não encerra
 nada e vira observação sobre a origem. Os handoffs da DR e a recepção nas DRs de
-destino ficam no mapa de conversão (`artefatos/conversao/dr-01.md`).
+destino ficam no mapa de conversão (`artefatos/conversao/dr-01.md`). "Observação
+da conversão" marca leitura da Elpis, não da fonte.
 
 Linguagem: outcome e product são CANDIDATO no Léxico; aparecem aqui como texto
 da fonte.
@@ -57,7 +58,7 @@ Vocabulário apenas exploratório.
 Contradição apenas se a frase for tomada literalmente como arquitetura; como
 narrativa econômica pode sobreviver: software não é o terminal product.
 
-- **Estado na origem:** a DR trata o tema em DC-GA-015, sem citar o ID; o
+- **Observação da conversão:** a DR trata o tema em DC-GA-015, sem citar o ID; o
   registro de fechamento não declara a contradição encerrada.
 
 ### CT-GA-003 · Segment-first × Problem×Account-first
@@ -66,7 +67,7 @@ A seleção de 09-2026 privilegiava segmentos, tier e ICP; o novo mecanismo exig
 que a segmentação seja prior de sourcing, não veredito final de alocação. Nota
 do Founder na fonte: "Concordo bem mais com essa colocação."
 
-- **Estado na origem:** a DR trata o tema em DC-GA-011 e DC-GA-013, sem citar o
+- **Observação da conversão:** a DR trata o tema em DC-GA-011 e DC-GA-013, sem citar o
   ID.
 
 ### CT-GA-004 · Done-For-You = "cliente não opera" × residual humano/institucional

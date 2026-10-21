@@ -315,3 +315,53 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   criação, sem estimativa numérica.
 - Validador: 0 erro e 0 aviso.
 — [Claude Code · 20-10-2026]
+
+## 21-10-2026 · Ontology (DR-03)
+
+- Necessidade: converter a DR-03 do Gate A (Ontology como Representação e
+  Execução), a primeira costura entre a Elpis e o OrisonOS.
+- Ativos criados: subtópico `engenharia/ontologia`; KB `ontologia` em
+  `kb/engenharia/ontologia/` (index, quick-reference, `abertos-na-origem.md` e
+  os concepts `protocolo`, `mecanica-e-semantica`, `linguagem-primitiva`,
+  `estado-e-fonte`, `function-e-action`, `authority`, `reconciliacao`,
+  `historico-e-ciclo-de-vida` e `engine-e-toolchain`); Template v0 em
+  `artefatos/templates/ontologia/` (README e os cartões `object-type`,
+  `state-contract`, `action-contract`, `authority-contract` e `mudanca`);
+  tasks `tasks/engenharia/testar-admissao-object.md`,
+  `testar-state-contract.md`, `testar-function-action.md`,
+  `testar-action-contract.md`, `testar-authority.md`,
+  `testar-reconciliacao.md` e `testar-mudanca-ontology.md`; mapa
+  `artefatos/conversao/dr-03.md`; documento de delta
+  `artefatos/conversao/delta-orisonos-ii-a.md` para a revisão do II-A pelo
+  Nobel.
+- Ativos atualizados: `revisor-de-arquitetura` v2 (11 tasks, KB `ontologia`);
+  mapas da DR-00.1, DR-01 e DR-02 com o handoff DR-03 recebido (HP-GA-003,
+  HP-GA-010, HP-GA-011, HP-GA-014, GP-GA-012 e GP-GA-013 seguem abertos);
+  `abertos-na-origem.md` das KBs da DR-01 e da DR-02 com "Observação da
+  conversão" separada do estado na origem; `ARCHITECTURE.md` §3, §5 e §11;
+  "Comece por aqui" do `README.md`.
+- Origem: `~/Palantir/conversao/dr-03.md` (fechada em 29-09-2026, versão
+  pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026); OrisonOS
+  II-A 0.1.0 (05-09-2026) como referência separada, só leitura.
+- Escopo de validade: geral (protocolo da Ontology). Canon no OrisonOS
+  pendente; cartões preenchidos pertencem ao deployment, nunca à KB.
+- Decisões do Nobel em 21-10-2026: costura só por leitura no sistema de
+  arquivos, canal Local REST API with MCP fora até a DC-GA-145; moldes v3 numa
+  unidade depois da DR-03; a Elpis é a toolchain que vai construir e atualizar
+  o OrisonOS, testando bridge e credential ceiling na prática.
+- Teste: cobertura de 93 IDs, 5 handoffs e 238 destinos, 0 erro. As sete tasks
+  executadas pelo Codex sobre o loop interno de cobranças da Orison no Asaas
+  (documental, sem chamar o Asaas): Object Type "Cobrança" → NÃO MODELAR AINDA
+  (chave estável sem evidência); "status de pagamento" → INCOMPLETO;
+  `avaliar-problema-conta` → FUNCTION; `tratar-excecao-doutrina` → DIVIDIR;
+  "agente cria cobrança no Asaas" → INCOMPLETA, tier não definido; authority
+  com a chave da conta → posse da chave não é authority, ceiling sem
+  evidência; reconciliação → NÃO DECLARADA no desenho e PENDENTE depois da
+  execução sintética; renomear para "Recebível" → NÃO SEGUIR. As ambiguidades
+  viraram regra nas tasks (ver o mapa).
+- Revisão: Codex, revisão adversarial de fidelidade
+  (`261021-104912-codex`): três achados altos, quatro médios e um baixo, todos
+  acolhidos; parecer sobre a costura (`261020-225728-codex`) acolhido na ficha.
+- Validador: 0 erro e 0 aviso (3 agentes, 26 tasks, 1 workflow, 4 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 72 testes OK.
+— [Claude Code · 21-10-2026]
