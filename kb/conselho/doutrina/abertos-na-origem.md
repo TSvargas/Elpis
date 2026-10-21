@@ -75,12 +75,16 @@ do Founder na fonte: "Concordo bem mais com essa colocação."
 A formulação de `Product` em 09-2026 pode ser absoluta demais.
 
 - **Estado na origem:** adjudicação detalhada na DR-05.
+- **Observação da conversão:** a DR-05 trata o tema em DC-GA-094, DC-GA-105 e
+  DC-GA-106 (`kb/campo/funcoes/`), sem citar o ID; segue aberta.
 
 ### CT-GA-005 · Road Paving automático × productization seletiva
 
 Repetição sozinha não justifica promoção.
 
 - **Estado na origem:** adjudicação detalhada nas DR-05/06.
+- **Observação da conversão:** a DR-05 trata o tema em CT-GA-026, DC-GA-102 e
+  PG-GA-05-04 (`kb/campo/funcoes/`), sem citar o ID; segue aberta.
 
 ## Lacunas
 

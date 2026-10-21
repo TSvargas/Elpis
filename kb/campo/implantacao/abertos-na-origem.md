@@ -95,6 +95,9 @@ A DR-04 mostra que access, meaning, authority e adoption não se reduzem a
 harness.
 
 - **Estado na origem:** adjudicação final na DR-05.
+- **Observação da conversão:** a DR-05 substitui a equivalência em CT-GA-024
+  e DC-GA-092 (`kb/campo/funcoes/concepts/sistema-de-campo.md`), sem citar o
+  ID; segue aberta.
 
 ### CT-GA-022 · Entrega em 3 a 10 dias × T-outcome desconhecido
 
@@ -178,7 +181,8 @@ Sem ID na fonte. Ficam fora até a DR indicada ou até a falha que os justifique
   caso;
 - metodologia de change management para a organização inteira;
 - processo universal de production, branching e release;
-- staffing model fixo por deployment (DR-05).
+- staffing model fixo por deployment (DR-05; a DR-05 o adia de novo em
+  DC-GA-109).
 
 ## Recebidas de unidades anteriores
 

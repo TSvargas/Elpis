@@ -1,9 +1,10 @@
 # Actor Coverage · {loop}
 
-Cartão da DR-04 (DC-GA-074, MAP-GA-04-C, PG-GA-04-02, F-GA-04-27). Conferido
-por `tasks/campo/implantacao/testar-atores.md`. As quatro funções pertencem ao
-cliente ou à instituição-alvo; a Orison não ocupa nenhuma. Operator é CANDIDATO
-no Léxico.
+Cartão da DR-04 (DC-GA-074, MAP-GA-04-C, PG-GA-04-02, F-GA-04-27) e da DR-05
+(PG-GA-05-01, DC-GA-094, DC-GA-097, MAP-GA-05-C), versão 2. Conferido por
+`tasks/campo/implantacao/testar-atores.md`. As funções do cliente pertencem ao
+cliente ou à instituição-alvo; a Orison não ocupa nenhuma. Operator, adoption
+e SME são CANDIDATO no Léxico.
 
 ## Funções do cliente
 
@@ -24,6 +25,24 @@ Regra local: o que o cliente decidiu ou forneceu, e em que função.
 | Decisão ou evidência          | Pessoa | Função em que deu |
 | ----------------------------- | ------ | ----------------- |
 | {threshold, acesso, meaning…} | {nome} | {qual das quatro} |
+
+## Funções de campo (PG-GA-05-01)
+
+Cada pergunta tem resposta própria; as linhas 2 a 4 podem citar a tabela de
+cima como evidência, sem declarar equivalência.
+
+| Pergunta                            | Resposta                                                                       | Evidência      | Estado                 |
+| ----------------------------------- | ------------------------------------------------------------------------------ | -------------- | ---------------------- |
+| 1 Quem concede access               | {pessoa do cliente · o que concede: consent, credentials, rede/dados, pessoas} | {como se sabe} | {COBERTA · ÓRFÃ}       |
+| 2 Quem legitima meaning             | {pessoa do cliente}                                                            | {como se sabe} | {COBERTA · ÓRFÃ}       |
+| 3 Quem possui operational authority | {pessoa do cliente}                                                            | {como se sabe} | {COBERTA · ÓRFÃ}       |
+| 4 Quem será operator/adopter        | {pessoa do cliente}                                                            | {como se sabe} | {COBERTA · ÓRFÃ}       |
+| 5 Ambiguidade para humano Orison    | {qual · quem da Orison trata}                                                  | {como se sabe} | {DECLARADA · PENDENTE} |
+| 6 Trabalho para a Umbrella          | {qual · classe A–E (DC-GA-095)}                                                | {como se sabe} | {DECLARADO · PENDENTE} |
+| 7 Engineering outcome               | {quem da Orison responde}                                                      | {como se sabe} | {DECLARADO · PENDENTE} |
+
+Função institucional órfã não pode ser preenchida pela Orison. As linhas 5 a 7
+são da Orison; PENDENTE nelas é pendência da Orison, não função órfã.
 
 ## O que a Orison faz neste loop
 

@@ -73,6 +73,7 @@ class Validador:
         self.inv = inv
         self.erros = list(inv.erros)
         self.avisos: list[str] = []
+        self.ceilings: dict[str, str] = {}
 
     def erro(self, origem: str, mensagem: str) -> None:
         self.erros.append(f"{origem}: {mensagem}")
@@ -206,7 +207,13 @@ class Validador:
                 continue
             if ident in registro:
                 self.erro(origem, f"id de integração duplicado '{ident}'")
+            ceiling = item.get("ceiling")
+            if ceiling not in ENVELOPE_VALORES["Ceiling"]:
+                self.erro(origem, f"integração '{ident}' exige ceiling DENTRO, VIOLADO ou PENDENTE (DC-GA-098)")
+            elif ceiling != "PENDENTE" and not texto(item.get("ceiling_evidence")):
+                self.erro(origem, f"integração '{ident}' com ceiling {ceiling} exige ceiling_evidence; sem evidência, PENDENTE")
             registro[ident] = prefixo
+            self.ceilings[ident] = ceiling
         return registro
 
     def contratos(self) -> dict[str, dict]:
@@ -298,14 +305,29 @@ class Validador:
             for ident in declaradas:
                 if ident not in integracoes:
                     self.erro(origem, f"integração '{ident}' não registrada")
-            tools = set(re.findall(r"(?<!`)`([^`\n]+)`(?!`)", a.corpo))
-            for tool in sorted(tools):
-                encontradas = [ident for ident, prefixo in integracoes.items() if tool.startswith(prefixo)]
-                for ident in encontradas:
+            # Uso detectado no corpo: código inline, linhas de bloco de código e,
+            # para prefixo MCP, qualquer ocorrência. Uso sem declarar é erro, e o
+            # ceiling vale para o declarado e para o usado (DC-GA-098).
+            usos = set(re.findall(r"(?<!`)`([^`\n]+)`(?!`)", a.corpo))
+            for bloco in re.findall(r"^ {0,3}```[^\n]*\n(.*?)^ {0,3}```", a.corpo, re.S | re.M):
+                usos.update(linha.strip() for linha in bloco.splitlines() if linha.strip())
+            usadas = set()
+            for ident, prefixo in integracoes.items():
+                inicio = re.compile(r"(?:^|[\s|;&(])" + re.escape(prefixo))
+                if any(u.startswith(prefixo) or inicio.search(u) for u in usos) or ("__" in prefixo and prefixo in a.corpo):
+                    usadas.add(ident)
                     if ident not in declaradas:
-                        self.avisos.append(f"{origem}: tool `{tool}` sem declarar integração '{ident}'")
-                if re.match(r"mcp__[^\s`]+?__", tool) and not encontradas:
-                    self.avisos.append(f"{origem}: tool `{tool}` sem integração registrada com esse prefixo")
+                        self.erro(origem, f"usa a integração '{ident}' sem declará-la em integrations")
+            for ident in sorted(set(declaradas) & set(integracoes) | usadas):
+                if self.ceilings.get(ident) == "VIOLADO":
+                    self.erro(origem, f"integração '{ident}' com ceiling VIOLADO: credencial acima da authority delegada (DC-GA-098)")
+                elif self.ceilings.get(ident) == "PENDENTE":
+                    self.avisos.append(f"{origem}: integração '{ident}' com ceiling PENDENTE (DC-GA-098)")
+            for tool in sorted(usos):
+                for achado in re.findall(r"mcp__[^\s`]+?__", tool):
+                    if not any(achado.startswith(prefixo) or prefixo.startswith(achado) for prefixo in integracoes.values()):
+                        self.avisos.append(f"{origem}: tool `{tool}` sem integração registrada com esse prefixo")
+                        break
             corpo = efetivo(a.corpo)
             secoes = ["Execução", "Critérios de aceite", "Saída"]
             if m.get("effect") == "write":

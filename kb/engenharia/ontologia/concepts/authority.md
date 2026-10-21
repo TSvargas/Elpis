@@ -8,7 +8,8 @@
 >
 > **Fonte**: `~/Palantir/conversao/dr-03.md`, DC-GA-054 a 057, MAP-GA-03-D,
 > MC-03-002, MC-03-008, F-GA-03-09 a 11 e PG-GA-03-05 (Gate A, fechada em
-> 29-09-2026)
+> 29-09-2026); credential ceiling em `~/Palantir/conversao/dr-05.md`,
+> F-GA-05-17 e DC-GA-098
 >
 > **Validado em**: 21-10-2026
 
@@ -91,12 +92,19 @@ Permission técnica sem as respostas 1 e 4 a 7 não é authority suficiente.
 Execução em `tasks/engenharia/ontologia/testar-authority.md`, cartão em
 `artefatos/templates/ontologia/authority-contract.md`.
 
-### Credential ceiling, a testar
+### Credential ceiling
 
-Handoff para a DR-05: testar se a credencial técnica usada no sistema do cliente
-tem scope menor ou igual à authority concedida pelo contract, para que o engine
-não seja a única barreira contra overreach. Constraint preservada no registro de
-fechamento da DR; o teste é da DR-05.
+Handoff da DR-03 para a DR-05: testar se a credencial técnica usada no sistema
+do cliente tem scope menor ou igual à authority concedida pelo contract, para
+que o engine não seja a única barreira contra overreach. A DR-05 converteu o
+teste em decisão: tool ou runtime não pode ter credential scope maior que a
+authority institucional delegada, ou o contract vira só barreira lógica
+(F-GA-05-17); **DC-GA-098 · Credential Ceiling** (CONVERTER · ADICIONAR):
+scope da credencial técnica usada por Umbrella/automation ≤ scope
+efetivamente delegado no Authority Contract. Enforcement além do contract
+lógico é handoff da DR-05 à DR-13; receber o handoff não comprova a validação
+prática. Leitura local, não da fonte: vale para todo uso da credencial,
+inclusive READ.
 
 ### Na Elpis
 
@@ -107,7 +115,9 @@ read/propose/execute/approve/admin (GP-GA-017). Desde 21-10-2026 (moldes v3),
 cada agente da Elpis declara o envelope de authority: legitimidade, principal,
 rights, scope, credencial e ceiling. Todos declaram ceiling VIOLADO: a
 credencial é a da sessão, que alcança o filesystem do usuário; `tools` só de
-leitura é barreira de interface, não reduz a credencial.
+leitura é barreira de interface, não reduz a credencial. Integração externa
+declara o ceiling no registro de integrações, e o validador recusa task que
+use integração com ceiling VIOLADO (decisão do Nobel em 21-10-2026).
 
 ---
 

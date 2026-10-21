@@ -41,8 +41,10 @@ do MAP-GA-03-D, termo NÃO TRADUZIDO no Léxico, sem traduzi-lo.
 | Scope da credencial      | {o que ela permite no sistema}    |
 | Ceiling                  | {DENTRO · VIOLADO · PENDENTE}     |
 
-O credential ceiling é constraint preservada da DR-03 e teste da DR-05: o
-engine não pode ser a única barreira contra overreach.
+O credential ceiling é constraint preservada da DR-03 e decisão da DR-05
+(DC-GA-098): scope da credencial técnica ≤ scope delegado neste contract, para
+todo uso, inclusive leitura. O engine não pode ser a única barreira contra
+overreach; enforcement além do contract lógico é da DR-13.
 
 ## Proveniência do cartão
 

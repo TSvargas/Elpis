@@ -31,6 +31,10 @@ identity de Execution Principal e Permission de Decision Authority. Direct
 writes de engineering autorizados passam por Git, diff, validators e ratificação
 humana quando exigida; não são Ontology Actions.
 
+No campo, a Elpis é o subset sistemático do Field System (DC-GA-092): nenhum
+agente ocupa access, meaning, authority ou adoption do cliente (DC-GA-097), e
+integração externa só roda com credential ceiling DENTRO (DC-GA-098).
+
 ## Núcleo e AIOX
 
 A `elpis-core`, núcleo nativo da Elpis, será construída na conversão do Gate A.

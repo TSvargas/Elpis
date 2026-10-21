@@ -36,6 +36,8 @@ Fortemente compatível.
 Compatível com meta-workflows, agents, Connections·Orquestração e execução.
 
 - **Estado na origem:** a DR-05 define os limites humanos e institucionais.
+- **Observação da conversão:** a DR-05 trata os limites em DC-GA-094,
+  MAP-GA-05-D e HP-GA-028 (`kb/campo/funcoes/`), sem citar o ID; segue aberta.
 
 ### HP-GA-018 · Connections organizacional pode virar typed Links entre Objects
 
@@ -133,7 +135,9 @@ do cliente fica para as DR-04/05.
 
 - **Observação da conversão:** a DR-04 nomeia a Data/Semantic Authority do
   cliente e o semantic owner dos gatilhos (DC-GA-074, DC-GA-088), sem citar o
-  ID; segue aberta para a DR-05.
+  ID; segue aberta para a DR-05. A DR-05 trata o tema em F-GA-05-05 e
+  MC-05-002 (meaning jointly formalized, customer-legitimized), também sem
+  citar o ID; segue aberta.
 
 ### GP-GA-019 · Reconciliation Protocol ausente
 

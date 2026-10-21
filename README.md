@@ -6,19 +6,21 @@ Nobel achar tudo rápido.
 
 ## Comece por aqui
 
-| Quando                                     | Command                                         |
-| ------------------------------------------ | ----------------------------------------------- |
-| Criar ou mudar um ativo                    | `/wf:criar-capacidade`                          |
-| Decidir que forma uma necessidade toma     | `/task:classificar-ativo`                       |
-| Propor camada, agente ou mecanismo novo    | `/task:testar-simplicidade`                     |
-| Dar um mecanismo como completo             | `/task:verificar-completude`                    |
-| Levar uma afirmação arquitetural a canon   | `/task:testar-afirmacao`                        |
-| Criar camada ou módulo de topo             | `/task:testar-camada`                           |
-| Reaproveitar ou criar um nome              | `/task:testar-nome`                             |
-| Promover material de outra filebase        | `/task:testar-promocao`                         |
-| Modelar uma peça da Ontology de um loop    | `/task:testar-admissao-object`                  |
-| Delimitar o primeiro loop de um deployment | `/task:testar-first-loop`                       |
-| Declarar adoption ou resultado de um loop  | `/task:testar-adoption`, `/task:testar-outcome` |
+| Quando                                        | Command                                         |
+| --------------------------------------------- | ----------------------------------------------- |
+| Criar ou mudar um ativo                       | `/wf:criar-capacidade`                          |
+| Decidir que forma uma necessidade toma        | `/task:classificar-ativo`                       |
+| Propor camada, agente ou mecanismo novo       | `/task:testar-simplicidade`                     |
+| Dar um mecanismo como completo                | `/task:verificar-completude`                    |
+| Levar uma afirmação arquitetural a canon      | `/task:testar-afirmacao`                        |
+| Criar camada ou módulo de topo                | `/task:testar-camada`                           |
+| Reaproveitar ou criar um nome                 | `/task:testar-nome`                             |
+| Promover material de outra filebase           | `/task:testar-promocao`                         |
+| Modelar uma peça da Ontology de um loop       | `/task:testar-admissao-object`                  |
+| Delimitar o primeiro loop de um deployment    | `/task:testar-first-loop`                       |
+| Declarar adoption ou resultado de um loop     | `/task:testar-adoption`, `/task:testar-outcome` |
+| Decidir se uma atividade humana se automatiza | `/task:avaliar-trabalho-humano`                 |
+| Registrar um aprendizado de campo             | `/task:testar-aprendizado`                      |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -77,7 +79,6 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
 - `/task:tratar-excecao` — Tratar exceção doutrinária · Conselho › Doutrina
 - `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina
-- `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo
 
 ### Revisor de implantação — `/agente:revisor-implantacao`
 
@@ -88,6 +89,9 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-prontidao-live` — Testar prontidão para live · Campo › Implantação
 - `/task:testar-adoption` — Testar adoption · Campo › Implantação
 - `/task:testar-outcome` — Testar outcome · Campo › Implantação
+- `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
+- `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
+- `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo
 
 ## Handoffs
 
@@ -103,6 +107,7 @@ Nenhum handoff entre Execution Workflows declarado.
 ### Campo
 
 - `kb/campo/implantacao/` — Implantação
+- `kb/campo/funcoes/` — Funções de campo
 
 ### Engenharia
 

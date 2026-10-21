@@ -268,15 +268,63 @@ class AtivosTeste(unittest.TestCase):
         self.mudar_task("integrations", ["inexistente"])
         self.erro("integração 'inexistente' não registrada")
 
-    def test_tools_avisos_e_inventario(self):
+    def test_integracao_exige_ceiling(self):
         self.valido()
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__"}]})
+        self.erro("integração 'servico' exige ceiling DENTRO, VIOLADO ou PENDENTE")
+
+    def test_integracao_ceiling_sem_evidencia(self):
+        self.valido()
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "DENTRO"}]})
+        self.erro("ceiling DENTRO exige ceiling_evidence")
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "PENDENTE"}]})
+        self.assertEqual(self.validar()[0], [])
+
+    def test_integracao_usada_sem_declarar(self):
+        self.valido()
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "VIOLADO",
+                                     "ceiling_evidence": "chave administrativa"},
+                                    {"id": "cli", "tool_prefix": "servcli", "ceiling": "VIOLADO",
+                                     "ceiling_evidence": "chave administrativa"}]})
+        p = self.raiz / self.T
+        base = p.read_text(encoding="utf-8")
+        for uso in ["\nChame mcp__servico__ler na prosa.\n",
+                    "\n```bash\nservcli listar\n```\n",
+                    "\nRode `servcli listar`.\n"]:
+            p.write_text(base + uso, encoding="utf-8")
+            erros, _ = self.validar()
+            self.assertTrue(any("sem declará-la" in e for e in erros), (uso, erros))
+            self.assertTrue(any("ceiling VIOLADO" in e for e in erros), (uso, erros))
+        p.write_text(base + "\nA servcli não aparece como comando aqui.\n", encoding="utf-8")
+        self.assertEqual(self.validar(), ([], []))
+
+    def test_integracao_ceiling_violado_e_pendente(self):
+        self.valido()
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "VIOLADO",
+                                     "ceiling_evidence": "chave administrativa"}]})
+        self.assertEqual(self.validar(), ([], []))
+        self.mudar_task("integrations", ["servico"])
+        self.erro("integração 'servico' com ceiling VIOLADO")
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "PENDENTE"}]})
+        erros, avisos = self.validar()
+        self.assertEqual(erros, [])
+        self.assertTrue(any("ceiling PENDENTE" in a for a in avisos))
+
+    def test_tools_avisos_e_inventario(self):
+        self.valido()
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "DENTRO", "ceiling_evidence": "scope de leitura"}]})
         p = self.raiz / self.T
         p.write_text(p.read_text(encoding="utf-8") + "\nUse `mcp__servico__ler` e `mcp__outro__ler`.\n", encoding="utf-8")
         erros, avisos = self.validar()
-        self.assertEqual(erros, [])
-        self.assertEqual(len(avisos), 2)
+        self.assertTrue(any("sem declará-la" in e for e in erros), erros)
+        self.assertEqual(len(avisos), 1)
         self.mudar_task("integrations", ["servico"])
+        self.assertEqual(self.validar()[0], [])
         self.assertEqual(len(self.validar()[1]), 1)
         saida = io.StringIO()
         with contextlib.redirect_stdout(saida):

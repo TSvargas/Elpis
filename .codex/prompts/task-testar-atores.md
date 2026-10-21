@@ -1,5 +1,5 @@
 ---
-description: "Aplica o Actor Coverage Gate (PG-GA-04-02) antes do build: confere se as quatro funções institucionais estão cobertas por pessoas do cliente e preenche o…"
+description: "Aplica o Actor Coverage Gate (PG-GA-04-02) e o Field Function Coverage Gate (PG-GA-05-01) ao first loop, antes do build: confere se as funções institucionais…"
 argument-hint: "$ARGUMENTS"
 ---
 

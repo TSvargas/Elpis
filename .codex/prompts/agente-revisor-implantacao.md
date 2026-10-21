@@ -1,5 +1,5 @@
 ---
-description: "Testa um deployment contra o lifecycle da DR-04 (Anatomia de uma Implantação): first loop, cobertura das quatro funções do cliente, prontidão para build,…"
+description: "Testa um deployment contra o lifecycle da DR-04 (Anatomia de uma Implantação) e o Field System da DR-05: first loop, cobertura das funções do cliente e de…"
 argument-hint: "$ARGUMENTS"
 ---
 
@@ -18,5 +18,8 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-prontidao-live` — Testar prontidão para live · Campo › Implantação
 - `/task:testar-adoption` — Testar adoption · Campo › Implantação
 - `/task:testar-outcome` — Testar outcome · Campo › Implantação
+- `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
+- `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
+- `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

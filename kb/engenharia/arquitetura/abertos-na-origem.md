@@ -91,7 +91,9 @@ de funções com partes humanas e institucionais não automatizáveis. A
 equivalência literal não sobrevive.
 
 - **Observação da conversão:** descartada no Simplicity Gate da DR-02; correção
-  definitiva encaminhada à DR-05.
+  definitiva encaminhada à DR-05. A DR-05 substitui a equivalência em CT-GA-024
+  e DC-GA-092 (`kb/campo/funcoes/concepts/sistema-de-campo.md`), sem citar o
+  ID; segue aberta.
 
 ### CT-GA-010 · LLM como núcleo operacional único × Logic plural
 

@@ -68,7 +68,8 @@ O estado de 09-2026 mostrava harness, toolchain e orquestração mais uma
 capacidade replicável de Projetos; chamar a Elpis de "platform", "control plane"
 ou FDE apagaria boundaries diferentes (F-GA-02-16). O Protocolo Macro declarava
 "Elpis é o FDE"; a DR-05 mostrou que FDE é um conjunto de funções com partes
-humanas e institucionais não automatizáveis (CT-GA-009). A DC-GA-038, que
+humanas e institucionais não automatizáveis (CT-GA-009); a conversão dela
+está em `kb/campo/funcoes/concepts/sistema-de-campo.md`. A DC-GA-038, que
 adiava a classificação, foi superada pelo Closure Check: a boundary funcional
 fechou na DC-GA-144, e naming, substrate e topologia física de runtime seguem
 adiados pela DC-GA-145, ambas convertidas com o Closure.

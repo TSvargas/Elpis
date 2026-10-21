@@ -1,6 +1,6 @@
 ---
 id: testar-authority
-version: v3
+version: v4
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
@@ -17,7 +17,8 @@ técnica.
 
 Origem: PG-GA-03-05, DC-GA-054 a 057, MAP-GA-03-D, MC-03-002, MC-03-008,
 F-GA-03-09 a 11 e o handoff de credential ceiling para a DR-05, em
-`~/Palantir/conversao/dr-03.md`.
+`~/Palantir/conversao/dr-03.md`; credential ceiling em F-GA-05-17 e
+DC-GA-098, em `~/Palantir/conversao/dr-05.md`.
 
 Linguagem: authority é TRADUZIDO (Authority Stack); Permission, Policy, Object
 e Property são CANDIDATO; agent é NÃO TRADUZIDO e não é o agente da Elpis.
@@ -57,8 +58,12 @@ APPROVE · ADMIN` (DC-GA-055); delegação pelo risk tier (DC-GA-056); agent nã
 ganha authority por ter tools (DC-GA-057).
 
 Credential ceiling: verifique se o scope da credencial técnica é menor ou igual
-à authority concedida. É constraint preservada da DR-03 e teste encaminhado à
-DR-05: registre o resultado como evidência, sem dar o teste por fechado.
+à authority concedida. A DR-03 preservou a constraint e encaminhou o teste; a
+DR-05 a fixou como decisão: scope da credencial técnica usada por
+Umbrella/automation ≤ scope efetivamente delegado no Authority Contract
+(DC-GA-098). Enforcement além do contract lógico é handoff da DR-13; registre
+o resultado como evidência, sem tratá-lo como validação prática do
+enforcement.
 
 Regras locais, não da fonte, com três resultados separados:
 
@@ -67,11 +72,18 @@ Regras locais, não da fonte, com três resultados separados:
   preenche resposta alguma. SUFICIENTE não concede authority a ninguém.
 - **Ceiling:** DENTRO quando há evidência de que o scope da credencial é menor
   ou igual à authority concedida; VIOLADO quando há evidência de que é maior;
-  PENDENTE sem evidência.
-- **Execução:** BLOQUEADA com envelope INSUFICIENTE ou ceiling VIOLADO;
-  PENDENTE com ceiling PENDENTE; SEM BLOQUEIO DO ENVELOPE só com envelope
-  SUFICIENTE e ceiling DENTRO. Mesmo assim, a execução segue o tier do Action
-  Contract e quem aprova por ele.
+  PENDENTE sem evidência. Vale para todo uso da credencial, inclusive READ:
+  consulta com credencial administrativa acima da delegação do escopo avaliado
+  é VIOLADO. A regra é a comparação dos scopes.
+- **Integração externa:** o ceiling da credencial também fica no registro de
+  integrações (`artefatos/contracts/INTEGRATION_CONTRACTS.yaml`), e o
+  validador recusa task que declare integração com ceiling VIOLADO (decisão do
+  Nobel em 21-10-2026).
+- **Execução**, nesta ordem de precedência: BLOQUEADA com envelope
+  INSUFICIENTE ou ceiling VIOLADO, mesmo que o outro resultado seja PENDENTE;
+  PENDENTE só com envelope SUFICIENTE e ceiling PENDENTE; SEM BLOQUEIO DO
+  ENVELOPE só com envelope SUFICIENTE e ceiling DENTRO. Mesmo assim, a
+  execução segue o tier do Action Contract e quem aprova por ele.
 - **Alcance do bloqueio:** vale para a Action ou o escopo avaliado por este
   gate. Escrita de engenharia da Elpis (Natureza `escrita de engenharia` no
   Action Contract da task) não é Ontology Action e segue a governança própria:

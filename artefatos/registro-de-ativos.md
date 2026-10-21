@@ -567,3 +567,90 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 1 aviso esperado (5 agentes, 34 tasks, 1 workflow, 5
   KBs); `audit-codex-parity.cjs` OK; suíte com 77 testes OK.
 — [Claude Code · 21-10-2026]
+
+## 21-10-2026 · Funções de campo (DR-05)
+
+- Necessidade: converter a DR-05 do Gate A (FDE e Aprendizado Campo → Core):
+  o Field System que substitui `Elpis = FDE`, a fronteira cliente × humano
+  Orison × sistema Orison, codificabilidade, aprendizado de campo, promoção
+  seletiva, operação pelo cliente e credential ceiling.
+- Ativos criados:
+  - subtópico `campo/funcoes` (`topicos.yaml` v1.4);
+  - KB `funcoes` em `kb/campo/funcoes/`: index, quick-reference,
+    `abertos-na-origem.md` e os concepts `sistema-de-campo`,
+    `cliente-humano-sistema`, `codificabilidade`, `aprendizado-de-campo`,
+    `promocao-seletiva` e `operacao-pelo-cliente`;
+  - tasks `testar-aprendizado` e `testar-operacao-cliente` em
+    `tasks/campo/funcoes/`;
+  - cartão `artefatos/templates/implantacao/field-learning-record.md`;
+  - mapa `artefatos/conversao/dr-05.md`.
+- Ativos atualizados:
+  - `testar-atores` v2 (PG-GA-05-01) e o cartão `actor-coverage` v2, com a
+    seção "Funções de campo";
+  - `avaliar-trabalho-humano` v2, movida para `tasks/campo/funcoes/` e para o
+    `revisor-implantacao`, com o Codifiability Gate (PG-GA-05-02);
+  - `testar-promocao` v2: origem de campo pelo PG-GA-05-04 e trace do
+    PG-GA-05-06; candidatura de campo sem exigir lifecycle owner;
+  - `testar-authority` v4, o cartão `authority-contract` e o concept
+    `authority` com a DC-GA-098;
+  - `revisor-implantacao` v2 (10 tasks; KBs `implantacao`, `funcoes`,
+    `doutrina`) e `revisor-doutrina` v5;
+  - `INTEGRATION_CONTRACTS.yaml` v2 e `validar-ativos.py`: `ceiling` e
+    `ceiling_evidence` por integração; erro para task que declare ou use
+    integração com ceiling VIOLADO e para uso detectado sem declaração; aviso
+    com PENDENTE;
+  - diretriz (DC-GA-110 no critério de agente; Codifiability Frontier em
+    "Script primeiro"; ceiling na integração), `AGENTS.md`, `ARCHITECTURE.md`,
+    pattern `conduzir-implantacao`, README dos cartões, First Loop Contract e
+    o "Comece por aqui" do `README.md`;
+  - mapas da DR-00.1 a 04 com o handoff DR-05 recebido; `abertos-na-origem`
+    das KBs `doutrina`, `arquitetura`, `ontologia` e `implantacao` com a
+    observação sobre CT-GA-004, CT-GA-005, CT-GA-009, CT-GA-021, HP-GA-017 e
+    GP-GA-018, que seguem abertos; `kb/_index.yaml`.
+- Origem: `~/Palantir/conversao/dr-05.md` (fechada em 30-09-2026, edição de
+  01-10-2026); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
+  Check entra só como observação de compatibilidade (teoremas 4, 5, 11 e 12 e
+  "Technical Stewardship never implies Semantic or Operational Authority").
+- Escopo de validade: geral (Field System). Canon no OrisonOS pendente;
+  cartões preenchidos pertencem ao deployment.
+- Decisões do Nobel em 21-10-2026:
+  - subtópico `campo/funcoes`;
+  - `revisor-implantacao` estendido, sem agente novo (DC-GA-110);
+  - três fusões com resultados separados por gate e duas tasks novas;
+  - credential ceiling no registro de integrações, com a regra no validador;
+    o campo de credencial no Action Contract fica para a primeira escrita
+    externa.
+- Naming/Boundary Gate de `funcoes`, em autoverificação: nome novo, sem uso
+  anterior como id; boundary, contract e owner estáveis. Risco de homonímia
+  com Function (DR-03) tratado no escopo do registro de tópicos: funções de
+  campo, não Functions, que seguem em inglês.
+- Teste: cobertura de 88 IDs, 5 handoffs e 214 destinos, 0 erro; DR-00.1 a
+  04 seguem com 0 erro.
+  - Ensaio documental do Codex (`261021-160543-codex`) com dados FICTÍCIOS:
+    loop interno de triagem de cobranças e a "Clínica Exemplo". As seis tasks
+    se preencheram e barraram access órfão, meaning legitimado pela Orison,
+    interpretação virando regra, classe A como aprovação, parte D sem
+    delegação, promoção por repetição, CLIENT-OPERATED como transferência de
+    manutenção, estado sem ADOTADO e ceiling VIOLADO numa leitura com
+    credencial administrativa.
+  - Ambiguidades que viraram regra: segundo contexto plausível × testado por
+    origem; pendência da Orison nas perguntas 5–7 como BLOCKER; custo e
+    classe NÃO DETERMINADA no Codifiability Gate; discriminante de
+    ORISON-PLATFORM-SUPPORTED; modo diagnóstico sem ADOTADO; entrada
+    preparada × incorporada no aprendizado; precedência no
+    `testar-authority`.
+  - O ensaio prova preenchibilidade e detecção de faltas, não operação real
+    nem o handoff da DR-03.
+- Revisão:
+  - parecer adversarial sobre a ficha (`261021-154353-codex`): um alto
+    (ceiling vale para todo uso, inclusive leitura), dois médios e um baixo,
+    acolhidos;
+  - revisão de fidelidade (`261021-160542-codex`): um alto (uso de
+    integração sem declarar contornava o ceiling) e quatro médios (evidência
+    do ceiling; segundo contexto de campo; "pode absorver"; marcas do Léxico),
+    todos acolhidos.
+- Pendente para o Nobel: se segundo contexto plausível sem teste basta para
+  PROMOTION CANDIDATE (ambiguidade da fonte entre DC-GA-102 e MAP-GA-05-F).
+- Validador: 0 erro e 0 aviso (5 agentes, 36 tasks, 1 workflow, 6 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 81 testes OK.
+— [Claude Code · 21-10-2026]

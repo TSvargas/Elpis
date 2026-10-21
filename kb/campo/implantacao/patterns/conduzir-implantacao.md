@@ -7,6 +7,7 @@
 > **Confiança**: 0.70 (ainda não rodou num loop real)
 >
 > **Fonte**: `~/Palantir/conversao/dr-04.md`, MAP-GA-04-A e PG-GA-04-01 a 08;
+> gates de campo de `~/Palantir/conversao/dr-05.md`, PG-GA-05-01 a 06;
 > condução manual por decisão do Nobel em 21-10-2026
 >
 > **Validado em**: 21-10-2026
@@ -28,8 +29,9 @@ qualificado.
 
 - **Condutor:** o Nobel, ou quem ele designar na Orison. Responde pela
   continuidade entre etapas e pelo registro.
-- **Revisores:** o `revisor-implantacao` aplica os gates de Campo e o
-  `ontologista` os da Ontology. Os dois só propõem veredito.
+- **Revisores:** o `revisor-implantacao` aplica os gates de Campo (DR-04 e
+  DR-05), o `ontologista` os da Ontology e o `revisor-arquitetura` a promoção.
+  Todos só propõem veredito.
 - **Cliente:** sponsor, operational owner, data/semantic authority e operator
   decidem e legitimam. A Orison nunca ocupa essas funções (F-GA-04-27).
 - **Registro:** o First Loop Contract preenchido guarda marcos, feedback,
@@ -44,8 +46,9 @@ qualificado.
    `/task:avaliar-problema-conta`. Gate: `/task:testar-first-loop`. Saída:
    First Loop Contract com as oito respostas e o threshold. Checkpoint: sponsor
    ou operational owner concorda com o threshold. Marco: Start.
-2. **Cobertura.** Gate: `/task:testar-atores`. Saída: cartão Actor Coverage.
-   Checkpoint: cada função tem uma pessoa do cliente.
+2. **Cobertura.** Gate: `/task:testar-atores`, com o Actor Coverage e o
+   Field Function Coverage. Saída: cartão Actor Coverage. Checkpoint: cada
+   função e o access têm uma pessoa do cliente.
 3. **Acesso e foundation.** Gate: `/task:testar-prontidao-build`. Checkpoint:
    blockers do loop resolvidos. Marco: Foundation Ready.
 4. **Representação.** Gates da DR-03 com o `ontologista`: admissão de Object
@@ -76,6 +79,22 @@ Em qualquer etapa:
 - **Blocker:** é classificado como Technical, Institutional ou Human
   (DC-GA-087).
 - **Promessa de prazo:** nomeia o relógio (DC-GA-086).
+- **Insight material:** `/task:testar-aprendizado` e uma entrada no Field
+  Learning Record do deployment (DR-05).
+- **Atividade humana recorrente:** `/task:avaliar-trabalho-humano` antes de
+  automatizá-la.
+
+Depois do fechamento, quando houver:
+
+- **Operação pelo cliente:** com o loop adotado,
+  `/task:testar-operacao-cliente` antes de reduzir a operação conduzida pela
+  Orison.
+- **Reusable signal:** `/task:testar-promocao`, origem de campo; o trace vai
+  para o registro de ativos.
+
+O lugar destes gates no lifecycle é regra local, não da fonte: a DR-05 diz
+quando cada gate se aplica (cada first loop, insight material, atividade
+recorrente, redução da operação Orison-led, promotion ou recusa), não a ordem.
 
 ---
 
@@ -83,18 +102,19 @@ Em qualquer etapa:
 
 Regra local: o que fazer quando um gate não passa.
 
-| Gate                 | Não passou                                | Volta para                   |
-| -------------------- | ----------------------------------------- | ---------------------------- |
-| First Loop           | respostas insuficientes                   | reduzir escopo ou recusar    |
-| Cobertura            | função órfã                               | cliente nomeia; build parado |
-| Prontidão para build | blocker do loop                           | resolver e reavaliar         |
-| Representação        | loop pede mais do que o previsto          | passo 1, revisar escopo      |
-| Mudança operacional  | sem authority para aprovar                | operational owner            |
-| Mudança operacional  | sem caminho até quem muda o estado        | declarar o caminho           |
-| Prontidão para live  | baseline ausente ou item falho            | o item; live bloqueado       |
-| Adoption             | workaround que neutraliza, uso esporádico | feedback e rework            |
-| Outcome              | FALSIFICADO no `testar-outcome`           | fechamento como Falsified    |
-| Outcome              | EVIDÊNCIA INSUFICIENTE                    | o elo que falta; sem fechar  |
+| Gate                  | Não passou                                | Volta para                   |
+| --------------------- | ----------------------------------------- | ---------------------------- |
+| First Loop            | respostas insuficientes                   | reduzir escopo ou recusar    |
+| Cobertura             | função órfã ou access órfão               | cliente nomeia; build parado |
+| Prontidão para build  | blocker do loop                           | resolver e reavaliar         |
+| Representação         | loop pede mais do que o previsto          | passo 1, revisar escopo      |
+| Mudança operacional   | sem authority para aprovar                | operational owner            |
+| Mudança operacional   | sem caminho até quem muda o estado        | declarar o caminho           |
+| Prontidão para live   | baseline ausente ou item falho            | o item; live bloqueado       |
+| Adoption              | workaround que neutraliza, uso esporádico | feedback e rework            |
+| Outcome               | FALSIFICADO no `testar-outcome`           | fechamento como Falsified    |
+| Outcome               | EVIDÊNCIA INSUFICIENTE                    | o elo que falta; sem fechar  |
+| Operação pelo cliente | condição sem evidência                    | estado atual; o que falta    |
 
 O threshold não muda depois de observado o resultado. Mudança de escopo antes
 do live passa pelo change control simples do First Loop Contract (DC-GA-076).
@@ -128,5 +148,7 @@ a validação que antecede a automação.
 ## Relacionados
 
 - [Loop operacional](../concepts/loop-operacional.md) — MAP-GA-04-A
-- `artefatos/templates/implantacao/` — os quatro cartões
+- `artefatos/templates/implantacao/` — os cartões do loop e o Field Learning
+  Record
+- `kb/campo/funcoes/quick-reference.md` — os gates da DR-05
 - `kb/engenharia/ontologia/quick-reference.md` — os gates da DR-03

@@ -1,9 +1,9 @@
 ---
 id: testar-atores
-version: v1
+version: v2
 agents: [revisor-implantacao]
 requires_tasks: []
-kb_domains: [implantacao]
+kb_domains: [implantacao, funcoes]
 effect: read
 integrations: []
 argument-hint: "[loop e as pessoas do cliente envolvidas]"
@@ -11,14 +11,18 @@ argument-hint: "[loop e as pessoas do cliente envolvidas]"
 
 # Testar cobertura de atores
 
-Aplica o Actor Coverage Gate (PG-GA-04-02) antes do build: confere se as quatro
-funções institucionais estão cobertas por pessoas do cliente e preenche o
-cartão de Actor Coverage.
+Aplica o Actor Coverage Gate (PG-GA-04-02) e o Field Function Coverage Gate
+(PG-GA-05-01) ao first loop, antes do build: confere se as funções
+institucionais estão cobertas por pessoas do cliente, quem concede access, o
+que exige humano Orison e o que a Umbrella codifica, e preenche o cartão de
+Actor Coverage.
 
 Origem: PG-GA-04-02, DC-GA-074, MAP-GA-04-C, F-GA-04-05, F-GA-04-06 e
-F-GA-04-27, em `~/Palantir/conversao/dr-04.md`.
+F-GA-04-27, em `~/Palantir/conversao/dr-04.md`; PG-GA-05-01, DC-GA-094,
+DC-GA-097, MAP-GA-05-C e F-GA-05-04 a 08, em `~/Palantir/conversao/dr-05.md`.
 
-Linguagem: operator e adoption são CANDIDATO no Léxico.
+Linguagem: operator, adoption e SME são CANDIDATO no Léxico; FDE é TRADUZIDO
+como Field System e não aparece como papel.
 
 ## Entradas
 
@@ -29,10 +33,16 @@ Linguagem: operator e adoption são CANDIDATO no Léxico.
 
 ## Pré-condições
 
-- `kb/campo/implantacao/concepts/cobertura-institucional.md` e o cartão
+- `kb/campo/implantacao/concepts/cobertura-institucional.md`,
+  `kb/campo/funcoes/concepts/cliente-humano-sistema.md` e o cartão
   `artefatos/templates/implantacao/actor-coverage.md` lidos nesta sessão.
 
 ## Execução
+
+Os dois gates rodam juntos por decisão do Nobel em 21-10-2026 (mesmo momento,
+mesmas entradas) e entregam resultados separados.
+
+### Actor Coverage (PG-GA-04-02)
 
 Responda às quatro perguntas do gate, com a evidência de cada resposta:
 
@@ -49,22 +59,56 @@ Operator** (regra do gate, F-GA-04-27). Authority to buy não implica access,
 semantic authority nem workflow authority sobre o Operational Workflow
 (F-GA-04-06).
 
-Regras locais, não da fonte:
+### Field Function Coverage (PG-GA-05-01)
 
+Responda às sete perguntas do gate, cada uma com resposta própria e evidência:
+
+1. Quem no cliente concede access?
+2. Quem legitima meaning?
+3. Quem possui operational authority?
+4. Quem será operator/adopter?
+5. Que ambiguidade exige humano Orison?
+6. Que trabalho é codificável/assistível pela Umbrella?
+7. Quem responde por engineering outcome?
+
+Função institucional órfã **não pode ser preenchida pela Orison** (regra do
+gate). Access é customer-owned: a instituição concede consent, credentials,
+network/data rights e disponibilidade de pessoas (F-GA-05-04). O builder
+propõe meaning; o semantic owner do cliente legitima (F-GA-05-05).
+
+### Regras locais, não da fonte
+
+- As perguntas 2 a 4 do PG-GA-05-01 podem citar como evidência a linha do
+  Actor Coverage, mas cada uma tem resposta própria: o gate da DR-05 não
+  declara "operational authority" igual a Operational Owner, nem
+  operator/adopter igual a Operator.
+- Access sem pessoa do cliente é função órfã e blocker, como as quatro do
+  Actor Coverage.
+- As perguntas 5 a 7 são da Orison: a 5 nomeia a ambiguidade e quem a trata, a
+  6 classifica o trabalho pela Codifiability Frontier (A–E, DC-GA-095) e a 7
+  nomeia quem responde pelo engineering outcome. Resposta vazia nelas é
+  pendência da Orison, não função institucional órfã, mas o resultado do
+  Field Function Coverage é BLOCKER (pendência da Orison: ...) até ela ser
+  resolvida. A pergunta 5 aceita "nenhuma ambiguidade identificada", com a
+  justificativa; não invente ambiguidade para preencher.
 - Função atribuída à Elpis conta como órfã. Função atribuída a alguém da Orison
   conta como órfã num cliente externo.
 - Loop interno: a Orison é a instituição-alvo, e o Nobel pode cobrir funções,
   cada uma declarada. Quem prepara a proposta não a legitima na mesma função.
   Esta regra vale para todas as tasks e cartões da implantação.
 - Registre, para cada decisão ou evidência já dada, quem a deu e em que função.
-- Candidato a script, depois da primeira execução manual conferida: as quatro
-  linhas preenchidas e nenhuma pessoa da Orison fora do loop interno.
+- Candidato a script, depois da primeira execução manual conferida: as cinco
+  linhas do cliente preenchidas (as quatro funções e access) e nenhuma pessoa
+  da Orison fora do loop interno.
 
 ## Critérios de aceite
 
-- [ ] As quatro funções têm pessoa do cliente com evidência, ou estão ÓRFÃS.
-- [ ] Nenhuma função ocupada pela Orison passou como coberta.
-- [ ] O veredito é COBERTO ou BLOCKER, e o cartão está preenchido.
+- [ ] As quatro funções do Actor Coverage têm pessoa do cliente com evidência,
+      ou estão ÓRFÃS.
+- [ ] As sete perguntas do Field Function Coverage têm resposta própria, com
+      evidência ou marcadas sem resposta.
+- [ ] Nenhuma função do cliente ocupada pela Orison passou como coberta.
+- [ ] Os dois resultados são COBERTO ou BLOCKER, e o cartão está preenchido.
 
 ## Saída
 
@@ -75,7 +119,14 @@ Loop: ...
 Sponsor: ... | ÓRFÃ · Operational Owner: ... | ÓRFÃ
 Data/Semantic Authority: ... | ÓRFÃ · Operator: ... | ÓRFÃ
 Decisões já dadas: decisão → pessoa (função)
-Veredito: COBERTO | BLOCKER (funções órfãs: ...)
+Actor Coverage: COBERTO | BLOCKER (funções órfãs: ...)
+Field Function Coverage:
+  1 Access: ... | ÓRFÃ · 2 Meaning: ... | ÓRFÃ
+  3 Operational authority: ... | ÓRFÃ · 4 Operator/adopter: ... | ÓRFÃ
+  5 Ambiguidade para humano Orison: ... (quem trata)
+  6 Codificável/assistível pela Umbrella: ... (classe A–E)
+  7 Engineering outcome: ... | PENDENTE DA ORISON
+Field Function Coverage: COBERTO | BLOCKER (órfãs: ... | pendência da Orison: ...)
 ```
 
 Depois, o cartão `actor-coverage.md` preenchido.
@@ -88,3 +139,5 @@ Depois, o cartão `actor-coverage.md` preenchido.
 | A Orison valida o meaning "por enquanto" | Órfã; a Orison formaliza, não legitima |
 | Exigir quatro pessoas distintas          | Uma pessoa pode cobrir várias funções  |
 | Operator definido como "a equipe"        | Nomeie quem usa                        |
+| "A Orison consegue o acesso"             | Access é do cliente; órfã              |
+| Tudo marcado como codificável            | Classe por trabalho; D/E só delegados  |

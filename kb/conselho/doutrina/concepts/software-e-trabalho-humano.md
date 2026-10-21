@@ -48,7 +48,9 @@ Test (PG-GA-01-04) pergunta se a atividade resolve access, meaning, authority,
 trust, judgment ou adoption; se há parte repetível ou invariante; e se essa
 parte pode ser formalizada sem perder legitimidade ou contexto. Se sim, vira
 candidate signal para as DR-05/06; se não, permanece trabalho humano local
-legítimo. Task: `tasks/campo/avaliar-trabalho-humano.md`.
+legítimo. Task: `tasks/campo/funcoes/avaliar-trabalho-humano.md`, que desde a
+DR-05 aplica em seguida o Codifiability Gate (PG-GA-05-02) às partes
+candidatas (`kb/campo/funcoes/concepts/codificabilidade.md`).
 
 ### Field learning é output do deployment
 
@@ -63,7 +65,9 @@ molde: a direção é correta, mas a promoção precisa ser seletiva e depender 
 invariance + lifecycle ownership, não do número de repetições (F-GA-01-10).
 Repetição sozinha não justifica promoção (CT-GA-005, adjudicação nas DR-05/06).
 A formulação "Done-For-You = cliente não opera" pode ser absoluta demais diante
-do residual humano e institucional (CT-GA-004, adjudicação na DR-05).
+do residual humano e institucional (CT-GA-004, adjudicação na DR-05). A DR-05
+trata os dois temas sem citar os IDs, que seguem abertos
+(`kb/campo/funcoes/abertos-na-origem.md`).
 
 I/O/C/R da fonte para Field→Product: input deployment learning; output candidate
 invariant / "reusable capability"; custo abstração e manutenção futura; retorno

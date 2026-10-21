@@ -76,6 +76,15 @@ sujeitos a Git, diff, validators, quality gates e ratificação humana quando
 exigida; não são Ontology Actions operacionais. Dois repositórios, duas
 autoridades, um vocabulário ontológico canônico.
 
+No campo, a Elpis é o subset sistemático do Field System (DC-GA-092,
+MC-05-008, MAP-GA-05-C): formaliza, constrói, executa, testa, monitora,
+documenta e acumula. Access, meaning legitimacy, authority e adoption
+pertencem ao cliente (DC-GA-097), e nenhum agente da Elpis ocupa essas
+funções. A credencial que uma integração usa não tem scope maior que a
+authority delegada (DC-GA-098): o registro de integrações declara o ceiling e
+o validador recusa task que use integração com ceiling VIOLADO. Destilação em
+`kb/campo/funcoes/`.
+
 ---
 
 ## 3. Inteligência e núcleo
@@ -126,7 +135,7 @@ Function como doutrina); depois DR-09, DR-10 e DR-12
 **Fontes Palantir:** DR-04 (deployment lifecycle), DR-05 (Field System e
 aprendizado de campo)
 
-**Subtópicos:** `implantacao` (DR-04)
+**Subtópicos:** `implantacao` (DR-04), `funcoes` (DR-05)
 
 **Integrações previstas:** Trello e canais com a equipe do cliente
 
@@ -249,7 +258,7 @@ envelope de authority (DC-GA-054 a 057).
 | Contrato de workflows   | `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`                             |
 | Registro de integrações | `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`                          |
 | Template v0 da Ontology | `artefatos/templates/ontologia/` (cartões dos contracts técnicos, DR-03)  |
-| Cartões da implantação  | `artefatos/templates/implantacao/` (first loop, atores, adoption, DR-04)  |
+| Cartões da implantação  | `artefatos/templates/implantacao/` (cartões do loop, DR-04 e DR-05)       |
 
 Qual molde usar, em que ordem e com que regras é decidido por
 `artefatos/diretriz-de-criacao.md`. A camada de criação aplica a diretriz:

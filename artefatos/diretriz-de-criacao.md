@@ -52,8 +52,10 @@ script  ──exceção ou julgamento──>  modelo  ──decisão──>  ope
 - O motivo é custo e confiabilidade. Cada passo que o modelo refaz gasta tokens
   em toda execução e, no cliente, chamadas de API.
 
-Regra local, coerente com a Logic plural da DR-02 (F-GA-02-08, MAP-GA-02-A);
-não adjudica a CT-GA-010.
+Regra local, coerente com a Logic plural da DR-02 (F-GA-02-08, MAP-GA-02-A) e
+com a direção da Codifiability Frontier da DR-05 (DC-GA-095, DC-GA-096,
+MAP-GA-05-D: empurrar A/B para o sistema, assistir C, deixar D/E com quem tem a
+authority ou a relação); não adjudica a CT-GA-010.
 
 ### Task
 
@@ -118,7 +120,10 @@ agente dono. A pergunta do dono vem depois do degrau:
 
 Um papel com uma task só é uma task. Persona sem tasks não é agente. Dividir
 trabalho em arquivos para alcançar três tasks não cria um papel. Agente se
-define por contrato, ferramentas e contexto, nunca por analogia a cargo.
+define por contrato, ferramentas e contexto, nunca por analogia a cargo: a
+DC-GA-110 (DR-05) descarta agent classes espelhando FDE, Deployment Strategist
+ou Product, e só reabre quando uma função operacional estável exigir contract,
+tool e context próprios, independentemente do nome humano.
 
 Todo agente declara o envelope de authority (moldes v3, 21-10-2026):
 legitimidade, execution principal, rights, scope, credencial e ceiling
@@ -230,7 +235,11 @@ Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
 1. **Registro** em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`: id,
    transporte, prefixo das tools, runtime em que existe, identidade executora
    (conta e credencial por nome), escopo de recursos, autoridade que aprova
-   escrita, barreira e task de validação.
+   escrita, barreira, credential ceiling com evidência e task de validação. O
+   ceiling compara o scope da credencial com a authority delegada, em todo uso,
+   inclusive leitura (DC-GA-098). O validador exige evidência para DENTRO e
+   VIOLADO, recusa task que declare ou use integração com ceiling VIOLADO e
+   avisa com PENDENTE.
 2. **KB da plataforma**, independente de cliente: referência rápida, inventário
    de tools ou comandos e efeito de cada escrita (imediata ou em rascunho).
 3. **Pattern de aplicação**, quando há conta ou cliente: identificadores,
@@ -242,7 +251,9 @@ Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
    tools novas ainda não classificadas.
 6. **Wrapper** de CLI ou API como script de efeito externo, quando a CLI não tem
    modo seguro (por exemplo, só comandos de leitura).
-7. **Declaração** em cada task: `integrations: [{id}]`.
+7. **Declaração** em cada task: `integrations: [{id}]`. Comando de CLI vai em
+   código (inline ou bloco) para o validador detectar o uso; uso sem
+   declaração é erro.
 
 `integrations` é metadado: não instala a conexão nem concede autoridade. O que o
 runtime não tem (o Codex sem um MCP, por exemplo) chega por arquivo exportado

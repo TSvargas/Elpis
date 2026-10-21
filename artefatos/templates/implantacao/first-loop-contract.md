@@ -67,7 +67,8 @@ Só quando um Execution Workflow da Elpis ou da Umbrella toca o loop.
 
 ## Feedback e rework (F-GA-04-19)
 
-Registrado quando acontece, não no fim.
+Registrado quando acontece, não no fim. Quando o evento gera aprendizado, a
+entrada do Field Learning Record (DR-05) aponta para esta linha.
 
 | Data         | Tipo                                                                             | Origem | Tratamento | Gate reaberto   |
 | ------------ | -------------------------------------------------------------------------------- | ------ | ---------- | --------------- |

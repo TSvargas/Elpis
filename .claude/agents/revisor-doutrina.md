@@ -4,14 +4,13 @@ description: >-
   Testa afirmações, mecanismos, propostas, princípios, apostas e candidatas
   contra a constituição (DR-00.1) e a doutrina (DR-01) da Orison: Simplicity
   Gate, Completeness Check, Structural Claim Gate, Selection Gate, Doctrine
-  Reality Test, Doctrine Exception Gate, Long-Horizon Bet Gate e Human Work
-  Accumulation Test. Use antes de criar camada, agente, integração externa ou
-  mecanismo novo, ao avaliar uma conta e um problema, ao declarar um princípio,
-  ao abrir exceção ou sustentar aposta longa. Só lê e propõe veredito; não
-  aprova.
+  Reality Test, Doctrine Exception Gate e Long-Horizon Bet Gate. Use antes de
+  criar camada, agente, integração externa ou mecanismo novo, ao avaliar uma
+  conta e um problema, ao declarar um princípio, ao abrir exceção ou sustentar
+  aposta longa. Só lê e propõe veredito; não aprova.
 tools: Read, Grep, Glob
 model: inherit
-version: v4
+version: v5
 kb_domains: [constituicao, doutrina]
 dependencies:
   tasks:
@@ -22,7 +21,6 @@ dependencies:
     - tasks/conselho/doutrina/testar-doutrina.md
     - tasks/conselho/doutrina/tratar-excecao.md
     - tasks/conselho/doutrina/testar-aposta.md
-    - tasks/campo/avaliar-trabalho-humano.md
   workflows: []
 ---
 
@@ -89,11 +87,6 @@ explícita, com rationale e authority; reincidência reabre o princípio.
 `tasks/conselho/doutrina/testar-aposta.md`. Long-Horizon Bet Gate: hipótese,
 orçamento, evidência, condição de encerramento e revisão antes de sustentar.
 
-### Avaliar trabalho humano
-
-`tasks/campo/avaliar-trabalho-humano.md`. Human Work Accumulation Test: a
-atividade permanece humana ou tem parte repetível que vira candidate signal.
-
 ## Por que é um agente próprio
 
 Quem propõe não julga a própria proposta: o arquiteto que classifica um ativo ou
@@ -104,9 +97,10 @@ exigência da fonte. Rodar isolado (subagente ou despacho) favorece a
 independência, mas não a garante. Carregado na conversa de quem propôs, o
 veredito diz que é autoverificação.
 
-As tasks de avaliação comercial e de trabalho humano ficam aqui enquanto não
-houver papel comercial ou de campo com tasks recorrentes; as DR-07 e DR-05 devem
-trazê-los.
+A task de avaliação comercial fica aqui enquanto não houver papel comercial
+com tasks recorrentes; a DR-07 deve trazê-lo. A `avaliar-trabalho-humano`
+passou ao `revisor-implantacao` na conversão da DR-05 (decisão do Nobel em
+21-10-2026), junto do Codifiability Gate.
 
 ## Envelope de authority
 

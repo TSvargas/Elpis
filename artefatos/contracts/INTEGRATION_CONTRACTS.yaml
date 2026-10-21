@@ -9,8 +9,18 @@
 # Declarar uma integração não a instala nem concede autoridade. A ativação vive
 # na config do runtime; a barreira, nas permissões e hooks; a autoridade, no
 # campo `authority` e na decisão do Nobel. Segredo só por nome de variável.
+#
+# Credential ceiling (DC-GA-098, DR-05; decisão do Nobel em 21-10-2026): o scope
+# da credencial usada pela integração é menor ou igual à authority delegada,
+# em todo uso, inclusive leitura. O validador exige `ceiling` e, com DENTRO ou
+# VIOLADO, `ceiling_evidence`; recusa task que declare ou use integração com
+# ceiling VIOLADO, recusa uso detectado no corpo sem declaração e avisa com
+# PENDENTE. Uso detectado: prefixo MCP em qualquer lugar; CLI em código inline
+# ou em bloco de código. A avaliação da evidência é humana. A comparação
+# segue `tasks/engenharia/ontologia/testar-authority.md`; enforcement além do
+# contract lógico é handoff da DR-13.
 
-version: v1
+version: v2
 
 # Formato por integração:
 #
@@ -23,6 +33,8 @@ version: v1
 #   scope: "recursos que podem ser tocados; o resto é fora do escopo"
 #   authority: "quem aprova escrita e como (ex.: Nobel, confirmação na sessão)"
 #   barrier: "onde a escrita é contida (permissões do runtime, hook, escopo do wrapper)"
+#   ceiling: DENTRO | VIOLADO | PENDENTE   # credencial × authority delegada (DC-GA-098)
+#   ceiling_evidence: "como se sabe: scope da credencial e delegação comparados"
 #   validation: tasks/validar-conexao-{id}.md
 #   kb_domain: {plataforma}          # domínio de KB da plataforma em kb/_index.yaml
 #   validated: AAAA-MM-DD            # data da última validação de conexão
