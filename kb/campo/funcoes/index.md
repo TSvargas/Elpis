@@ -132,6 +132,8 @@ Ontology (DR-03), que ficam em inglês.
 - `kb/conselho/doutrina/` — o Human Work Accumulation Test (DR-01) que vem
   antes do Codifiability Gate.
 - `kb/engenharia/arquitetura/` — a promoção de origem interna (DR-02).
+- `kb/engenharia/ciclo-de-vida/` — o gate final de promoção e o stewardship
+  técnico customer-specific formalizado (DR-06).
 - `kb/engenharia/ontologia/` — Authority Contract e credential ceiling.
 - Handoffs da DR-05 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-05.md`.

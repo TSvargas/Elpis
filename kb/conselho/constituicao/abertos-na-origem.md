@@ -109,3 +109,6 @@ produto, serviço ou engenharia operacional.
   suficientemente definido para avaliar estrutura de oferta e precificação.
   Revisão final em DR-12. As duas condições são exigidas juntas.
 - **Estado na origem:** adiada; nada implementado.
+- **Observação da conversão:** a DR-06 converte o macro (DC-GA-128 a 132),
+  o que cumpre a condição (a), sem citar este ID; a (b) segue com a DR-12, e a
+  decisão continua adiada.

@@ -22,6 +22,9 @@ CONVERSOR = SCRIPTS.parents[1] / ".codex/tools/convert-claude-agents.cjs"
 sys.path.insert(0, str(SCRIPTS))
 from ativos import MARCA, MARCA_ANTIGA, RAIZ, carregar, separar_frontmatter  # noqa: E402
 
+DONO = {"system_owner": "Fornecedor fictício", "binding_steward": "arquiteto-ativos",
+        "ownership_evidence": "contrato fictício de teste"}
+
 
 def importar(nome: str):
     spec = importlib.util.spec_from_file_location(nome, SCRIPTS / f"{nome}.py")
@@ -270,24 +273,35 @@ class AtivosTeste(unittest.TestCase):
 
     def test_integracao_exige_ceiling(self):
         self.valido()
-        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__"}]})
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO}]})
         self.erro("integração 'servico' exige ceiling DENTRO, VIOLADO ou PENDENTE")
 
     def test_integracao_ceiling_sem_evidencia(self):
         self.valido()
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
-                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "DENTRO"}]})
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "DENTRO"}]})
         self.erro("ceiling DENTRO exige ceiling_evidence")
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
-                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "PENDENTE"}]})
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "PENDENTE"}]})
+        self.assertEqual(self.validar()[0], [])
+
+    def test_integracao_exige_dono_e_steward(self):
+        self.valido()
+        for campo in DONO:
+            item = {"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "PENDENTE"}
+            del item[campo]
+            self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [item]})
+            self.erro(f"integração 'servico' exige {campo}")
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "PENDENTE"}]})
         self.assertEqual(self.validar()[0], [])
 
     def test_integracao_usada_sem_declarar(self):
         self.valido()
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
-                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "VIOLADO",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "VIOLADO",
                                      "ceiling_evidence": "chave administrativa"},
-                                    {"id": "cli", "tool_prefix": "servcli", "ceiling": "VIOLADO",
+                                    {"id": "cli", "tool_prefix": "servcli", **DONO, "ceiling": "VIOLADO",
                                      "ceiling_evidence": "chave administrativa"}]})
         p = self.raiz / self.T
         base = p.read_text(encoding="utf-8")
@@ -304,20 +318,20 @@ class AtivosTeste(unittest.TestCase):
     def test_integracao_ceiling_violado_e_pendente(self):
         self.valido()
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
-                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "VIOLADO",
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "VIOLADO",
                                      "ceiling_evidence": "chave administrativa"}]})
         self.assertEqual(self.validar(), ([], []))
         self.mudar_task("integrations", ["servico"])
         self.erro("integração 'servico' com ceiling VIOLADO")
         self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml",
-                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "PENDENTE"}]})
+                  {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "PENDENTE"}]})
         erros, avisos = self.validar()
         self.assertEqual(erros, [])
         self.assertTrue(any("ceiling PENDENTE" in a for a in avisos))
 
     def test_tools_avisos_e_inventario(self):
         self.valido()
-        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", "ceiling": "DENTRO", "ceiling_evidence": "scope de leitura"}]})
+        self.yaml("artefatos/contracts/INTEGRATION_CONTRACTS.yaml", {"integrations": [{"id": "servico", "tool_prefix": "mcp__servico__", **DONO, "ceiling": "DENTRO", "ceiling_evidence": "scope de leitura"}]})
         p = self.raiz / self.T
         p.write_text(p.read_text(encoding="utf-8") + "\nUse `mcp__servico__ler` e `mcp__outro__ler`.\n", encoding="utf-8")
         erros, avisos = self.validar()

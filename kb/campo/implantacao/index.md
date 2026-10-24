@@ -130,5 +130,7 @@ no Léxico, ela seria External Binding. Observação, sem renomeio.
   reconciliação, que os gates de prontidão consultam.
 - `kb/conselho/doutrina/` — a Selection Function que entrega o primeiro loop
   candidato.
+- `kb/engenharia/ciclo-de-vida/` — o macro adjudicado, os dois lifecycles e o
+  encerramento do Project (DR-06).
 - Handoffs da DR-04 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-04.md`.

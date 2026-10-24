@@ -122,5 +122,7 @@ e REJEITADO aparecem só como texto da fonte.
   especializa na arquitetura.
 - `kb/conselho/doutrina/` — field learning e promoção não automática
   (DC-GA-018), HP-GA-005.
+- `kb/engenharia/ciclo-de-vida/` — os três eixos, a composição final e o gate
+  final de promoção (DR-06), que fecham o que esta KB deixou provisório.
 - Handoffs da DR-02 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-02.md`.

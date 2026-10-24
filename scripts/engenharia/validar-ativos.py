@@ -212,6 +212,10 @@ class Validador:
                 self.erro(origem, f"integração '{ident}' exige ceiling DENTRO, VIOLADO ou PENDENTE (DC-GA-098)")
             elif ceiling != "PENDENTE" and not texto(item.get("ceiling_evidence")):
                 self.erro(origem, f"integração '{ident}' com ceiling {ceiling} exige ceiling_evidence; sem evidência, PENDENTE")
+            # cada entrada é um External Binding (DC-GA-120): dono e steward com evidência, sem default.
+            for campo in ("system_owner", "binding_steward", "ownership_evidence"):
+                if not texto(item.get(campo)):
+                    self.erro(origem, f"integração '{ident}' exige {campo} (External Binding, DR-06; sem default)")
             registro[ident] = prefixo
             self.ceilings[ident] = ceiling
         return registro

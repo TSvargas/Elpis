@@ -56,6 +56,10 @@ Evitar "knowledge platform" antes da DR-11; testar o mínimo suficiente.
 
 A DR-06 decide se a mecânica atual é salvageable ou deve ser substituída.
 
+- **Observação da conversão:** a DR-06 substitui o Road Paving por Selective
+  Promotion (DC-GA-127) e deixa a Forja como hipótese (HP-GA-039), sem citar
+  este ID; segue aberta (`kb/engenharia/ciclo-de-vida/abertos-na-origem.md`).
+
 ## Contradições e tensões
 
 ### CT-GA-024 · `Elpis = FDE` × field system multilateral
@@ -127,10 +131,11 @@ em conversa ou indivíduo.
 Forja/Road Paving não distingue repeat, invariant, abstraction e lifecycle
 obligation.
 
-- **Na Elpis:** `tasks/engenharia/arquitetura/testar-promocao.md`.
+- **Na Elpis:** fase 1 de `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
 - **Observação da conversão:** a DC-GA-102 e o PG-GA-05-04 aceitam segundo
   contexto plausível; o MAP-GA-05-F pergunta pelo teste. A fonte não diz se
-  plausível sem teste basta para a candidatura.
+  plausível sem teste basta para a candidatura. O Nobel decide caso a caso
+  (24-10-2026): a task registra os estados e leva o contexto a ele.
 
 ### GP-GA-035 · Customer Enablement/Handoff Gate ausente
 
@@ -148,6 +153,10 @@ leverage.
 
 A DR-06 decide quem assume o lifecycle futuro quando o artifact deixa de ser
 local.
+
+- **Observação da conversão:** a DR-06 cria o technical lifecycle owner
+  (MC-06-008) e o gate final (DC-GA-124, PG-GA-06-02, PG-GA-06-06) sem citar
+  este ID; segue aberta.
 
 ## Adiados e descartados pelo Simplicity Gate da DR
 

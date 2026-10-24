@@ -85,6 +85,17 @@ authority delegada (DC-GA-098): o registro de integrações declara o ceiling e
 o validador recusa task que use integração com ceiling VIOLADO. Destilação em
 `kb/campo/funcoes/`.
 
+Cada artifact, na Elpis ou num deployment, se classifica por papel
+arquitetural × escopo semântico × lifecycle/stewardship (DC-GA-113,
+MAP-GA-06-A), e nenhum eixo decide os outros. A Orison mantém tecnicamente a
+representação customer-specific por default, enquanto semantic e operational
+authority ficam com o cliente (DC-GA-119); o Project pode fechar, e esse
+stewardship continua (DC-GA-132). Promover a shared ou domain é consolidar
+obrigações que a Orison já mantém em cópias paralelas, com lifecycle owner
+(DC-GA-123, DC-GA-124). Destilação em `kb/engenharia/ciclo-de-vida/`; a
+classificação dos próprios ativos da Elpis está em
+`artefatos/ativos/classificacao-tres-eixos.md`.
+
 ---
 
 ## 3. Inteligência e núcleo
@@ -145,7 +156,7 @@ aprendizado de campo)
 Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 
 **Subtópicos:** `criacao`, `arquitetura` (DR-02), `ontologia` (DR-03),
-`conversao` (intermediário)
+`ciclo-de-vida` (DR-06), `conversao` (intermediário)
 
 **Integrações previstas:** Obsidian, GitHub, Supabase
 
@@ -629,7 +640,7 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 | Tópicos            | 4 tópicos (19-10-2026); subtópicos como pasta (21-10-2026)       |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador          |
 | Conversão Palantir | Em curso, uma unidade por vez (estado em `artefatos/conversao/`) |
-| Moldes             | 19-10-2026; cartões da DR-03 em 21-10-2026; moldes v3 pendentes  |
+| Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026           |
 | Costura OrisonOS   | Só leitura por filesystem; física adiada (DC-GA-145)             |
 
 **Próximas fases:**
@@ -638,7 +649,9 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    Closure Check. Logo depois da DR-03, numa unidade própria, os moldes v3
    incorporam os cartões da DR-03 nos moldes da Elpis (Action Contract nas
    tasks que escrevem, authority envelope nos agentes); o Three-Axis Model
-   entra com a DR-06 (decisão do Nobel em 21-10-2026).
+   entrou com a DR-06 como classificação por grupo dos ativos, com o campo
+   por ativo adiado até o primeiro ativo fora do seu grupo (decisão do Nobel
+   em 24-10-2026).
 2. Costura com o OrisonOS, na sequência decidida em 21-10-2026: aplicação
    documental do protocolo num loop interno; DR-04 a 06 e Closure; revisão do
    delta do II-A (`artefatos/conversao/delta-orisonos-ii-a.md`) no vault; e o

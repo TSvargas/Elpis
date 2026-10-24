@@ -1,5 +1,5 @@
 ---
-description: "Testa propostas contra a arquitetura funcional da Orison (DR-02): camada nova, promoção, vertical e nome arquitetural."
+description: "Testa propostas contra a arquitetura funcional da Orison (DR-02) e o ciclo de vida dos artifacts (DR-06): camada nova, classificação de um artifact nos três…"
 argument-hint: "$ARGUMENTS"
 ---
 
@@ -12,7 +12,8 @@ Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
 capacidades abaixo com o command de cada uma e pergunte qual executar.
 
 - `/task:testar-camada` — Testar nova camada · Engenharia › Arquitetura
-- `/task:testar-promocao` — Testar promoção · Engenharia › Arquitetura
+- `/task:classificar-artifact` — Classificar artifact · Engenharia › Ciclo de vida
+- `/task:testar-promocao` — Testar promoção · Engenharia › Ciclo de vida
 - `/task:testar-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome` — Testar nome e fronteira · Engenharia › Arquitetura
 

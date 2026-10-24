@@ -52,6 +52,9 @@ Operational e Execution Workflow até as DR-03/04 fecharem a posição.
 ### HP-GA-014 · Shared Orison Mechanisms podem ser poucos e estáveis, com grande parte da variedade em domain/customer instantiation
 
 - **Estado na origem:** as DR-03/06 adjudicam.
+- **Observação da conversão:** a DR-06 define os escopos (DC-GA-116 a 118) e
+  deixa Domain Pattern como hipótese de leverage (HP-GA-036), sem citar este
+  ID; segue aberta.
 
 ### HP-GA-015 · Field→Core funciona na Orison com gate de promoção explícito
 
@@ -60,6 +63,9 @@ Operational e Execution Workflow até as DR-03/04 fecharem a posição.
   specificity de invariant, sem transferir assumptions locais.
 - **Estado na origem:** falha em generalizar mantém o artifact local; sucesso
   não promove automaticamente sem lifecycle owner.
+- **Observação da conversão:** a DR-06 torna o lifecycle owner condição do
+  gate final (DC-GA-124, PG-GA-06-06), sem citar este ID; a hipótese segue
+  sem teste em deployment real.
 
 ## Contradições
 
@@ -82,7 +88,8 @@ trata mudança de estado como terminal operacional.
 A Ground Truth cria mini-plataformas; a DR-02 sustenta composição sobre
 mecanismos compartilhados.
 
-- **Observação da conversão:** a DR trata o tema em DC-GA-032, sem citar o ID.
+- **Observação da conversão:** a DR trata o tema em DC-GA-032, sem citar o ID;
+  a DR-06 fecha a composição final (DC-GA-126), também sem citá-lo.
 
 ### CT-GA-009 · Elpis = FDE × Elpis como harness/toolchain
 
@@ -108,7 +115,8 @@ exigem também rules, Functions, lógica determinística, models e authority.
 Specificity repetida é signal, não promoção automática.
 
 - **Observação da conversão:** a DR trata o tema em MC-02-001, sem citar o ID;
-  Road Paving é redefinido na DR-06.
+  Road Paving é redefinido na DR-06, que o substitui por Selective Promotion
+  (DC-GA-127), também sem citar o ID; segue aberta.
 
 ## Lacunas
 
@@ -125,6 +133,10 @@ Intelligence podia decidir ou executar sem contract claro.
 ### GP-GA-009 · Taxonomia de artifacts mistura tipo e lifecycle
 
 Não havia separação formal entre o que é e quem possui, mantém ou reutiliza.
+
+- **Observação da conversão:** a DR-06 cria o Three-Axis Artifact Model
+  (DC-GA-113) e nomeia a lacuna de novo como GP-GA-038, sem citar este ID;
+  segue aberta.
 
 ### GP-GA-010 · Semântica de Connections precisa ser desambiguada
 
@@ -162,7 +174,8 @@ control plane".
 - Classificação final da Elpis/Umbrella como "platform", runtime ou "control
   plane": a boundary funcional fechou na DC-GA-144 (Closure); naming e runtime
   físico seguem adiados pela DC-GA-145.
-- Nomenclatura final das camadas antes das DR-03/06.
+- Nomenclatura final das camadas antes das DR-03/06. A DR-06 mantém adiado o
+  naming final de Product, Offering e Shared Capability.
 - Qualquer novo sistema de topo ("top-level platform" na fonte).
 
 ## Decisão superada

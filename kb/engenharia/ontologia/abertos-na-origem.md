@@ -154,6 +154,10 @@ evolve/deprecate.
 A DR-06 fecha shared mechanics × domain/customer artifacts × lifecycle
 ownership.
 
+- **Observação da conversão:** a DR-06 trata o tema em DC-GA-116 a 119 e
+  MC-06-004 (`kb/engenharia/ciclo-de-vida/`), sem citar este ID; segue
+  aberta.
+
 ### GP-GA-022 · Semantic Revalidation Protocol ausente
 
 Falta definir que eventos obrigam a revalidar o significado mesmo sem

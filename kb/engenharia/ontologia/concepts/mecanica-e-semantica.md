@@ -76,7 +76,9 @@ A Ontology pode criar embeddedness legítima por profundidade operacional; não
 deve criar dependência ocultando dado ou significado, nem dificultar a saída de
 propósito (CT-GA-017, em [abertos-na-origem.md](../abertos-na-origem.md)). O
 Simplicity Gate da DR descarta "artificial lock-in como objetivo". O empacotamento
-e o ownership da semântica de cada cliente ficam para a DR-06 (GP-GA-021).
+e o ownership da semântica de cada cliente ficam para a DR-06 (GP-GA-021), que
+os trata nos escopos e no stewardship customer-specific
+(`kb/engenharia/ciclo-de-vida/concepts/escopos.md`).
 
 ---
 

@@ -28,6 +28,9 @@ Status epistemológico: não comprovadas. Use só como hipótese marcada.
 Deployment Lifecycle abaixo. Forte compatibilidade.
 
 - **Estado na origem:** a DR-06 adjudica.
+- **Observação da conversão:** a DR-06 mantém o macro só como administrativo
+  e de criação (DC-GA-128), sem citar este ID; segue aberta
+  (`kb/engenharia/ciclo-de-vida/concepts/dois-ciclos.md`).
 
 ### HP-GA-023 · Integration continua como gate binário por first loop
 
@@ -35,6 +38,9 @@ O binário protege o build contra blocker, mas a unidade muda de "deployment
 inteiro" para "dependencies mínimas do loop que começa".
 
 - **Estado na origem:** a DR-06 fecha.
+- **Observação da conversão:** a DR-06 redefine o Integration stage pela
+  prontidão e instanciação mínima do first loop (DC-GA-130), sem citar este
+  ID; segue aberta.
 
 ### HP-GA-024 · First production em dias para casos simples
 
@@ -65,6 +71,10 @@ outcome, ou pode haver uma fase operacional distinta.
 
 - **Estado na origem:** a boundary administrativa fica para a DR-06;
   causalmente, adoption e outcome permanecem no deployment.
+- **Observação da conversão:** a DR-06 põe adoption e outcome dentro do
+  Project (DC-GA-131) e deixa Operation/Evolution como lifecycle persistente,
+  não necessariamente stage (HP-GA-035), sem citar este ID; segue aberta. O
+  Closure Check registra a tensão de horizonte (WI-GA-01).
 
 ## Contradições e tensões
 

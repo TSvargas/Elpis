@@ -10,7 +10,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Ativos: criados, atualizados, depreciados (paths)
 - Origem: fonte de cada unidade promovida (caminho e data ou revisão); em
   promoção, recurrence, invariant, segundo alvo e lifecycle owner
-  (`tasks/engenharia/testar-promocao.md`), também quando recusada
+  (`tasks/engenharia/ciclo-de-vida/testar-promocao.md`), também quando recusada
 - Escopo de validade: onde a unidade vale (geral, plataforma, cliente)
 - Teste: caso real ou sintético que a exercitou, e o resultado
 - Revisão: quem revisou e o que mudou
@@ -654,3 +654,108 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (5 agentes, 36 tasks, 1 workflow, 6 KBs);
   `audit-codex-parity.cjs` OK; suíte com 81 testes OK.
 — [Claude Code · 21-10-2026]
+
+## 24-10-2026 · Ciclo de vida dos artifacts (DR-06)
+
+- Necessidade: converter a DR-06 do Gate A (Fronteira Product → Integration →
+  Project) em ativos: classificar todo artifact material em papel × escopo ×
+  lifecycle, separar os rights de ownership, manter o stewardship técnico
+  customer-specific da Orison sem tomar authority do cliente, decidir a
+  promoção pelo gate final de lifecycle contra N cópias e fechar o Project
+  sem artifact órfão.
+- Ativos:
+  - criados: subtópico `engenharia/ciclo-de-vida` (registro de tópicos v1.5);
+    KB `kb/engenharia/ciclo-de-vida/` (index, quick-reference,
+    `abertos-na-origem.md` e os concepts `tres-eixos`,
+    `ownership-e-stewardship`, `especificidade`, `escopos`,
+    `binding-externo`, `produtizacao` e `dois-ciclos`); tasks
+    `tasks/engenharia/ciclo-de-vida/classificar-artifact.md` e
+    `tasks/campo/implantacao/testar-encerramento.md`; cartões
+    `artefatos/templates/ciclo-de-vida/` (`artifact-classification`,
+    `lifecycle-ownership`, README); a classificação dos ativos da Elpis em
+    `artefatos/ativos/classificacao-tres-eixos.md`; mapa
+    `artefatos/conversao/dr-06.md`;
+  - atualizados: `testar-promocao` v3, movida para
+    `tasks/engenharia/ciclo-de-vida/` (id mantido), em três fases
+    (candidatura, Domain Pattern Gate, gate final de lifecycle);
+    `testar-vertical` v3 (MAP-GA-06-C); `testar-nome` v3 (core e product);
+    `testar-operacao-cliente` v2 (DC-GA-119, PG-GA-06-03, DC-GA-136);
+    `classificar-ativo` v3 (grupo nos três eixos na ficha);
+    `revisor-arquitetura` v5 (DR-02 e DR-06), `revisor-implantacao` v3 e
+    contexto do `ontologista`;
+  - `INTEGRATION_CONTRACTS.yaml` v3 e `validar-ativos.py`: `system_owner`,
+    `binding_steward` e `ownership_evidence` exigidos em toda entrada, sem
+    default; teste novo na suíte;
+  - diretriz (três eixos na Elpis, gatilho do campo por ativo, promoção em
+    fases, binding na integração), `AGENTS.md`, `ARCHITECTURE.md`, pattern
+    `conduzir-implantacao` (classificação e encerramento), "Comece por aqui"
+    do `README.md`, template deste registro (path da `testar-promocao`);
+  - recepções: mapas da DR-00.1 a 05 com o handoff DR-06 recebido e os paths
+    novos; `abertos-na-origem` e concepts das KBs `constituicao`, `doutrina`,
+    `arquitetura`, `ontologia`, `implantacao` e `funcoes` com a observação
+    sobre DC-GA-007, CT-GA-005, HP-GA-005, MAP-GA-02-C/D, DC-GA-034,
+    GP-GA-009, HP-GA-014, HP-GA-015, CT-GA-008, CT-GA-011, GP-GA-021,
+    DC-GA-090, HP-GA-022, HP-GA-023, HP-GA-027, GP-GA-037 e HP-GA-033, que
+    seguem como a origem os declarou;
+  - removidos: dois shims legados de `.codex/prompts/` que apontavam para
+    paths que não existem mais.
+- Origem: `~/Palantir/conversao/dr-06.md` (fechada em 01-10-2026, versão
+  pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
+  Check entra só como observação (CT-GA-039, DC-GA-142, DC-GA-143, WI-GA-01).
+- Escopo de validade: geral (Artifact Lifecycle). Canon no OrisonOS
+  pendente; cartões preenchidos de cliente pertencem ao deployment.
+- Decisões do Nobel em 24-10-2026:
+  - subtópico `engenharia/ciclo-de-vida`;
+  - duas tasks novas e `testar-promocao` v3 única em fases;
+    `revisor-arquitetura` e `revisor-implantacao` estendidos, sem agente novo
+    (DC-GA-110);
+  - classificar agora os ativos da Elpis por grupo, com evidência; o campo
+    por ativo no frontmatter fica adiado até o primeiro ativo fora do grupo;
+  - campos de ownership do binding no registro de integrações, sem default;
+  - segundo contexto plausível sem teste: o Nobel decide caso a caso;
+  - a skill `asaas` e o MCP do Asaas serão adaptados à separação de
+    credenciais, fora desta unidade.
+- Naming/Boundary Gate de `ciclo-de-vida` e `classificar-artifact`, em
+  autoverificação: nomes novos, sem uso anterior como id. Homonímia com o
+  Deployment Lifecycle tratada no escopo do registro de tópicos (Artifact
+  Lifecycle); com `classificar-ativo`, na descrição (peça existente × forma de
+  ativo a construir).
+- Teste: cobertura de 103 IDs, 7 handoffs e 261 destinos, 0 erro; DR-00.1 a
+  05 seguem com 0 erro; os dez diagramas da fonte idênticos na KB.
+  - Ensaio documental do Codex (`261024-172705-codex`) com dados FICTÍCIOS
+    (a "Clínica Exemplo", uma segunda clínica e a vertical "Saúde
+    Ambulatorial"): a classificação corrigiu um rótulo errado de binding pelo
+    PG-GA-06-04, e connector compartilhado não deu escopo shared ao binding;
+    a promoção percorreu as três fases e barrou falta de owner, de comparação
+    com N obrigações e de Domain Pattern Gate; segundo contexto só plausível
+    ficou local; o encerramento ficou BLOQUEADO por binding órfão e outcome
+    não medido; a clínica que pediu a própria Ontology não demonstrou exceção
+    nem capability.
+  - Ambiguidades que viraram regra: espelhos sem consumo separados dos
+    bindings de runtime; semantic authority da cópia local de terceiro;
+    LEVANTAR USO no `testar-nome` e "core" renomeado, não qualificado; NÃO
+    AVALIADA para fase não alcançada; dependências da operação pelo cliente
+    nas entradas; eixo C por aspecto em artifact composto e steward ≠ gate
+    satisfeito; alcance de DEMONSTRADA; item 4 do encerramento com proposta
+    sem APPROVE.
+  - O ensaio prova preenchimento e detecção, não operação real; a
+    comparação de custo do ensaio é ilustrativa, não threshold da DR-12.
+- Revisão:
+  - parecer adversarial sobre a ficha (`261024-165431-codex`): dois altos (a
+    classificação uniforme dos ativos era presumida; o Domain Pattern Gate
+    podia ser contornado), seis médios e um baixo, todos acolhidos, o que
+    mudou a promoção para uma task em fases e a classificação para cartão com
+    evidência;
+  - revisão de fidelidade (`261024-172702-codex`): quatro médios
+    (classificação além da evidência nas skills e no husky; registro e tasks
+    no mesmo grupo; uniformidade ainda afirmada no concept; specificity
+    dispensada por falta de cliente) e um baixo (`workflow` sem
+    qualificador), todos acolhidos; 30 casos adversariais do validador sem
+    brecha nos campos novos.
+- Observações para o Nobel, da classificação dos ativos: a cópia anterior da
+  camada de criação em `~/Bluesmart` divergiu da Elpis (duas obrigações
+  paralelas); as skills `mcp-builder` e `skill-creator` não têm quem atualize
+  a cópia; o husky não tem função observada.
+- Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 82 testes OK.
+— [Claude Code · 24-10-2026]

@@ -19,8 +19,17 @@
 # ou em bloco de código. A avaliação da evidência é humana. A comparação
 # segue `tasks/engenharia/ontologia/testar-authority.md`; enforcement além do
 # contract lógico é handoff da DR-13.
+#
+# External Binding (DC-GA-120, DR-06; decisão do Nobel em 24-10-2026): cada
+# entrada é um binding. Endpoint, credencial, mapping e external contract são
+# dele, mesmo quando o servidor MCP ou o wrapper de CLI é compartilhado. O
+# validador exige `system_owner`, `binding_steward` e `ownership_evidence` em
+# toda entrada, sem default: o stewardship da Orison por default (DC-GA-119)
+# vale para a representação customer-specific, não para todo binding. O
+# validador confere presença; não prova ownership. A classificação do binding
+# segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v2
+version: v3
 
 # Formato por integração:
 #
@@ -35,6 +44,9 @@ version: v2
 #   barrier: "onde a escrita é contida (permissões do runtime, hook, escopo do wrapper)"
 #   ceiling: DENTRO | VIOLADO | PENDENTE   # credencial × authority delegada (DC-GA-098)
 #   ceiling_evidence: "como se sabe: scope da credencial e delegação comparados"
+#   system_owner: "quem possui o sistema externo e o contract (ex.: o fornecedor, na conta da Orison)"
+#   binding_steward: "quem mantém o binding e absorve incompatibilidade e external change"
+#   ownership_evidence: "como se sabe: contrato, painel da conta, decisão registrada"
 #   validation: tasks/validar-conexao-{id}.md
 #   kb_domain: {plataforma}          # domínio de KB da plataforma em kb/_index.yaml
 #   validated: AAAA-MM-DD            # data da última validação de conexão

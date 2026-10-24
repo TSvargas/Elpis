@@ -70,6 +70,10 @@ DR-06.
   transforma a decisão em lifecycle ownership explícito, sem reabrir a
   premissa econômica.
 
+Observação da conversão: a DR-06 formaliza a decisão do Founder na DC-GA-119 e
+no Customer-Specific Stewardship Gate (PG-GA-06-03), sem citar a DC-GA-112
+(`kb/engenharia/ciclo-de-vida/concepts/ownership-e-stewardship.md`).
+
 ### MC-05-007 · Customer Enablement
 
 CONVERTER · ADICIONAR. O target é aumentar client operational ownership

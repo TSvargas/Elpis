@@ -18,7 +18,7 @@
 
 Campo gera signal; promotion exige pattern selection e não tem garantia. Até a
 DR-06, resposta positiva no gate produz **promotion candidate**, não shared
-core automático; o lifecycle owner é o gate final da DR-06.
+core automático; o lifecycle owner é o gate final, que a DR-06 fechou.
 
 Linguagem: promotion é TRADUZIDO (Selective Promotion); Productization é
 TRADUZIDO (consolidação de obrigações); core é TRADUZIDO como Shared Mechanism
@@ -123,10 +123,10 @@ recurrence evidence; invariant proposto; reuse/second-context test; decisão
 quando houver promotion. Esse trace é a evidência Orison que falta
 publicamente na Palantir.
 
-Na Elpis, os dois gates estão em
-`tasks/engenharia/arquitetura/testar-promocao.md` (origem de campo), e o trace
-vai para `artefatos/registro-de-ativos.md` (decisões do Nobel de 20-10 e
-21-10-2026).
+Na Elpis, os dois gates são a fase 1 de
+`tasks/engenharia/ciclo-de-vida/testar-promocao.md`; o gate final da DR-06
+(DC-GA-124, PG-GA-06-06) é a fase 3, e o trace vai para o registro de ativos
+(decisões do Nobel de 20-10, 21-10 e 24-10-2026).
 
 ---
 

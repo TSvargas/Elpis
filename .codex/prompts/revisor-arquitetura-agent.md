@@ -9,7 +9,7 @@ Ative o agente `revisor-arquitetura` no fluxo atual usando `.claude/agents/revis
 
 ## Contexto do agente
 
-Testa propostas contra a arquitetura funcional da Orison (DR-02): camada nova, promoção, vertical e nome arquitetural. Use antes de criar camada ou módulo de topo, promover uma solução, compor uma oferta ou reutilizar um nome. Só lê e propõe veredito; não aprova. A Ontology (DR-03) é do ontologista.
+Testa propostas contra a arquitetura funcional da Orison (DR-02) e o ciclo de vida dos artifacts (DR-06): camada nova, classificação de um artifact nos três eixos (com binding e stewardship customer-specific), promoção até o gate final de lifecycle, vertical e nome arquitetural. Use antes de criar camada ou módulo de topo, ao classificar um artifact existente, ao promover uma solução, compor uma oferta ou reutilizar um nome. Só lê e propõe veredito; não aprova. A Ontology (DR-03) é do ontologista.
 
 ## Ativação
 

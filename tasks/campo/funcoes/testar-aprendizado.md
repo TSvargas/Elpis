@@ -63,7 +63,7 @@ Regras locais, não da fonte:
   interpretation a validated meaning. No loop interno, a função vem declarada.
 - Nível do insight: L1 quando só alguém entendeu; L2 quando o artifact, history
   ou rule do deployment o registra. L3 e L4 não se declaram aqui: o reusable
-  signal vai para `tasks/engenharia/arquitetura/testar-promocao.md`.
+  signal vai para `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
 - Alteração do deployment atual nomeia o gate da DR-04 que reabre. Se o
   insight muda meaning, encaminhe ao `testar-revalidacao`; se muda o
   Operational Workflow, ao `testar-mudanca-operacional`.

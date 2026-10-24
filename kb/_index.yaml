@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-10-21"
+last_updated: "2026-10-24"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -335,6 +335,45 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses HP-GA-028 a 033, tensões CT-GA-024 a 030, lacunas GP-GA-031 a 037, adiados e descartados do Simplicity Gate e pendências recebidas de unidades anteriores, com o estado declarado na origem; nada aqui é regra"
+
+  ciclo-de-vida:
+    name: Ciclo de vida
+    description: "Ciclo de vida dos artifacts da Orison (DR-06 do Gate A): Three-Axis Artifact Model, Ownership Stack e stewardship técnico customer-specific, specificity legítima, escopos shared/domain/customer, External Binding, Productization como consolidação de obrigações contra N cópias e os dois lifecycles. Artifact Lifecycle, não o Deployment Lifecycle da DR-04"
+    path: engenharia/ciclo-de-vida
+    version: v1
+    primary_agent: revisor-arquitetura
+    validated: "2026-10-24"
+    source: "~/Palantir/conversao/dr-06.md (Gate A, fechada em 2026-10-01, versão pós-Closure); mapa em artefatos/conversao/dr-06.md; cartões em artefatos/templates/ciclo-de-vida/"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: tres-eixos
+        path: concepts/tres-eixos.md
+        confidence: 0.85
+      - name: ownership-e-stewardship
+        path: concepts/ownership-e-stewardship.md
+        confidence: 0.85
+      - name: especificidade
+        path: concepts/especificidade.md
+        confidence: 0.85
+      - name: escopos
+        path: concepts/escopos.md
+        confidence: 0.85
+      - name: binding-externo
+        path: concepts/binding-externo.md
+        confidence: 0.85
+      - name: produtizacao
+        path: concepts/produtizacao.md
+        confidence: 0.85
+      - name: dois-ciclos
+        path: concepts/dois-ciclos.md
+        confidence: 0.85
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Hipóteses HP-GA-034 a 040, tensões CT-GA-031 a 037, lacunas GP-GA-038 a 045, adiados e descartados do Simplicity Gate e pendências recebidas de unidades anteriores, com o estado declarado na origem; nada aqui é regra"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

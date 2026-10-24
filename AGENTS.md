@@ -33,7 +33,10 @@ humana quando exigida; não são Ontology Actions.
 
 No campo, a Elpis é o subset sistemático do Field System (DC-GA-092): nenhum
 agente ocupa access, meaning, authority ou adoption do cliente (DC-GA-097), e
-integração externa só roda com credential ceiling DENTRO (DC-GA-098).
+integração externa só roda com credential ceiling DENTRO (DC-GA-098). A Orison
+mantém tecnicamente a representação customer-specific por default, sem
+authority sobre o meaning dela (DC-GA-119); todo artifact se classifica por
+papel × escopo × lifecycle, nunca pelo lugar (DC-GA-113).
 
 ## Núcleo e AIOX
 

@@ -1,14 +1,14 @@
 ---
-description: "Executa a task Orison engenharia-arquitetura-testar-promocao"
+description: "Executa a task Orison campo-implantacao-testar-encerramento"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/engenharia/arquitetura/testar-promocao.md.
+Generated from tasks/campo/implantacao/testar-encerramento.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
-# Task engenharia-arquitetura-testar-promocao
+# Task campo-implantacao-testar-encerramento
 
-Execute a task em `tasks/engenharia/arquitetura/testar-promocao.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/campo/implantacao/testar-encerramento.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

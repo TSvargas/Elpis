@@ -1,14 +1,14 @@
 ---
-description: "Executa a task Orison campo-avaliar-trabalho-humano"
+description: "Executa a task Orison engenharia-ciclo-de-vida-classificar-artifact"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/campo/avaliar-trabalho-humano.md.
+Generated from tasks/engenharia/ciclo-de-vida/classificar-artifact.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
-# Task campo-avaliar-trabalho-humano
+# Task engenharia-ciclo-de-vida-classificar-artifact
 
-Execute a task em `tasks/campo/avaliar-trabalho-humano.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/engenharia/ciclo-de-vida/classificar-artifact.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

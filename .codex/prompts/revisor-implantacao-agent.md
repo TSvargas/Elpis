@@ -9,7 +9,7 @@ Ative o agente `revisor-implantacao` no fluxo atual usando `.claude/agents/revis
 
 ## Contexto do agente
 
-Testa um deployment contra o lifecycle da DR-04 (Anatomia de uma Implantação) e o Field System da DR-05: first loop, cobertura das funções do cliente e de campo, prontidão para build, mudança operacional mínima, prontidão para live, adoption, outcome, trabalho humano e codificabilidade, aprendizado de campo e operação pelo cliente, conferindo os cartões do loop. Use ao delimitar o primeiro loop de um cliente ou da própria Orison, antes de build e de live, antes de declarar adoption ou resultado, ao decidir o que automatizar, ao registrar um aprendizado e antes de passar a operação ao cliente. Só lê e propõe veredito; não aprova nem ocupa função do cliente.
+Testa um deployment contra o lifecycle da DR-04 (Anatomia de uma Implantação) e o Field System da DR-05: first loop, cobertura das funções do cliente e de campo, prontidão para build, mudança operacional mínima, prontidão para live, adoption, outcome, trabalho humano e codificabilidade, aprendizado de campo, operação pelo cliente e encerramento do Project sem artifact órfão (DR-06), conferindo os cartões do loop. Use ao delimitar o primeiro loop de um cliente ou da própria Orison, antes de build e de live, antes de declarar adoption ou resultado, ao decidir o que automatizar, ao registrar um aprendizado, antes de passar a operação ao cliente e antes de encerrar um Project. Só lê e propõe veredito; não aprova nem ocupa função do cliente.
 
 ## Ativação
 

@@ -39,6 +39,12 @@ ruim é o veredito sem evidência ou o cartão fechado com valor presumido.
   e não escreve nele; a atribuição física fica para a DC-GA-145.
 - Cartão preenchido para um cliente pertence ao deployment, nunca à KB; dado de
   cliente fica onde está.
+- KB `ciclo-de-vida` (DR-06): schema, Functions e Actions customer-specific
+  ficam sob stewardship técnico da Orison por default, sem authority sobre o
+  meaning do cliente (DC-GA-119). Interface/Shape Contract é princípio
+  (DC-GA-139): generaliza a forma, nunca o meaning; o tooling de interfaces
+  segue ADIADO até o segundo contexto real (DC-GA-140). Classificação e
+  promoção são do `revisor-arquitetura`.
 
 ## Capacidades
 

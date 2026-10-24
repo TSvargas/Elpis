@@ -33,7 +33,8 @@ da hierarquia não é qualificado na fonte.
 
 No mínimo, separar Artifact Type/Architectural Location de Reuse/Lifecycle
 Ownership; a DR-06 adiciona scope/semantics e fecha o modelo (DC-GA-034 ·
-ADAPTAR/ADICIONAR).
+ADAPTAR/ADICIONAR). O modelo fechado é o Three-Axis da DR-06 (MAP-GA-06-A, em
+`kb/engenharia/ciclo-de-vida/concepts/tres-eixos.md`).
 
 ### MAP-GA-02-D · Dois eixos para artifacts (reproduzido da fonte)
 

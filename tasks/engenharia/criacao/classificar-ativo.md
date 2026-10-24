@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v2
+version: v3
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
@@ -49,7 +49,8 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    linha. Camada ou módulo de topo novo passa também por
    `tasks/engenharia/arquitetura/testar-camada.md`, nome de arquitetura novo ou
    reaproveitado por `tasks/engenharia/arquitetura/testar-nome.md`, e material
-   promovido de outra filebase por `tasks/engenharia/arquitetura/testar-promocao.md`.
+   promovido de outra filebase por
+   `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
 5. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
    Integração que não está no registro vira unidade própria, com as sete peças
    da diretriz; permissões e hooks entram como proposta ao Nobel. Passo
@@ -70,6 +71,11 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    Subtópico nasce com a unidade que fixa a fronteira dele: sem um que caiba, o
    ativo fica na pasta do tópico, e subtópico novo vai como proposta ao Nobel na
    ficha.
+9. Diga em que grupo de `artefatos/ativos/classificacao-tres-eixos.md` cada
+   unidade entra (papel × escopo × lifecycle, DR-06). Unidade que não cabe em
+   nenhum grupo, ou difere do seu, é NOVO: aciona o campo por ativo da
+   diretriz ("Ciclo de vida") e vai ao Nobel. Lugar não é evidência de
+   escopo.
 
 ## Critérios de aceite
 
@@ -78,6 +84,7 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
 - [ ] Toda task e todo workflow têm agente dono; toda task tem efeito.
 - [ ] Toda unidade promovida tem origem anotada.
 - [ ] A ordem segue a diretriz (KB, script, task, workflow, agente).
+- [ ] Toda unidade diz o grupo nos três eixos, ou NOVO.
 
 ## Saída
 
@@ -85,7 +92,7 @@ Ficha na resposta, consumida pelo workflow `criar-capacidade`. Uma linha por
 unidade, na ordem de criação:
 
 ```text
-{criar|atualizar} {tipo} {path} — dono: {agente} — efeito: {read|write|—} — integrações: {ids|—} — origem: {fonte|—} — {critério}
+{criar|atualizar} {tipo} {path} — dono: {agente} — efeito: {read|write|—} — integrações: {ids|—} — origem: {fonte|—} — três eixos: {grupo|NOVO} — {critério}
 ```
 
 Depois das linhas: dependências entre unidades, premissas assumidas e o que

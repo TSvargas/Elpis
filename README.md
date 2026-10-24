@@ -15,12 +15,14 @@ Nobel achar tudo rápido.
 | Levar uma afirmação arquitetural a canon      | `/task:testar-afirmacao`                        |
 | Criar camada ou módulo de topo                | `/task:testar-camada`                           |
 | Reaproveitar ou criar um nome                 | `/task:testar-nome`                             |
+| Classificar um artifact existente             | `/task:classificar-artifact`                    |
 | Promover material de outra filebase           | `/task:testar-promocao`                         |
 | Modelar uma peça da Ontology de um loop       | `/task:testar-admissao-object`                  |
 | Delimitar o primeiro loop de um deployment    | `/task:testar-first-loop`                       |
 | Declarar adoption ou resultado de um loop     | `/task:testar-adoption`, `/task:testar-outcome` |
 | Decidir se uma atividade humana se automatiza | `/task:avaliar-trabalho-humano`                 |
 | Registrar um aprendizado de campo             | `/task:testar-aprendizado`                      |
+| Encerrar o Project de um deployment           | `/task:testar-encerramento`                     |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -66,7 +68,8 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
 - `/task:testar-camada` — Testar nova camada · Engenharia › Arquitetura
-- `/task:testar-promocao` — Testar promoção · Engenharia › Arquitetura
+- `/task:classificar-artifact` — Classificar artifact · Engenharia › Ciclo de vida
+- `/task:testar-promocao` — Testar promoção · Engenharia › Ciclo de vida
 - `/task:testar-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome` — Testar nome e fronteira · Engenharia › Arquitetura
 
@@ -89,6 +92,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-prontidao-live` — Testar prontidão para live · Campo › Implantação
 - `/task:testar-adoption` — Testar adoption · Campo › Implantação
 - `/task:testar-outcome` — Testar outcome · Campo › Implantação
+- `/task:testar-encerramento` — Testar encerramento · Campo › Implantação
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
 - `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
 - `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo
@@ -113,6 +117,7 @@ Nenhum handoff entre Execution Workflows declarado.
 
 - `kb/engenharia/arquitetura/` — Arquitetura
 - `kb/engenharia/ontologia/` — Ontology
+- `kb/engenharia/ciclo-de-vida/` — Ciclo de vida
 
 ## Scripts
 

@@ -18,6 +18,7 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-prontidao-live` — Testar prontidão para live · Campo › Implantação
 - `/task:testar-adoption` — Testar adoption · Campo › Implantação
 - `/task:testar-outcome` — Testar outcome · Campo › Implantação
+- `/task:testar-encerramento` — Testar encerramento · Campo › Implantação
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
 - `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
 - `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo

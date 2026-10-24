@@ -26,6 +26,9 @@ Status epistemológico: não comprovadas. Use só como hipótese marcada.
 Fortemente compatível com a DR-01.
 
 - **Estado na origem:** decisão estrutural final depende das DR-02/03/06.
+- **Observação da conversão:** a DR-06 fecha a vertical como composição
+  (DC-GA-126, MAP-GA-06-C; `kb/engenharia/ciclo-de-vida/`), sem citar este
+  ID; segue aberta.
 
 ### HP-GA-006 · Market Prior pode permanecer baseado nas quatro variáveis atuais
 
@@ -84,7 +87,8 @@ Repetição sozinha não justifica promoção.
 
 - **Estado na origem:** adjudicação detalhada nas DR-05/06.
 - **Observação da conversão:** a DR-05 trata o tema em CT-GA-026, DC-GA-102 e
-  PG-GA-05-04 (`kb/campo/funcoes/`), sem citar o ID; segue aberta.
+  PG-GA-05-04 (`kb/campo/funcoes/`), e a DR-06 em DC-GA-127 e CT-GA-033
+  (`kb/engenharia/ciclo-de-vida/`), sem citar o ID; segue aberta.
 
 ## Lacunas
 

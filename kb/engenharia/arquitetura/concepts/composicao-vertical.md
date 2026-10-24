@@ -63,7 +63,9 @@ VERTICAL / OFFERING / OPERATIONAL SYSTEM
 ```
 
 Nota da fonte: os nomes e a divisão final `shared × domain × customer` serão
-fechados na DR-06; aqui se decide apenas composição antes de fork.
+fechados na DR-06; aqui se decide apenas composição antes de fork. Os nomes
+finais estão no MAP-GA-06-C (DC-GA-126), em
+`kb/engenharia/ciclo-de-vida/concepts/escopos.md`.
 
 ### O catálogo atual de verticais
 

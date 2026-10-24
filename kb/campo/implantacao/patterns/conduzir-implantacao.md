@@ -8,9 +8,11 @@
 >
 > **Fonte**: `~/Palantir/conversao/dr-04.md`, MAP-GA-04-A e PG-GA-04-01 a 08;
 > gates de campo de `~/Palantir/conversao/dr-05.md`, PG-GA-05-01 a 06;
-> condução manual por decisão do Nobel em 21-10-2026
+> classificação e encerramento de `~/Palantir/conversao/dr-06.md`,
+> PG-GA-06-01 e PG-GA-06-07; condução manual por decisão do Nobel em
+> 21-10-2026
 >
-> **Validado em**: 21-10-2026
+> **Validado em**: 24-10-2026
 
 ---
 
@@ -30,8 +32,9 @@ qualificado.
 - **Condutor:** o Nobel, ou quem ele designar na Orison. Responde pela
   continuidade entre etapas e pelo registro.
 - **Revisores:** o `revisor-implantacao` aplica os gates de Campo (DR-04 e
-  DR-05), o `ontologista` os da Ontology e o `revisor-arquitetura` a promoção.
-  Todos só propõem veredito.
+  DR-05) e o encerramento do Project, o `ontologista` os da Ontology e o
+  `revisor-arquitetura` a classificação de artifacts e a promoção. Todos só
+  propõem veredito.
 - **Cliente:** sponsor, operational owner, data/semantic authority e operator
   decidem e legitimam. A Orison nunca ocupa essas funções (F-GA-04-27).
 - **Registro:** o First Loop Contract preenchido guarda marcos, feedback,
@@ -71,6 +74,9 @@ qualificado.
 11. **Fechamento.** `Outcome Validated`, `Hypothesis Falsified` ou `Explicitly
     Abandoned`, com learning registrado (DC-GA-084). O próximo loop volta ao
     passo 1.
+12. **Encerramento do Project.** Gate: `/task:testar-encerramento`
+    (PG-GA-06-07). Checkpoint: nenhum artifact órfão. O stewardship técnico
+    dos artifacts customer-specific continua depois do Project (DC-GA-132).
 
 Em qualquer etapa:
 
@@ -83,18 +89,22 @@ Em qualquer etapa:
   Learning Record do deployment (DR-05).
 - **Atividade humana recorrente:** `/task:avaliar-trabalho-humano` antes de
   automatizá-la.
+- **Artifact material criado ou ligado a sistema externo:**
+  `/task:classificar-artifact` e uma entrada no cartão de classificação do
+  loop (DR-06).
 
 Depois do fechamento, quando houver:
 
 - **Operação pelo cliente:** com o loop adotado,
   `/task:testar-operacao-cliente` antes de reduzir a operação conduzida pela
   Orison.
-- **Reusable signal:** `/task:testar-promocao`, origem de campo; o trace vai
-  para o registro de ativos.
+- **Reusable signal:** `/task:testar-promocao`, origem de campo, da
+  candidatura ao gate final; o trace vai para o registro de ativos.
 
-O lugar destes gates no lifecycle é regra local, não da fonte: a DR-05 diz
-quando cada gate se aplica (cada first loop, insight material, atividade
-recorrente, redução da operação Orison-led, promotion ou recusa), não a ordem.
+O lugar destes gates no lifecycle é regra local, não da fonte: as DR-05 e
+DR-06 dizem quando cada gate se aplica (cada first loop, insight material,
+atividade recorrente, redução da operação Orison-led, promotion ou recusa,
+artifact material, encerramento do Project), não a ordem.
 
 ---
 
@@ -102,19 +112,20 @@ recorrente, redução da operação Orison-led, promotion ou recusa), não a ord
 
 Regra local: o que fazer quando um gate não passa.
 
-| Gate                  | Não passou                                | Volta para                   |
-| --------------------- | ----------------------------------------- | ---------------------------- |
-| First Loop            | respostas insuficientes                   | reduzir escopo ou recusar    |
-| Cobertura             | função órfã ou access órfão               | cliente nomeia; build parado |
-| Prontidão para build  | blocker do loop                           | resolver e reavaliar         |
-| Representação         | loop pede mais do que o previsto          | passo 1, revisar escopo      |
-| Mudança operacional   | sem authority para aprovar                | operational owner            |
-| Mudança operacional   | sem caminho até quem muda o estado        | declarar o caminho           |
-| Prontidão para live   | baseline ausente ou item falho            | o item; live bloqueado       |
-| Adoption              | workaround que neutraliza, uso esporádico | feedback e rework            |
-| Outcome               | FALSIFICADO no `testar-outcome`           | fechamento como Falsified    |
-| Outcome               | EVIDÊNCIA INSUFICIENTE                    | o elo que falta; sem fechar  |
-| Operação pelo cliente | condição sem evidência                    | estado atual; o que falta    |
+| Gate                  | Não passou                                | Volta para                       |
+| --------------------- | ----------------------------------------- | -------------------------------- |
+| First Loop            | respostas insuficientes                   | reduzir escopo ou recusar        |
+| Cobertura             | função órfã ou access órfão               | cliente nomeia; build parado     |
+| Prontidão para build  | blocker do loop                           | resolver e reavaliar             |
+| Representação         | loop pede mais do que o previsto          | passo 1, revisar escopo          |
+| Mudança operacional   | sem authority para aprovar                | operational owner                |
+| Mudança operacional   | sem caminho até quem muda o estado        | declarar o caminho               |
+| Prontidão para live   | baseline ausente ou item falho            | o item; live bloqueado           |
+| Adoption              | workaround que neutraliza, uso esporádico | feedback e rework                |
+| Outcome               | FALSIFICADO no `testar-outcome`           | fechamento como Falsified        |
+| Outcome               | EVIDÊNCIA INSUFICIENTE                    | o elo que falta; sem fechar      |
+| Operação pelo cliente | condição sem evidência                    | estado atual; o que falta        |
+| Encerramento          | artifact órfão ou item sem resposta       | nomear o steward; Project aberto |
 
 O threshold não muda depois de observado o resultado. Mudança de escopo antes
 do live passa pelo change control simples do First Loop Contract (DC-GA-076).
@@ -128,7 +139,8 @@ Candidatos a script depois da primeira execução manual conferida:
 - presença dos campos dos cartões;
 - ordem das datas: baseline antes do live, threshold antes do build;
 - contagem de ocorrências de uso por período;
-- comparação numérica da métrica com o threshold.
+- comparação numérica da métrica com o threshold;
+- completude do cartão de classificação de artifacts.
 
 Ficam com julgamento: suficiência causal, legitimidade institucional,
 confounders e attribution confidence.
@@ -150,5 +162,7 @@ a validação que antecede a automação.
 - [Loop operacional](../concepts/loop-operacional.md) — MAP-GA-04-A
 - `artefatos/templates/implantacao/` — os cartões do loop e o Field Learning
   Record
+- `artefatos/templates/ciclo-de-vida/` — classificação de artifacts e
+  lifecycle ownership
 - `kb/campo/funcoes/quick-reference.md` — os gates da DR-05
 - `kb/engenharia/ontologia/quick-reference.md` — os gates da DR-03

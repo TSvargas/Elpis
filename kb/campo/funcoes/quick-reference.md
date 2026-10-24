@@ -43,7 +43,7 @@ operator e lifecycle ownership são CANDIDATO; capability é NÃO TRADUZIDO.
 | PG-GA-05-01 Field Function Coverage | `testar-atores`, com o Actor Coverage            |
 | PG-GA-05-02 Codifiability           | `avaliar-trabalho-humano`, depois do PG-GA-01-04 |
 | PG-GA-05-03 Tacit → Explicit        | `testar-aprendizado`                             |
-| PG-GA-05-04 Promotion Candidate     | `testar-promocao`, origem de campo               |
+| PG-GA-05-04 Promotion Candidate     | `testar-promocao`, fase 1, origem de campo       |
 | PG-GA-05-05 Customer Enablement     | `testar-operacao-cliente`                        |
 | PG-GA-05-06 Field→Core Evidence     | `testar-promocao`, trace no registro             |
 
@@ -61,7 +61,7 @@ integrações (`artefatos/contracts/INTEGRATION_CONTRACTS.yaml`).
 | Atividade exige authority ou relação           | D/E: humano ou instituição, tooling assiste    |
 | Insight de campo                               | Tacit → Explicit; interpretação não vira regra |
 | Artifact usado em dois clientes                | Reuse; não é Productization nem promotion      |
-| Gate de promoção passou                        | PROMOTION CANDIDATE; owner é da DR-06          |
+| Gate de promoção passou                        | PROMOTION CANDIDATE; gate final da DR-06       |
 | Cliente opera a rotina                         | CLIENT-OPERATED; manutenção técnica fica       |
 | Credencial maior que a delegação               | Ceiling VIOLADO, inclusive em leitura          |
 

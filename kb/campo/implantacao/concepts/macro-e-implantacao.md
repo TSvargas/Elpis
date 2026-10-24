@@ -54,6 +54,11 @@ e não deve ser confundido com nenhum stage isolado.
 
 Status na fonte: hipótese estrutural; a DR-06 fecha a boundary.
 
+Observação da conversão: a DR-06 mantém o macro só como administrativo e de
+criação e redefine cada stage (DC-GA-128 a 132, MAP-GA-06-F), sem citar
+DC-GA-090 nem as hipóteses abaixo, que seguem como a DR-04 as declarou
+(`kb/engenharia/ciclo-de-vida/concepts/dois-ciclos.md`).
+
 ### Hipóteses em quarentena
 
 - HP-GA-022: o macro sobrevive como administrativo, com o lifecycle abaixo.

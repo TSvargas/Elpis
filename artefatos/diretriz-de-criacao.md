@@ -26,7 +26,7 @@ Os gates da arquitetura (DR-02) entram no mesmo ponto, por decisão do Nobel em
 20-10-2026: camada ou módulo de topo novo, inclusive a `elpis-core`, passa por
 `tasks/engenharia/arquitetura/testar-camada.md`; nome de arquitetura novo ou
 reaproveitado, inclusive subtópico, por `tasks/engenharia/arquitetura/testar-nome.md`;
-material promovido de outra filebase, por `tasks/engenharia/arquitetura/testar-promocao.md`.
+material promovido de outra filebase, por `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
 
 ```text
 task  ──não cabe──>  workflow
@@ -239,7 +239,9 @@ Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
    ceiling compara o scope da credencial com a authority delegada, em todo uso,
    inclusive leitura (DC-GA-098). O validador exige evidência para DENTRO e
    VIOLADO, recusa task que declare ou use integração com ceiling VIOLADO e
-   avisa com PENDENTE.
+   avisa com PENDENTE. Cada entrada é um External Binding (DC-GA-120): dono do
+   sistema externo, binding steward e a evidência dos dois, sem default
+   (decisão do Nobel em 24-10-2026).
 2. **KB da plataforma**, independente de cliente: referência rápida, inventário
    de tools ou comandos e efeito de cada escrita (imediata ou em rascunho).
 3. **Pattern de aplicação**, quando há conta ou cliente: identificadores,
@@ -275,8 +277,10 @@ outra filebase para a Elpis:
 
 - registre em `artefatos/registro-de-ativos.md` a origem (caminho e data ou
   revisão da fonte), o escopo de validade e o teste realizado, com a evidência
-  de `tasks/engenharia/arquitetura/testar-promocao.md` (recurrence, invariant, segundo alvo
-  e lifecycle owner), inclusive quando a promoção é recusada;
+  de `tasks/engenharia/ciclo-de-vida/testar-promocao.md` (recurrence,
+  invariant, segundo alvo e, na fase final, lifecycle owner e comparação com
+  as cópias paralelas que a Orison já mantém, DR-06), inclusive quando a
+  promoção é recusada;
 - regra de um cliente só vira regra geral com segunda ocorrência ou decisão do
   Nobel; até lá, fica como aplicação no domínio do cliente;
 - fontes que se contradizem não se arbitram em silêncio: as duas versões ficam
@@ -334,3 +338,17 @@ Criar, usar, atualizar, depreciar.
   anote no registro de ativos.
 - Todo ativo é validado por `scripts/engenharia/validar-ativos.py` antes de ser
   dado como pronto.
+
+Os três eixos (DR-06; decisão do Nobel em 24-10-2026). Todo ativo é um
+artifact classificável por papel arquitetural × escopo semântico ×
+lifecycle/stewardship (DC-GA-113), sem dedução pelo lugar (PG-GA-06-01). A
+classificação por grupo, com evidência, está em
+`artefatos/ativos/classificacao-tres-eixos.md`: a maior parte dos ativos é
+Tooling/Deployment, Shared Orison Mechanism e Orison Shared Lifecycle, com o
+`arquiteto-ativos` mantendo e o Nobel decidindo; o registro da doutrina e os
+ativos da conversão e do AIOX são temporários; as projeções e os commands dos
+runtimes são External Binding. A ficha da `classificar-ativo` diz o grupo de
+cada unidade nova. O campo por ativo no frontmatter fica ADIADO, com gatilho:
+a primeira unidade marcada NOVO, que difere do seu grupo ou não cabe em
+nenhum. Levar um artifact de escopo local a domain ou shared passa pela
+`tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
