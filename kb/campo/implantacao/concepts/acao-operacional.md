@@ -118,5 +118,5 @@ Quando há Action técnica, os gates da DR-03 valem (`testar-action-contract`,
 - [Adoption](adoption.md) — o uso no Operational Workflow
 - `kb/engenharia/ontologia/concepts/function-e-action.md` — Function → Action
   e o Action Contract
-- `kb/engenharia/ontologia/concepts/engine-e-toolchain.md` — Operational × Execution Workflow nas duas
-  identidades (DC-GA-070)
+- `kb/engenharia/ontologia/concepts/engine-e-toolchain.md` — Operational ×
+  Execution Workflow nas duas identidades (DC-GA-070)

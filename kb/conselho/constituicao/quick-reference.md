@@ -1,6 +1,6 @@
 # Constituição — referência rápida
 
-> **Atualizado**: 19-10-2026
+> **Atualizado**: 25-10-2026
 >
 > **Fonte**: `~/Palantir/conversao/dr-00.1.md` (Gate A, fechada em 19-09-2026;
 > versão pós-Closure de 01-10-2026) e regras do Gate em
@@ -32,6 +32,19 @@
   epistemológico; lifecycle completo na DR-11.
 - **DC-GA-009 · Organismo empresarial** (ADAPTAR/REFINAR). Metáfora só onde há
   mecanismo observável.
+
+### Decisões do Closure Check
+
+- **DC-GA-141** (ADAPTAR/REFINAR) Três ramos: SUSTAIN, DEEPEN, LEARN.
+- **DC-GA-142** (ADAPTAR/REFINAR) Productization = consolidação de obrigações.
+- **DC-GA-143** (CONVERTER/ADICIONAR) Stewardship ≠ Authority.
+- **DC-GA-144** (ADAPTAR/REFINAR) Boundary funcional OrisonOS/Umbrella.
+- **DC-GA-145** (ADIAR) Atribuição física de runtime.
+- **DC-GA-146** (CONVERTER/REFINAR) Reconciliation constitucional no runtime.
+- **DC-GA-147** (CONVERTER/ADICIONAR) SUSTAIN é o ramo da recorrência.
+
+Mapa mestre, veredito e invariantes em `concepts/arquitetura-transversal.md` e
+`concepts/invariantes-transversais.md`.
 
 ---
 
@@ -83,5 +96,5 @@ Definições em [concepts/metodo-do-gate.md](concepts/metodo-do-gate.md).
 ## Links rápidos
 
 - [Loop causal](concepts/loop-causal.md) — MAP-GA-00.1-A e os três ramos
-- [Abertos na origem](abertos-na-origem.md) — hipóteses, lacunas e ADIAR
-- `~/Palantir/conversao/dr-00.1.md` — texto aprovado no Gate A
+- [Abertos na origem](abertos-na-origem.md) — hipóteses, lacunas, ADIAR e
+  Closure; textos aprovados em `~/Palantir/conversao/`

@@ -54,13 +54,12 @@ fonte).
 ### Fronteira funcional fechada, atribuição física adiada
 
 A DC-GA-069 foi reclassificada no Closure Check: a fronteira funcional fechou
-pela DC-GA-144. Representation/State existe independente do runtime de
-execução; Elpis/Umbrella pode implementar Engine, Toolchain e Execution sob
-Authority Contracts, sem authority semântica ou operacional própria. Authority,
-source systems e Actions humanas ou do cliente ficam fora do runtime
-(CT-GA-015). Atribuição
-física, naming, storage e topologia de deployment continuam ADIADOS pela
-DC-GA-145. As duas entram na conversão do Closure Check. A HP-GA-016 (OrisonOS
+pela DC-GA-144. Representation/State existe independente do runtime de execução;
+Elpis/Umbrella pode implementar Engine, Toolchain e Execution sob Authority
+Contracts, sem authority semântica ou operacional própria. Authority, source
+systems e Actions humanas ou do cliente ficam fora do runtime (CT-GA-015).
+Atribuição física, naming, storage e topologia de deployment continuam ADIADOS
+pela DC-GA-145 (correção CT-GA-040 do Closure Check). A HP-GA-016 (OrisonOS
 hospeda linguagem, representação e state) e a HP-GA-017 (Elpis/Umbrella
 implementa grande parte do Engine e da Toolchain) seguem hipóteses
 ([abertos-na-origem.md](../abertos-na-origem.md)).

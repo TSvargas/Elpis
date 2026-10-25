@@ -1,6 +1,6 @@
 ---
 id: testar-encerramento
-version: v1
+version: v2
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [ciclo-de-vida, implantacao]
@@ -18,7 +18,8 @@ artifacts customer-specific continua.
 
 Origem: PG-GA-06-07, DC-GA-131 a 133, MAP-GA-06-D, MAP-GA-06-F, F-GA-06-18,
 F-GA-06-21, F-GA-06-22, CT-GA-034 e GP-GA-043 (testada, não encerrada), em
-`~/Palantir/conversao/dr-06.md`.
+`~/Palantir/conversao/dr-06.md`; WI-GA-01, em
+`~/Palantir/conversao/closure-check.md`.
 
 Linguagem: product é CANDIDATO e aqui é stage do macro; outcome e adoption são
 CANDIDATO; deployment é TRADUZIDO (Operational Loop · First Loop).
@@ -63,14 +64,16 @@ Onde buscar cada resposta (leitura local, não da fonte):
   `conduzir-implantacao`; `testar-outcome` e o Field Learning Record).
 - **2 e 3:** o cartão
   `artefatos/templates/ciclo-de-vida/artifact-classification.md` do loop,
-  preenchido pela `classificar-artifact`; o steward de cada representação
-  customer-specific vem do PG-GA-06-03.
+  preenchido pela `classificar-artifact` e conferido por
+  `python3 scripts/engenharia/conferir-classificacao.py CARTAO`; o steward de
+  cada representação customer-specific vem do PG-GA-06-03.
 - **4:** os traces e cartões de lifecycle da `testar-promocao`, inclusive as
   recusas, e os encaminhamentos do Field Learning Record.
-- **5:** dono e steward de cada binding (PG-GA-06-04), runbooks do First Loop
-  Contract e o caminho de reconciliation do Action Contract
-  (`testar-reconciliacao`).
-- **6:** stewardship técnico, gatilhos de semantic revalidation
+- **5:** dono e steward de cada binding (PG-GA-06-04), runbook e escalation da
+  seção "Operação depois do live" do First Loop Contract e o caminho de
+  reconciliation do Action Contract (`testar-reconciliacao`).
+- **6:** a mesma seção do First Loop Contract (quem acompanha e onde se
+  observa a operação), stewardship técnico, gatilhos de semantic revalidation
   (`testar-revalidacao`), estado de operação (`testar-operacao-cliente`) e
   próximos loops.
 
@@ -86,10 +89,14 @@ Regras locais, não da fonte:
   owner é órfão e bloqueia, com o nome do artifact.
 - O veredito é proposta: o encerramento é decisão do Nobel com o cliente, e
   este papel não assume stewardship.
-- Observação de compatibilidade: o Closure Check registra que um outcome pode
-  exigir horizonte maior que o Project de build, com handoff formal da medição
-  para Operation/Evolution (WI-GA-01). Ele entra com a conversão do Closure
-  Check; até lá, o item 1 sem fechamento bloqueia, e o caso vai ao Nobel.
+- Horizonte do outcome (WI-GA-01, watch item do Closure, encaminhado à
+  DR-12): um outcome pode exigir horizonte maior que o Project de build, e a
+  fonte admite, se necessário, handoff formal da medição para
+  Operation/Evolution sem declarar o deployment causalmente fechado. Não é
+  exceção automática: o item 1 sem fechamento continua bloqueando, e o caso
+  vai ao Nobel com a proposta de handoff (quem mede, horizonte, onde se
+  registra e o que segue obrigatório). Encerrar o Project administrativo não
+  fecha o deployment causal.
 
 ## Critérios de aceite
 

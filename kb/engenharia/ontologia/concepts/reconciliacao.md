@@ -105,6 +105,10 @@ I/O/C/R da fonte, Reconciliation: input efeito esperado + estados observados;
 output representação coerente ou pendência explícita; custo observabilidade e
 tratamento de exceção; retorno esperado evitar estado operacional mentiroso.
 
+O Closure Check pôs Reconciliation no mapa mestre como parte constitucional do
+runtime, `Action → Mutation/Writeback → Reconciliation → Reconciled State`,
+não detalhe de implementação (DC-GA-146, CT-GA-041).
+
 ---
 
 ## Relacionados

@@ -165,7 +165,7 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 
 ### 8 · Ligações com os runtimes (Claude Code e Codex)
 
-- Paths, por aspecto do binding (DC-GA-120): superfícies que o runtime lê
+- Paths (por aspecto do binding, DC-GA-120): superfícies que o runtime lê
   (`.claude/commands/`, `.claude/settings.json`, `.claude/CLAUDE.md`,
   `.codex/agents/`, `.codex/config.toml` e o formato dos arquivos de agente:
   pasta plana, campos do frontmatter); mapping (`.codex/tools/convert-*.cjs`

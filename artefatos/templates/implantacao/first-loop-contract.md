@@ -87,6 +87,26 @@ Change control simples; o threshold não muda depois de observado o resultado.
 {NÃO HÁ · decisão explícita de que o outcome não requer before/after: quem
 decidiu, em que função, por quê, DD-MM-AAAA}
 
+A exceção abre o live, não o outcome: sem baseline, o Outcome Gate fica em
+EVIDÊNCIA INSUFICIENTE no elo 1. Como julgar o outcome nesse caso é tensão da
+fonte (PG-GA-04-05 × PG-GA-04-07), levada ao Nobel; observação da conversão.
+
+## Operação depois do live (SUSTAIN, DC-GA-147)
+
+Seção local, sem molde na fonte: amarra o ramo SUSTAIN aos registros que já
+existem. Preenchida antes do First Loop Live e revista no encerramento do
+Project.
+
+| Campo                              | Valor                                       |
+| ---------------------------------- | ------------------------------------------- |
+| Quem acompanha a operação          | {pessoa · função · organização}             |
+| Onde se observa a saúde operacional | {painel, relatório, rotina · SEM GATE NA FONTE} |
+| Runbook                            | {path ou local}                             |
+| Escalation                         | {caminho e quem responde}                   |
+| Gatilho de reconciliação           | {Action externa · evento · rotina}          |
+| Gatilhos de revalidação semântica  | {os que o `testar-revalidacao` listou}      |
+| Steward técnico dos artifacts      | {cartão de classificação do loop}           |
+
 ## Fechamento (DC-GA-084)
 
 | Campo              | Valor                                                             |

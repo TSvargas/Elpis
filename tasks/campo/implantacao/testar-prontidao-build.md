@@ -1,6 +1,6 @@
 ---
 id: testar-prontidao-build
-version: v1
+version: v2
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
@@ -31,8 +31,10 @@ da Elpis (registro de MCP, CLI e API).
 ## Pré-condições
 
 - `kb/campo/implantacao/concepts/cobertura-institucional.md` lido nesta sessão.
-- First Loop Gate com veredito ENTRA e Actor Coverage COBERTO; sem eles, pare e
-  aponte o gate que falta.
+- First Loop Gate com veredito ENTRA e os dois resultados da `testar-atores`
+  COBERTO (Actor Coverage e Field Function Coverage); sem eles, pare e aponte
+  o gate que falta. Exigir o segundo é ligação local entre os gates, apontada
+  na auditoria do Closure Check.
 
 ## Execução
 

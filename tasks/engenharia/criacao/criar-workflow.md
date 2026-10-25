@@ -1,6 +1,6 @@
 ---
 id: criar-workflow
-version: v2
+version: v3
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
@@ -12,7 +12,8 @@ argument-hint: "[processo e o que entrega]"
 # Criar workflow
 
 Cria ou atualiza um workflow e o seu DEFINE, com gates verificáveis em todo
-step.
+step. Workflow aqui é o ativo da Elpis, Execution Workflow no Léxico; o
+processo do cliente é o Operational Workflow.
 
 ## Entradas
 

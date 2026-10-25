@@ -634,24 +634,26 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 
 ## 11. Estado Atual & Próximas Fases
 
-| Camada             | Estado                                                           |
-| ------------------ | ---------------------------------------------------------------- |
-| Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`               |
-| Tópicos            | 4 tópicos (19-10-2026); subtópicos como pasta (21-10-2026)       |
-| Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador          |
-| Conversão Palantir | Em curso, uma unidade por vez (estado em `artefatos/conversao/`) |
-| Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026           |
-| Costura OrisonOS   | Só leitura por filesystem; física adiada (DC-GA-145)             |
+| Camada             | Estado                                                     |
+| ------------------ | ---------------------------------------------------------- |
+| Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`         |
+| Tópicos            | 4 tópicos (19-10-2026); subtópicos como pasta (21-10-2026) |
+| Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador    |
+| Conversão Palantir | Gate A convertido em 25-10-2026; DR-07 e Bloco II a seguir |
+| Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026     |
+| Costura OrisonOS   | Só leitura por filesystem; física adiada (DC-GA-145)       |
 
 **Próximas fases:**
 
 1. Conversão do Gate A, uma unidade por vez: DR-00.1 (piloto), DR-01 a DR-06 e
-   Closure Check. Logo depois da DR-03, numa unidade própria, os moldes v3
-   incorporam os cartões da DR-03 nos moldes da Elpis (Action Contract nas
-   tasks que escrevem, authority envelope nos agentes); o Three-Axis Model
-   entrou com a DR-06 como classificação por grupo dos ativos, com o campo
-   por ativo adiado até o primeiro ativo fora do seu grupo (decisão do Nobel
-   em 24-10-2026).
+   Closure Check, concluída em 25-10-2026. Os moldes v3 incorporaram os
+   cartões da DR-03 (Action Contract nas tasks que escrevem, authority
+   envelope nos agentes); o Three-Axis Model entrou com a DR-06 como
+   classificação por grupo dos ativos, com o campo por ativo adiado até o
+   primeiro ativo fora do seu grupo (decisão do Nobel em 24-10-2026). O Closure
+   validou a conversão como uma arquitetura só
+   (`artefatos/conversao/closure-check.md`) e deu o mapa mestre
+   (`kb/conselho/constituicao/concepts/arquitetura-transversal.md`).
 2. Costura com o OrisonOS, na sequência decidida em 21-10-2026: aplicação
    documental do protocolo num loop interno; DR-04 a 06 e Closure; revisão do
    delta do II-A (`artefatos/conversao/delta-orisonos-ii-a.md`) no vault; e o

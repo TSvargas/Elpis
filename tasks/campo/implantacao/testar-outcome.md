@@ -1,6 +1,6 @@
 ---
 id: testar-outcome
-version: v1
+version: v2
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
@@ -57,6 +57,10 @@ Regras locais, não da fonte:
 
 - Baseline ou threshold com data posterior ao live, ou ao build no caso do
   threshold, tira os elos 1 e 2: o veredito é EVIDÊNCIA INSUFICIENTE.
+- A exceção de baseline do `testar-prontidao-live` abre o live, não o
+  outcome: sem baseline, o elo 1 falta e o veredito é EVIDÊNCIA INSUFICIENTE.
+  Como julgar esse caso é tensão da fonte (PG-GA-04-05 × PG-GA-04-07), levada
+  ao Nobel; observação da conversão.
 - Elo 4 usa o veredito do `testar-adoption`; sem ADOTADO, outcome não se
   atribui à capability.
 - VALIDADO quando o resultado alcança o threshold com a cadeia completa;

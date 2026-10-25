@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-10-24"
+last_updated: "2026-10-25"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -91,12 +91,12 @@ templates:
 domains:
   constituicao:
     name: Constituição
-    description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A): loop causal, quatro lentes, três unidades, gates e método do Gate"
+    description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A) e a arquitetura transversal do Closure Check: loop causal, quatro lentes, três unidades, gates, método do Gate, mapa mestre e invariantes transversais"
     path: conselho/constituicao
-    version: v1
+    version: v2
     primary_agent: revisor-doutrina
-    validated: "2026-10-19"
-    source: "~/Palantir/conversao/dr-00.1.md (Gate A, fechada em 2026-09-19, versão pós-Closure de 2026-10-01) e ~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md; mapa em artefatos/conversao/dr-00.1.md"
+    validated: "2026-10-25"
+    source: "~/Palantir/conversao/dr-00.1.md (Gate A, fechada em 2026-09-19, versão pós-Closure de 2026-10-01), ~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md e ~/Palantir/conversao/closure-check.md (aprovado em 2026-10-01); mapas em artefatos/conversao/dr-00.1.md e artefatos/conversao/closure-check.md"
     canon: pendente
     entry_points:
       index: index.md
@@ -120,11 +120,17 @@ domains:
       - name: metodo-do-gate
         path: concepts/metodo-do-gate.md
         confidence: 0.85
+      - name: arquitetura-transversal
+        path: concepts/arquitetura-transversal.md
+        confidence: 0.85
+      - name: invariantes-transversais
+        path: concepts/invariantes-transversais.md
+        confidence: 0.85
     patterns: []
     references:
       - name: abertos-na-origem
         path: abertos-na-origem.md
-        note: "Hipóteses, contradição, lacunas, F-GA-00.1-02 e DC-GA-007 com o estado declarado na origem; nada aqui é regra"
+        note: "Hipóteses, contradição, lacunas, F-GA-00.1-02 e DC-GA-007 da DR-00.1; correções CT-GA-038 a 041, watch items WI-GA-01 a 05, ADIAR audit e fila lexical do Closure Check, com o estado declarado na origem; nada aqui é regra"
   doutrina:
     name: Doutrina
     description: "Doutrina e teoria da empresa da Orison (DR-01 do Gate A): doutrina como decisão, Selection Function, expansão em dois eixos, software e trabalho humano, horizonte longo"

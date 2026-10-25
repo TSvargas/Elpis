@@ -83,7 +83,7 @@ adiados pela DC-GA-145, ambas convertidas com o Closure.
 2. A Elpis se descreve como "sistema operacional agêntico" no `AGENTS.md`, no
    `ARCHITECTURE.md` e no `README.md`. O Léxico mantém "sistema operacional da
    empresa / Enterprise OS" NÃO TRADUZIDO, e o naming físico está adiado
-   (DC-GA-145). Fica como observação até a conversão do Closure.
+   (DC-GA-145), e o Closure Check o mantém adiado. Segue como observação.
 3. A "capacidade" da camada de criação (`criar-capacidade`) não é a capability
    da DR-02. O termo da Elpis fica; capability segue em inglês e marcado.
 4. O workflow da Elpis é um Execution Workflow, registrado no `ARCHITECTURE.md`

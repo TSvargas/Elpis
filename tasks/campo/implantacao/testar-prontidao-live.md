@@ -1,6 +1,6 @@
 ---
 id: testar-prontidao-live
-version: v1
+version: v2
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
@@ -52,7 +52,10 @@ Antes do `First Loop Live`, confira cada item, com a evidência:
 
 **Regra de irreversibilidade:** sem baseline registrada, o loop não entra em
 live, salvo decisão explícita de que o outcome não requer before/after, e isso
-consta no First Loop Contract (regra do gate). Production é gate técnico
+consta no First Loop Contract (regra do gate). A exceção abre o live, não o
+outcome: sem baseline, o `testar-outcome` fica em EVIDÊNCIA INSUFICIENTE no
+elo 1. Como julgar o outcome nesse caso é tensão da fonte (PG-GA-04-05 ×
+PG-GA-04-07), levada ao Nobel; observação da conversão. Production é gate técnico
 operacional, não evidência de uso (F-GA-04-15).
 
 Regras locais, não da fonte:
@@ -77,8 +80,8 @@ Regras locais, não da fonte:
 - Item 3 testado quer dizer exercitado, não só desenhado.
 - PRONTO PARA LIVE só com os itens 1 a 7 CONFERIDO (o 6 e o parecer do 7 podem
   ser NÃO SE APLICA sem Action técnica, com o caminho institucional testado), os
-  itens 8 a 10 com evidência e a baseline registrada ou a exceção decidida. Qualquer FALTA PARECER, PARECER DESATUALIZADO ou falta dá
-  BLOQUEADO.
+  itens 8 a 10 com evidência e a baseline registrada ou a exceção decidida.
+  Qualquer FALTA PARECER, PARECER DESATUALIZADO ou falta dá BLOQUEADO.
 - A exceção de baseline só vale com quem decidiu, em que função e por quê,
   registrado no First Loop Contract.
 - Candidato a script, depois da primeira execução manual conferida: data da

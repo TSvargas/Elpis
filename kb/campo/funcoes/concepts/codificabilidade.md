@@ -30,12 +30,13 @@ serve de prova de redução de staffing; outcome é CANDIDATO.
 ### Fronteira, não dicotomia
 
 Codifiability tem fronteira: há trabalho altamente codificável, assistível,
-contextual, authority-dependent e relational/tacit (F-GA-05-14).
-Productization desloca trabalho humano: reduz horas em artifacts repetitivos e
-libera judgment para problemas novos ou ambíguos; não há base para assumir
-redução automática de headcount (F-GA-05-15). AI e agents (NÃO TRADUZIDO; não são os agentes da Elpis) codificam um subset
-real do field work: build, debug, testing, documentation, modeling assistance
-e inspection são compressíveis; institutional legitimacy não (F-GA-05-16).
+contextual, authority-dependent e relational/tacit (F-GA-05-14). Productization
+desloca trabalho humano: reduz horas em artifacts repetitivos e libera judgment
+para problemas novos ou ambíguos; não há base para assumir redução automática de
+headcount (F-GA-05-15). AI e agents (NÃO TRADUZIDO; não são os agentes da Elpis)
+codificam um subset real do field work: build, debug, testing, documentation,
+modeling assistance e inspection são compressíveis; institutional legitimacy não
+(F-GA-05-16).
 
 - **DC-GA-095 · Codifiability Frontier v0** (ADAPTAR · ADICIONAR): classificar
   trabalho como `CODIFIABLE · ASSISTIBLE · CONTEXTUAL · AUTHORITY-DEPENDENT ·

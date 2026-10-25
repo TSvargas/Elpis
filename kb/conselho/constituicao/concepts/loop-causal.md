@@ -6,9 +6,10 @@
 > **Confiança**: 0.85
 >
 > **Fonte**: `~/Palantir/conversao/dr-00.1.md`, MAP-GA-00.1-A e DC-GA-004 (Gate
-> A, versão pós-Closure de 01-10-2026)
+> A, versão pós-Closure de 01-10-2026); `~/Palantir/conversao/closure-check.md`,
+> CT-GA-038, DC-GA-141, DC-GA-146 e DC-GA-147
 >
-> **Validado em**: 19-10-2026
+> **Validado em**: 25-10-2026
 
 ---
 
@@ -74,8 +75,8 @@ os outros nem depende deles:
 
 Productization não é pré-condição para expansão, e crescimento não substitui
 stewardship. Essa forma veio do Closure Check (CT-GA-038, DC-GA-141, DC-GA-146,
-DC-GA-147), que corrigiu a versão linear anterior; a conversão dessas decisões
-está na unidade do Closure.
+DC-GA-147), que corrigiu a versão linear anterior; o mapa mestre está em
+[arquitetura-transversal.md](arquitetura-transversal.md).
 
 ### Aprendizado como parte do organismo
 

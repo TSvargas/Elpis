@@ -14,7 +14,9 @@ por vez (seção "Conversão Palantir"). Existe a camada de criação (agente
 `criar-capacidade`). Não presumir ativos que não existem: o inventário sai de
 `python3 scripts/engenharia/validar-ativos.py --listar`, e `kb/_index.yaml` é o
 registry de KBs. O legado anterior à reforma é recuperável pela tag
-`base-pre-reforma`.
+`base-pre-reforma`. O Gate A está convertido (DR-00.1 a 06 e Closure Check,
+25-10-2026); o mapa mestre, etapa por etapa com a task que a cobre, está em
+`kb/conselho/constituicao/concepts/arquitetura-transversal.md`.
 
 ## Orison Ontology
 

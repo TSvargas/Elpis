@@ -112,8 +112,8 @@ LEVERAGE PAYS FUTURE OBLIGATION?
 6. Que future obligation nasce se centralizarmos?
 7. Vale assumir essa obrigação?
 
-Até a DR-06, resposta positiva produz promotion candidate, não shared core
-automático.
+Regra do gate na fonte: até a DR-06, resposta positiva produz promotion
+candidate, não shared core automático; o gate final veio com a DR-06.
 
 ### PG-GA-05-06 · Field→Core Evidence Gate
 

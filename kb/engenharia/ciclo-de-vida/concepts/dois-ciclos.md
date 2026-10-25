@@ -122,7 +122,7 @@ e hipóteses HP-GA-034 e HP-GA-035 em [abertos](../abertos-na-origem.md).
 
 Observação da conversão: DC-GA-090, HP-GA-022, 023 e 027 (DR-04) seguem
 abertos; a DR-06 trata os temas em DC-GA-128 a 132 sem citar os IDs. O
-horizonte de outcome maior que o Project (WI-GA-01) entra com o Closure Check.
+horizonte de outcome maior que o Project é watch item do Closure (WI-GA-01).
 
 ---
 

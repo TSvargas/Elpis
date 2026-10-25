@@ -186,8 +186,8 @@ control plane".
 boundary funcional fechou pela DC-GA-144: Representation/State permanece
 independente do runtime, e Elpis/Umbrella pode implementar
 Engine/Toolchain/Execution sob Authority Contracts. Naming, substrate e
-topologia física de runtime continuam ADIADOS pela DC-GA-145. O conteúdo das
-duas entra na conversão do Closure Check.
+topologia física de runtime continuam ADIADOS pela DC-GA-145 (CT-GA-040, em
+`kb/conselho/constituicao/abertos-na-origem.md`).
 
 ## Decisões descartadas
 

@@ -34,8 +34,13 @@ Regras locais da Elpis, não da fonte:
 3. Stewardship técnico registrado não concede authority sobre o meaning do
    cliente (DC-GA-119).
 4. Dado fictício de ensaio vem marcado como fictício.
-5. A conferência de completude do cartão de classificação vira script depois
-   do primeiro cartão real conferido à mão.
+5. Registry, versão e history dos artifacts são da DR-11 (watch item
+   WI-GA-04 do Closure Check); até lá, os cartões e o registro de ativos
+   guardam classificação e traces.
+6. A completude do cartão de classificação é conferida por
+   `scripts/engenharia/conferir-classificacao.py`, que nasceu do primeiro
+   cartão real conferido à mão, o dos ativos da Elpis (25-10-2026). O script
+   confere forma e presença; a verdade da resposta segue com quem classifica.
 
 Linguagem: lifecycle ownership, reuse, packaged reuse e product são CANDIDATO;
 Productization é TRADUZIDO (consolidação de obrigações); capability é NÃO

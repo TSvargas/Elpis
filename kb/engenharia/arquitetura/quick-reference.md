@@ -64,7 +64,8 @@ obrigatório; `Elpis = FDE`.
 
 ADIAR: infraestrutura de entrega estilo Apollo; classificação final da
 Elpis/Umbrella (naming físico pela DC-GA-145); nomenclatura final das camadas
-antes das DR-03/06; qualquer sistema de topo novo.
+antes das DR-03/06 (a DR-06 manteve adiado o naming final de Product, Offering
+e Shared Capability); qualquer sistema de topo novo.
 
 CONVERTER ou ADAPTAR agora: arquitetura convergente; Access ≠ Representation;
 Representation/State antes de Logic/AI; Authority/Action first-class; IA

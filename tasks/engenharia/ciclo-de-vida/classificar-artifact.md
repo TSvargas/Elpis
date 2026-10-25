@@ -1,6 +1,6 @@
 ---
 id: classificar-artifact
-version: v1
+version: v2
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [ciclo-de-vida]
@@ -153,7 +153,10 @@ Regras locais, não da fonte:
       transferência de stewardship, se proposta, traz exceção e capability.
 - [ ] A classe de specificity está dita, ou NÃO SE APLICA com o motivo, ou
       SEM RESPOSTA quando não foi examinada.
-- [ ] O cartão de classificação do contexto está preenchido.
+- [ ] O cartão de classificação do contexto está preenchido e
+      `python3 scripts/engenharia/conferir-classificacao.py CARTAO` termina
+      com 0 problema; o script confere forma e presença, não a verdade da
+      resposta.
 
 ## Saída
 

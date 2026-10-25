@@ -40,9 +40,12 @@ Valores dos eixos (MAP-GA-06-A):
 - Binding (PG-GA-06-04): {NÃO SE APLICA · É BINDING · NÃO É BINDING · SEM
   EVIDÊNCIA}; dono do sistema externo: {…}; binding steward: {…}; credencial:
   {nome da variável · nenhuma}
-- Stewardship customer-specific (PG-GA-06-03): {NÃO SE APLICA · respostas
-  1–6}; exceção proposta: {não · sim, capability e evidência}; obrigação de
-  support e evolution: {…}; sem SLA nem preço (DR-12)
+- Stewardship customer-specific (PG-GA-06-03): {NÃO SE APLICA · STEWARDSHIP
+  ORISON, ITENS 1–6 RESPONDIDOS · STEWARDSHIP ORISON, SEM RESPOSTA em {itens} ·
+  EXCEÇÃO PROPOSTA}; respostas 1–6: {…}; exceção proposta: {não · sim,
+  capability e evidência}; obrigação de support e evolution: {…}; sem SLA nem
+  preço (DR-12). Obrigatório quando o escopo é Customer Instantiation ou o
+  lifecycle é Orison Customer-Specific Technical Stewardship
 - Evidência: {paths, contracts, decisões}
 
 Lugar não é evidência: estar num repositório não demonstra escopo nem

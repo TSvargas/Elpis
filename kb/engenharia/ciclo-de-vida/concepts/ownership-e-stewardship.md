@@ -27,8 +27,8 @@ representation artifacts podem ficar Orison-maintained sem transferir semantic
 authority (F-GA-06-06).
 
 Linguagem: operator e lifecycle ownership são CANDIDATO; capability é NÃO
-TRADUZIDO, termo da fonte; Function, Action e Ontology são TRADUZIDO; O&M é TRADUZIDO como Sustain (Technical Stewardship +
-Semantic Revalidation).
+TRADUZIDO, termo da fonte; Function, Action e Ontology são TRADUZIDO; O&M é
+TRADUZIDO como Sustain (Technical Stewardship + Semantic Revalidation).
 
 ---
 
@@ -121,9 +121,9 @@ sistema técnico Orison; output representação mantida sem exigir um time de
 Ontology no cliente; custo obrigação técnica recorrente; retorno esperado
 retention, continuity e outcome sustentado.
 
-Observação de compatibilidade: o Closure Check torna explícito que manter
-tecnicamente não concede semantic nem operational authority (DC-GA-143). Entra
-com a conversão do Closure Check.
+O Closure Check torna explícito, no canon transversal, que manter tecnicamente
+não concede semantic nem operational authority (DC-GA-143 · CONVERTER ·
+ADICIONAR).
 
 ---
 

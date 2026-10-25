@@ -210,8 +210,9 @@ da Engine/Toolchain.
 fechada pela DC-GA-144: Representation/State existe independente do runtime;
 Elpis/Umbrella pode implementar Engine/Toolchain/Execution sob Authority
 Contracts e sem authority semântica ou operacional própria. Atribuição física,
-naming, storage e topologia de deployment seguem ADIADOS pela DC-GA-145. O
-conteúdo das duas entra na conversão do Closure Check.
+naming, storage e topologia de deployment seguem ADIADOS pela DC-GA-145, cujo
+gatilho é o desenho conjunto OrisonOS + Umbrella depois da canonização
+(CT-GA-040, em `kb/conselho/constituicao/abertos-na-origem.md`).
 
 ## Decisões descartadas
 

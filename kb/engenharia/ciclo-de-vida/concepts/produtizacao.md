@@ -135,7 +135,7 @@ support; retorno esperado menor esforço marginal ou capability maior. Nota
 econômica da fonte: o retorno não se mede contra custo zero, e sim contra
 manter N cópias divergentes; a promoção é favorável quando reduz a liability
 total ou aumenta capability mais do que custam migration, compatibility,
-support e deprecation. Thresholds numéricos são da DR-12.
+support e deprecation. Thresholds numéricos são da DR-12 (WI-GA-02).
 
 ADIAR: Product Council/RFC (DC-GA-137) e "platform" de packaging (DC-GA-138);
 gatilhos e tensões CT-GA-033 e CT-GA-037 em [abertos](../abertos-na-origem.md).

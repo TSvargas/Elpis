@@ -5,11 +5,12 @@
 > regulam afirmação, complexidade e completude, e o método do Gate.
 >
 > **Fonte**: `~/Palantir/conversao/dr-00.1.md` (fechada no Gate A em 19-09-2026
-> após revisão Founder + adversarial; versão pós-Closure de 01-10-2026) e
-> `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md`. Canon no OrisonOS:
-> pendente.
+> após revisão Founder + adversarial; versão pós-Closure de 01-10-2026),
+> `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md` e
+> `~/Palantir/conversao/closure-check.md` (Closure Check Transversal, aprovado
+> em 01-10-2026). Canon no OrisonOS: pendente.
 >
-> **Validado em**: 19-10-2026
+> **Validado em**: 25-10-2026
 
 ---
 
@@ -30,21 +31,23 @@ precisão na forma de modelar, testar e aprender.
 
 ### Conceitos (< 150 linhas cada)
 
-| Arquivo                                                                  | O que cobre                                 |
-| ------------------------------------------------------------------------ | ------------------------------------------- |
-| [concepts/loop-causal.md](concepts/loop-causal.md)                       | MAP-GA-00.1-A, invariantes, três ramos      |
-| [concepts/quatro-lentes.md](concepts/quatro-lentes.md)                   | MAP-GA-00.1-B, lentes não são departamentos |
-| [concepts/tres-unidades.md](concepts/tres-unidades.md)                   | MAP-GA-00.1-C, loop × conta × contrato      |
-| [concepts/resultado-como-produto.md](concepts/resultado-como-produto.md) | Tese central e seus limites                 |
-| [concepts/gates-constitucionais.md](concepts/gates-constitucionais.md)   | Structural Claim, Simplicity, Completeness  |
-| [concepts/metodo-do-gate.md](concepts/metodo-do-gate.md)                 | Eixos A × B, testes, guardrails             |
+| Arquivo                                                                      | O que cobre                                 |
+| ---------------------------------------------------------------------------- | ------------------------------------------- |
+| [concepts/loop-causal.md](concepts/loop-causal.md)                           | MAP-GA-00.1-A, invariantes, três ramos      |
+| [concepts/quatro-lentes.md](concepts/quatro-lentes.md)                       | MAP-GA-00.1-B, lentes não são departamentos |
+| [concepts/tres-unidades.md](concepts/tres-unidades.md)                       | MAP-GA-00.1-C, loop × conta × contrato      |
+| [concepts/resultado-como-produto.md](concepts/resultado-como-produto.md)     | Tese central e seus limites                 |
+| [concepts/gates-constitucionais.md](concepts/gates-constitucionais.md)       | Structural Claim, Simplicity, Completeness  |
+| [concepts/metodo-do-gate.md](concepts/metodo-do-gate.md)                     | Eixos A × B, testes, guardrails             |
+| [concepts/arquitetura-transversal.md](concepts/arquitetura-transversal.md)   | MAP-GA-CC-A/B, etapas e tasks da Elpis      |
+| [concepts/invariantes-transversais.md](concepts/invariantes-transversais.md) | Veredito, oito testes, 14 invariantes       |
 
 ### Referências
 
-| Arquivo                                      | O que cobre                                 |
-| -------------------------------------------- | ------------------------------------------- |
-| [quick-reference.md](quick-reference.md)     | Decisões DC-GA-001 a 009, eixos, "não faça" |
-| [abertos-na-origem.md](abertos-na-origem.md) | Hipóteses, contradição, lacunas, ADIAR      |
+| Arquivo                                      | O que cobre                                                   |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| [quick-reference.md](quick-reference.md)     | DC-GA-001 a 009 e 141 a 147, eixos, "não faça"                |
+| [abertos-na-origem.md](abertos-na-origem.md) | Abertos da DR-00.1; correções, watch items e ADIAR do Closure |
 
 ---
 

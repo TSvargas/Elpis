@@ -784,3 +784,67 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
   `audit-codex-parity.cjs` OK; suíte com 82 testes OK.
 — [Claude Code · 25-10-2026]
+
+## 25-10-2026 · Closure Check do Gate A
+
+- Necessidade: converter o Closure Check Transversal, última unidade do Gate
+  A, e aplicar a função dele à própria conversão: validar e amarrar as DR-00.1
+  a 06 na Elpis como uma arquitetura só (direção do Nobel em 25-10-2026: nada
+  novo, salvo item confirmado com o Codex).
+- Ativos:
+  - criados: concepts `arquitetura-transversal` (MAP-GA-CC-A e B, etapa por
+    etapa com a task que a cobre) e `invariantes-transversais` (veredito, oito
+    testes, 14 invariantes e onde a Elpis os sustenta) na KB `constituicao`;
+    `scripts/engenharia/conferir-classificacao.py`, com testes; mapa
+    `artefatos/conversao/closure-check.md`, com a validação transversal datada;
+  - atualizados: `abertos-na-origem` (correções CT-GA-038 a 041, watch items,
+    ADIAR audit, fila lexical) e quick-reference (DC-GA-141 a 147) da
+    `constituicao`; pattern `conduzir-implantacao` (SUSTAIN · DEEPEN · LEARN,
+    DEEPEN pela `avaliar-problema-conta`, build com os dois COBERTO); cartão
+    `first-loop-contract` (seção "Operação depois do live" e nota da exceção de
+    baseline); tasks `testar-prontidao-build`, `testar-prontidao-live`,
+    `testar-outcome`, `testar-encerramento`, `classificar-artifact`,
+    `avaliar-problema-conta` e `criar-workflow`; concepts que tratavam cada
+    correção (loop-causal, produtizacao, ownership-e-stewardship, dois-ciclos,
+    reconciliacao, authority, engine-e-toolchain, macro-e-implantacao,
+    nomes-e-fronteiras) e os `abertos` de arquitetura e ontologia; README dos
+    cartões do ciclo de vida; `AGENTS.md`, `ARCHITECTURE.md`; mapas da DR-00.1
+    a 06 com o Closure recebido;
+  - corrigidos: linhas longas deixadas por substituições das unidades
+    anteriores e qualificações lexicais pendentes.
+- Origem: `~/Palantir/conversao/closure-check.md` (aprovado em 01-10-2026);
+  Léxico em `~/Palantir/fontes/lexico/` (19-10-2026).
+- Escopo de validade: geral.
+- Decisões locais pelo Simplicity Gate, com o Codex:
+  - PROSSEGUIR: concept transversal; script de conferência do cartão de
+    classificação (gatilho registrado na DR-06 ocorrido com o cartão dos
+    ativos da Elpis);
+  - ADIAR: task de Closure reutilizável (gatilho: preparação do próximo
+    Closure; dono provável `revisor-doutrina`); gate ou cartão de SUSTAIN
+    (gatilho: um loop real mostrar que os registros atuais não comportam
+    owner, observação e reação depois do Project); script de integridade
+    lexical (gatilhos: a próxima auditoria repetir custo manual material,
+    regressões lexicais, ou canonização que exija substituir termos em massa).
+    O Codex recomendara uma verificação assistiva pequena; aceitou o ADIAR
+    nesta entrega, pelo custo de triagem ainda não demonstrado: o protótipo deu
+    379 ocorrências brutas, em amostra quase todas legítimas.
+- Para o Nobel: tensão da própria DR-04 entre a exceção de baseline do
+  PG-GA-04-05, que abre o live, e o PG-GA-04-07, que só valida ou falsifica
+  com a cadeia completa; como julgar o outcome nesse caso.
+- Teste: cobertura das oito unidades com 0 erro (Closure: 18 IDs, 75
+  destinos); os oito diagramas do Closure idênticos na KB; o cartão da Elpis
+  passa no `conferir-classificacao.py` (10 entradas, 0 problema).
+- Revisão:
+  - parecer e auditoria transversal (`261025-015941-codex`): um achado alto
+    (tensão de baseline da própria DR-04, registrada e levada ao Nobel), seis
+    médios (cobertura antes do build, DEEPEN sem Selection re-entry, SUSTAIN
+    sem condução, WI-GA-01 condicional, ownership atual com ressalvas,
+    conhecimento estável separado da auditoria datada) e um baixo (léxico e
+    referências temporais), todos acolhidos;
+  - revisão de fidelidade (`261025-021955-codex`): dois médios no script
+    (gate condicional sem resposta material; marcador do molde entre crases)
+    e dois baixos (resumo do pattern; atribuição lexical), todos acolhidos,
+    com as fixtures dele na suíte.
+- Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 86 testes OK.
+— [Claude Code · 25-10-2026]

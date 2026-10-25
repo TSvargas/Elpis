@@ -57,14 +57,14 @@ cartão está em `artefatos/templates/implantacao/actor-coverage.md`.
 
 ### Quatro authorities que não se implicam
 
-Authority to buy ≠ access ≠ semantic authority ≠ workflow authority (sobre o Operational Workflow): fechar
-contrato não desbloqueia dados, meaning nem mudança operacional (F-GA-04-06).
-Connector técnico ≠ direito de conectar: tooling comprime setup, mas
-credentials, consent, network, data ownership e access continuam dependentes da
-instituição (F-GA-04-07). A Integration preserva onboarding e access, separando
-connector e tooling do direito institucional; contract assinado é necessário
-comercialmente, não suficiente operacionalmente (MC-04-002 ·
-CONVERTER/REFINAR).
+Authority to buy ≠ access ≠ semantic authority ≠ workflow authority (sobre o
+Operational Workflow): fechar contrato não desbloqueia dados, meaning nem
+mudança operacional (F-GA-04-06). Connector técnico ≠ direito de conectar:
+tooling comprime setup, mas credentials, consent, network, data ownership e
+access continuam dependentes da instituição (F-GA-04-07). A Integration preserva
+onboarding e access, separando connector e tooling do direito institucional;
+contract assinado é necessário comercialmente, não suficiente operacionalmente
+(MC-04-002 · CONVERTER/REFINAR).
 
 ### Prontidão do loop, não da conta inteira
 

@@ -79,11 +79,13 @@ O texto e o estado de cada uma estão em
 A DR-04 responde às duas em DC-GA-084 e DC-GA-075; o texto completo está em
 [abertos-na-origem.md](../abertos-na-origem.md).
 
-### Observação da conversão: o Closure Check
+### O Closure Check
 
 O Closure Check registra que alguns outcomes podem exigir horizonte maior que um
-Project de build, com handoff formal se necessário (WI-GA-01). Entra com a
-conversão do Closure Check.
+Project de build (WI-GA-01, watch item encaminhado à DR-12). Se necessário, o
+Project faz handoff formal da medição para Operation/Evolution, sem declarar o
+deployment causalmente fechado; não é exceção automática
+(`tasks/campo/implantacao/testar-encerramento.md`).
 
 ---
 

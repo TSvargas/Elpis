@@ -1,13 +1,15 @@
 # Constituição — abertos na origem
 
 > **Propósito**: o que a DR-00.1 deixou sem decisão — hipóteses, contradição,
-> lacunas, um finding que pede decisão posterior e uma decisão adiada — com o
-> estado que a fonte declarou. Nada aqui é regra.
+> lacunas, um finding que pede decisão posterior e uma decisão adiada — e o que
+> o Closure Check corrigiu, vigia e manteve adiado, com o estado que a fonte
+> declarou. Nada aqui é regra.
 >
 > **Fonte**: `~/Palantir/conversao/dr-00.1.md` (Gate A, fechada em 19-09-2026;
-> versão pós-Closure de 01-10-2026)
+> versão pós-Closure de 01-10-2026) e `~/Palantir/conversao/closure-check.md`
+> (aprovado em 01-10-2026)
 >
-> **Validado em**: 19-10-2026
+> **Validado em**: 25-10-2026
 
 O estado de cada item é o declarado na origem em 01-10-2026. Ele só muda quando
 uma DR posterior adjudica o item citando o ID; tratar o tema sem citar o ID não
@@ -112,3 +114,111 @@ produto, serviço ou engenharia operacional.
 - **Observação da conversão:** a DR-06 converte o macro (DC-GA-128 a 132),
   o que cumpre a condição (a), sem citar este ID; a (b) segue com a DR-12, e a
   decisão continua adiada.
+
+## Closure Check
+
+Fonte: `~/Palantir/conversao/closure-check.md` (aprovado em 01-10-2026). O
+Closure não reabre unidade; corrige a integração entre elas. As quatro
+correções e os cinco watch items ficam aqui com o estado que a fonte declarou.
+
+### Correções de Closure
+
+#### CT-GA-038 · Expansion linear no mapa constitucional × dois eixos reais
+
+A DR-00.1 ainda mostrava a sequência linear; as DR-01/05/06 mostraram dois
+eixos a partir do outcome (reproduzidos da fonte):
+
+```text
+Feedback → Learning → Reuse/Productization → Expansion
+```
+
+```text
+Outcome
+├─→ Account Deepening / Next Loop
+└─→ Field Learning → Reuse/Productization / Learning Transfer
+```
+
+- **Estado na origem:** disposição proposta (corrigir o mapa constitucional,
+  sem reabrir decisão de unidade), executada pela DC-GA-141 no texto
+  pós-Closure da DR-00.1 (`concepts/loop-causal.md`).
+
+#### CT-GA-039 · Future Obligation Acceptance × stewardship já existente
+
+A DC-GA-123 nasceu antes da consequência econômica plena das DC-GA-119/124: na
+Orison, artifacts customer-specific já geram obrigação futura.
+
+- **Estado na origem:** disposição executada; definição e PG-GA-06-06
+  corrigidos para consolidação contra N obrigações paralelas (DC-GA-142;
+  `kb/engenharia/ciclo-de-vida/concepts/produtizacao.md`).
+
+#### CT-GA-040 · ADIAR OrisonOS/Umbrella com gatilho DR-05/06 já satisfeito
+
+As DR-02/03 adiaram a classificação da Elpis/Umbrella até as boundaries de
+Representation, Human × System e Ownership fecharem; elas fecharam. O que fecha
+e o que segue adiado (reproduzidos da fonte):
+
+```text
+REPRESENTATION / STATE
+deve ser independente do runtime de execução
+
+ENGINE / TOOLCHAIN / EXECUTION
+pode ser implementado majoritariamente por Umbrella/Elpis
+sem possuir semantic/operational authority
+```
+
+```text
+OrisonOS = produto/runtime X
+Umbrella = produto/runtime Y
+substrate físico
+naming final
+deployment topology
+```
+
+- **Estado na origem:** disposição executada; boundary funcional fechada
+  (DC-GA-144), atribuição física e naming seguem ADIAR (DC-GA-145).
+
+#### CT-GA-041 · Mapa mestre sem Reconciliation/Sustain
+
+A primeira versão transversal saltava de Operational Action para Production e
+só representava expansão e aprendizado depois do outcome.
+
+- **Estado na origem:** disposição executada; runtime e deployment separados
+  no mapa mestre, Reconciliation constitucional (DC-GA-146) e SUSTAIN como
+  terceiro ramo (DC-GA-147; `concepts/arquitetura-transversal.md`).
+
+### Watch items (não bloqueiam o Gate)
+
+- **WI-GA-01 · Project duration × Outcome horizon:** alguns outcomes podem
+  exigir horizonte maior que o Project de build; a DR-12 testa economics e
+  tempo; se preciso, o Project faz handoff formal da medição para
+  Operation/Evolution sem declarar o deployment causalmente fechado.
+- **WI-GA-02 · Promotion economics sem thresholds numéricos:** intencional;
+  pertence à DR-12.
+- **WI-GA-03 · Selection Function operacional:** workflow comercial (texto da
+  fonte, sem qualificação), estágios de evidência, score dos graduais e
+  handoff Acquisition → First Loop pertencem à DR-07.
+- **WI-GA-04 · Artifact/Knowledge registry:** contracts e traces definidos;
+  registry, versão e history pertencem à DR-11.
+- **WI-GA-05 · Security beyond minimum authority:** Authority Contract e
+  credential ceiling existem; enforcement granular e security topology
+  pertencem à DR-13.
+
+### ADIAR audit
+
+Gatilhos não satisfeitos, que seguem válidos na fonte: aparato formal de
+founder-control; deployment "control plane" ao estilo Palantir; maquinaria de
+branching, proposals e protected resources; security topology fina; mapping
+Foundry/Gotham; tooling de interfaces; Product Council/RFC; "platform" de
+packaging e versioning; compensation e orchestration universais; definição de
+categoria antes das DR-09/12. Gatilho satisfeito e corrigido no Closure: a
+boundary funcional OrisonOS × Elpis/Umbrella (DC-GA-144, DC-GA-145).
+
+### Fila de consolidação lexical
+
+A fonte manda consolidar o Léxico logo depois do Gate e antes da DR-07. No
+Léxico capturado em 19-10-2026, a fila aparece executada: workflow, Connections,
+core, FDE, maintainable customization, Ontology, Action, authority, integration
+e O&M (Sustain) estão TRADUZIDO. A fila manda distinguir os quatro sentidos de
+product; é a entrada de product no Léxico que o mantém CANDIDATO até a
+canonização. Offering também segue CANDIDATO, com a adjudicação indicada para a
+DR-09 na entrada dele. Observação da conversão, sem adjudicar o Léxico.

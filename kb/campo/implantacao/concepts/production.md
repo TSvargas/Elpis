@@ -62,8 +62,9 @@ Action Contract, authority, credential ceiling, reconciliação). O gate de Camp
 confere se os pareceres do `ontologista` existem, bastam e estão atuais; não os
 reaplica. A fronteira Function/Action não valida a lógica: o item 2 pede
 evidência própria contra as regras do loop. No caminho humano autorizado, sem
-Action técnica, o item 7 testa o caminho institucional e a falha dele. O semantic owner legitima meaning, e o ator autorizado legitima a
-mudança operacional.
+Action técnica, o item 7 testa o caminho institucional e a falha dele. O
+semantic owner legitima meaning, e o ator autorizado legitima a mudança
+operacional.
 
 ### O que o gate não substitui
 

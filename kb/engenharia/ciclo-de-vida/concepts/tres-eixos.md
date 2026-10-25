@@ -32,11 +32,11 @@ TRADUZIDO; "workflow" na fonte vale para Operational e Execution Workflow.
 ### O tipo não decide nada sozinho
 
 O tipo técnico não determina ownership: Object, Function, Action, workflow (a
-fonte não qualifica), app ou connector pode existir em scopes e lifecycles diferentes (F-GA-06-01). O
-estado de productization é ortogonal à arquitetura: um artifact pode ser local,
-reused, packaged, domain-shared ou centrally maintained sem mudar de tipo
-(F-GA-06-02). Por isso são necessários três eixos, que separam "o que é",
-"para quem vale" e "quem paga o futuro" (F-GA-06-03).
+fonte não qualifica), app ou connector pode existir em scopes e lifecycles
+diferentes (F-GA-06-01). O estado de productization é ortogonal à arquitetura:
+um artifact pode ser local, reused, packaged, domain-shared ou centrally
+maintained sem mudar de tipo (F-GA-06-02). Por isso são necessários três eixos,
+que separam "o que é", "para quem vale" e "quem paga o futuro" (F-GA-06-03).
 
 - **DC-GA-113 · Three-Axis Artifact Model** (ADAPTAR · ADICIONAR): todo
   artifact material será classificável por `Architectural Role × Semantic

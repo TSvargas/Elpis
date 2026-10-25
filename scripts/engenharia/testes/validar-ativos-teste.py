@@ -36,6 +36,7 @@ def importar(nome: str):
 validador = importar("validar-ativos")
 gerador = importar("sincronizar-commands")
 cobertura = importar("verificar-cobertura")
+classificacao = importar("conferir-classificacao")
 
 ENVELOPE = (
     "\n## Envelope de authority\n\n- **Legitimidade:** Nobel.\n- **Execution principal:** Nobel, pela sessão.\n"
@@ -1056,6 +1057,78 @@ Prosa cita F-GA-99-02 · mas não o define.
                 "· canon artefatos/ignorar.md")
         self.assertEqual(cobertura.destinos(item), ["kb/engenharia/teste/um.md",
                          "tasks/engenharia/dois.md", ".claude/agents/tres.md"])
+
+
+CARTAO = """# Classificação de artifacts · teste
+
+## Artifacts
+
+### 1 · Função fictícia
+
+- Paths: `fixture/funcao.py`
+- Eixo A · B · C: Logic · Customer Instantiation · Orison Customer-Specific
+  Technical Stewardship
+- Semantic authority: cliente fictício
+- Operational authority: cliente fictício
+- Mantém tecnicamente: Orison
+- Absorve incompatibilidade e external change: Orison
+- Decide deprecation: cliente fictício
+- Specificity: D · institution-specific legitimate — preservar
+- Binding (PG-GA-06-04): NÃO SE APLICA
+- Stewardship customer-specific (PG-GA-06-03): STEWARDSHIP ORISON, ITENS 1–6
+  RESPONDIDOS
+- Evidência: fixture
+
+## Proveniência do cartão
+"""
+STEW = "STEWARDSHIP ORISON, ITENS 1–6\n  RESPONDIDOS"
+BIND = "Binding (PG-GA-06-04): NÃO SE APLICA"
+
+
+class ClassificacaoTeste(unittest.TestCase):
+    def test_cartao_completo(self):
+        self.assertEqual(classificacao.conferir(CARTAO), ([], 1))
+
+    def test_cada_falta_isoladamente(self):
+        casos = {
+            "falta 'Evidência'": CARTAO.replace("- Evidência: fixture\n", ""),
+            "eixo B fora": CARTAO.replace("Customer Instantiation", "Cliente"),
+            "sem resultado do PG-GA-06-03": CARTAO.replace("NÃO SE APLICA\n- Stewardship customer-specific (PG-GA-06-03): " + STEW, "NÃO SE APLICA"),
+            "customer-specific sem resultado": CARTAO.replace(STEW, "NÃO SE APLICA"),
+            "specificity sem classe": CARTAO.replace("D · institution-specific legitimate — preservar", "NÃO SE APLICA"),
+            "specificity sem classe A–E": CARTAO.replace("D · institution-specific legitimate — preservar", "D"),
+            "binding sem resultado do PG-GA-06-04": CARTAO.replace(BIND, "Binding (PG-GA-06-04): talvez"),
+            "binding sem resultado": CARTAO.replace(BIND, "Binding (PG-GA-06-04): NÃO SE APLICAÇÃO"),
+            "sem dono do sistema externo nomeado": CARTAO.replace(BIND, "Binding (PG-GA-06-04): É BINDING"),
+            "sem binding steward nomeado": CARTAO.replace(
+                BIND, "Binding (PG-GA-06-04): É BINDING; dono do sistema externo: Fornecedor; binding steward: ;"),
+            "marcador do molde": CARTAO.replace("cliente fictício\n- Mantém", "{pessoa}\n- Mantém"),
+            "marcador do molde não preenchido": CARTAO.replace("`fixture/funcao.py`", "`{paths ou local}`"),
+            "sem entradas": "# vazio\n",
+            "cartão sem entradas": "```text\n" + CARTAO + "```\n",
+        }
+        for trecho, texto in casos.items():
+            problemas, _ = classificacao.conferir(texto)
+            self.assertTrue(any(trecho in p for p in problemas), (trecho, problemas))
+
+    def test_sem_resposta_glob_e_binding_completo(self):
+        texto = CARTAO.replace("Logic · Customer Instantiation · Orison Customer-Specific\n  Technical Stewardship",
+                               "SEM RESPOSTA · SEM RESPOSTA · SEM RESPOSTA").replace(
+            "`fixture/funcao.py`", "`fixture/{a,b}.py`").replace(
+            BIND, "Binding (PG-GA-06-04): É BINDING. Dono do sistema externo: Fornecedor. Binding steward: Orison.")
+        self.assertEqual(classificacao.conferir(texto), ([], 1))
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory(prefix="elpis-classificacao-") as tmp:
+            arq = Path(tmp) / "cartao.md"
+            arq.write_text(CARTAO, encoding="utf-8")
+            comando = [sys.executable, "-B", str(SCRIPTS / "conferir-classificacao.py"), str(arq)]
+            ok = subprocess.run(comando, text=True, capture_output=True)
+            self.assertEqual(ok.returncode, 0, ok.stdout)
+            arq.write_text(CARTAO.replace("- Evidência: fixture\n", ""), encoding="utf-8")
+            falha = subprocess.run(comando, text=True, capture_output=True)
+            self.assertEqual(falha.returncode, 1)
+            self.assertIn("1 problema(s)", falha.stdout)
 
 
 class ConversorTeste(unittest.TestCase):

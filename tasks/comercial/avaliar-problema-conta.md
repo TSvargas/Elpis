@@ -1,6 +1,6 @@
 ---
 id: avaliar-problema-conta
-version: v1
+version: v2
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]
@@ -67,6 +67,11 @@ reunião dos que só a discovery responde.
 Linguagem: "função de seleção" é CANDIDATO no Léxico (multiplicativa: nunca
 virar média); Admissibility é NÃO TRADUZIDO, termo da fonte; outcome, adoption e
 reuse são CANDIDATO.
+
+A operação comercial da Selection Function (fluxo comercial, estágios de
+evidência, score dos graduais e handoff Acquisition → First Loop) é da DR-07;
+o Closure Check a vigia como watch item (WI-GA-03). No DEEPEN, o novo par
+Problem × Account volta a esta task (Selection re-entry, MAP-GA-CC-A).
 
 ## Critérios de aceite
 

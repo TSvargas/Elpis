@@ -102,9 +102,9 @@ authority institucional delegada, ou o contract vira só barreira lógica
 (F-GA-05-17); **DC-GA-098 · Credential Ceiling** (CONVERTER · ADICIONAR):
 scope da credencial técnica usada por Umbrella/automation ≤ scope
 efetivamente delegado no Authority Contract. Enforcement além do contract
-lógico é handoff da DR-05 à DR-13; receber o handoff não comprova a validação
-prática. Leitura local, não da fonte: vale para todo uso da credencial,
-inclusive READ.
+lógico é handoff da DR-05 à DR-13, e o Closure Check o vigia como watch item
+(WI-GA-05); receber o handoff não comprova a validação prática. Leitura local,
+não da fonte: vale para todo uso da credencial, inclusive READ.
 
 ### Na Elpis
 
