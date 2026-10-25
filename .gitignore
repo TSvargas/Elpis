@@ -5,10 +5,6 @@
 *.key
 *.pem
 
-# Dependencies
-node_modules/
-node_modules
-
 # Python
 __pycache__/
 *.pyc

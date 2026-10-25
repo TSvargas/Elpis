@@ -87,8 +87,9 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 - Observação: a camada nasceu em `~/Bluesmart` e foi promovida em 19-10-2026.
   A cópia anterior segue lá (`~/Bluesmart/artefatos/diretriz-de-criacao.md`,
   `~/Bluesmart/tasks/criar-*.md`, só nomes conferidos) e divergiu da da Elpis.
-  São duas obrigações paralelas sob a mesma Orison; o que fazer com a cópia é
-  decisão do Nobel (F-GA-06-28, MC-06-009)
+  São duas obrigações paralelas sob a mesma Orison (F-GA-06-28, MC-06-009).
+  Decisão do Nobel em 25-10-2026: as duas seguem em paralelo, porque o
+  contexto da Bluesmart é outro
 
 ### 4 · Registro provisório da doutrina
 
@@ -226,27 +227,8 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
   ("skills da Anthropic que vieram no mesmo pacote")
 - Observação: o uso compartilhado não demonstra escopo, e ninguém assumiu o
   lifecycle da cópia; por isso os eixos B e C ficam sem resposta. É packaged
-  reuse de terceiro sem maintenance footprint explícito (MC-06-009); manter,
-  atualizar ou remover é decisão do Nobel
-
-### 10 · Husky
-
-- Paths: `package.json`, `package-lock.json`, `.husky/pre-commit`. O artifact
-  classificado é a configuração e o hook locais; o pacote husky tem o
-  lifecycle do próprio projeto
-- Eixo A · B · C: Tooling/Deployment · SEM RESPOSTA · SEM RESPOSTA
-- Semantic authority: o Nobel
-- Operational authority: o Nobel
-- Mantém tecnicamente: SEM RESPOSTA
-- Absorve incompatibilidade e external change: SEM RESPOSTA
-- Decide deprecation: o Nobel
-- Specificity: SEM RESPOSTA — não examinada nesta classificação
-- Binding (PG-GA-06-04): SEM EVIDÊNCIA de ligação ativa: o único hook tem o
-  comando comentado (`# npm test`)
-- Evidência: `.husky/pre-commit`; registro de ativos de 19-10-2026 ("Ficaram
-  ... e o husky")
-- Observação: dependência sem função observada; manter ou remover é decisão
-  do Nobel
+  reuse de terceiro sem maintenance footprint explícito (MC-06-009). Decisão
+  do Nobel em 25-10-2026: ficam como estão
 
 ## Decisões de lifecycle ligadas
 
@@ -257,17 +239,19 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 ## O que a classificação mostrou
 
 Os ativos não são uniformes: há um registro temporário com papel de
-Representation/State (4), dois grupos temporários (6 e 7), uma ligação viva
-com runtimes externos (8), espelhos sem consumo demonstrado (8b) e três pontos
-com cópia paralela ou sem mantenedor (3, 9 e 10). Os três pontos são observações para o Nobel; esta classificação
-não decide nenhum deles. A specificity ficou sem exame na maior parte dos
-grupos: duplicação, abstração ausente e dívida pedem leitura do conteúdo, que
-esta classificação não fez.
+Representation/State (4), dois grupos temporários (6 e 7), uma ligação viva com
+runtimes externos (8), espelhos sem consumo demonstrado (8b) e três pontos com
+cópia paralela ou sem mantenedor (3, 9 e o husky). O Nobel decidiu os três em
+25-10-2026: a cópia da Bluesmart segue em paralelo, as skills ficam como estão,
+e o husky saiu do repositório (`package.json`, `package-lock.json`, `.husky/`, o
+`node_modules` local e o `core.hooksPath` do Git). A specificity ficou sem exame
+na maior parte dos grupos: duplicação, abstração ausente e dívida pedem leitura
+do conteúdo, que esta classificação não fez.
 
 ## Proveniência do cartão
 
 - Fontes consultadas: `git ls-files`, `AGENTS.md`,
   `artefatos/diretriz-de-criacao.md`, `artefatos/registro-de-ativos.md`,
   `artefatos/decisoes-doutrina.md`, `kb/_index.yaml`, `.codex/README.md`,
-  `.husky/pre-commit`, nomes de arquivo em `~/Bluesmart/`
+  `.husky/pre-commit` (antes da remoção), nomes de arquivo em `~/Bluesmart/`
 - Dados fictícios: NÃO

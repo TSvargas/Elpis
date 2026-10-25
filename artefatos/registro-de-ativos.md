@@ -759,3 +759,28 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
   `audit-codex-parity.cjs` OK; suíte com 82 testes OK.
 — [Claude Code · 24-10-2026]
+
+## 25-10-2026 · Decisões sobre a classificação dos ativos
+
+- Necessidade: aplicar as decisões do Nobel sobre os três pontos que a
+  classificação dos ativos da Elpis (DR-06) levantou.
+- Ativos:
+  - removidos: `package.json`, `package-lock.json` e `.husky/` (o hook tinha o
+    comando comentado); fora do versionamento, o `node_modules` local, que só
+    continha o husky, e o `core.hooksPath` do Git; a seção de dependências do
+    `.gitignore`;
+  - atualizados: `artefatos/ativos/classificacao-tres-eixos.md` (grupo do
+    husky retirado; decisões registradas), `testar-promocao` (regra de
+    roteamento confirmada) e o mapa `artefatos/conversao/dr-06.md`.
+- Origem: decisões do Nobel em 25-10-2026: a cópia da camada de criação em
+  `~/Bluesmart` segue em paralelo, porque o contexto é outro; as skills
+  `mcp-builder` e `skill-creator` ficam como estão; o husky sai, com tudo o que
+  é dele; o desfecho "domain" da candidatura refaz a fase 1 dentro do domínio
+  antes do gate final.
+- Escopo de validade: geral.
+- Teste: conversores e auditoria de paridade do Codex rodam sem o
+  `package.json`; validador e suíte abaixo.
+- Revisão: sem revisão própria; decisão direta do Nobel.
+- Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 82 testes OK.
+— [Claude Code · 25-10-2026]

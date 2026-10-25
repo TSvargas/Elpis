@@ -65,8 +65,9 @@ Roteamento (regra local, não da fonte): a fase 3 exige a candidatura da fase 1
 PG-GA-05-04. Pedido direto de Domain Pattern roda a fase 2, mas só segue à
 fase 3 com a fase 1 feita. Um desfecho "domain" da fase 1 pode ir à fase 2;
 para chegar à fase 3, a fase 1 é refeita com as perguntas medidas dentro do
-domínio. A fonte não diz se esse desfecho dispensa nova candidatura: o caso
-vai ao Nobel. O trace do PG-GA-05-06 acompanha todas as fases.
+domínio. A fonte não diz se esse desfecho dispensa nova candidatura; a regra
+de refazer a fase 1 foi confirmada pelo Nobel em 25-10-2026. O trace do
+PG-GA-05-06 acompanha todas as fases.
 
 ### Fase 1 · Candidatura
 
