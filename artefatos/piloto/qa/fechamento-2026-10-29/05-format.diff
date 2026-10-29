@@ -1,0 +1,31 @@
+--- artefatos/piloto/ficha-2026-10-29.md before format
++++ artefatos/piloto/ficha-2026-10-29.md
+@@ -16,8 +16,9 @@
+ 
+ Atualizar a task `registrar-aprendizado-piloto` para v2, o agente dono para v6,
+ o domínio de KB para v3, a biblioteca, navegação e registros. Gerar os commands,
+-projeção Codex e índice. O script de registro imutável continua sendo suficiente;
+-não há necessidade demonstrada de outro workflow, agente ou integração.
++projeção Codex e índice. O script de registro imutável continua sendo
++suficiente; não há necessidade demonstrada de outro workflow, agente ou
++integração.
+ 
+ Input: fontes e QA versionados do piloto, resultados positivos e negativos e a
+ decisão explícita de pausa visual. Output: orientação destilada, estado datado e
+@@ -27,11 +28,11 @@
+ 
+ ## Fronteiras
+ 
+-Kilo produz respostas estruturadas no laboratório. A API/CLI da aplicação existe,
+-mas não há integração operacional registrada nas tasks da Elpis. Nenhuma entrada
+-MCP, API de provedor, Vibe ou Figma será criada nesta ficha. Autenticação,
+-PostgreSQL/Supabase, conectores e hospedagem empresariais permanecem fora do
+-incremento. O código do piloto continua na filebase Palantir.
++Kilo produz respostas estruturadas no laboratório. A API/CLI da aplicação
++existe, mas não há integração operacional registrada nas tasks da Elpis. Nenhuma
++entrada MCP, API de provedor, Vibe ou Figma será criada nesta ficha.
++Autenticação, PostgreSQL/Supabase, conectores e hospedagem empresariais
++permanecem fora do incremento. O código do piloto continua na filebase Palantir.
+ 
+ A nova DR visual foi anunciada pelo Nobel, não recebida nesta frente. Nenhuma
+ conclusão será atribuída a ela antes da leitura. A pausa preserva a UI e suas

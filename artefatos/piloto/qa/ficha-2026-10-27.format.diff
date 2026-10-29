@@ -1,0 +1,40 @@
+--- artefatos/piloto/ficha-2026-10-27.md antes
++++ artefatos/piloto/ficha-2026-10-27.md formatado
+@@ -29,26 +29,27 @@
+ 
+ Atualizar agente, índice da KB, navegação, scripts/README e registro de ativos;
+ gerar commands, projeção Codex e índice do README. Os deltas são reversíveis e
+-não alteram gates existentes. Risk tier LOW no caso estreito; nenhuma mudança
+-de permissões, integração, canon ou decisão do Gate A.
++não alteram gates existentes. Risk tier LOW no caso estreito; nenhuma mudança de
++permissões, integração, canon ou decisão do Gate A.
+ 
+ ## Simplicidade e promoção
+ 
+ O problema recorrente é perder ou confundir aprendizado durante cortes de usage
+ e incrementos do piloto. Um arquivo ad hoc registra o fato, mas não confere
+-repetição, hash ou sobrescrita. O script só automatiza essa parte determinística;
+-o modelo continua responsável pelo significado e pela decisão de atualização.
+-Não há justificativa para novo agente, workflow, domínio ou sistema de eventos.
++repetição, hash ou sobrescrita. O script só automatiza essa parte
++determinística; o modelo continua responsável pelo significado e pela decisão de
++atualização. Não há justificativa para novo agente, workflow, domínio ou sistema
++de eventos.
+ 
+ Aplicação de `testar-promocao`, origem interna: (1) a necessidade é recorrente
+ na pesquisa e prevista nos incrementos; (2) o registro manual funciona para o
+ caso inicial; (3) o invariant proposto é a proveniência imutável e a separação
+ entre observação e hipótese; (4) não há segundo contexto operacional testado;
+-(5) `arquiteto-ativos` mantém os ativos pelo papel já existente, sem assumir
+-o lifecycle de uma capacidade de produto. Veredito: TOOLING INTERNO. Fases 2 e
+-3 não avaliadas por ausência da candidatura necessária. O runtime permanece
+-local, com maintenance footprint de código, testes, documentação e migração
+-pendente para eventual deployment real.
++(5) `arquiteto-ativos` mantém os ativos pelo papel já existente, sem assumir o
++lifecycle de uma capacidade de produto. Veredito: TOOLING INTERNO. Fases 2 e 3
++não avaliadas por ausência da candidatura necessária. O runtime permanece local,
++com maintenance footprint de código, testes, documentação e migração pendente
++para eventual deployment real.
+ 
+ ## Fontes e limites
+ 

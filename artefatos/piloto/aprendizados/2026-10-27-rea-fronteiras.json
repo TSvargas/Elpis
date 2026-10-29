@@ -1,0 +1,22 @@
+{
+  "id": "2026-10-27-rea-fronteiras",
+  "version": 1,
+  "date": "2026-10-27",
+  "kind": "research-observation",
+  "scope": "internal-pilot",
+  "claim": "Os contratos do piloto devem distinguir confirmação de escrita, frescor da leitura e reconciliação. O sucesso dos probes públicos não comprova paridade proprietária nem valida o piloto.",
+  "consequence": "Testar a cadeia causal no código independente, incluindo escrita confirmada seguida de falha de refresh, antes de declarar cobertura.",
+  "limitations": "Registro de requisitos e limites da pesquisa. Não registra execução do piloto, eficácia de modelo real ou resultado operacional de cliente.",
+  "reviewer": "Codex, sessão do Nobel",
+  "reuse_status": "local",
+  "sources": [
+    {
+      "path": "pesquisas/base-teorica-piloto-2026-10-26.md",
+      "sha256": "a5db2d5ec8823da46c4f76aefdfa17f75e0186632b18cd8511dfa836b65dda59"
+    },
+    {
+      "path": "pesquisas/requisitos-adicionais-2026-10-26.md",
+      "sha256": "04f7578563ffc828617cd3cb45247cf2edfc46c94ab21f4352726ce3f034f0c1"
+    }
+  ]
+}

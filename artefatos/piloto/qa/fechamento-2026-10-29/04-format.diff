@@ -1,0 +1,40 @@
+--- artefatos/piloto/biblioteca-inicial.md before format
++++ artefatos/piloto/biblioteca-inicial.md
+@@ -24,7 +24,8 @@
+ local com representação, Functions, agente, proposta, aprovação, aplicação,
+ outbox, reconciliação e histórico. O backend usa SQLite; Supabase/PostgreSQL,
+ servidor empresarial e conectores reais ainda não foram implementados. Banco
+-local permite testar esse recorte funcional; não demonstra prontidão de produção.
++local permite testar esse recorte funcional; não demonstra prontidão de
++produção.
+ 
+ O adaptador Kilo usa inferência real com dados sintéticos, em processo isolado
+ por bubblewrap, sem montar projeto, diretório pessoal, configurações ou
+@@ -70,11 +71,11 @@
+ anterior desta rodada. Não é Design Definitivo. A nova DR de design e interfaces
+ foi anunciada, mas seu conteúdo ainda não foi incorporado a esta capacidade.
+ 
+-A retomada visual depende de consolidar essa DR com o levantamento anterior e
+-os achados REA, depois mesclar os padrões com o design Orison. Os ativos de
+-inteligência correspondentes serão definidos sobre a base consolidada. Não
+-criar agentes, workflows, KBs de design ou MCP Figma por antecipação; não
+-apresentar a pausa como conclusão da frente visual.
++A retomada visual depende de consolidar essa DR com o levantamento anterior e os
++achados REA, depois mesclar os padrões com o design Orison. Os ativos de
++inteligência correspondentes serão definidos sobre a base consolidada. Não criar
++agentes, workflows, KBs de design ou MCP Figma por antecipação; não apresentar a
++pausa como conclusão da frente visual.
+ 
+ ## Mecânica candidata ao reuso
+ 
+@@ -136,8 +137,8 @@
+ estado por default no inventário inicial.
+ 
+ Para julgar qualquer um desses níveis, separar os três resultados descritos em
+-`kb/engenharia/ciclo-de-vida/concepts/validacao-runtime-modelo.md`. Aprovar testes
+-enumerados não significa testar todas as formas de erro; tornar um modelo
++`kb/engenharia/ciclo-de-vida/concepts/validacao-runtime-modelo.md`. Aprovar
++testes enumerados não significa testar todas as formas de erro; tornar um modelo
+ acessível não aprova sua qualidade nem instala o binding operacional da Elpis.
+ 
+ ## Cadência

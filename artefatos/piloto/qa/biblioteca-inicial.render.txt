@@ -1,0 +1,89 @@
+
+ Biblioteca inicial do piloto
+
+ Data: 27-10-2026.
+
+ Estado: inventário experimental, sem declaração de base pronta ou promoção
+ shared. A implementação e seus resultados ficam em  ~/Palantir/piloto .
+
+ ## Como consultar
+
+ Os contratos de entrada estão em  ~/Palantir/pesquisas/base-teorica-piloto-
+ 2026-10-26.md , nos requisitos R01–R16 e no complemento de runtime. O README e
+ a matriz de cobertura do piloto devem apontar para código, versões e testes.
+ Este arquivo não replica números voláteis de testes nem transforma ausência de
+ evidência em aprovação.
+
+ O aprendizado entra pela task  registrar-aprendizado-piloto . Cada registro
+ indica observação, hipótese ou decisão, com origem, consequência e limite. O
+ registro inicial está em  aprendizados/2026-10-27-rea-fronteiras.json . A
+ biblioteca ganha deltas quando esses fatos exigirem mudanças verificáveis.
+
+ ## Mecânica candidata ao reuso
+
+ Persistência versionada de fontes e projeção de objetos; validação de
+ propriedades e Functions; consulta sob autoridade; propostas versionadas;
+ contrato de Action; aplicação idempotente; outbox; reconciliação; histórico;
+ runtime limitado de agente; contexto identificado; seleção e frescor no
+ frontend. A interface começa com os tokens públicos estudados da Palantir; a
+ conversão visual posterior para Orison deve preservar semântica e contratos.
+
+ São candidatos do piloto, não catálogo de capacidades universalmente
+ implementadas. O código independente não herda paridade de Foundry/AIP.
+ Scenarios gerais, editor low-code, colaboração CRDT, host de widgets e rollout
+ multicliente só entram se uma necessidade concreta justificar seus contratos.
+
+ ## Configuração por deployment
+
+ Cada deployment declara fontes, schemas, chaves, relações, transformações,
+ qualidade de dados, regras e meanings; identifica owners, principals, rights e
+ políticas de aprovação. Define agentes, provedores, ferramentas permitidas,
+ instruções, contextos, exemplos de avaliação, SLAs e limites de custo.
+
+ Também define o Operational Workflow, os pontos humanos, baseline, outcome,
+ adoção, retenção, criticidade, recuperação e responsável por suporte. O
+ domínio sintético de solicitações testa invariantes; não escolhe o processo de
+ um cliente nem substitui os gates de implantação da Elpis.
+
+ ## Bindings planejados
+
+ A primeira ligação proposta é CLI sobre API HTTP local, com contratos iguais
+ aos usados pela interface. O contrato em preparação inclui saúde, consulta de
+ objetos, proposta, aplicação e reconciliação. A CLI deve chamar a API; não
+ deve abrir SQLite para contornar autoridade.
+
+ MCP permanece alternativa posterior. Nenhuma entrada operacional foi
+ acrescentada ao registro de integrações nesta capacidade: endereço, contrato
+ final, principal, barreira e ceiling dependem da implementação e validação do
+ servidor. Registrar a integração pelas sete peças da diretriz antes de uma
+ task invocá-la.
+
+ ## O que significa pronta
+
+ Uma base experimental pronta executa o recorte inteiro com comandos
+ reproduzíveis, banco persistente, frontend funcional e matriz R01–R16/F01–F08
+ honesta. Testa autoridade, conflito, repetição, queda, cancelamento e
+ recuperação; informa os itens parciais e ausentes. Modelo real tem avaliação
+ separada do fixture; tempo e retrabalho são medidos antes de alegar ganho
+ operacional.
+
+ Um deployment pronto para operação acrescenta fontes e identidade reais,
+ contratos e authority do cliente, migrações, backup/restauração,
+ monitoramento, runbooks, suporte, testes dos bindings, validação do modelo e
+ gates de prontidão-live, adoption e outcome. Uma demo local não satisfaz esse
+ estado.
+
+ Uma capacidade compartilhada pronta exige o teste de promoção, segundo
+ contexto, contrato de compatibilidade e lifecycle assumido. Não existe esse
+ estado por default no inventário inicial.
+
+ ## Cadência
+
+ Registrar ao descobrir: falha nova, correção relevante, hipótese rejeitada,
+ contrato comprovado ou decisão de design. Atualizar task/KB/script pelo delta
+ necessário e validar antes de encerrar o incremento. Sem sincronização
+ contínua em background: o acompanhamento ocorre durante as sessões e os gates
+ do piloto. Se houver interrupção, o checkpoint do piloto identifica o último
+ registro incorporado e o próximo teste; arquivos anteriores permanecem
+ preservados.
+

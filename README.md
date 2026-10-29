@@ -53,6 +53,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:criar-workflow` — Criar workflow · Engenharia › Criação de ativos
 - `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
 - `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
+- `/task:registrar-aprendizado-piloto` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
 
 ### Ontologista — `/agente:ontologista`
 
@@ -124,6 +125,7 @@ Nenhum handoff entre Execution Workflows declarado.
 ### Engenharia
 
 - `scripts/engenharia/conferir-classificacao.py` — Confere a completude de um cartão preenchido de classificação de artifacts.
+- `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
 - `scripts/engenharia/sincronizar-commands.py` — Gera commands e índice de ativos; preserva manuais e verifica pendências.
 - `scripts/engenharia/validar-ativos.py` — Valida contratos e referências dos ativos Orison; --listar mostra inventário.
 - `scripts/engenharia/verificar-cobertura.py` — Confere IDs, handoffs e destinos de um mapa de conversão Palantir.

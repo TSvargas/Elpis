@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-27",
+  "scope": "Elpis learning assets only",
+  "tests": {
+    "registrar-aprendizado-piloto": {
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "asset_validator": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "generated_commands_pending": 0,
+  "diff_check_exit": 0,
+  "pilot_execution": "not validated by this report",
+  "files": [
+    {
+      "path": "scripts/engenharia/registrar-aprendizado-piloto.py",
+      "sha256": "0e57fdf1f1b38c84f63be9438473d891a699e4cc767bdd00aee2e5ffa8925653"
+    },
+    {
+      "path": "scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py",
+      "sha256": "4b330212d7f9d1f9376deaca7b9f72dc7f1961b75e0caae994d1f5f4ef5bfd83"
+    },
+    {
+      "path": "tasks/engenharia/criacao/registrar-aprendizado-piloto.md",
+      "sha256": "e87b0177c75afff535659fa972f7d2639f341766cbd6ae98e3515e324e6de4eb"
+    },
+    {
+      "path": "kb/engenharia/ciclo-de-vida/concepts/base-e-deployment.md",
+      "sha256": "bed1fcf4caa3e77e2180b709c6cab824b001d115e770ce78280025c165d4c63c"
+    },
+    {
+      "path": "artefatos/piloto/biblioteca-inicial.md",
+      "sha256": "401aec2f38041769c7a7a6122dc2c23418e3b61823c4d15890c8535c6fc37d1e"
+    },
+    {
+      "path": "artefatos/piloto/ficha-2026-10-27.md",
+      "sha256": "aecff2d7035eef2cff0b5802c1a4f903ca34b1c34b26b075e2fd77de358bf71c"
+    },
+    {
+      "path": "artefatos/piloto/aprendizados/2026-10-27-rea-fronteiras.json",
+      "sha256": "96b5bae67b75ae5de0e7f7f89590eb18eddc8fdf55c7798ba0800e54f302ce8a"
+    }
+  ]
+}

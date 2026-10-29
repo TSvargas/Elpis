@@ -1,0 +1,58 @@
+{
+  "id": "2026-10-29-piloto-runtime-modelo",
+  "version": 1,
+  "date": "2026-10-29",
+  "kind": "synthetic-test",
+  "scope": "internal-pilot",
+  "claim": "Backend local SQLite validado em 89 testes e 32 subtests. Inferência real Kilo: rodada Auto Free 2/4 preservada; ensaio final com modelo solicitado explícito 4/4 e ciclo completo com aprovação separada, replay e reconciliação. Corrigidos escopo de objeto/revisão, revalidação do snapshot durante inferência e admissão limitada inclusive após cancelamento em fila. CLI da aplicação lista agentes e cria sessão Kilo por REST a partir do diretório Elpis. Isso não instala um binding operacional na Elpis.",
+  "consequence": "Separar prova de contrato, amostra de qualidade do modelo e validação do binding. Manter o servidor como fronteira de autoridade e preservar falhas anteriores. Runtime/provedor novo ou banco novo exige validação específica. Atualizar os ativos de aprendizado, registrar a pausa visual e encerrar a rodada sem ampliar para deployment empresarial.",
+  "limitations": "Dados e identidades sintéticos; destino externo simulado; suíte não cobre todos os erros; amostra IA não é benchmark representativo. Modelo solicitado kilo/nvidia/nemotron-3.5-super-vl:free, agente cli-v2; o CLI não informou modelo resolvido no ensaio final. Ferramentas nativas negadas e filesystem isolado, mas rede compartilhada. Somente propose-action/priorizar no agente operacional atual; sem poder de aplicar ou aprovar. Vibe, API de modelos, MCP, binding operacional Elpis, PostgreSQL/Supabase, autenticação empresarial, testes de carga e restauração permanecem pendentes. Cinco cenários frontend são históricos de 27-10-2026; frontend pausado em 29-10-2026 até nova DR, ainda não incorporada.",
+  "reviewer": "Codex, Senior condutor; revisão independente identificou dois defeitos, correções conferidas por regressões e suíte final.",
+  "reuse_status": "local",
+  "sources": [
+    {
+      "path": "piloto/docs/estado-piloto-2026-10-29.md",
+      "sha256": "1108796f324eb5e0e4f5e447660e06a36971ad9434eeb367250ed59e2b7b1188"
+    },
+    {
+      "path": "piloto/qa/fechamento-2026-10-29/acceptance.json",
+      "sha256": "510539acfb37c42cc0c44348b234cd9cf659c7695a113c67ec3f46fbf9632186"
+    },
+    {
+      "path": "piloto/qa/fechamento-2026-10-29/backend-tests.txt",
+      "sha256": "13091044c53e6008419438977b6211b37d73aa53bc84c404349cd983e7441d34"
+    },
+    {
+      "path": "piloto/qa/fechamento-2026-10-29/backend-manifest.json",
+      "sha256": "20d16c6d3dc909868926afa5aee77cce35f48ba86301f81a087aa6c692fba972"
+    },
+    {
+      "path": "piloto/qa/fechamento-2026-10-29/real-evaluation-03/summary.json",
+      "sha256": "6aa26db74dff0ea80e8b74c9475143d37e52d65a9bc4e69e5a0484a1f42f1af6"
+    },
+    {
+      "path": "piloto/qa/fechamento-2026-10-29/cli-from-elpis.json",
+      "sha256": "01b5f2d5bc0ebbc63dd52f70a2aed1a491b9b1320f8450ec2cc9023305929bf8"
+    },
+    {
+      "path": "piloto/qa/fechamento-2026-10-29/runtime-tools.json",
+      "sha256": "2ef9fc5744a170a8b0ff60aca099328185e638f7e5bc11eaa70a49e8fdd5e7cb"
+    },
+    {
+      "path": "piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/summary.json",
+      "sha256": "e761f8e6192898077c928c91e59aa862c4a459a40352fc845ef2f46fbabe6cfc"
+    },
+    {
+      "path": "piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/explicit-priority-3.json",
+      "sha256": "a109df5a1eb61ed489d2495c1ce289ff5b487a3ccfbf0ac8a4990be28982c079"
+    },
+    {
+      "path": "piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/explicit-priority-3-repeat.json",
+      "sha256": "2a8d60622fbfe7512294dc25336f6311255506f08d97a7c4ce028fce05f75a7e"
+    },
+    {
+      "path": "piloto/qa/incremento-ia-2026-10-27/frontend/browser-tests.json",
+      "sha256": "64f8a2669d188951152c63dbc330c0cb7cf6c3c118f62bb6c49f7dfd9969b005"
+    }
+  ]
+}

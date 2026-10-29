@@ -1,0 +1,30 @@
+{
+  "id": "2026-10-27-piloto-ciclo-causal",
+  "version": 1,
+  "date": "2026-10-27",
+  "kind": "synthetic-test",
+  "scope": "internal-pilot",
+  "claim": "O primeiro incremento executou a cadeia causal com fonte versionada, representação em código, Function sem efeito, fixture de agente, proposta, aprovação por outro ator, mutação local, destino separado e reconciliação. Passaram 72 testes backend e quatro cenários Chromium. Uma queda real após commit externo foi recuperada sem repetir o efeito. A CLI executada a partir da Elpis percorreu o HTTP e reconciliou um efeito em uma tentativa.",
+  "consequence": "Reusar como candidato local os contratos de identidade do efeito, autoridade, versão e reconciliação. Priorizar segundo domínio e provedor real antes de extrair abstrações compartilhadas. Falha de refresh deve pedir releitura; escrita incerta deve consultar resultado antes de reenviar.",
+  "limitations": "Dados, identidades e destino são sintéticos. Fixture não mede qualidade de IA; Ollama local indisponível. Sem autenticação real, conector real, MCP, certificação WCAG, teste de carga ou prontidão para clientes. CLI funcional não equivale a integração registrada nas tasks Elpis. Parte do domínio continua fixa no serviço e no frontend.",
+  "reviewer": "Codex Senior; revisão de domínio e acabamento independente, regressões e conferência dos artefatos locais",
+  "reuse_status": "local",
+  "sources": [
+    {
+      "path": "piloto/qa/acceptance.json",
+      "sha256": "e33e85cc70cde6c161dc4eeba21102a86bf5759087ca33b54baf94022fec05e3"
+    },
+    {
+      "path": "piloto/qa/backend-manifest.json",
+      "sha256": "f0f83bd3e071c72789691a084c0dbabcfe1c38096073cd797f267100e4f4a143"
+    },
+    {
+      "path": "piloto/qa/backend-tests.txt",
+      "sha256": "6d9ebaf9c5afe71b528acdaeeed335cacd07a8e8f23206e398da10e22464044d"
+    },
+    {
+      "path": "piloto/qa/cli-from-elpis.json",
+      "sha256": "83ed708a09023c11fcdfe0dc13f4d467af47d142790663be1bc11545514348e0"
+    }
+  ]
+}

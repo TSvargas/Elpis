@@ -19,5 +19,6 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:criar-workflow` — Criar workflow · Engenharia › Criação de ativos
 - `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
 - `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
+- `/task:registrar-aprendizado-piloto` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-29",
+  "scope": "Elpis pilot intelligence closure only",
+  "checks": [
+    {
+      "name": "assets",
+      "exit_code": 0,
+      "output": "\n0 erro(s), 0 aviso(s)\n"
+    },
+    {
+      "name": "commands",
+      "exit_code": 0,
+      "output": "0 mudança(s) pendente(s)\n"
+    },
+    {
+      "name": "codex-parity",
+      "exit_code": 0,
+      "output": "Codex parity OK: commands, agents, tasks, and workflows have Codex surfaces.\n"
+    },
+    {
+      "name": "registrar-tests",
+      "exit_code": 0,
+      "output": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.009s\n\nOK\n"
+    },
+    {
+      "name": "source-integrity-and-server-status",
+      "exit_code": 0,
+      "output": "Pilot source changes since acceptance: []\n0 {\"id\": \"2026-10-27-piloto-ciclo-causal\", \"status\": \"unchanged\", \"written\": false} \n0 {\"id\": \"2026-10-27-rea-fronteiras\", \"status\": \"unchanged\", \"written\": false} \n0 {\"id\": \"2026-10-29-piloto-runtime-modelo\", \"status\": \"unchanged\", \"written\": false} \nHealth unavailable: <urlopen error [Errno 111] Connection refused>\n"
+    }
+  ],
+  "diff_check": {
+    "maintained_sources": "passed; excludes artefatos/piloto/qa/**",
+    "raw_qa": "Whitespace warnings confined to raw format diffs and terminal renders; bytes preserved intentionally."
+  },
+  "frontend": "paused; no edits or new visual checks",
+  "server": "Loopback health refused connection on resumption; no server restarted for this documentation closure",
+  "integration_registry": "empty; no operational Elpis binding",
+  "push": false
+}

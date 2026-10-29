@@ -848,3 +848,98 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
   `audit-codex-parity.cjs` OK; suíte com 86 testes OK.
 — [Claude Code · 25-10-2026]
+
+## 27-10-2026 · Aprendizado contínuo do piloto
+
+- Necessidade: Nobel autorizou iniciar o piloto em código próprio e acumular
+  aprendizado na Elpis durante sua execução, separando base e deployment. A
+  ficha concreta está em `artefatos/piloto/ficha-2026-10-27.md`; registra o
+  pedido desta sessão, sem inventar uma aprovação separada.
+- Ativos criados: concept
+  `kb/engenharia/ciclo-de-vida/concepts/base-e-deployment.md` (confiança 0.70),
+  task `tasks/engenharia/criacao/registrar-aprendizado-piloto.md`, script
+  `scripts/engenharia/registrar-aprendizado-piloto.py`, oito regressões em
+  `scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py`, biblioteca
+  e primeiro registro em `artefatos/piloto/`.
+- Atualizados: `arquiteto-ativos` v5, domínio `ciclo-de-vida` v2, navegação,
+  `scripts/README.md`, commands/projeção do dono e índice gerado do README.
+  Nenhum novo agente, workflow, domínio, integração ou permissão foi criado.
+- Origem: decisão do Nobel em 27-10-2026, requisitos e hipóteses de
+  `~/Palantir/pesquisas/base-teorica-piloto-2026-10-26.md` e
+  `requisitos-adicionais-2026-10-26.md`. Seus hashes estão no registro
+  `artefatos/piloto/aprendizados/2026-10-27-rea-fronteiras.json`.
+- Escopo: orientação e tooling interno do piloto. A decisão de ontologia
+  operacional em código não move registry canônico nem altera o Gate A. A
+  biblioteca lista candidatos e critérios de pronto; não atesta implantação,
+  modelo real, produção ou paridade com sistemas proprietários.
+- Promoção: TOOLING INTERNO. Necessidade recorrente de preservar evidência;
+  registro manual conferido antes da automação. Invariant proposto: registro
+  imutável com origem, consequência e limite. Segundo contexto operacional não
+  testado; fases 2 e 3 de `testar-promocao` não avaliadas. O papel existente
+  `arquiteto-ativos` mantém os ativos, sem assumir lifecycle de produto. Não
+  foram presumidas N obrigações de cliente ou custo consolidado.
+- Teste: oito casos sintéticos do registrador aprovados; fonte alterada, path
+  fora de escopo, symlink, promoção indevida e ID conflitante são recusados.
+  Retry idêntico preserva bytes e timestamp; correção guarda o predecessor.
+  O primeiro registro manual foi relido pelo script, sem nova escrita.
+- Revisão: Codex; diff limitado aos ativos e seus índices, documentação nova
+  formatada e renderizada a 80 colunas. QA em `artefatos/piloto/qa/`.
+- Validador: `validar-ativos.py` com 0 erro e 0 aviso; commands e projeção
+  Codex gerados. Sem commit nesta sessão; revisão final pelo Senior condutor.
+
+— [Codex · 27-10-2026]
+
+## 29-10-2026 · Fechamento da rodada de IA do piloto
+
+- Necessidade: Nobel pediu concluir as pendências da rodada, atualizar a
+  inteligência e fazer o commit da inserção do piloto. Pediu pausar o frontend
+  até consolidar a nova DR de interfaces com o corpus anterior e o design
+  Orison. Escopo concreto em `artefatos/piloto/ficha-2026-10-29.md`.
+- Criado: concept `validacao-runtime-modelo`, confiança 0.70, no domínio
+  `ciclo-de-vida`. Separa testes do motor, qualidade de inferência e binding
+  operacional. Estado e contagens datadas ficam na biblioteca, não na KB.
+- Atualizados: `registrar-aprendizado-piloto` v2, `arquiteto-ativos` v6,
+  domínio `ciclo-de-vida` v3, biblioteca e navegação. Commands, espelhos e
+  shims de compatibilidade Codex gerados pelas ferramentas existentes. Nenhum
+  novo agente, workflow, domínio, MCP, permissão ou integração foi criado.
+- Origem: implementação independente em `~/Palantir/piloto/`, matriz R01–R16 e
+  QA datado. O ensaio de rota automática `real-evaluation-02` aprovou dois de
+  quatro casos; respostas inválidas e timeout foram recusados. A rodada
+  `qa/fechamento-2026-10-29/real-evaluation-03` aprovou quatro de quatro casos
+  com modelo fixado e o ciclo causal posterior. Ambas permanecem como
+  evidência; o segundo resultado não apaga o primeiro nem constitui benchmark.
+- Revisão de fronteiras: propostas vinculadas ao contexto e revisão,
+  revalidação durante inferência e contenção da fila. QA final registra 89
+  testes backend e 32 subtestes aprovados, com manifest de código e um aviso de
+  depreciação do TestClient. O destino continua simulado; não há autenticação,
+  conectores, PostgreSQL/Supabase ou hospedagem empresarial validados.
+- Escopo: conhecimento e tooling internos. Kilo é um adaptador de inferência
+  do laboratório; a CLI/API da aplicação não é binding Elpis registrado.
+  Vibe, API de provedor e MCP permanecem fora da capacidade. Frontend pausado;
+  nova DR anunciada não equivale a DR lida, e nenhum MCP Figma foi instalado.
+- Promoção: orientação interna no grupo da ficha inicial. Segundo domínio,
+  binding empresarial, outcome e lifecycle compartilhado não avaliados. As
+  decisões e o registry canônico do OrisonOS e as DRs do Gate A não mudam.
+- Testes dos ativos: oito regressões do registrador aprovadas; validador com
+  0 erro e 0 aviso; commands sem pendências; auditoria de paridade Codex OK;
+  `git diff --check` limpo. QA documental em
+  `artefatos/piloto/qa/fechamento-2026-10-29/`. Registro JSON com hashes do
+  fechamento é incorporado pelo Senior condutor antes do commit.
+
+— [Codex · 29-10-2026]
+
+Registro final incorporado em 29-10-2026: `artefatos/piloto/aprendizados/2026-10-29-piloto-runtime-modelo.json`,
+com onze fontes e hashes conferidos, leitura de volta idêntica e preservação
+dos dois registros anteriores. O commit desta inserção reúne os ativos
+iniciados em 27-10-2026 e o fechamento de 29-10-2026.
+
+Conferência final antes do commit: fontes dos três aprendizados e hashes do
+código do piloto permanecem íntegros; oito testes do registrador aprovados,
+validador sem erros ou avisos, commands sem pendências e paridade Codex OK.
+O diff dos ativos mantidos passa na checagem de whitespace. Capturas brutas de
+renderização e patches de formatação em `artefatos/piloto/qa/` preservam seus
+espaços e linhas finais; os avisos desses arquivos não foram tratados como
+mudanças do código ou reformatados. Evidência complementar em
+`artefatos/piloto/qa/fechamento-2026-10-29/precommit-validation.json`.
+Na retomada final, o servidor local não respondeu em loopback. Não foi reiniciado
+para este fechamento documental; isso não constitui nova avaliação de runtime.

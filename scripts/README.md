@@ -31,6 +31,15 @@ destinos de um mapa Palantir. Chamado pela task
 
 `scripts/engenharia/ativos.py` é o módulo comum ao validador e ao gerador.
 
+### Registro de aprendizado do piloto
+
+`scripts/engenharia/registrar-aprendizado-piloto.py` confere hashes de fontes
+explícitas e cria registros locais sem sobrescrita, com leitura de volta e
+retry idempotente. Chamado por
+`tasks/engenharia/criacao/registrar-aprendizado-piloto.md`. Testes de regressão
+em `scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py`. Não chama
+servidor ou banco do piloto e não promove conhecimento automaticamente.
+
 ### Testes
 
 `scripts/engenharia/testes/validar-ativos-teste.py` contém as regressões do

@@ -346,10 +346,10 @@ domains:
     name: Ciclo de vida
     description: "Ciclo de vida dos artifacts da Orison (DR-06 do Gate A): Three-Axis Artifact Model, Ownership Stack e stewardship técnico customer-specific, specificity legítima, escopos shared/domain/customer, External Binding, Productization como consolidação de obrigações contra N cópias e os dois lifecycles. Artifact Lifecycle, não o Deployment Lifecycle da DR-04"
     path: engenharia/ciclo-de-vida
-    version: v1
+    version: v3
     primary_agent: revisor-arquitetura
-    validated: "2026-10-24"
-    source: "~/Palantir/conversao/dr-06.md (Gate A, fechada em 2026-10-01, versão pós-Closure); mapa em artefatos/conversao/dr-06.md; cartões em artefatos/templates/ciclo-de-vida/"
+    validated: "2026-10-29"
+    source: "~/Palantir/conversao/dr-06.md (Gate A, fechada em 2026-10-01, versão pós-Closure); mapa em artefatos/conversao/dr-06.md; cartões em artefatos/templates/ciclo-de-vida/. Aplicações separadas ao piloto: pedidos de Nobel em 2026-10-27 e 2026-10-29, pesquisa REA e QA local, somente nos concepts base-e-deployment e validacao-runtime-modelo."
     canon: pendente
     entry_points:
       index: index.md
@@ -376,6 +376,12 @@ domains:
       - name: dois-ciclos
         path: concepts/dois-ciclos.md
         confidence: 0.85
+      - name: base-e-deployment
+        path: concepts/base-e-deployment.md
+        confidence: 0.70
+      - name: validacao-runtime-modelo
+        path: concepts/validacao-runtime-modelo.md
+        confidence: 0.70
     references:
       - name: abertos-na-origem
         path: abertos-na-origem.md

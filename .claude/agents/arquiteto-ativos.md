@@ -9,8 +9,8 @@ description: >-
   workflow, agente, KB ou script.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v4
-kb_domains: [constituicao]
+version: v6
+kb_domains: [constituicao, ciclo-de-vida]
 dependencies:
   tasks:
     - tasks/engenharia/criacao/classificar-ativo.md
@@ -20,6 +20,7 @@ dependencies:
     - tasks/engenharia/criacao/criar-workflow.md
     - tasks/engenharia/criacao/criar-agente.md
     - tasks/engenharia/conversao/verificar-cobertura.md
+    - tasks/engenharia/criacao/registrar-aprendizado-piloto.md
   workflows:
     - workflows/engenharia/criacao/criar-capacidade.yaml
 ---
@@ -35,11 +36,10 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 
 ## Contexto
 
-- A forma é decidida por `artefatos/diretriz-de-criacao.md`, da qual este
-  agente é o lifecycle owner: versiona, mantém compatível com validador, moldes
-  e tasks `criar-*` e corrige por delta (decisão do Nobel em 20-10-2026). Os
-  moldes estão em
-  `artefatos/templates/`, `tasks/_template/`, `workflows/template/` e
+- A forma é decidida por `artefatos/diretriz-de-criacao.md`, da qual este agente
+  é o lifecycle owner: versiona, mantém compatível com validador, moldes e tasks
+  `criar-*` e corrige por delta (decisão do Nobel em 20-10-2026). Os moldes
+  estão em `artefatos/templates/`, `tasks/_template/`, `workflows/template/` e
   `kb/_template/`; os princípios de preenchimento, em `artefatos/README.md`.
 - O que existe: `python3 scripts/engenharia/validar-ativos.py --listar`,
   `kb/_index.yaml` e `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. O
@@ -54,31 +54,49 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 
 ### Classificar uma necessidade
 
-`tasks/engenharia/criacao/classificar-ativo.md`. Devolve a ficha de unidades com dono,
-efeito, integrações, origem e critério.
+`tasks/engenharia/criacao/classificar-ativo.md`. Devolve a ficha de unidades com
+dono, efeito, integrações, origem e critério.
 
 ### Criar ou atualizar cada camada
 
-`tasks/engenharia/criacao/criar-kb.md`, `tasks/engenharia/criacao/criar-script.md`,
-`tasks/engenharia/criacao/criar-task.md`, `tasks/engenharia/criacao/criar-workflow.md`,
-`tasks/engenharia/criacao/criar-agente.md`. Atualizar lê o ativo vigente e corrige só o
-delta.
+`tasks/engenharia/criacao/criar-kb.md`,
+`tasks/engenharia/criacao/criar-script.md`,
+`tasks/engenharia/criacao/criar-task.md`,
+`tasks/engenharia/criacao/criar-workflow.md`,
+`tasks/engenharia/criacao/criar-agente.md`. Atualizar lê o ativo vigente e
+corrige só o delta.
 
 ### Verificar cobertura de uma conversão Palantir
 
-`tasks/engenharia/conversao/verificar-cobertura.md`. Confere que todo ID e handoff da
-unidade tem destino que o cita. Intermediária: sai com os mapas de conversão.
+`tasks/engenharia/conversao/verificar-cobertura.md`. Confere que todo ID e
+handoff da unidade tem destino que o cita. Intermediária: sai com os mapas de
+conversão.
 
 ### Criar uma capacidade inteira
 
-`workflows/engenharia/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel, camadas
-de baixo para cima, commands, projeção Codex, validação e registro.
+`workflows/engenharia/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel,
+camadas de baixo para cima, commands, projeção Codex, validação e registro.
 
 ### Depreciar
 
 Move o ativo para `artefatos/arquivo/`, registra o motivo no arquivo, roda
 `python3 scripts/engenharia/sincronizar-commands.py --podar`, o validador e
 anota no registro de ativos.
+
+### Registrar aprendizado do piloto
+
+`tasks/engenharia/criacao/registrar-aprendizado-piloto.md`. Confere a evidência
+local e registra o aprendizado com hash, consequência e limite, sem promover
+automaticamente código experimental a mecanismo compartilhado. A biblioteca
+inicial está em `artefatos/piloto/biblioteca-inicial.md`; mudanças de KB, task
+ou script continuam passando pela camada de criação.
+
+Ao avaliar prontidão, usa
+`kb/engenharia/ciclo-de-vida/concepts/validacao-runtime-modelo.md`: separa suíte
+de contratos, qualidade de inferência e conexão operacional. Não chama uma CLI
+manual de binding instalado, nem uma suíte aprovada de ausência de erros.
+Preserva falhas e limites na evidência, e respeita pausas de escopo decididas
+pelo Nobel antes de ampliar a frente.
 
 ## Envelope de authority
 
