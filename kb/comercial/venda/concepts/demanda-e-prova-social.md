@@ -85,15 +85,20 @@ em `tasks/comercial/venda/testar-canal.md`.
 
 Leitura da conversão, não da fonte. Esta KB guarda só a DR-07; CRM e automação
 complexos seguem ADIAR na DR e são handoff da DR-11, o que não impede pesquisar
-nem criar inteligência de demanda. Material visual de casos com outcome real é
-handoff da DR-09.
+nem criar inteligência de demanda. Material visual de casos com outcome real foi
+handoff da DR-09, recebido em 30-10-2026: caso e referência só com outcome
+medido e autorização (DC-GC-09-009, F-GC-09-06), produção em série esperando o
+gatilho da DC-GC-09-015, e toda peça pela `testar-peca` (`kb/comercial/design/`).
 
 ### Porta para as pesquisas de demanda
 
 Direção do Nobel em 29-10-2026: as pesquisas de inbound e outbound convencionais
 (primariamente Full Sales System, o "FSS" da DC-GC-07-002, e Predictable
-Revenue, além de outras fontes) vão alimentar agentes e ativos de demanda. Não
-são corpus Palantir nem unidade do Gate, e entram assim:
+Revenue, além de outras fontes) vão alimentar agentes e ativos de demanda. Em
+30-10-2026 ele pôs à frente de todas o The Behaviour Ops Manual, base de
+conhecimento e de execução para comercial e vendas; a ordem e o estado estão em
+`../index.md`, seção "Bases comerciais externas". Nenhuma é corpus Palantir nem
+unidade do Gate, e todas entram assim:
 
 1. **Pesquisa:** evidências, fontes, limites e hipóteses ficam no workspace da
    pesquisa, sem IDs Palantir e sem virar conteúdo da DR-07.
@@ -114,8 +119,11 @@ O que a DR-07 já fixa para esses ativos: nenhuma taxa esperada vinda de
 benchmark (MAP-GC-07-E); prova social só com outcome e autorização
 (DC-GC-07-019); prospecção ética, privada e com dados legítimos (PG-GC-07-07);
 medição por etapa e por origem (F-GC-07-14); nenhuma semântica imposta ao
-cliente (MAP-GC-07-B). A skill `apollo-cli` existente não é integração admitida
-e não dispensa o gate.
+cliente (MAP-GC-07-B). A DR-09 acrescenta: toda peça diz o estágio da prova
+(DC-GC-09-005); demo sempre rotulada, nunca experimento sem rótulo
+(DC-GC-09-006); voz externa proporcional à prova, sem prometer outcome antes do
+checkpoint (DC-GC-09-012). A skill `apollo-cli` existente não é integração
+admitida e não dispensa o gate.
 
 ---
 

@@ -122,6 +122,32 @@ CAC, SPAC/PIPE. "Founder" é o Nobel.
 
 ---
 
+## Bases comerciais externas
+
+Direção do Nobel, não da fonte (29 e 30-10-2026). Bases de conhecimento e de
+execução para comercial e vendas, fora do corpus Palantir, na ordem de
+prioridade que ele fixou:
+
+1. **The Behaviour Ops Manual** — a base mais importante, de conhecimento e de
+   execução, para comercial e vendas, à frente das demais.
+2. **Full Sales System**, o "FSS" da DC-GC-07-002.
+3. **Predictable Revenue**.
+4. Outras fontes que aparecerem.
+
+Estado em 30-10-2026: o The Behaviour Ops Manual ainda não está no disco; o
+conteúdo não foi analisado e nenhuma capacidade foi admitida. A fronteira
+dele (domínio próprio, parte da `venda`, da demanda ou de mais de um) se
+decide depois de lida a obra, como a das outras.
+
+Todas entram pelo mesmo caminho e com as mesmas restrições já descritos na
+porta de `concepts/demanda-e-prova-social.md`: a pesquisa fica no workspace
+dela; o conhecimento estável entra pela camada de criação, com proveniência e
+confiança declaradas; método de canal passa pela `testar-canal`; ativo
+executável passa pelos gates da criação. Obra protegida se destila e se cita,
+nunca se reproduz.
+
+---
+
 ## Dependências externas
 
 - `kb/conselho/doutrina/` — a Selection Function (DR-01), que vem antes da
@@ -131,5 +157,7 @@ CAC, SPAC/PIPE. "Founder" é o Nobel.
 - `kb/campo/funcoes/` e `kb/engenharia/ciclo-de-vida/` — LEARN, promoção
   seletiva e stewardship técnico customer-specific (DC-GA-119).
 - `kb/conselho/constituicao/` — os três ramos do mapa mestre (Closure Check).
+- `kb/comercial/design/` — a DR-09: estágio de evidência em toda peça, mock
+  honesto, prova social com outcome e autorização, narrativa decision-first.
 - Handoffs da DR-07 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-07.md`.

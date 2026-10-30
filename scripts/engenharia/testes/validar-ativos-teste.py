@@ -1050,6 +1050,20 @@ Prosa cita F-GA-99-02 · mas não o define.
 ''')
         self.assertEqual(handoffs, {"DR-91/92", "DR-93"})
 
+    def test_definicao_e_handoff_com_dois_pontos(self):
+        # Forma da DR-09: ID seguido de dois-pontos e handoff sem negrito.
+        ids, handoffs = cobertura.ler_fonte('''- F-GC-99-01: finding com dois-pontos
+- **HP-GC-99-001:** hipótese em negrito
+Prosa cita F-GC-99-02: mas não o define.
+- Texto que referencia DC-GC-99-003: também não define.
+## Handoffs, ressalvas e revisão
+- DR-95: sem negrito
+- **DR-96:** com negrito
+- Gate B / Brand v2: não tem rótulo DR
+''')
+        self.assertEqual(ids, {"F-GC-99-01", "HP-GC-99-001"})
+        self.assertEqual(handoffs, {"DR-95", "DR-96"})
+
     def test_destinos_notas_e_canon_nao_entram(self):
         item = ("F-GA-99-01 · finding → `kb/engenharia/teste/um.md` "
                 "(via tasks/engenharia/ignorar.md (nota)),\n"

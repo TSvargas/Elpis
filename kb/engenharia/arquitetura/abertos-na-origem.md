@@ -44,8 +44,9 @@ Não como arquitetura central.
 - **Observação da conversão:** a DR-07 diz que a unidade vendida é o First Loop
   dentro de Problem × Account, não a vertical genérica (DC-GC-07-001,
   F-GC-07-05; `kb/comercial/venda/`). Restringe a leitura do catálogo sem
-  adjudicar a existência dele como domain packaging e sem citar este ID; segue
-  aberta, com a DR-09.
+  adjudicar a existência dele como domain packaging e sem citar este ID. A
+  DR-09 (`kb/comercial/design/`, 30-10-2026) não trata catálogo de verticais;
+  segue aberta.
 
 ### HP-GA-013 · Applications/Workflows podem ser interfaces compostas sobre o loop causal, não camada única
 

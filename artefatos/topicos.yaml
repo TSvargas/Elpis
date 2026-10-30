@@ -33,14 +33,16 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.6"
-last_updated: "2026-10-29"
+version: "1.7"
+last_updated: "2026-10-30"
 
 topicos:
   conselho:
     nome: Conselho
     escopo: "Por que e quanto: constituição, doutrina, doutrina da seleção, economia e finanças."
-    fontes: [DR-00.1, DR-01, DR-09, DR-10, DR-12]
+    # A DR-09 saiu daqui para comercial/design por decisão do Nobel em
+    # 30-10-2026; a definição de categoria (DC-GA-024) continua em doutrina.
+    fontes: [DR-00.1, DR-01, DR-10, DR-12]
     subtopicos:
       constituicao:
         nome: Constituição
@@ -54,17 +56,25 @@ topicos:
   comercial:
     nome: Comercial
     escopo: "Qual conta: aquisição, operação da Selection Function, proposta e conversão."
-    fontes: [DR-07, DR-08]
+    fontes: [DR-07, DR-08, DR-09]
     # Geração de demanda (DC-GC-07-002: problema próprio, com as pesquisas de
     # inbound e outbound, como Full Sales System e Predictable Revenue) e
     # contratação pública (DR-08) ficam fora de `venda`: nascem como irmãos
     # quando a pesquisa de demanda ou a conversão da DR-08 fixarem a fronteira,
-    # por decisão do Nobel (29-10-2026).
+    # por decisão do Nobel (29-10-2026). A conversão da DR-08 fica para um
+    # momento propício, com gate explícito do Nobel (30-10-2026). As bases
+    # comerciais externas, com The Behaviour Ops Manual à frente, têm a porta
+    # em kb/comercial/venda/index.md; a fronteira delas se decide depois de
+    # lida a obra.
     subtopicos:
       venda:
         nome: Venda
         escopo: "Gate de Conversão Comercial (DR-07): seleção comercial privada, descoberta consultiva, mock neutro, proposta, compromisso pago com checkpoint de viabilidade antes do build e economia da relação em SUSTAIN, DEEPEN e LEARN, com a hora do Founder valorada. Pagar não tira do cliente access, meaning, authority nem adoption."
         fontes: [DR-07]
+      design:
+        nome: Design, apresentação e narrativa
+        escopo: "Gate de Marca, Semântica e Prova (DR-09): comunicação, apresentação e representação visual da decisão e da evidência. Marca como contêiner revisável, semântica operacional de estado e risk tier separada da marca, estágio de evidência em toda peça, mock honesto, outcome com baseline e proveniência, operador móvel e design como custo de adoption, mais o terreno da revisão de marca com as referências Palantir e a baseline Orison. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; nenhuma norma visual nova antes do Gate B."
+        fontes: [DR-09]
 
   campo:
     nome: Campo

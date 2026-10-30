@@ -19,13 +19,15 @@ RAIZ = Path(__file__).resolve().parents[2]
 # CT-GC-07 é o título de uma seção, não um ID definido dessa série.
 ID = (r"(?:[A-Z]+-GA-(?:\d+(?:\.\d+)?|CC)(?:-[A-Z0-9]+)?"
       r"|MC-\d+-\d+|[A-Z]+-GC-\d+-[A-Z0-9]+)")
+# A definição separa o ID do título por " ·" ou, na DR-09, por dois-pontos
+# ("- F-GC-09-01: ...", "- **HP-GC-09-001:** ...").
 DEFINICAO = re.compile(
     rf"^\s{{0,3}}(?:\#{{1,6}}\s+(?:\*\*)?|(?:[-*+]|\d+[.)])\s+(?:\*\*)?|\*\*)"
-    rf"({ID})\s+·"
+    rf"({ID})(?:\s+·|:)"
 )
 ITEM_ID = re.compile(rf"^(?:`|\*\*)?({ID})(?:`|\*\*)?\s+·")
 DR = r"DR-\d+(?:\.\d+)?(?:/\d+(?:\.\d+)?)*"
-HANDOFF_FONTE = re.compile(rf"^\s{{0,3}}-\s+\*\*({DR}):\*\*")
+HANDOFF_FONTE = re.compile(rf"^\s{{0,3}}-\s+(?:\*\*)?({DR}):")
 HANDOFF_MAPA = re.compile(rf"^handoff\s+({DR})\s+·")
 PATH = re.compile(r"(?<![\w./-])(?:kb|tasks|workflows|scripts|artefatos|\.claude)/[^\s`,;()·]+")
 

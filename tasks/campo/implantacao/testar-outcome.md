@@ -1,6 +1,6 @@
 ---
 id: testar-outcome
-version: v2
+version: v3
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
@@ -74,6 +74,10 @@ Regras locais, não da fonte:
 - Candidato a script, depois da primeira execução manual conferida: ordem das
   datas (baseline e threshold antes do live) e comparação numérica com o
   threshold.
+- VALIDADO aqui não publica nada. Levar o outcome a uma peça externa (site,
+  proposta, caso) passa pela `testar-peca` (PG-GC-09-02, DR-09), com baseline,
+  período, critério, validação do cliente e limites da atribuição
+  (DC-GC-09-009) e a autorização do cliente.
 
 ## Critérios de aceite
 

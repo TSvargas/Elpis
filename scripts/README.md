@@ -187,12 +187,14 @@ destinos; `--fonte` e `--mapa` são caminhos relativos ao diretório de execuç�
 ou absolutos. Os três argumentos aceitam expansão de `~`.
 
 Uma definição começa em título Markdown, item de lista ou negrito, com o ID
-seguido de ` ·`. O leitor reconhece as séries GA, MC por DR e GC por item;
-referências em prosa, comentários HTML e blocos de código cercados não contam.
-Tags `span` são decoração transparente. IDs repetidos na fonte contam uma vez.
-Handoffs são itens `- **DR-XX:**` na seção Handoffs, inclusive sob subtítulos;
-`DR-XX/YY` é uma chave única, preservada no mapa. Handoffs sem rótulo DR não
-entram nessa contagem.
+seguido de ` ·` ou de dois-pontos (forma da DR-09: `- F-GC-09-01:`,
+`- **HP-GC-09-001:**`). O leitor reconhece as séries GA, MC por DR e GC por
+item; referências em prosa, comentários HTML e blocos de código cercados não
+contam. Tags `span` são decoração transparente. IDs repetidos na fonte contam
+uma vez. Handoffs são itens `- **DR-XX:**` ou `- DR-XX:` na seção Handoffs,
+inclusive sob subtítulos; `DR-XX/YY` é uma chave única, preservada no mapa.
+Handoffs sem rótulo DR (Gate B, Léxico) não entram nessa contagem e se
+conferem à mão.
 
 O mapa contém itens `- ID · natureza → destinos · canon`, com continuações
 indentadas, e itens `- handoff DR-XX · ...`. Destinos aceitam crases, vírgula ou

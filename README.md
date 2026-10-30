@@ -84,6 +84,12 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:revisar-conta` — Revisar conta · Comercial › Venda
 - `/task:testar-canal` — Testar canal · Comercial › Venda
 
+### Revisor de design — `/agente:revisor-design`
+
+- `/task:testar-peca` — Testar peça · Comercial › Design, apresentação e narrativa
+- `/task:testar-interface` — Testar interface · Comercial › Design, apresentação e narrativa
+- `/task:testar-elemento-visual` — Testar elemento visual · Comercial › Design, apresentação e narrativa
+
 ### Revisor de doutrina — `/agente:revisor-doutrina`
 
 - `/task:testar-simplicidade` — Testar simplicidade · Conselho › Constituição
@@ -121,6 +127,7 @@ Nenhum handoff entre Execution Workflows declarado.
 ### Comercial
 
 - `kb/comercial/venda/` — Venda
+- `kb/comercial/design/` — Design, apresentação e narrativa
 
 ### Campo
 

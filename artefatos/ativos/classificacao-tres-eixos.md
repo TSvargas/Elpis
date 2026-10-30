@@ -22,7 +22,7 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 
 ### 1 · Conhecimento
 
-- Paths: `kb/` (oito domínios), `kb/_index.yaml`
+- Paths: `kb/` (nove domínios), `kb/_index.yaml`
 - Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
   Lifecycle
 - Semantic authority: o Nobel, Founder que aprovou o Gate A; o canon ratificado
@@ -42,8 +42,8 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 
 - Paths: tasks com `effect: read` em `tasks/conselho/`, `tasks/comercial/`,
   `tasks/campo/`, `tasks/engenharia/{arquitetura,ontologia,ciclo-de-vida}/`;
-  `.claude/agents/{revisor-doutrina,revisor-arquitetura,revisor-implantacao,ontologista,revisor-comercial}.md`;
-  `artefatos/templates/{ontologia,implantacao,ciclo-de-vida,venda}/`; o
+  `.claude/agents/{revisor-doutrina,revisor-arquitetura,revisor-implantacao,ontologista,revisor-comercial,revisor-design}.md`;
+  `artefatos/templates/{ontologia,implantacao,ciclo-de-vida,venda,design}/`; o
   script de cálculo que um gate chama (`scripts/comercial/`)
 - Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
   Lifecycle
@@ -92,9 +92,9 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
   Decisão do Nobel em 25-10-2026: as duas seguem em paralelo, porque o
   contexto da Bluesmart é outro
 
-### 4 · Registro provisório da doutrina
+### 4 · Registros provisórios de decisão
 
-- Paths: `artefatos/decisoes-doutrina.md`
+- Paths: `artefatos/decisoes-doutrina.md`, `artefatos/decisoes-design.md`
 - Eixo A · B · C: Representation/State · Temporary/Deployment-specific ·
   Temporary Deployment Owner
 - Semantic authority: o Nobel, que aprova cada entrada
@@ -108,7 +108,9 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
   para o OrisonOS", decisão de 20-10-2026). O registro guarda decisões
   institucionais, que pertencem à authority de conhecimento do OrisonOS
   (`AGENTS.md`); por isso o papel é Representation/State e o escopo,
-  temporário
+  temporário. O caderno de design (30-10-2026) entra pelo mesmo motivo: o
+  próprio arquivo diz que não é canon e que a decisão ratificada vai ao
+  OrisonOS
 
 ### 5 · Gates que preparam entradas do registro
 

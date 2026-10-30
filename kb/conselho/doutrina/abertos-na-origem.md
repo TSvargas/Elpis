@@ -61,6 +61,9 @@ pesos e thresholds melhoram a prioridade. Vetos nunca entram na média ponderada
 Vocabulário apenas exploratório.
 
 - **Estado na origem:** nenhum termo canonizado antes das DR-09/12.
+- **Observação da conversão:** a DR-09 (`kb/comercial/design/`, convertida em
+  30-10-2026) não canoniza termo de categoria e manda não importar slogans da
+  Palantir (DC-GC-09-013), sem citar este ID; segue aberta.
 
 ## Contradições
 
@@ -70,7 +73,10 @@ Contradição apenas se a frase for tomada literalmente como arquitetura; como
 narrativa econômica pode sobreviver: software não é o terminal product.
 
 - **Observação da conversão:** a DR trata o tema em DC-GA-015, sem citar o ID; o
-  registro de fechamento não declara a contradição encerrada.
+  registro de fechamento não declara a contradição encerrada. A DR-09 trata a
+  narrativa externa (voz proporcional à prova e abertura pela decisão,
+  DC-GC-09-012 e 013; `kb/comercial/design/concepts/narrativa.md`), também sem
+  citar o ID; segue aberta.
 
 ### CT-GA-003 · Segment-first × Problem×Account-first
 
@@ -129,6 +135,11 @@ conforme a matéria prima das outras DRs vai aparecendo."
 Categoria pode emergir de doutrina + arquitetura + comportamento real; o
 posicionamento da Orison não deve ser fechado antes da arquitetura e da DR-09.
 
+- **Observação da conversão:** a DR-09 fechou em 29-10-2026 sem definir
+  categoria: entrega a gramática decision-first a testar (DC-GC-09-013) e a
+  fronteira entre voz interna e externa (DC-GC-09-012), sem citar este ID
+  (`kb/comercial/design/`). Segue encaminhado.
+
 ## Decisões adiadas
 
 ### DC-GA-021 · Founder-control formal
@@ -151,6 +162,9 @@ posicionamento da Orison não deve ser fechado antes da arquitetura e da DR-09.
 
 - **Gatilho:** Gate A técnico-operacional suficientemente fechado + execução da
   DR-09; estrutura econômica revisada novamente na DR-12.
+- **Observação da conversão:** a DR-09 fechou em 29-10-2026 sem definir
+  categoria e sem citar este ID. A decisão segue adiada; dizer se o gatilho se
+  cumpriu é do Nobel, não da conversão.
 
 ## Decisão descartada
 

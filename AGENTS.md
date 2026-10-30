@@ -17,7 +17,9 @@ registry de KBs. O legado anterior à reforma é recuperável pela tag
 `base-pre-reforma`. O Gate A está convertido (DR-00.1 a 06 e Closure Check,
 25-10-2026); o mapa mestre, etapa por etapa com a task que a cobre, está em
 `kb/conselho/constituicao/concepts/arquitetura-transversal.md`. O Bloco II
-começou com a DR-07 (29-10-2026, `comercial/venda`).
+começou com a DR-07 (29-10-2026, `comercial/venda`) e seguiu para a DR-09
+(30-10-2026, `comercial/design`); a DR-08 será convertida num momento propício,
+com gate explícito do Nobel.
 
 ## Orison Ontology
 

@@ -131,7 +131,8 @@ de estado.
   decisão segue como a origem a declarou.
 - HP-GA-012 (DR-02, `kb/engenharia/arquitetura/`), catálogo de verticais como
   domain packaging: a DR-07 diz que a unidade vendida é o First Loop, não a
-  vertical genérica (DC-GC-07-001, F-GC-07-05). Segue aberta, com a DR-09.
+  vertical genérica (DC-GC-07-001, F-GC-07-05). A DR-09, convertida em
+  30-10-2026, não trata catálogo de verticais. Segue aberta.
 - WI-GA-03 (Closure Check, `kb/conselho/constituicao/`), Selection Function
   operacional: a DR-07 entrega o fluxo comercial (MAP-GC-07-A), os relógios
   (DC-GC-07-012) e o handoff para Projetos com owner do checkpoint

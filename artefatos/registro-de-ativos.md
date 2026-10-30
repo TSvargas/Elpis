@@ -1022,3 +1022,81 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
 - Validador: 0 erro e 0 aviso (6 agentes, 45 tasks, 1 workflow, 8 KBs);
   `audit-codex-parity.cjs` OK; suíte do validador com 86 testes OK.
 — [Claude Code · 29-10-2026]
+
+## 30-10-2026 · Gate de Conversão de Marca, Semântica e Prova (DR-09)
+
+- Necessidade: converter a DR-09, segunda unidade do Bloco II, reunindo todas
+  as fontes de design, apresentação e narrativa (DR-09 com o Design System
+  Atlas e os 114 EV, KIT-09, pesquisas de frontend por REA em
+  `~/Palantir/pesquisas/`, `design-palantir.md` e `palantir-overview/` no
+  Tatico, DS Orison) e deixando na Elpis o terreno da revisão de marca, sem
+  executar decisões de design e sem regra rígida (direção do Nobel em
+  30-10-2026, com esforço acima do habitual). Na mesma rodada: porta para The
+  Behaviour Ops Manual como base comercial mais importante, à frente de Full
+  Sales System e Predictable Revenue; DR-08 adiada para um momento propício,
+  com gate explícito do Nobel.
+- Ativos:
+  - criados: subtópico `comercial/design` (`artefatos/topicos.yaml` v1.7, com
+    a DR-09 movida de Conselho); KB `kb/comercial/design/` (index,
+    quick-reference, abertos, concepts `tres-camadas`, `estagio-de-evidencia`,
+    `narrativa`, `marca-revisavel`, `command-center`, `operador-movel` e
+    `custo-de-design`; pattern `conduzir-revisao-de-marca`; references
+    `fontes`, `atlas-palantir`, `baseline-orison`, `correspondencia` e
+    `evidencias`); agente `revisor-design`; tasks `testar-peca`
+    (PG-GC-09-02), `testar-interface` (PG-GC-09-01 e 03, resultados
+    independentes) e `testar-elemento-visual` (PG-GC-09-05); cartão
+    `artefatos/templates/design/peca.md`; caderno `artefatos/decisoes-design.md`
+    (vazio, não canon); mapa `artefatos/conversao/dr-09.md`;
+  - atualizados: `testar-mock` v2 (itens 1 a 3 e 6 do PG-GC-09-04, resultado
+    próprio), `testar-fechamento` v2 (item 4), `testar-viabilidade` v2 (item
+    5), `testar-outcome` v3 (outcome externo passa pela `testar-peca`);
+    `kb/comercial/venda/index.md` (seção "Bases comerciais externas") e
+    `demanda-e-prova-social` (handoff DR-09 recebido, restrições da DR-09,
+    ordem das bases); `abertos` de doutrina, constituição, arquitetura e
+    venda (recepções sem encerramento); mapas da DR-00.1, 01, 06 e 07
+    (handoffs DR-09 recebidos, nota da DR-08); classificação dos ativos
+    (grupos 1, 2 e 4, com o caderno de design ao lado do registro da
+    doutrina); `kb/_index.yaml`; `scripts/engenharia/verificar-cobertura.py`
+    (ID seguido de dois-pontos e handoff sem negrito, forma da DR-09), com
+    teste e `scripts/README.md`; `AGENTS.md`; `ARCHITECTURE.md`.
+- Origem: `~/Palantir/conversao/dr-09.md` (Bloco II, FECHADA em 29-10-2026,
+  captura de 29-10-2026); insumos preservados pela adjudicação final em
+  `~/Palantir/fontes/drs/dr-09.md` e `~/Palantir/fontes/kits/dr-09.md`;
+  pesquisas e estudos citados com hash em `references/fontes.md`; baseline em
+  `~/Orison/Tatico/designSystem/` (`330e75e`); Léxico de 19-10-2026. Nenhum
+  binário, imagem, fonte ou componente copiado: o bruto fica onde está.
+- Escopo de validade: comunicação, apresentação e representação da decisão e
+  da evidência; nenhuma norma visual nova antes do Gate B; DS, Motion e Brand
+  Prompts intactos (DC-GC-09-020).
+- Decisões do Nobel em 30-10-2026: subtópico `comercial/design`; agente novo
+  `revisor-design`; PG-GC-09-04 repartido entre três tasks da venda; baseline
+  revisável = `orisonDesign.md` v3.0 do repositório, com a grafite como
+  alternativa; seção mínima da DR-09 no README do Palantir.
+- Observação levada ao Nobel e decidida: a DR-09 e o KIT descrevem o DS com
+  corpo de 11 px, label de 9 px, micro de 8 px e raios de 2 e 4 px, valores da
+  v2.0; a v3.0 de 10-08-2026 tem piso de 12 px e raio 0 ou full. O texto da DR
+  não muda, e o gate de operador móvel vale inteiro.
+- Teste: cobertura com 0 erro (DR-09: 46 IDs, 5 handoffs para DRs e 118
+  destinos; Gate B e Léxico conferidos à mão; as nove unidades anteriores
+  seguem com 0 erro e os mesmos conjuntos depois da mudança do parser);
+  MAP-GC-09-B e MAP-GC-09-C idênticos à fonte; hashes do manifesto conferidos.
+- Revisão:
+  - parecer sobre a ficha (`261030-130539-codex`): AJUSTAR; acolhidos os
+    onze pontos (escopo funcional do subtópico, dois resultados na
+    `testar-interface`, PG-GC-09-04 repartido, cartão proposto e não gravado
+    pela task, 4º experimento da bruta como hipótese histórica incompatível,
+    classe de origem por entrada nas references, baseline separada de grafite
+    e aplicações, caderno exploratório sem inventário pré-preenchido, porta
+    BOM sem fronteira fixada, F-GC-09-10 e HP-GA-012 com destinos a mais,
+    README como pendência explícita);
+  - references `atlas-palantir` e `evidencias` escritas pelo Codex em execução
+    delimitada (`261030-131346-codex`), revisadas e com links externos
+    convertidos em paths `~/`;
+  - revisão de fidelidade (`261030-133532-codex`): PRONTO COM AJUSTES; três
+    médios (polaridade do item 6 do PG-GC-09-04 na `testar-mock`, LIVE provado
+    só pelo parecer de prontidão, garantia de outcome tratada como achado não
+    bloqueante) e dois baixos (`workflow` sem qualificador e Provenance sem
+    marca, paths quebrados pela formatação), todos corrigidos.
+- Validador: 0 erro e 0 aviso (7 agentes, 48 tasks, 1 workflow, 9 KBs);
+  `audit-codex-parity.cjs` OK; suíte do validador com 87 testes OK.
+— [Claude Code · 30-10-2026]

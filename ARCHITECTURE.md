@@ -129,7 +129,9 @@ ENGENHARIA   a máquina · representação, engine, toolchain, Productization
 #### Tópico: Conselho
 
 **Fontes Palantir:** DR-00.1 (constituição), DR-01 (doutrina e Selection
-Function como doutrina); depois DR-09, DR-10 e DR-12
+Function como doutrina); depois DR-10 e DR-12. A DR-09 passou a Comercial por
+decisão do Nobel em 30-10-2026; a definição de categoria (DC-GA-024) continua
+na doutrina
 
 **Subtópicos:** `constituicao`, `doutrina`
 
@@ -137,11 +139,16 @@ Function como doutrina); depois DR-09, DR-10 e DR-12
 
 #### Tópico: Comercial
 
-**Fontes Palantir:** DR-07 (aquisição e conversão comercial); depois DR-08
+**Fontes Palantir:** DR-07 (aquisição e conversão comercial) e DR-09 (marca,
+semântica e prova); a DR-08 entra num momento propício, com gate explícito do
+Nobel (30-10-2026)
 
-**Subtópicos:** `venda` (DR-07). Demanda (pesquisas de inbound e outbound,
-como Full Sales System e Predictable Revenue) e contratação pública (DR-08)
-nascem como irmãos quando a fronteira for fixada
+**Subtópicos:** `venda` (DR-07) e `design` (DR-09: design, apresentação e
+narrativa, com o terreno da revisão de marca em `artefatos/decisoes-design.md`).
+Demanda e contratação pública (DR-08) nascem como irmãos quando a fronteira
+for fixada. As bases comerciais externas, com The Behaviour Ops Manual à
+frente de Full Sales System e Predictable Revenue, têm a porta em
+`kb/comercial/venda/index.md`
 
 **Integrações previstas:** Apollo; Meta Ads no padrão validado na Bluesmart;
 Asaas para conferir o caixa recebido, depois da separação de credenciais
@@ -666,9 +673,12 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    OrisonOS, testando bridge e credential ceiling na prática; até lá, lê o vault
    pelo sistema de arquivos e não escreve nele.
 3. Bloco II, uma unidade por vez: a DR-07 entrou em 29-10-2026
-   (`comercial/venda`, `revisor-comercial`); seguem DR-08 a 14, as pesquisas
-   (`~/Palantir/pesquisas/`, as de demanda fora do corpus Palantir) e os
-   adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
+   (`comercial/venda`, `revisor-comercial`) e a DR-09 em 30-10-2026
+   (`comercial/design`, `revisor-design`, com as fontes de design reunidas e o
+   terreno da revisão de marca); a DR-08 fica para um momento propício, com
+   gate explícito do Nobel; seguem DR-10 a 14, as pesquisas
+   (`~/Palantir/pesquisas/`; as bases comerciais externas, fora do corpus
+   Palantir) e os adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
 4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
    `~/AIOX`; passa pelo `testar-camada` quando começar.
 5. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e

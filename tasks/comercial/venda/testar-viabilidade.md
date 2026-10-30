@@ -1,6 +1,6 @@
 ---
 id: testar-viabilidade
-version: v1
+version: v2
 agents: [revisor-comercial]
 requires_tasks: [tasks/comercial/venda/testar-fechamento.md]
 kb_domains: [venda, implantacao]
@@ -20,7 +20,8 @@ VIÁVEL.
 
 Origem: PG-GC-07-03 (após o caixa), MC-GC-07-04, DC-GC-07-011, DC-GC-07-023,
 DC-GC-07-025, F-GC-07-07, F-GC-07-15, CT-GC-07-07 e MAP-GC-07-A, em
-`~/Palantir/conversao/dr-07.md`.
+`~/Palantir/conversao/dr-07.md`; item 5 do PG-GC-09-04 e DC-GC-09-007, em
+`~/Palantir/conversao/dr-09.md`.
 
 Linguagem: paid-first é TRADUZIDO; outcome, adoption e operator são CANDIDATO;
 mock demo é CANDIDATO.
@@ -63,6 +64,11 @@ Nem build por obrigação de honrar o caixa, nem decisão unilateral sobre o val
 recebido (DC-GC-07-023). As horas Founder de análise, checkpoint e
 redirecionamento entram no cartão `account-economics` (economia do gate na
 fonte).
+
+O item 5 do PG-GC-09-04 (DR-09) cai aqui: o checkpoint mede baseline real,
+aprova threshold relativo e dispõe de saída contratual se inviável. Sessão com
+dado real do cliente só existe neste checkpoint, com fallback pré-pactuado
+(DC-GC-09-007); nada do que sai dela se chama live, adoption ou ROI.
 
 Regras locais, não da fonte:
 

@@ -215,7 +215,9 @@ branching, proposals e protected resources; security topology fina; mapping
 Foundry/Gotham; tooling de interfaces; Product Council/RFC; "platform" de
 packaging e versioning; compensation e orchestration universais; definição de
 categoria antes das DR-09/12. Gatilho satisfeito e corrigido no Closure: a
-boundary funcional OrisonOS × Elpis/Umbrella (DC-GA-144, DC-GA-145).
+boundary funcional OrisonOS × Elpis/Umbrella (DC-GA-144, DC-GA-145). Observação
+da conversão: a DR-09 (`kb/comercial/design/`, 30-10-2026) fechou sem definir
+categoria; a entrada segue como a fonte a declarou.
 
 ### Fila de consolidação lexical
 
@@ -225,4 +227,5 @@ core, FDE, maintainable customization, Ontology, Action, authority, integration
 e O&M (Sustain) estão TRADUZIDO. A fila manda distinguir os quatro sentidos de
 product; é a entrada de product no Léxico que o mantém CANDIDATO até a
 canonização. Offering também segue CANDIDATO, com a adjudicação indicada para a
-DR-09 na entrada dele. Observação da conversão, sem adjudicar o Léxico.
+DR-09 na entrada dele; a DR-09 fechou sem adjudicar o termo. Observação da
+conversão, sem adjudicar o Léxico.
