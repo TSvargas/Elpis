@@ -40,6 +40,17 @@ retry idempotente. Chamado por
 em `scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py`. Não chama
 servidor ou banco do piloto e não promove conhecimento automaticamente.
 
+### Contribuição por conta
+
+`scripts/comercial/calcular-contribuicao.py` calcula margem antes do Founder,
+custo-sombra da hora Founder, contribuição econômica e contribuição por hora
+pela fórmula do MAP-GC-07-D (DR-07), sem contar o custo Founder duas vezes.
+Executado pelo condutor na `tasks/comercial/venda/revisar-conta.md`, que
+confere a saída registrada. Somente leitura e
+biblioteca padrão; não escolhe tarifa, não reconhece receita nem decide
+alocação. Regressões, com o ensaio manual de números fictícios, em
+`scripts/comercial/testes/calcular-contribuicao-teste.py`.
+
 ### Testes
 
 `scripts/engenharia/testes/validar-ativos-teste.py` contém as regressões do

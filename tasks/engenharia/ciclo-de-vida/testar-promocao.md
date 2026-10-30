@@ -208,7 +208,10 @@ Regras locais, não da fonte:
   teste (pass ou fail); a fonte não diz se plausível sem teste basta. Com
   plausível sem teste, o veredito vem marcado "segundo contexto não testado"
   e o caso vai ao Nobel com o contexto, que decide caso a caso (decisão de
-  24-10-2026). O mesmo vale para a pergunta 1 da fase 3.
+  24-10-2026). O mesmo vale para a pergunta 1 da fase 3. Um mock demo não é
+  segundo contexto: productizar demo mock sem evidência de segundo contexto é
+  a falha do MC-GC-07-08 (DR-07). Isso não proíbe teste sintético de código ou
+  scaffolding, que entra como teste sintético.
 - **PG-GA-06-06 na origem interna** é regra local: o contrafactual de N cópias
   também existe para material interno (cópias por filebase, por exemplo), mas
   as cópias são evidência do caso, nunca presumidas.

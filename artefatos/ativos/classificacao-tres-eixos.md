@@ -22,7 +22,7 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 
 ### 1 · Conhecimento
 
-- Paths: `kb/` (sete domínios), `kb/_index.yaml`
+- Paths: `kb/` (oito domínios), `kb/_index.yaml`
 - Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
   Lifecycle
 - Semantic authority: o Nobel, Founder que aprovou o Gate A; o canon ratificado
@@ -42,8 +42,9 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 
 - Paths: tasks com `effect: read` em `tasks/conselho/`, `tasks/comercial/`,
   `tasks/campo/`, `tasks/engenharia/{arquitetura,ontologia,ciclo-de-vida}/`;
-  `.claude/agents/{revisor-doutrina,revisor-arquitetura,revisor-implantacao,ontologista}.md`;
-  `artefatos/templates/{ontologia,implantacao,ciclo-de-vida}/`
+  `.claude/agents/{revisor-doutrina,revisor-arquitetura,revisor-implantacao,ontologista,revisor-comercial}.md`;
+  `artefatos/templates/{ontologia,implantacao,ciclo-de-vida,venda}/`; o
+  script de cálculo que um gate chama (`scripts/comercial/`)
 - Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
   Lifecycle
 - Semantic authority: o Nobel

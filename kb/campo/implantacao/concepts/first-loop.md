@@ -74,9 +74,12 @@ Execução em `tasks/campo/implantacao/testar-first-loop.md`.
 
 A DR-01 encaminhou à DR-04 o Problem Fit como first-use-case e deployment
 scope. A Selection Function devolve o primeiro loop candidato
-(`tasks/comercial/avaliar-problema-conta.md`); o First Loop Gate o delimita. São
-avaliações distintas e não se fundem. A ligação comercial → deployment sem
-requalificar do zero é handoff da DR-04 para a DR-07.
+(`tasks/comercial/venda/avaliar-problema-conta.md`); o First Loop Gate o
+delimita. São avaliações distintas e não se fundem. A ligação comercial →
+deployment sem requalificar do zero foi handoff da DR-04 para a DR-07, recebido
+em `kb/comercial/venda/`: no percurso pago, o checkpoint de viabilidade
+(PG-GC-07-03) fixa o threshold relativo à baseline antes do build, e o First
+Loop Gate reaproveita essa evidência.
 
 ---
 

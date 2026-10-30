@@ -35,6 +35,10 @@ da Elpis (registro de MCP, CLI e API).
   COBERTO (Actor Coverage e Field Function Coverage); sem eles, pare e aponte
   o gate que falta. Exigir o segundo é ligação local entre os gates, apontada
   na auditoria do Closure Check.
+- Em loop do percurso comercial privado da DR-07, o checkpoint de viabilidade da
+  DR-07 com veredito VIÁVEL (`tasks/comercial/venda/testar-viabilidade.md`): o
+  caixa recebido libera acesso e checkpoint, não o build (DC-GC-07-011,
+  DC-GC-07-023, MAP-GC-07-A). Exigi-lo aqui é ligação local entre os gates.
 
 ## Execução
 

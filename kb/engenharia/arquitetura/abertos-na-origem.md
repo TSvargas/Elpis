@@ -41,6 +41,11 @@ Compatível com o rumo de 09-2026.
 Não como arquitetura central.
 
 - **Estado na origem:** testar depois contra a Selection Function e a DR-07.
+- **Observação da conversão:** a DR-07 diz que a unidade vendida é o First Loop
+  dentro de Problem × Account, não a vertical genérica (DC-GC-07-001,
+  F-GC-07-05; `kb/comercial/venda/`). Restringe a leitura do catálogo sem
+  adjudicar a existência dele como domain packaging e sem citar este ID; segue
+  aberta, com a DR-09.
 
 ### HP-GA-013 · Applications/Workflows podem ser interfaces compostas sobre o loop causal, não camada única
 

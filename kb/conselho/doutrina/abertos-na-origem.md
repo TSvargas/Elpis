@@ -36,6 +36,9 @@ Preservar provisoriamente.
 
 - **Estado na origem:** a DR-07 deve testar performance e necessidade de outros
   critérios.
+- **Observação da conversão:** a DR-07 mantém o Market Prior como sugestão de
+  mercado (MC-GC-07-01; `kb/comercial/venda/`) e não testa performance nem
+  critério novo, sem citar este ID; segue aberta.
 
 ### HP-GA-007 · Selection Function poderá ganhar score apenas nos graduais
 
@@ -43,10 +46,15 @@ Não construir score antes de haver decisões reais suficientes para provar que
 pesos e thresholds melhoram a prioridade. Vetos nunca entram na média ponderada.
 
 - **Estado na origem:** aberta; nenhum score criado.
+- **Observação da conversão:** a DR-07 não cria score (`kb/comercial/venda/`);
+  segue aberta.
 
 ### HP-GA-008 · Long-term relationship horizon é leverage, não requisito absoluto
 
 - **Estado na origem:** testar economicamente nas DR-07/12.
+- **Observação da conversão:** a DR-07 dá forma à economia da relação
+  (F-GC-07-08, MC-GC-07-09; `kb/comercial/venda/concepts/economia-da-conta.md`)
+  e entrega os números à DR-12, sem citar este ID; segue aberta.
 
 ### HP-GA-009 · Category-building da Orison pode emergir de "Operational Engineering / Operational Infrastructure / Institutional Learning"
 

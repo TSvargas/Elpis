@@ -49,7 +49,13 @@ qualificado.
 1. **First Loop.** Entrada: problema candidato, em geral vindo de
    `/task:avaliar-problema-conta`. Gate: `/task:testar-first-loop`. Saída:
    First Loop Contract com as oito respostas e o threshold. Checkpoint: sponsor
-   ou operational owner concorda com o threshold. Marco: Start.
+   ou operational owner concorda com o threshold. Marco: Start. No percurso
+   comercial privado da DR-07, a entrada vem do pattern
+   `kb/comercial/venda/patterns/conduzir-venda.md` depois do checkpoint
+   VIÁVEL, com o threshold fixado relativo à baseline e ratificado pelo
+   cliente (PG-GC-07-03), e o gate confere o loop com essa evidência. A DR-07
+   não posiciona o Start em relação ao checkpoint: registre a data efetiva do
+   Start como evento, sem inferi-la da execução do gate.
 2. **Cobertura.** Gate: `/task:testar-atores`, com o Actor Coverage e o
    Field Function Coverage. Saída: cartão Actor Coverage. Checkpoint: os dois
    resultados são COBERTO, com cada função institucional e o access numa pessoa

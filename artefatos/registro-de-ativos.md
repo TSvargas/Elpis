@@ -943,3 +943,82 @@ mudanças do código ou reformatados. Evidência complementar em
 `artefatos/piloto/qa/fechamento-2026-10-29/precommit-validation.json`.
 Na retomada final, o servidor local não respondeu em loopback. Não foi reiniciado
 para este fechamento documental; isso não constitui nova avaliação de runtime.
+
+## 29-10-2026 · Gate de Conversão Comercial (DR-07)
+
+- Necessidade: converter a DR-07, primeira unidade do Bloco II, e deixar uma
+  porta aberta para as pesquisas de inbound e outbound convencionais (Full
+  Sales System, Predictable Revenue e outras), que vão alimentar agentes e
+  ativos de demanda (direção do Nobel em 29-10-2026).
+- Ativos:
+  - criados: subtópico `comercial/venda` (`artefatos/topicos.yaml` v1.6, com
+    demanda e contratação pública anotadas como irmãos futuros); KB
+    `kb/comercial/venda/` (index, quick-reference, abertos, concepts
+    `percurso-comercial`, `descoberta-consultiva`, `mock-neutro`,
+    `paid-first`, `economia-da-conta`, `sustain-deepen-learn`,
+    `demanda-e-prova-social`, com a porta das pesquisas, e
+    `financiamento-de-campo`; pattern `conduzir-venda`); agente
+    `revisor-comercial`; tasks `testar-pre-venda` (PG-GC-07-01, com o
+    PG-GC-07-06 condicional), `testar-mock` (PG-GC-07-02),
+    `testar-fechamento` (PG-GC-07-04 e a parte antes de assinar do
+    PG-GC-07-03), `testar-viabilidade` (a parte depois do caixa),
+    `revisar-conta` (PG-GC-07-05) e `testar-canal` (PG-GC-07-07); cartões
+    `artefatos/templates/venda/` (`paid-handoff`, `account-economics`);
+    `scripts/comercial/calcular-contribuicao.py` (MAP-GC-07-D), com testes;
+    mapa `artefatos/conversao/dr-07.md`;
+  - transferida: `avaliar-problema-conta` v3, do `revisor-doutrina` para o
+    `revisor-comercial`, movida para `tasks/comercial/venda/` com o id mantido
+    (critérios na KB `doutrina`);
+  - atualizados: `testar-prontidao-build` (VIÁVEL exigido no percurso
+    comercial privado), `testar-first-loop`, `testar-prontidao-live`,
+    `testar-atores`, cartão `first-loop-contract` e pattern
+    `conduzir-implantacao` (ligação com o checkpoint; o Start fica sem posição
+    fixada); `testar-promocao` (mock não é segundo contexto); `testar-vertical`;
+    concepts `selection-function`, `expansao-em-dois-eixos`, `first-loop`,
+    `composicao-vertical`, `arquitetura-transversal` e
+    `invariantes-transversais`; `abertos` de doutrina, constituição e
+    arquitetura (recepções sem encerramento); `revisor-doutrina` v6;
+    classificação dos ativos (grupos 1 e 2); `kb/_index.yaml`;
+    `scripts/README.md`; `AGENTS.md`; `ARCHITECTURE.md`; mapas da DR-00.1,
+    01, 02, 04, 06 e do Closure com o handoff DR-07 e o WI-GA-03 recebidos;
+  - removido: shim legado `.codex/prompts/comercial-avaliar-problema-conta-task.md`,
+    substituído pelo gerado no path novo.
+- Origem: `~/Palantir/conversao/dr-07.md` (Bloco II, fechada após revisão
+  Founder + Opus, captura de 18-10-2026); Léxico em `~/Palantir/fontes/lexico/`
+  (19-10-2026).
+- Escopo de validade: venda comercial privada; contratação pública espera a
+  DR-08.
+- Decisões do Nobel em 29-10-2026: subtópico `venda`; agente novo
+  `revisor-comercial`; script criado depois de ensaio manual com números
+  fictícios (30000 − 6000 = 24000; 40 h × 300 = 12000; contribuição 12000;
+  600/h; 5000 − 800 = 4200; 20 h × 300 = 6000; −1800; 210/h; zero horas, por
+  hora não se aplica), reproduzido nos testes; nenhum mock com prospect antes
+  do Gate B.
+- Decisões locais pelo Simplicity Gate, com o Codex: PROSSEGUIR com o agente
+  (sete tasks, contexto e limite comuns) e com o script; ADIAR o Execution
+  Workflow do percurso (gatilho: primeiro ciclo comercial real conduzido pelo
+  pattern) e a conferência do caixa no Asaas (gatilho: adaptação da skill e do
+  MCP do Asaas à separação de credenciais, com entrada no registro de
+  integrações).
+- Para o Nobel: no percurso pago privado, baseline e threshold relativo são
+  condição do VIÁVEL antes do build, e a exceção da DR-04 não dispensa o
+  checkpoint; a tensão geral PG-GA-04-05 × PG-GA-04-07 segue com ele.
+- Teste: cobertura com 0 erro (DR-07: 82 IDs, 7 handoffs, 234 destinos; as
+  demais unidades seguem com 0 erro depois da mudança de path); os seis
+  diagramas da DR idênticos na KB; 13 testes do script.
+- Revisão:
+  - parecer sobre a ficha (`261029-223029-codex`): estrutura fiel, com nove
+    ajustes nos rascunhos (restrição global indevida a ativos de demanda,
+    handoff que pulava o First Loop Gate, gatilhos das DC-GC-07-009 e 010,
+    cobertura por alternativa, threshold confundido com parâmetros da DR-12,
+    falta de dados bloqueando o parecer, mock antes do Gate B, horizonte do
+    cartão e limite de linhas), todos acolhidos; recomendou `venda`, o agente
+    e o script depois do ensaio;
+  - revisão de fidelidade (`261029-225259-codex`): cinco médios (execução do
+    script por papel só de leitura, regra privada aplicada a qualquer loop
+    pago, Start posicionado indiretamente, marcas do Léxico, período das
+    horas no cartão) e dois baixos (sínteses mais permissivas que as tasks,
+    magnitudes fora da precisão), todos acolhidos.
+- Validador: 0 erro e 0 aviso (6 agentes, 45 tasks, 1 workflow, 8 KBs);
+  `audit-codex-parity.cjs` OK; suíte do validador com 86 testes OK.
+— [Claude Code · 29-10-2026]

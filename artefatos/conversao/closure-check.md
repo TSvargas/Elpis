@@ -25,7 +25,7 @@ confirmação do Codex.
   kb/campo/implantacao/patterns/conduzir-implantacao.md,
   kb/conselho/constituicao/concepts/arquitetura-transversal.md,
   kb/conselho/constituicao/index.md,
-  tasks/comercial/avaliar-problema-conta.md · mapa
+  tasks/comercial/venda/avaliar-problema-conta.md · mapa
 - MAP-GA-CC-B · mapa →
   kb/conselho/constituicao/concepts/arquitetura-transversal.md · mapa
 
@@ -63,7 +63,7 @@ confirmação do Codex.
   kb/engenharia/ciclo-de-vida/concepts/produtizacao.md · watch item
 - WI-GA-03 · watch item, não bloqueia; DR-07 →
   kb/conselho/constituicao/abertos-na-origem.md,
-  tasks/comercial/avaliar-problema-conta.md · watch item
+  tasks/comercial/venda/avaliar-problema-conta.md · watch item
 - WI-GA-04 · watch item, não bloqueia; DR-11 →
   artefatos/templates/ciclo-de-vida/README.md,
   kb/conselho/constituicao/abertos-na-origem.md · watch item
@@ -134,7 +134,10 @@ Recebido não significa resolvido.
   handoff formal da medição ao Nobel
 - WI-GA-02 → DR-12 (thresholds de promoção) · Elpis: aguarda a DR-12; hoje a
   comparação com N cópias é estimativa sem threshold
-- WI-GA-03 → DR-07 (operação da Selection Function) · Elpis: aguarda a DR-07
+- WI-GA-03 → DR-07 (operação da Selection Function) · Elpis: recebido na DR-07
+  (29-10-2026; `kb/comercial/venda/`, `artefatos/conversao/dr-07.md`); fluxo,
+  relógios e handoff entregues, sem score dos graduais; o watch item segue como
+  declarado
 - WI-GA-04 → DR-11 (registry, versão e history) · Elpis: aguarda a DR-11;
   hoje cartões e registro de ativos
 - WI-GA-05 → DR-13 (enforcement e security topology) · Elpis: aguarda a DR-13;

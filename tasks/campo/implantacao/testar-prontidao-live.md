@@ -83,7 +83,9 @@ Regras locais, não da fonte:
   itens 8 a 10 com evidência e a baseline registrada ou a exceção decidida.
   Qualquer FALTA PARECER, PARECER DESATUALIZADO ou falta dá BLOQUEADO.
 - A exceção de baseline só vale com quem decidiu, em que função e por quê,
-  registrado no First Loop Contract.
+  registrado no First Loop Contract. Em loop do percurso comercial privado da
+  DR-07, a baseline já foi medida no checkpoint de viabilidade da DR-07, antes
+  do build (PG-GC-07-03), e a exceção não dispensa esse checkpoint.
 - Candidato a script, depois da primeira execução manual conferida: data da
   baseline anterior à data prevista do live e onze itens marcados.
 

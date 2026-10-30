@@ -11,7 +11,6 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-simplicidade` — Testar simplicidade · Conselho › Constituição
 - `/task:verificar-completude` — Verificar completude · Conselho › Constituição
 - `/task:testar-afirmacao` — Testar afirmação estrutural · Conselho › Constituição
-- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial
 - `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
 - `/task:tratar-excecao` — Tratar exceção doutrinária · Conselho › Doutrina
 - `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina

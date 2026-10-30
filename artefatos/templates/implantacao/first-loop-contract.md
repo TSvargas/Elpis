@@ -91,6 +91,13 @@ A exceção abre o live, não o outcome: sem baseline, o Outcome Gate fica em
 EVIDÊNCIA INSUFICIENTE no elo 1. Como julgar o outcome nesse caso é tensão da
 fonte (PG-GA-04-05 × PG-GA-04-07), levada ao Nobel; observação da conversão.
 
+Em loop do percurso comercial privado da DR-07, o contrato traz antes do caixa a
+fórmula de sucesso e o método da baseline; o valor do threshold se fixa no
+checkpoint de viabilidade, relativo à baseline medida e ratificado pela
+autoridade do cliente, antes do build (PG-GC-07-03, DC-GC-07-011, DC-GC-07-023).
+Esse checkpoint vem do cartão `artefatos/templates/venda/paid-handoff.md`, e a
+exceção acima não o dispensa (leitura da conversão).
+
 ## Operação depois do live (SUSTAIN, DC-GA-147)
 
 Seção local, sem molde na fonte: amarra o ramo SUSTAIN aos registros que já

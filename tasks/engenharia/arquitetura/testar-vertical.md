@@ -58,7 +58,9 @@ Regras da fonte que entram na leitura:
 - Vertical não cria novo "core" por padrão; pode continuar unidade comercial
   ou de domain packaging, não mini-plataforma independente (DC-GA-032).
 - O catálogo de verticais não define os limites internos do sistema; é
-  hipótese comercial até as DR-07/09 (DC-GA-042, HP-GA-012).
+  hipótese comercial até as DR-07/09 (DC-GA-042, HP-GA-012). A DR-07 não vende
+  vertical genérica como unidade soberana: a unidade vendida é o First Loop
+  dentro de Problem × Account (DC-GC-07-001).
 - Vertical = composição, versão final: `Shared Mechanisms + Domain Pattern +
   Customer Instantiation + External Bindings + Applications/Workflows`
   substitui de vez a vertical como "Foundry temático" ou mini-"platform"

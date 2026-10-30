@@ -1,9 +1,9 @@
 ---
 id: avaliar-problema-conta
-version: v2
-agents: [revisor-doutrina]
+version: v3
+agents: [revisor-comercial]
 requires_tasks: []
-kb_domains: [doutrina]
+kb_domains: [doutrina, venda]
 effect: read
 integrations: []
 argument-hint: "[conta e problema candidatos, com o que se sabe de cada um]"
@@ -16,7 +16,8 @@ eligibility, prioridade e o primeiro loop candidato, ou o veto que tirou a
 candidata.
 
 Origem: PG-GA-01-01, MAP-GA-01-B, DC-GA-011, DC-GA-012, DC-GA-013, DC-GA-014,
-DC-GA-025 e F-GA-01-06, em `~/Palantir/conversao/dr-01.md`.
+DC-GA-025 e F-GA-01-06, em `~/Palantir/conversao/dr-01.md`; na operação
+comercial, MC-GC-07-01 e DC-GC-07-014, em `~/Palantir/conversao/dr-07.md`.
 
 ## Entradas
 
@@ -68,10 +69,16 @@ Linguagem: "função de seleção" é CANDIDATO no Léxico (multiplicativa: nunc
 virar média); Admissibility é NÃO TRADUZIDO, termo da fonte; outcome, adoption e
 reuse são CANDIDATO.
 
-A operação comercial da Selection Function (fluxo comercial, estágios de
-evidência, score dos graduais e handoff Acquisition → First Loop) é da DR-07;
-o Closure Check a vigia como watch item (WI-GA-03). No DEEPEN, o novo par
-Problem × Account volta a esta task (Selection re-entry, MAP-GA-CC-A).
+A operação comercial é da DR-07 (MC-GC-07-01, ADAPTAR/REFINAR): Market Prior
+sugere mercado, VETO e GRADUAL ficam separados e o slot ADMISSIBILITY continua
+aberto, sem veto por improviso; a falha é priorizar por setor, porte ou
+interesse genérico em IA em vez de Problem × Account. ELEGÍVEL segue para a
+pré-venda (`tasks/comercial/venda/testar-pre-venda.md`; condução em
+`kb/comercial/venda/patterns/conduzir-venda.md`). A DR-07 não cria score dos
+graduais; o WI-GA-03 do Closure Check segue como a fonte o declarou. No DEEPEN,
+o novo par Problem × Account volta a esta task (Selection re-entry,
+MAP-GA-CC-A): é nova seleção, com economic case próprio, e reuse pode reduzir
+custo, não dispensa prova (DC-GC-07-014).
 
 ## Critérios de aceite
 

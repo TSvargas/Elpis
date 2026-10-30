@@ -139,7 +139,12 @@ Function como doutrina); depois DR-09, DR-10 e DR-12
 
 **Fontes Palantir:** DR-07 (aquisição e conversão comercial); depois DR-08
 
-**Integrações previstas:** Apollo; Meta Ads no padrão validado na Bluesmart
+**Subtópicos:** `venda` (DR-07). Demanda (pesquisas de inbound e outbound,
+como Full Sales System e Predictable Revenue) e contratação pública (DR-08)
+nascem como irmãos quando a fronteira for fixada
+
+**Integrações previstas:** Apollo; Meta Ads no padrão validado na Bluesmart;
+Asaas para conferir o caixa recebido, depois da separação de credenciais
 
 #### Tópico: Campo
 
@@ -639,7 +644,7 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 | Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`         |
 | Tópicos            | 4 tópicos (19-10-2026); subtópicos como pasta (21-10-2026) |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador    |
-| Conversão Palantir | Gate A convertido em 25-10-2026; DR-07 e Bloco II a seguir |
+| Conversão Palantir | Gate A em 25-10-2026; DR-07 em 29-10-2026; Bloco II segue  |
 | Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026     |
 | Costura OrisonOS   | Só leitura por filesystem; física adiada (DC-GA-145)       |
 
@@ -660,8 +665,10 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    desenho físico da DC-GA-145. A Elpis é a toolchain que constrói e atualiza o
    OrisonOS, testando bridge e credential ceiling na prática; até lá, lê o vault
    pelo sistema de arquivos e não escreve nele.
-3. DR-07 e Bloco II, pesquisas (`~/Palantir/pesquisas/`) e os adiamentos de
-   ambiente de `~/Palantir/conversao-umbrella.md`.
+3. Bloco II, uma unidade por vez: a DR-07 entrou em 29-10-2026
+   (`comercial/venda`, `revisor-comercial`); seguem DR-08 a 14, as pesquisas
+   (`~/Palantir/pesquisas/`, as de demanda fora do corpus Palantir) e os
+   adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
 4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
    `~/AIOX`; passa pelo `testar-camada` quando começar.
 5. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e

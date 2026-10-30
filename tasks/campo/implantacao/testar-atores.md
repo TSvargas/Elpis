@@ -57,7 +57,9 @@ a Orison facilita discovery, formaliza meaning, constrói artifacts e aconselha,
 mas **não substitui Sponsor, Operational Owner, Data/Semantic Authority nem
 Operator** (regra do gate, F-GA-04-27). Authority to buy não implica access,
 semantic authority nem workflow authority sobre o Operational Workflow
-(F-GA-04-06).
+(F-GA-04-06). Sponsor e operador ouvidos na pré-venda da DR-07 (DC-GC-07-004,
+DC-GC-07-026, `testar-pre-venda`) não substituem esta cobertura, que vem antes
+do build.
 
 ### Field Function Coverage (PG-GA-05-01)
 

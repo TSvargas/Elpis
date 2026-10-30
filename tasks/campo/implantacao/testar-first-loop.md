@@ -33,6 +33,12 @@ Orison de deployment (TRADUZIDO).
 - `kb/campo/implantacao/concepts/first-loop.md` e o cartão
   `artefatos/templates/implantacao/first-loop-contract.md` lidos nesta sessão.
 - Material de cliente fica onde está e não vai a estagiário.
+- Em loop do percurso comercial privado da DR-07, o gate roda depois do
+  checkpoint de viabilidade da DR-07
+  (`tasks/comercial/venda/testar-viabilidade.md`) e reaproveita a evidência
+  válida dele; o threshold vem fixado ali, relativo à baseline (PG-GC-07-03). A
+  viabilidade comercial não substitui este gate, e a execução dele não fixa o
+  marco Start, que a DR-07 não posiciona.
 
 ## Execução
 

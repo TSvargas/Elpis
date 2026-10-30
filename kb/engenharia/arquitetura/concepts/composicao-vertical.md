@@ -72,7 +72,8 @@ finais estão no MAP-GA-06-C (DC-GA-126), em
 O catálogo de verticais deixa de ser mapa arquitetural. Pode sobreviver como
 hipótese comercial ou de domain packaging até as DR-07/09, sem definir os
 limites internos do sistema Orison (DC-GA-042 · ADAPTAR/REFINAR; HP-GA-012 em
-[abertos-na-origem.md](../abertos-na-origem.md)).
+[abertos-na-origem.md](../abertos-na-origem.md)). A DR-07 vende o First Loop,
+não a vertical genérica (DC-GC-07-001, `kb/comercial/venda/`).
 
 ### PG-GA-02-03 · Vertical Composition Gate
 

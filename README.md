@@ -74,12 +74,21 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome` — Testar nome e fronteira · Engenharia › Arquitetura
 
+### Revisor comercial — `/agente:revisor-comercial`
+
+- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial › Venda
+- `/task:testar-pre-venda` — Testar pré-venda · Comercial › Venda
+- `/task:testar-mock` — Testar mock · Comercial › Venda
+- `/task:testar-fechamento` — Testar fechamento · Comercial › Venda
+- `/task:testar-viabilidade` — Testar viabilidade · Comercial › Venda
+- `/task:revisar-conta` — Revisar conta · Comercial › Venda
+- `/task:testar-canal` — Testar canal · Comercial › Venda
+
 ### Revisor de doutrina — `/agente:revisor-doutrina`
 
 - `/task:testar-simplicidade` — Testar simplicidade · Conselho › Constituição
 - `/task:verificar-completude` — Verificar completude · Conselho › Constituição
 - `/task:testar-afirmacao` — Testar afirmação estrutural · Conselho › Constituição
-- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial
 - `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
 - `/task:tratar-excecao` — Tratar exceção doutrinária · Conselho › Doutrina
 - `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina
@@ -109,6 +118,10 @@ Nenhum handoff entre Execution Workflows declarado.
 - `kb/conselho/constituicao/` — Constituição
 - `kb/conselho/doutrina/` — Doutrina
 
+### Comercial
+
+- `kb/comercial/venda/` — Venda
+
 ### Campo
 
 - `kb/campo/implantacao/` — Implantação
@@ -121,6 +134,10 @@ Nenhum handoff entre Execution Workflows declarado.
 - `kb/engenharia/ciclo-de-vida/` — Ciclo de vida
 
 ## Scripts
+
+### Comercial
+
+- `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
 
 ### Engenharia
 

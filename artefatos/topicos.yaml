@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.5"
-last_updated: "2026-10-24"
+version: "1.6"
+last_updated: "2026-10-29"
 
 topicos:
   conselho:
@@ -55,6 +55,16 @@ topicos:
     nome: Comercial
     escopo: "Qual conta: aquisição, operação da Selection Function, proposta e conversão."
     fontes: [DR-07, DR-08]
+    # Geração de demanda (DC-GC-07-002: problema próprio, com as pesquisas de
+    # inbound e outbound, como Full Sales System e Predictable Revenue) e
+    # contratação pública (DR-08) ficam fora de `venda`: nascem como irmãos
+    # quando a pesquisa de demanda ou a conversão da DR-08 fixarem a fronteira,
+    # por decisão do Nobel (29-10-2026).
+    subtopicos:
+      venda:
+        nome: Venda
+        escopo: "Gate de Conversão Comercial (DR-07): seleção comercial privada, descoberta consultiva, mock neutro, proposta, compromisso pago com checkpoint de viabilidade antes do build e economia da relação em SUSTAIN, DEEPEN e LEARN, com a hora do Founder valorada. Pagar não tira do cliente access, meaning, authority nem adoption."
+        fontes: [DR-07]
 
   campo:
     nome: Campo

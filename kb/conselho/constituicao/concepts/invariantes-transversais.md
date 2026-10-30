@@ -66,7 +66,8 @@ NÃO TRADUZIDO; workflow vai qualificado.
 6. **Production ≠ Adoption ≠ Outcome.** Na Elpis: `testar-prontidao-live`,
    `testar-adoption`, `testar-outcome`.
 7. **Baseline e success threshold são ex ante.** Na Elpis:
-   `testar-first-loop`, `testar-prontidao-live`, `testar-outcome`.
+   `testar-first-loop`, `testar-prontidao-live`, `testar-outcome`; no percurso
+   pago, `testar-viabilidade` (DR-07).
 8. **Operational Workflow ≠ Execution Workflow.** Na Elpis: a regra de
    qualificar `workflow`; o mapping entre os dois espera o primeiro Execution
    Workflow que toque um Operational Workflow (DC-GA-080).

@@ -60,8 +60,10 @@ entre clientes. Potencial de expansão interna é leverage na seleção, não ve
 Não importar a taxonomia histórica nem a tolerância da Palantir a contribution
 loss. Preservar o mecanismo: entrada por problema concreto → prova operacional →
 aprofundamento quando há evidência → eventual redução do esforço marginal por
-reuse (MC-01-003 · ADAPTAR/REFINAR). O lifecycle comercial é da DR-07; os
-economics admissíveis, da DR-12.
+reuse (MC-01-003 · ADAPTAR/REFINAR). O lifecycle comercial é da DR-07, recebida
+em `kb/comercial/venda/`: DEEPEN é nova seleção, com economic case próprio
+(DC-GC-07-014), e LEARN não é cross-sell (DC-GC-07-015); os economics
+admissíveis são da DR-12.
 
 ---
 

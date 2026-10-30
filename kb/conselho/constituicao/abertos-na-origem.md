@@ -196,7 +196,11 @@ só representava expansão e aprendizado depois do outcome.
   pertence à DR-12.
 - **WI-GA-03 · Selection Function operacional:** workflow comercial (texto da
   fonte, sem qualificação), estágios de evidência, score dos graduais e
-  handoff Acquisition → First Loop pertencem à DR-07.
+  handoff Acquisition → First Loop pertencem à DR-07. Observação da conversão:
+  a DR-07 (`kb/comercial/venda/`) entrega o fluxo comercial (MAP-GC-07-A), os
+  relógios (DC-GC-07-012) e o handoff para Projetos com owner do checkpoint
+  (PG-GC-07-04), sem score dos graduais e sem citar este ID; o watch item
+  segue como a fonte o declarou.
 - **WI-GA-04 · Artifact/Knowledge registry:** contracts e traces definidos;
   registry, versão e history pertencem à DR-11.
 - **WI-GA-05 · Security beyond minimum authority:** Authority Contract e

@@ -117,6 +117,9 @@ Leitura da conversão, não da fonte: a etapa do mapa e o gate que a cobre.
 
 - **Market Prior até Account Leverage:** `avaliar-problema-conta`, com o slot
   de Admissibility vazio.
+- **Da seleção ao First Loop, no percurso pago privado (DR-07):**
+  `testar-pre-venda`, `testar-fechamento` e `testar-viabilidade`, este antes
+  do build; `testar-canal` na demanda e `revisar-conta` na relação.
 - **First Loop Contract:** `testar-first-loop`.
 - **Institutional Coverage:** `testar-atores`.
 - **Access / Bindings:** `testar-prontidao-build` e `classificar-artifact`.

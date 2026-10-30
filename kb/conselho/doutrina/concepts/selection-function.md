@@ -89,7 +89,8 @@ ordenam quem passou em todos os vetos aplicáveis (DC-GA-012 · ADAPTAR/REFINAR;
 F-GA-01-16). A forma causal é `gate → gate → gate`. Se a DR-07 criar score, ele
 opera só sobre os graduais, e só depois de decisões reais suficientes provarem
 que pesos e thresholds melhoram a prioridade (HP-GA-007); os vetos ficam fora da
-média. Cada etapa tem papel próprio: Market Prior orienta onde procurar,
+média. A DR-07, recebida em 29-10-2026 (`kb/comercial/venda/`), não criou score.
+Cada etapa tem papel próprio: Market Prior orienta onde procurar,
 Admissibility guarda o slot de exclusão estrutural, Problem Fit testa se existe
 um loop valioso, Account Viability testa se a instituição suporta a mudança e
 Account Leverage ordena os sobreviventes (F-GA-01-06). Nota do Founder na fonte:
@@ -131,7 +132,7 @@ de outcome e expansão.
 
 ## Relacionados
 
-- `tasks/comercial/avaliar-problema-conta.md` — aplica o Selection Gate
+- `tasks/comercial/venda/avaliar-problema-conta.md` — aplica o Selection Gate
 - [Expansão em dois eixos](expansao-em-dois-eixos.md)
 - `kb/conselho/constituicao/concepts/tres-unidades.md` — Account como unidade
   comercial

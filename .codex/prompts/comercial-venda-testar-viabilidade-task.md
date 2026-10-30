@@ -1,14 +1,14 @@
 ---
-description: "Executa a task Orison comercial-avaliar-problema-conta"
+description: "Executa a task Orison comercial-venda-testar-viabilidade"
 argument-hint: "$ARGUMENTS"
 ---
 
-Generated from tasks/comercial/avaliar-problema-conta.md.
+Generated from tasks/comercial/venda/testar-viabilidade.md.
 Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
 
-# Task comercial-avaliar-problema-conta
+# Task comercial-venda-testar-viabilidade
 
-Execute a task em `tasks/comercial/avaliar-problema-conta.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
+Execute a task em `tasks/comercial/venda/testar-viabilidade.md` seguindo suas precondições, passos, critérios de aceite e post-conditions.
 
 ## Ativação
 

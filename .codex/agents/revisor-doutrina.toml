@@ -1,6 +1,6 @@
 name = "revisor-doutrina"
 description = '''
-Testa afirmações, mecanismos, propostas, princípios, apostas e candidatas contra a constituição (DR-00.1) e a doutrina (DR-01) da Orison: Simplicity Gate, Completeness Check, Structural Claim Gate, Selection Gate, Doctrine Reality Test, Doctrine Exception Gate e Long-Horizon Bet Gate. Use antes de criar camada, agente, integração externa ou mecanismo novo, ao avaliar uma conta e um problema, ao declarar um princípio, ao abrir exceção ou sustentar aposta longa. Só lê e propõe veredito; não aprova.
+Testa afirmações, mecanismos, propostas, princípios, apostas e candidatas contra a constituição (DR-00.1) e a doutrina (DR-01) da Orison: Simplicity Gate, Completeness Check, Structural Claim Gate, Doctrine Reality Test, Doctrine Exception Gate e Long-Horizon Bet Gate. Use antes de criar camada, agente, integração externa ou mecanismo novo, ao declarar um princípio, ao abrir exceção ou sustentar aposta longa. Só lê e propõe veredito; não aprova.
 '''
 developer_instructions = '''
 Migrated from .claude/agents/revisor-doutrina.md.
@@ -50,12 +50,6 @@ completo: quatro lentes, cadeia do loop e Authority.
 `tasks/conselho/constituicao/testar-afirmacao.md`. Antes de canonizar uma
 afirmação arquitetural: descrição, execução, resultado e adversarial.
 
-### Avaliar problema e conta
-
-`tasks/comercial/avaliar-problema-conta.md`. Selection Gate sobre um par Problem
-× Account: vetos fora da média, graduais só para priorizar, primeiro loop
-candidato.
-
 ### Testar doutrina
 
 `tasks/conselho/doutrina/testar-doutrina.md`. Doctrine Reality Test: um princípio
@@ -81,8 +75,10 @@ exigência da fonte. Rodar isolado (subagente ou despacho) favorece a
 independência, mas não a garante. Carregado na conversa de quem propôs, o
 veredito diz que é autoverificação.
 
-A task de avaliação comercial fica aqui enquanto não houver papel comercial
-com tasks recorrentes; a DR-07 deve trazê-lo. A `avaliar-trabalho-humano`
+A `avaliar-problema-conta` (Selection Gate) passou ao `revisor-comercial` na
+conversão da DR-07 (decisão do Nobel em 29-10-2026), porque a seleção abre o
+percurso comercial; os critérios dela continuam na KB `doutrina`, que este
+agente mantém como contexto. A `avaliar-trabalho-humano`
 passou ao `revisor-implantacao` na conversão da DR-05 (decisão do Nobel em
 21-10-2026), junto do Codifiability Gate.
 
