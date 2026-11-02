@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.7"
-last_updated: "2026-10-30"
+version: "1.8"
+last_updated: "2026-11-02"
 
 topicos:
   conselho:
@@ -42,6 +42,9 @@ topicos:
     escopo: "Por que e quanto: constituição, doutrina, doutrina da seleção, economia e finanças."
     # A DR-09 saiu daqui para comercial/design por decisão do Nobel em
     # 30-10-2026; a definição de categoria (DC-GA-024) continua em doutrina.
+    # A DR-10 entrou como competencia-decisoria em 02-11-2026 (nome escolhido
+    # pela conversão a pedido do Nobel, que achou "decisao" vago). Os gates
+    # dela rodam com os agentes existentes, sem agente próprio.
     fontes: [DR-00.1, DR-01, DR-10, DR-12]
     subtopicos:
       constituicao:
@@ -52,6 +55,10 @@ topicos:
         nome: Doutrina
         escopo: "Doutrina como decisão, Selection Function, expansão, trabalho humano e horizonte longo."
         fontes: [DR-01]
+      competencia-decisoria:
+        nome: Competência decisória
+        escopo: "Gate de Conversão Organizacional e Decision Rights (DR-10): lista de decisões materiais com competência, executor, verificador, registro, fallback e sustentação no lugar de organograma; função, executor e authority distintos; verificação independente por risco e competência, sem dupla assinatura universal; release separado de Action; indisponibilidade do Founder por Action; economia da divergência de versões; outcome validado pelo cliente. Registra decisões e as suas autoridades, não cargos. Analítico até o Gate B (DC-GC-10-020): não implanta política, contrato nem campo obrigatório, não mantém os contracts da Ontology nem a memória futura da DR-11. Competência é a palavra da fonte (MAP-GC-10-A), não os rights técnicos da DR-03."
+        fontes: [DR-10]
 
   comercial:
     nome: Comercial

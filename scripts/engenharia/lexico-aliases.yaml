@@ -1,0 +1,28 @@
+{
+  "aliases": {
+    "agent / agentic": ["agent", "agentic"],
+    "ambiente / environment": ["environment"],
+    "application / aplicação": ["application"],
+    "configuration / configuração": ["configuration"],
+    "evals / evaluation": ["evals", "evaluation"],
+    "mission screen / admissibilidade": ["mission screen"],
+    "offering / vertical offering": ["offering", "vertical offering", "offerings"],
+    "reuse / reutilização": ["reuse", "reutilização"],
+    "sistema operacional da empresa / Enterprise OS": ["sistema operacional da empresa", "Enterprise OS"],
+    "State / operational state": ["State", "operational state"],
+    "write-back / webhook writeback": ["write-back", "webhook writeback", "writeback"],
+    "Deployment Strategist / Echo": ["Deployment Strategist", "Echo"],
+    "FDSE / Delta": ["FDSE", "Delta"],
+    "platform / plataforma": ["platform"],
+    "SME — Subject Matter Expert": ["SME", "Subject Matter Expert"],
+    "use case": ["use case", "use cases"],
+    "Object": ["Object", "Objects"],
+    "Object Type": ["Object Type", "Object Types"],
+    "mock demo": ["mock demo", "mock demos"],
+    "implementation": ["implementation"],
+    "Provenance": ["Provenance"],
+    "workflow": ["workflow", "workflows"]
+  },
+  "case_sensitive": ["Link", "Delta", "Echo", "State", "Object", "Objects", "Object Type", "Object Types", "Permission", "Policy", "Property"],
+  "gates": ["Visual Reuse Gate", "Adoption Gate", "Outcome Gate", "Production Readiness Gate", "Operational Semantic Layer Gate", "Mobile Operator Adoption Gate"]
+}

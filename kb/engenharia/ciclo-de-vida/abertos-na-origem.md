@@ -181,7 +181,10 @@ ADIAR: Product Council/RFC formal; "platform" própria de packaging e
 versioning; framework genérico de compatibility; catálogo definitivo de
 domínios; SLA e preço final do stewardship customer-specific (DR-12);
 organização formal de Productization (DR-10); naming final de Product,
-Offering e Shared Capability na canonização.
+Offering e Shared Capability na canonização. Observação da conversão: a DR-10
+não criou organização de Productization; manteve a promoção explícita com
+lifecycle owner (DC-GC-10-013 · CONVERTER · MANTER) e não nomeou owners
+organizacionais, que seguem pendentes.
 
 ## Recebidas de unidades anteriores
 

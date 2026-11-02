@@ -113,6 +113,9 @@ Estado na origem: encaminhado. Recebido não significa resolvido.
 
 - **DR-10:** responsáveis funcionais por brand, UX, technical evidence e
   aprovação de claim. Hoje o Nobel decide e o `revisor-design` só revisa.
+  Recebido tematicamente pela DR-10 (`kb/conselho/competencia-decisoria/`):
+  mecanismo de competência, sem nomeação individual de responsáveis; segue
+  aberto.
 - **DR-11:** registro versionado de mock, visual evidence, claims,
   consentimento, erros e recortes de case. Hoje existe só o cartão de peça.
 - **DR-12:** valor da hora Founder, manutenção do sistema visual e custo de erro

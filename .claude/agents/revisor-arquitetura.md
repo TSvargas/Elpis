@@ -4,14 +4,15 @@ description: >-
   Testa propostas contra a arquitetura funcional da Orison (DR-02) e o ciclo
   de vida dos artifacts (DR-06): camada nova, classificação de um artifact nos
   três eixos (com binding e stewardship customer-specific), promoção até o
-  gate final de lifecycle, vertical e nome arquitetural. Use antes de criar
+  gate final de lifecycle, vertical, nome arquitetural e a economia da
+  divergência de versões (DR-10). Use antes de criar
   camada ou módulo de topo, ao classificar um artifact existente, ao promover
   uma solução, compor uma oferta ou reutilizar um nome. Só lê e propõe
   veredito; não aprova. A Ontology (DR-03) é do ontologista.
 tools: Read, Grep, Glob
 model: inherit
-version: v5
-kb_domains: [arquitetura, ciclo-de-vida, constituicao]
+version: v6
+kb_domains: [arquitetura, ciclo-de-vida, constituicao, competencia-decisoria]
 dependencies:
   tasks:
     - tasks/engenharia/arquitetura/testar-camada.md
@@ -19,6 +20,7 @@ dependencies:
     - tasks/engenharia/ciclo-de-vida/testar-promocao.md
     - tasks/engenharia/arquitetura/testar-vertical.md
     - tasks/engenharia/arquitetura/testar-nome.md
+    - tasks/conselho/competencia-decisoria/testar-divergencia-versoes.md
   workflows: []
 ---
 
@@ -75,7 +77,8 @@ specificity de um artifact existente, no cartão de classificação.
 candidatura (Internal Capability Promotion Gate ou Promotion Candidate Gate,
 com o trace Field→Core), Domain Pattern Gate quando proposto, e o gate final
 de lifecycle (Lifecycle Ownership e Final Promotion contra N cópias), com a
-entrada para o registro e o cartão de lifecycle.
+entrada para o registro e o cartão de lifecycle. Roda também os itens 5 e 6
+do PG-GC-10-04 (DR-10): passivo de manutenção e reuso contratualmente lícito.
 
 ### Testar composição vertical
 
@@ -87,6 +90,16 @@ vertical ou offering decomposta nas peças finais do MAP-GA-06-C, sem novo
 
 `tasks/engenharia/arquitetura/testar-nome.md`. Naming/Boundary Gate: reutilizar,
 qualificar, renomear ou adiar o nome.
+
+### Testar divergência de versões
+
+`tasks/conselho/competencia-decisoria/testar-divergencia-versoes.md`. Version
+and Stewardship Economics Gate da DR-10: versões suportadas, bloqueio de
+update, custo de N variantes, owner do suporte e saída, sem "unsupported"
+unilateral nem obrigação ilimitada de manter forks sem remuneração e sem
+direitos definidos. Aplica regra vigente herdada, critério candidato e pendência futura em
+campos separados; avalia o desenho e não implanta a política da DR-10
+(DC-GC-10-020).
 
 ## Por que é um agente próprio
 

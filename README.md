@@ -65,6 +65,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-reconciliacao` — Testar reconciliação · Engenharia › Ontology
 - `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
 - `/task:testar-revalidacao` — Testar revalidação semântica · Engenharia › Ontology
+- `/task:testar-release-action` — Testar release × Action · Conselho › Competência decisória
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
@@ -73,6 +74,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-promocao` — Testar promoção · Engenharia › Ciclo de vida
 - `/task:testar-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome` — Testar nome e fronteira · Engenharia › Arquitetura
+- `/task:testar-divergencia-versoes` — Testar divergência de versões · Conselho › Competência decisória
 
 ### Revisor comercial — `/agente:revisor-comercial`
 
@@ -98,6 +100,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
 - `/task:tratar-excecao` — Tratar exceção doutrinária · Conselho › Doutrina
 - `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina
+- `/task:testar-decisao-material` — Testar decisão material · Conselho › Competência decisória
 
 ### Revisor de implantação — `/agente:revisor-implantacao`
 
@@ -112,6 +115,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
 - `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
 - `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo
+- `/task:testar-indisponibilidade` — Testar indisponibilidade do Founder · Conselho › Competência decisória
 
 ## Handoffs
 
@@ -123,6 +127,7 @@ Nenhum handoff entre Execution Workflows declarado.
 
 - `kb/conselho/constituicao/` — Constituição
 - `kb/conselho/doutrina/` — Doutrina
+- `kb/conselho/competencia-decisoria/` — Competência decisória
 
 ### Comercial
 
@@ -149,6 +154,7 @@ Nenhum handoff entre Execution Workflows declarado.
 ### Engenharia
 
 - `scripts/engenharia/conferir-classificacao.py` — Confere a completude de um cartão preenchido de classificação de artifacts.
+- `scripts/engenharia/conferir-lexico.py` — Lista suspeitas lexicais para triagem humana, sem alterar arquivos.
 - `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
 - `scripts/engenharia/sincronizar-commands.py` — Gera commands e índice de ativos; preserva manuais e verifica pendências.
 - `scripts/engenharia/validar-ativos.py` — Valida contratos e referências dos ativos Orison; --listar mostra inventário.

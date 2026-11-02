@@ -1100,3 +1100,103 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
 - Validador: 0 erro e 0 aviso (7 agentes, 48 tasks, 1 workflow, 9 KBs);
   `audit-codex-parity.cjs` OK; suíte do validador com 87 testes OK.
 — [Claude Code · 30-10-2026]
+
+## 02-11-2026 · Gate de Conversão Organizacional e Decision Rights (DR-10)
+
+- Necessidade: converter a DR-10, terceira unidade convertida do Bloco II
+  (decisão do Nobel em 02-11-2026: DR-10 agora, DR-08 no momento certo),
+  depois de analisar como DR-07 e DR-09 foram feitas.
+- Ativos:
+  - criados: subtópico `conselho/competencia-decisoria`
+    (`artefatos/topicos.yaml` v1.8; nome escolhido pela conversão a pedido do
+    Nobel, que achou "decisao" vago); KB `kb/conselho/competencia-decisoria/`
+    (index, quick-reference, abertos, concepts `competencia-e-execucao`,
+    `release-e-action`, `indisponibilidade`, `ownership-e-outcome`,
+    `divergencia-de-versoes` e `organizacao-sem-organograma`); tasks em
+    `tasks/conselho/competencia-decisoria/`: `testar-decisao-material`
+    (PG-GC-10-01, `revisor-doutrina`), `testar-release-action` (PG-GC-10-02,
+    `ontologista`), `testar-indisponibilidade` (PG-GC-10-03,
+    `revisor-implantacao`) e `testar-divergencia-versoes` (PG-GC-10-05,
+    `revisor-arquitetura`); cartão
+    `artefatos/templates/competencia-decisoria/decisao-material.md`; mapa
+    `artefatos/conversao/dr-10.md`;
+  - atualizados: PG-GC-10-04 repartido com resultado próprio por item em
+    `testar-atores` v3 (item 1), `testar-outcome` v4 (itens 2 e 3, com o
+    parecer técnico separado da validação do cliente, DC-GC-10-007),
+    `testar-adoption` v2 (item 4) e `testar-promocao` v4 (itens 5 e 6);
+    agentes `revisor-doutrina` v7, `ontologista` v3, `revisor-implantacao` v4
+    e `revisor-arquitetura` v6 (task nova, `kb_domains`), `revisor-comercial`
+    v2 e `revisor-design` v2 (handoff DR-10 recebido tematicamente);
+    recepções em `outcome`, `selection-function`, `doutrina-como-decisao`,
+    `ownership-e-stewardship`, nos index de ontologia, venda e ciclo de vida e
+    nos `abertos` de funções, ciclo de vida e design; mapas da DR-05, 06, 07
+    e 09 (handoffs DR-10 recebidos sem adjudicação); classificação dos ativos
+    (grupos 1 e 2); `kb/_index.yaml`; `AGENTS.md`; `ARCHITECTURE.md`.
+- Origem: `~/Palantir/conversao/dr-10.md` (Bloco II, FECHADA em 29-10-2026,
+  captura de 29-10-2026); GP-10-001 do KIT-10 e da DR-10 bruta em
+  `~/Palantir/fontes/`; Léxico de 19-10-2026. Inventário factual dos insumos
+  pelo Codex (`261102-034458-codex`, Worker, aceito).
+- Escopo de validade: analítico até o Gate B (DC-GC-10-020). As tasks e o
+  cartão avaliam desenhos, evidências e lacunas e separam regra vigente,
+  critério candidato e pendência futura; não implantam política, contrato,
+  campo obrigatório nem registro oficial. O Action Contract do Template v0
+  não muda: `unavailability_mode` e herança de tier ficam como candidatos da
+  DR-13.
+- Decisões do Nobel em 02-11-2026: DR-10 agora, DR-08 no momento certo;
+  subtópico próprio no Conselho, com nome mais preciso que "decisao"; sem
+  agente novo (gates nos donos existentes, PG-GC-10-04 repartido); só o
+  cartão, sem caderno de decisões; script lexical aprovado (em construção por
+  Worker Codex, fora deste registro até o aceite).
+- Observações sobre a origem, sem correção: DC-GA-142 ausente da DR-06 mas
+  presente no Closure Check; "Promotion Log" sem ativo homônimo; MAP-B ×
+  DC-GC-10-004 na janela do cliente; `workflow` sem qualificador; dependências
+  da DR-08 por referência.
+- Teste: cobertura com 0 erro (DR-10: 41 IDs, 3 handoffs pelo parser e 115
+  destinos; DR-14/Gate B conferido à mão; as dez unidades anteriores seguem com
+  0 erro).
+- Revisão:
+  - parecer sobre a ficha (`261102-034844-codex`, Chief Astra): ficha viável
+    com ajustes; acolhidos a delimitação da DC-GC-10-020, a opção sem agente
+    novo, o PG-GC-10-04 repartido, os nomes das tasks, as recepções com base
+    comum, a observação da DC-GA-142 como escopo de consulta, a DR-08 por
+    referência, o cartão sem caderno e o script lexical assistivo;
+  - revisão de fidelidade (`261102-041527-codex`, Chief Astra): NÃO PRONTO;
+    um alto (validação do cliente sem propagação ao cartão Outcome Evidence, à
+    `testar-encerramento` v3 e ao pattern `conduzir-implantacao`) e cinco
+    médios (reuso sem base contratual fora do PRODUCTIZE/PROMOTE, falha do
+    PG-GC-10-05 mais ampla que a fonte, cartão sem natureza vigente ×
+    candidato × pendência, omissões lexicais, eixos ausentes em destinos
+    substantivos), todos corrigidos;
+  - conferência das correções (`261102-043650-codex`, Chief Sol): PRONTO COM
+    AJUSTES (eixos em três recepções e na DC-GC-10-020 de três tasks, uma
+    linha de tabela), corrigidos.
+- Validador: 0 erro e 0 aviso (7 agentes, 52 tasks, 1 workflow, 10 KBs);
+  `audit-codex-parity.cjs` OK; suíte do validador OK.
+— [Claude Code · 02-11-2026]
+
+## 02-11-2026 · Conferidor do Léxico
+
+- Necessidade: as revisões de fidelidade da DR-07 e da DR-09 acusaram marcação
+  lexical incompleta em arquivos carregáveis, o gatilho "regressões lexicais"
+  do ADIAR do Closure (`artefatos/conversao/closure-check.md`). Aprovado pelo
+  Nobel em 02-11-2026 como ferramenta mínima e assistiva.
+- Ativos: criados `scripts/engenharia/conferir-lexico.py`,
+  `scripts/engenharia/lexico-aliases.yaml` e
+  `scripts/engenharia/testes/conferir-lexico-teste.py`; atualizados
+  `tasks/engenharia/conversao/verificar-cobertura.md` v2 (resultado lexical
+  separado da cobertura estrutural, para triagem do Chief) e
+  `scripts/README.md`.
+- Convenção que o script segue (decisão do Chief, conferida nos achados
+  reais): cada arquivo carregável declara os seus termos CANDIDATO e NÃO
+  TRADUZIDO numa linha `Linguagem:` ou tabela `Linguagem`; a tabela do index
+  não cobre os outros arquivos. Suspeita por arquivo × termo; `workflow` sem
+  qualificador e REJEITADO, por ocorrência. Somente leitura; não corrige nem
+  aprova sentido.
+- Origem: Léxico de 19-10-2026 (`~/Palantir/fontes/lexico/`).
+- Teste: suíte com 5 testes OK, com casos reconstituídos dos pareceres da
+  DR-07 e da DR-09 (os estados anteriores às correções não estão em commit).
+  Prova viva: antes das correções da DR-10, acusou as seis omissões lexicais
+  que a revisão independente `261102-041527-codex` achou.
+- Escrito pelo Codex em execução delimitada (`261102-040212-codex`, devolvido
+  com dúvida de convenção; `261102-041410-codex`, aceito).
+— [Claude Code · 02-11-2026]

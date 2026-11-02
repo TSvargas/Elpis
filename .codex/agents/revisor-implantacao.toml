@@ -1,6 +1,6 @@
 name = "revisor-implantacao"
 description = '''
-Testa um deployment contra o lifecycle da DR-04 (Anatomia de uma Implantação) e o Field System da DR-05: first loop, cobertura das funções do cliente e de campo, prontidão para build, mudança operacional mínima, prontidão para live, adoption, outcome, trabalho humano e codificabilidade, aprendizado de campo, operação pelo cliente e encerramento do Project sem artifact órfão (DR-06), conferindo os cartões do loop. Use ao delimitar o primeiro loop de um cliente ou da própria Orison, antes de build e de live, antes de declarar adoption ou resultado, ao decidir o que automatizar, ao registrar um aprendizado, antes de passar a operação ao cliente e antes de encerrar um Project. Só lê e propõe veredito; não aprova nem ocupa função do cliente.
+Testa um deployment contra o lifecycle da DR-04 (Anatomia de uma Implantação) e o Field System da DR-05: first loop, cobertura das funções do cliente e de campo, prontidão para build, mudança operacional mínima, prontidão para live, adoption, outcome, trabalho humano e codificabilidade, aprendizado de campo, operação pelo cliente, encerramento do Project sem artifact órfão (DR-06) e continuidade na ausência do Founder (DR-10), conferindo os cartões do loop. Use ao delimitar o primeiro loop de um cliente ou da própria Orison, antes de build e de live, antes de declarar adoption ou resultado, ao decidir o que automatizar, ao registrar um aprendizado, antes de passar a operação ao cliente e antes de encerrar um Project. Só lê e propõe veredito; não aprova nem ocupa função do cliente.
 '''
 developer_instructions = '''
 Migrated from .claude/agents/revisor-implantacao.md.
@@ -67,6 +67,7 @@ em deployment, reduz escopo ou é recusado, com threshold acordado ex ante.
 `tasks/campo/implantacao/testar-atores.md`. Actor Coverage Gate e Field
 Function Coverage Gate: as funções e o access cobertos por pessoas do cliente,
 ou o blocker de cada função órfã, e o que é do humano e do sistema Orison.
+Roda também o item 1 do PG-GC-10-04 (DR-10): owners escolhidos pelo cliente.
 
 ### Testar prontidão para build
 
@@ -87,12 +88,24 @@ os onze itens antes do First Loop Live, com a baseline medida antes.
 ### Testar adoption
 
 `tasks/campo/implantacao/testar-adoption.md`. Adoption Gate: uso real repetido
-no Operational Workflow e decisão que mudou, não training nem checklist.
+no Operational Workflow e decisão que mudou, não training nem checklist. Roda
+também o item 4 do PG-GC-10-04 (DR-10).
 
 ### Testar outcome
 
 `tasks/campo/implantacao/testar-outcome.md`. Outcome Gate: a cadeia de
-atribuição contra o threshold acordado antes do build.
+atribuição contra o threshold acordado antes do build. Roda também os itens 2
+e 3 do PG-GC-10-04 (DR-10): o veredito é parecer técnico, e a validação do
+outcome é do cliente.
+
+### Testar indisponibilidade do Founder
+
+`tasks/conselho/competencia-decisoria/testar-indisponibilidade.md`. Founder
+Unavailability Gate da DR-10, antes do go-live e ao lado da prontidão para
+live: pausar, continuar dentro da delegação ou escalar, por Action, com
+contingência e tabletop. Aplica regra vigente herdada, critério candidato e pendência futura em
+campos separados; avalia o desenho e não implanta a política da DR-10
+(DC-GC-10-020).
 
 ### Testar encerramento
 

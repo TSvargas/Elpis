@@ -4,13 +4,14 @@ description: >-
   Testa afirmações, mecanismos, propostas, princípios, apostas e candidatas
   contra a constituição (DR-00.1) e a doutrina (DR-01) da Orison: Simplicity
   Gate, Completeness Check, Structural Claim Gate, Doctrine Reality Test,
-  Doctrine Exception Gate e Long-Horizon Bet Gate. Use antes de criar camada,
+  Doctrine Exception Gate, Long-Horizon Bet Gate e Material Decision Gate. Use antes de criar camada,
   agente, integração externa ou mecanismo novo, ao declarar um princípio, ao
-  abrir exceção ou sustentar aposta longa. Só lê e propõe veredito; não aprova.
+  abrir exceção ou sustentar aposta longa, e ao testar uma decisão material
+  (DR-10). Só lê e propõe veredito; não aprova.
 tools: Read, Grep, Glob
 model: inherit
-version: v6
-kb_domains: [constituicao, doutrina]
+version: v7
+kb_domains: [constituicao, doutrina, competencia-decisoria]
 dependencies:
   tasks:
     - tasks/conselho/constituicao/testar-simplicidade.md
@@ -19,6 +20,7 @@ dependencies:
     - tasks/conselho/doutrina/testar-doutrina.md
     - tasks/conselho/doutrina/tratar-excecao.md
     - tasks/conselho/doutrina/testar-aposta.md
+    - tasks/conselho/competencia-decisoria/testar-decisao-material.md
   workflows: []
 ---
 
@@ -78,6 +80,15 @@ explícita, com rationale e authority; reincidência reabre o princípio.
 
 `tasks/conselho/doutrina/testar-aposta.md`. Long-Horizon Bet Gate: hipótese,
 orçamento, evidência, condição de encerramento e revisão antes de sustentar.
+
+### Testar decisão material
+
+`tasks/conselho/competencia-decisoria/testar-decisao-material.md`. Material
+Decision Gate da DR-10: de quem é a competência, quem executa, quem verifica,
+registro, fallback e custo ao Founder, com o cartão de decisão material como
+desenho. Aplica regra vigente herdada, critério candidato e pendência futura em
+campos separados; avalia o desenho e não implanta a política da DR-10
+(DC-GC-10-020).
 
 ## Por que é um agente próprio
 

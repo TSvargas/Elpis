@@ -109,7 +109,9 @@ de score. O conteúdo geopolítico da Palantir foi descartado (DC-GA-022 ·
 DESCARTAR, razão e premissa em [abertos-na-origem.md](../abertos-na-origem.md)).
 
 Em 09-2026 não havia gate explícito antes da alocação, nem separação entre vetos
-e graduais (GP-GA-003).
+e graduais (GP-GA-003). A DR-10 mantém o slot aberto: decisões de aceitar ou
+recusar cliente se classificam sem preenchê-lo (DC-GC-10-017 · CONVERTER ·
+MANTER).
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 id: verificar-cobertura
-version: v1
+version: v2
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
@@ -35,6 +35,10 @@ da conversão; intermediário, sai quando a conversão terminar.
    retire um ID da fonte para fechar a conta: divergência entre fonte e mapa que
    não seja erro de transcrição vira observação sobre a origem no mapa.
 3. Repita até 0 erro.
+4. Em separado, rode `python3 scripts/engenharia/conferir-lexico.py {destinos}`
+   nos arquivos ou diretórios da unidade. Encaminhe a lista de suspeitas ao
+   Chief para triagem; código 1 indica suspeitas e código 2, erro de entrada.
+   O resultado lexical não altera o gate estrutural de 0 erro.
 
 Cobertura não prova fidelidade: o script confere presença e citação, não
 sentido. A revisão adversarial de fidelidade continua obrigatória em cada
@@ -49,7 +53,8 @@ unidade.
 
 ## Saída
 
-A saída do script e as correções feitas, na resposta. A seção Verificação do
+A saída do script, o resultado lexical separado e as correções feitas, na
+resposta. A seção Verificação do
 mapa registra a data da conferência.
 
 ## Falhas conhecidas

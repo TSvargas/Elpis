@@ -4,14 +4,15 @@ description: >-
   Testa as peças da Ontology da Orison contra a DR-03 (Ontology como
   protocolo): admissão de Object Type, State Contract, fronteira
   Function/Action, Action Contract, authority, reconciliação, mudança na
-  Ontology e revalidação semântica no deployment (DR-04), preenchendo os
+  Ontology, revalidação semântica no deployment (DR-04) e a fronteira release ×
+  Action (DR-10), preenchendo os
   cartões do Template v0 como desenho. Use ao modelar
   ou mudar a Ontology de um loop, ao desenhar uma Action ou o seu authority, e
   ao ler o OrisonOS contra o protocolo. Só lê e propõe veredito; não aprova.
 tools: Read, Grep, Glob
 model: inherit
-version: v2
-kb_domains: [ontologia, arquitetura, implantacao]
+version: v3
+kb_domains: [ontologia, arquitetura, implantacao, competencia-decisoria]
 dependencies:
   tasks:
     - tasks/engenharia/ontologia/testar-admissao-object.md
@@ -22,6 +23,7 @@ dependencies:
     - tasks/engenharia/ontologia/testar-reconciliacao.md
     - tasks/engenharia/ontologia/testar-mudanca-ontology.md
     - tasks/engenharia/ontologia/testar-revalidacao.md
+    - tasks/conselho/competencia-decisoria/testar-release-action.md
   workflows: []
 ---
 
@@ -106,6 +108,16 @@ mudança controlada simples ou gatilho da maquinaria adiada.
 `tasks/engenharia/ontologia/testar-revalidacao.md`. Semantic Revalidation Gate
 da DR-04: algum gatilho do State Contract ocorreu no deployment, e o semantic
 owner do cliente valida.
+
+### Testar release × Action
+
+`tasks/conselho/competencia-decisoria/testar-release-action.md`. Release vs
+Action Gate da DR-10: release de artifact ou execução de Action, Actions
+afetadas, maior tier afetado como critério candidato, quem decide "pronto" e
+quem legitima a entrada. Não assume o lifecycle inteiro do release, que é do
+`revisor-arquitetura`. Aplica regra vigente herdada, critério candidato e pendência futura em
+campos separados; avalia o desenho e não implanta a política da DR-10
+(DC-GC-10-020).
 
 ## Por que é um agente próprio
 

@@ -53,7 +53,10 @@ O Doctrine Exception Gate (PG-GA-01-03), diante de uma decisão material que
 viola um princípio: identifica o princípio; registra a exceção e o rationale;
 registra quem tem authority para a exceção; trata a decisão como exceção, não
 como nova regra; e reabre o princípio se a exceção se repetir ou revelar
-premissa errada. Task: `tasks/conselho/doutrina/tratar-excecao.md`.
+premissa errada. Task: `tasks/conselho/doutrina/tratar-excecao.md`. A DR-10
+manda usar este gate, o trace de promoção e o Action Contract existentes como
+memória de decisão, sem estrutura paralela, até a DR-11 consolidar
+(DC-GC-10-015 · ADAPTAR · REFINAR, `kb/conselho/competencia-decisoria/`).
 
 A implementação mínima na fonte era "decisão explícita no Notion; nenhum
 committee, votação ou estrutura adicional". O Notion deixou de ser fonte da

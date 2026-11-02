@@ -1,9 +1,9 @@
 ---
 id: testar-atores
-version: v2
+version: v3
 agents: [revisor-implantacao]
 requires_tasks: []
-kb_domains: [implantacao, funcoes]
+kb_domains: [implantacao, funcoes, competencia-decisoria]
 effect: read
 integrations: []
 argument-hint: "[loop e as pessoas do cliente envolvidas]"
@@ -19,10 +19,12 @@ Actor Coverage.
 
 Origem: PG-GA-04-02, DC-GA-074, MAP-GA-04-C, F-GA-04-05, F-GA-04-06 e
 F-GA-04-27, em `~/Palantir/conversao/dr-04.md`; PG-GA-05-01, DC-GA-094,
-DC-GA-097, MAP-GA-05-C e F-GA-05-04 a 08, em `~/Palantir/conversao/dr-05.md`.
+DC-GA-097, MAP-GA-05-C e F-GA-05-04 a 08, em `~/Palantir/conversao/dr-05.md`;
+PG-GC-10-04 (item 1), F-GC-10-05 e DC-GC-10-002, em
+`~/Palantir/conversao/dr-10.md`.
 
-Linguagem: operator, adoption e SME são CANDIDATO no Léxico; FDE é TRADUZIDO
-como Field System e não aparece como papel.
+Linguagem: operator, adoption, outcome e SME são CANDIDATO no Léxico; FDE é
+TRADUZIDO como Field System e não aparece como papel.
 
 ## Entradas
 
@@ -78,6 +80,22 @@ gate). Access é customer-owned: a instituição concede consent, credentials,
 network/data rights e disponibilidade de pessoas (F-GA-05-04). O builder
 propõe meaning; o semantic owner do cliente legitima (F-GA-05-05).
 
+### PG-GC-10-04 · item 1 (DR-10)
+
+O Ownership and Outcome Gate da DR-10 roda repartido nas tasks do deployment e
+da promoção
+(`kb/conselho/competencia-decisoria/concepts/ownership-e-outcome.md`). Aqui roda
+o item 1, com resultado próprio:
+
+1. O cliente escolheu owner operacional e semântico e operator reais?
+
+O principal do cliente legitima acesso, semântica, operação, adoção e validação
+de outcome (F-GC-10-05); dono de função não é necessariamente dono de decisão
+(DC-GC-10-002 · CONVERTER · REFINAR). Falha do gate: declarar sucesso ou
+promoção por preferência do Builder. Regra local: a resposta usa as linhas do
+Actor Coverage como evidência, mas pergunta se foi o cliente quem escolheu;
+owner apontado pela Orison responde NÃO.
+
 ### Regras locais, não da fonte
 
 - As perguntas 2 a 4 do PG-GA-05-01 podem citar como evidência a linha do
@@ -111,6 +129,7 @@ propõe meaning; o semantic owner do cliente legitima (F-GA-05-05).
       evidência ou marcadas sem resposta.
 - [ ] Nenhuma função do cliente ocupada pela Orison passou como coberta.
 - [ ] Os dois resultados são COBERTO ou BLOCKER, e o cartão está preenchido.
+- [ ] O item 1 do PG-GC-10-04 tem resposta própria, SIM ou NÃO, com evidência.
 
 ## Saída
 
@@ -129,6 +148,7 @@ Field Function Coverage:
   6 Codificável/assistível pela Umbrella: ... (classe A–E)
   7 Engineering outcome: ... | PENDENTE DA ORISON
 Field Function Coverage: COBERTO | BLOCKER (órfãs: ... | pendência da Orison: ...)
+PG-GC-10-04 · item 1 · owners e operator escolhidos pelo cliente: SIM | NÃO (quem escolheu)
 ```
 
 Depois, o cartão `actor-coverage.md` preenchido.

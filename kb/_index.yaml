@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-10-30"
+last_updated: "2026-11-02"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -167,6 +167,42 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradições encaminhadas, lacunas, DC-GA-021 e DC-GA-024 (ADIAR), DC-GA-022 (DESCARTAR) com o estado declarado na origem; nada aqui é regra"
+  competencia-decisoria:
+    name: Competência decisória
+    description: "Gate de Conversão Organizacional e Decision Rights (DR-10, Bloco II): lista de decisões materiais com competência, executor, verificador, registro, fallback e sustentação no lugar de organograma; função ≠ executor ≠ authority; verificação independente sem dupla assinatura universal; release ≠ Action com herança de tier candidata; indisponibilidade do Founder por Action; economia da divergência de versões; ownership e outcome validados pelo cliente; analítico até o Gate B (DC-GC-10-020)"
+    path: conselho/competencia-decisoria
+    version: v1
+    primary_agent: revisor-doutrina
+    validated: "2026-11-02"
+    source: "~/Palantir/conversao/dr-10.md (Bloco II, FECHADA em 2026-10-29; captura de 2026-10-29), com GP-10-001 do KIT-10 e da DR-10 bruta em ~/Palantir/fontes/; mapa em artefatos/conversao/dr-10.md; cartão em artefatos/templates/competencia-decisoria/"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: competencia-e-execucao
+        path: concepts/competencia-e-execucao.md
+        confidence: 0.80
+      - name: release-e-action
+        path: concepts/release-e-action.md
+        confidence: 0.75
+      - name: indisponibilidade
+        path: concepts/indisponibilidade.md
+        confidence: 0.75
+      - name: ownership-e-outcome
+        path: concepts/ownership-e-outcome.md
+        confidence: 0.80
+      - name: divergencia-de-versoes
+        path: concepts/divergencia-de-versoes.md
+        confidence: 0.70
+      - name: organizacao-sem-organograma
+        path: concepts/organizacao-sem-organograma.md
+        confidence: 0.75
+    patterns: []
+    references:
+      - name: abertos-na-origem
+        path: abertos-na-origem.md
+        note: "Candidatos DC-GC-10-005, 009 e 016, DC-GC-10-018 (ADIAR), DC-GC-10-010 e 014 (DESCARTAR) com premissa, GP-10-001, handoffs, observações sobre a origem (DC-GA-142, Promotion Log, DR-08) e pendências recebidas de unidades anteriores; nada aqui é regra"
   arquitetura:
     name: Arquitetura
     description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras"

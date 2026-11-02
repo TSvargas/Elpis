@@ -27,6 +27,21 @@ task e o índice de ativos do README raiz. Chamado no fechamento e pelas tasks
 destinos de um mapa Palantir. Chamado pela task
 `tasks/engenharia/conversao/verificar-cobertura.md`. Usa somente a biblioteca padrão.
 
+### Conferência lexical
+
+`scripts/engenharia/conferir-lexico.py` aponta suspeitas por arquivo e termo
+para triagem do Chief. Chamado por
+`tasks/engenharia/conversao/verificar-cobertura.md`; somente leitura e
+biblioteca padrão. Aceita arquivos ou diretórios e `--lexico` para selecionar o
+JSON; códigos 0, 1 e 2 indicam, respectivamente, ausência de suspeitas,
+suspeitas e erro. Grafias, nomes de gates e exceções de caixa ficam em
+`scripts/engenharia/lexico-aliases.yaml` (JSON compatível com YAML). Exclui
+"ambiente", "aplicação", "configuração", "admissibilidade" e "plataforma"
+por colisão com palavras comuns; "link" minúsculo é excluído por colisão com
+cor ou componente, assim como "delta" e "echo" minúsculos. Essas exclusões
+podem ocultar usos lexicais. Não decide sentido nem substitui revisão humana.
+Testes em `scripts/engenharia/testes/conferir-lexico-teste.py`.
+
 ### Leitor
 
 `scripts/engenharia/ativos.py` é o módulo comum ao validador e ao gerador.

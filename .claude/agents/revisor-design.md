@@ -13,7 +13,7 @@ description: >-
   decide a marca, não altera o design system nem ocupa função do cliente.
 tools: Read, Grep, Glob
 model: inherit
-version: v1
+version: v2
 kb_domains: [design, venda, ontologia, implantacao]
 dependencies:
   tasks:
@@ -102,8 +102,10 @@ erros que ele evita são da mesma família: estética no lugar de prova, cor no
 lugar de semântica, gosto no lugar de teste. O papel é o teste, não um cargo de
 designer (DC-GA-110); a função de brand, UX e aprovação de claim é handoff da
 DR-10. Custo de manutenção: um agente e três tasks a manter contra a DR-09 e,
-depois, contra a DR-10 (funções), a DR-11 (registro de claims), a DR-12
-(custo-hora) e a DR-13 (risco, acessibilidade e demo).
+depois, contra a DR-11 (registro de claims), a DR-12 (custo-hora) e a DR-13
+(risco, acessibilidade e demo). A DR-10 deu o mecanismo de competência
+(`kb/conselho/competencia-decisoria/`), sem nomear responsáveis por brand, UX
+e claim; a pendência segue.
 
 ## Envelope de authority
 

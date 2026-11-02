@@ -134,5 +134,10 @@ aparece só como texto da fonte.
 - `kb/engenharia/arquitetura/` — o loop funcional da DR-02 que a DR-03
   detalha.
 - `kb/conselho/constituicao/` — o loop causal e o Simplicity Gate.
+- `kb/conselho/competencia-decisoria/` — a DR-10 preserva a DC-GA-056 sem
+  mudança (DC-GC-10-003 · CONVERTER · MANTER), separa release de Action
+  (DC-GC-10-004 · CONVERTER · ADICIONAR) e deixa a herança de tier e o
+  `unavailability_mode` como candidatos da DR-13; a `testar-release-action` é do
+  `ontologista`.
 - Handoffs da DR-03 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-03.md`.

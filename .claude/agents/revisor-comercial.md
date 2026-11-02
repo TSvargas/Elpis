@@ -12,7 +12,7 @@ description: >-
   veredito; não prospecta, não negocia, não fecha nem ocupa função do cliente.
 tools: Read, Grep, Glob
 model: inherit
-version: v1
+version: v2
 kb_domains: [venda, doutrina, implantacao]
 dependencies:
   tasks:
@@ -123,8 +123,9 @@ manda dar dono às funções de prospecting, discovery, closing e sustain sem
 contratar por analogia, e a DC-GA-110 descarta agent classes espelhando cargos.
 Prospectar, negociar e fechar continuam com o Nobel. Simplicity Gate em
 29-10-2026, com parecer do Codex: PROSSEGUIR. Custo de manutenção: um agente e
-sete tasks a manter contra a DR-07 e, depois, contra a DR-12 (números) e a DR-10
-(funções e decision rights).
+sete tasks a manter contra a DR-07 e, depois, contra a DR-12 (números). A DR-10
+deu o mecanismo de competência (`kb/conselho/competencia-decisoria/`), sem
+nomear responsáveis pelas funções comerciais; a pendência segue.
 
 ## Envelope de authority
 

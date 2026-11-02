@@ -86,6 +86,11 @@ expande um deployment para depois (HP-GA-004). A DR-04 trata o tema em
 DC-GA-083, DC-GA-084 e HP-GA-026 sem citar o ID, que segue aberto na KB
 `constituicao`.
 
+A DR-10 reafirma: a Orison mede e organiza; o cliente valida outcome, semantic
+meaning e adoption (DC-GC-10-007 · CONVERTER · MANTER). A `testar-outcome`
+separa o parecer técnico da validação do cliente
+(`kb/conselho/competencia-decisoria/`).
+
 ---
 
 ## Referência rápida

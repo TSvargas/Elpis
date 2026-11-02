@@ -69,6 +69,11 @@ representação customer-specific permanece com a Orison por default, incluindo
 schema, Functions, Actions e artifacts relacionados. Exceções precisam ser
 deliberadas.
 
+A DR-10 acrescenta que SUSTAIN exige owner e capacidade nomeados para incidente,
+manutenção, compatibilidade, semântica e SLA, com as horas Founder na DR-12
+(DC-GC-10-012 · CONVERTER · REFINAR); a economia da divergência de versões está
+em `kb/conselho/competencia-decisoria/concepts/divergencia-de-versoes.md`.
+
 Observação da conversão: a decisão do Founder chegou da DR-05 como input
 vinculante (DC-GA-112, em `kb/campo/funcoes/concepts/operacao-pelo-cliente.md`);
 a DR-06 a formaliza sem citar o ID.

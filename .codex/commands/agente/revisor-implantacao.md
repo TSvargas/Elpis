@@ -19,5 +19,6 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
 - `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
 - `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo
+- `/task:testar-indisponibilidade` — Testar indisponibilidade do Founder · Conselho › Competência decisória
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

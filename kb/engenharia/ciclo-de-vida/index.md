@@ -211,5 +211,10 @@ qualificação na canonização (F-GA-06-25, GP-GA-044, HP-GA-038).
   (DR-04).
 - `kb/engenharia/ontologia/` — mechanics × semantics, authority e credential
   ceiling (DR-03, DR-05).
+- `kb/conselho/competencia-decisoria/` — a DR-10: promover field → core cria
+  owner de manutenção e custo futuro (F-GC-10-03); Productization é promoção
+  explícita, e field signal não cria core, lifecycle owner nem rights de reuso
+  (DC-GC-10-013 · CONVERTER · MANTER); itens 5 e 6 do PG-GC-10-04 na
+  `testar-promocao`; divergência de versões na `testar-divergencia-versoes`.
 - Handoffs da DR-06 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-06.md`.

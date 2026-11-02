@@ -129,11 +129,14 @@ ENGENHARIA   a máquina · representação, engine, toolchain, Productization
 #### Tópico: Conselho
 
 **Fontes Palantir:** DR-00.1 (constituição), DR-01 (doutrina e Selection
-Function como doutrina); depois DR-10 e DR-12. A DR-09 passou a Comercial por
-decisão do Nobel em 30-10-2026; a definição de categoria (DC-GA-024) continua
-na doutrina
+Function como doutrina), DR-10 (competência decisória: decisões e as suas
+autoridades, não cargos); depois DR-12. A DR-09 passou a Comercial por decisão
+do Nobel em 30-10-2026; a definição de categoria (DC-GA-024) continua na
+doutrina
 
-**Subtópicos:** `constituicao`, `doutrina`
+**Subtópicos:** `constituicao`, `doutrina`, `competencia-decisoria` (DR-10,
+sem agente próprio: os gates rodam com `revisor-doutrina`, `ontologista`,
+`revisor-implantacao` e `revisor-arquitetura`)
 
 **Integrações previstas:** Asaas (financeiro)
 
@@ -675,8 +678,10 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 3. Bloco II, uma unidade por vez: a DR-07 entrou em 29-10-2026
    (`comercial/venda`, `revisor-comercial`) e a DR-09 em 30-10-2026
    (`comercial/design`, `revisor-design`, com as fontes de design reunidas e o
-   terreno da revisão de marca); a DR-08 fica para um momento propício, com
-   gate explícito do Nobel; seguem DR-10 a 14, as pesquisas
+   terreno da revisão de marca) e a DR-10 em 02-11-2026
+   (`conselho/competencia-decisoria`, gates nos agentes existentes, PG-GC-10-04
+   repartido); a DR-08 fica para o momento certo, com gate explícito do Nobel;
+   seguem DR-11 a 14, ainda não iniciadas na origem, as pesquisas
    (`~/Palantir/pesquisas/`; as bases comerciais externas, fora do corpus
    Palantir) e os adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
 4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em

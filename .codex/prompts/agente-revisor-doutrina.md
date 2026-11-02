@@ -17,5 +17,6 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
 - `/task:tratar-excecao` — Tratar exceção doutrinária · Conselho › Doutrina
 - `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina
+- `/task:testar-decisao-material` — Testar decisão material · Conselho › Competência decisória
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

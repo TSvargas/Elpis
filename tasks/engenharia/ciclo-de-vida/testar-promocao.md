@@ -1,9 +1,9 @@
 ---
 id: testar-promocao
-version: v3
+version: v4
 agents: [revisor-arquitetura]
 requires_tasks: []
-kb_domains: [ciclo-de-vida, arquitetura, funcoes]
+kb_domains: [ciclo-de-vida, arquitetura, funcoes, competencia-decisoria]
 effect: read
 integrations: []
 argument-hint: "[solução ou artifact local, origem (interna ou campo), onde mais se quer usar e o escopo pretendido]"
@@ -24,11 +24,12 @@ DC-GA-101 a 103, DC-GA-108, MC-05-005, MC-05-006 e MAP-GA-05-F (origem de
 campo), em `~/Palantir/conversao/dr-05.md`; PG-GA-06-02, PG-GA-06-05,
 PG-GA-06-06, DC-GA-117, DC-GA-123 a 125, DC-GA-127, MC-06-007 a 009,
 MAP-GA-06-E, F-GA-06-14 a 17, F-GA-06-28, GP-GA-041 e GP-GA-042 (testadas, não
-encerradas), em `~/Palantir/conversao/dr-06.md`.
+encerradas), em `~/Palantir/conversao/dr-06.md`; PG-GC-10-04 (itens 5 e 6),
+F-GC-10-03, DC-GC-10-013 e DC-GC-10-015, em `~/Palantir/conversao/dr-10.md`.
 
 Linguagem: capability é NÃO TRADUZIDO e fica em inglês; não é a "capacidade"
-da camada de criação. Reuse, packaged reuse, lifecycle ownership e shared
-product capability são CANDIDATO; promotion (Selective Promotion) e
+da camada de criação. Reuse, packaged reuse, lifecycle ownership, shared
+product capability e mock demo são CANDIDATO; promotion (Selective Promotion) e
 Productization (consolidação de obrigações) são TRADUZIDO; core é TRADUZIDO
 como Shared Mechanism · Shared Capability · Domain Pattern e aparece só
 citado.
@@ -187,6 +188,40 @@ O resultado preenche o cartão
 `artefatos/templates/ciclo-de-vida/lifecycle-ownership.md`, também na recusa
 e no stop state.
 
+### PG-GC-10-04 · itens 5 e 6 (DR-10)
+
+O Ownership and Outcome Gate da DR-10 roda repartido
+(`kb/conselho/competencia-decisoria/concepts/ownership-e-outcome.md`). Aqui
+rodam os itens 5 e 6, cada um com resultado próprio, em qualquer fase
+alcançada:
+
+5. O artefato criado virou passivo? Quem manterá?
+6. Pode reusar software ou pattern de maneira contratualmente lícita?
+
+Promover field → core cria owner de manutenção e custos futuros, antes e depois
+da adoção (F-GC-10-03); field signal não cria core, lifecycle owner nem rights
+de reuso, e a cláusula de propriedade intelectual da DR-08 permanece
+(DC-GC-10-013 · CONVERTER · MANTER). Falha do gate: declarar promoção ao core
+por preferência do Builder.
+
+Regras locais, não da fonte:
+
+- Item 5 usa o maintenance footprint e o lifecycle owner da fase 3; no
+  encerramento de Project, consome também o parecer da `testar-encerramento`.
+- Item 6 distingue três casos: material interno da Orison (a resposta é MATERIAL
+  PRÓPRIO, sem autorização de cliente a pedir); material de cliente ou protegido
+  (pede o contrato ou a autorização que permite levá-lo a outro contexto);
+  nenhum reuso proposto (NÃO SE APLICA). Com material de cliente sem essa base,
+  a resposta é SEM BASE CONTRATUAL, e nenhum desfecho que recomende reuso sai
+  sem ressalva: nem PRODUCTIZE/PROMOTE, nem REUSE SEM PROMOÇÃO CENTRAL, nem
+  packaged reuse. A candidatura continua avaliável; a falta de base não presume
+  autorização. A cláusula de propriedade intelectual vem da DR-08 (DC-GC-08-010
+  e 011), fechada na origem e com conversão para a Elpis pendente por decisão do
+  Nobel: a dependência fica por referência.
+- O trace desta task e a entrada no registro de ativos são o equivalente
+  funcional do "Promotion Log" citado na DC-GC-10-015 · ADAPTAR · REFINAR;
+  nenhum log novo.
+
 ### Leitura das respostas
 
 Regras locais, não da fonte:
@@ -254,6 +289,7 @@ veredito desta task é proposta.
 - [ ] Cada evidência de funcionamento diz o tipo; retrospectiva vem marcada.
 - [ ] A entrada para o registro e o cartão de lifecycle estão prontos, também
       na recusa.
+- [ ] Os itens 5 e 6 do PG-GC-10-04 têm resultado próprio.
 
 ## Saída
 
@@ -284,6 +320,8 @@ Entrada para o registro de ativos:
   - Trace PG-GA-05-06 (campo): origem do signal · local artifact · recurrence ·
     invariant · reuse test · decisão · razão · lifecycle owner (se promotion)
 Cartão: artefatos/templates/ciclo-de-vida/lifecycle-ownership.md preenchido
+PG-GC-10-04 · item 5 · passivo e quem mantém: ... | NÃO AVALIADO
+PG-GC-10-04 · item 6 · reuso contratualmente lícito: SIM (base) | MATERIAL PRÓPRIO | SEM BASE CONTRATUAL | NÃO SE APLICA
 ```
 
 ## Falhas conhecidas

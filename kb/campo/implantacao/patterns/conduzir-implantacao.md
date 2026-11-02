@@ -79,7 +79,8 @@ qualificado.
 9. **Adoption.** Cartão Adoption Evidence preenchido ao longo do período. Gate:
    `/task:testar-adoption`. Marco: Adopted.
 10. **Outcome.** Gate: `/task:testar-outcome`, contra o threshold acordado.
-    Marco: Outcome Observed.
+    Marco: Outcome Observed. Outcome Validated pede também a validação do
+    cliente, registrada à parte do veredito técnico (DC-GC-10-007).
 11. **Fechamento.** `Outcome Validated`, `Hypothesis Falsified` ou `Explicitly
     Abandoned`, com learning registrado (DC-GA-084). Daí saem os três ramos
     abaixo; o próximo loop entra pelo DEEPEN.

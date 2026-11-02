@@ -35,10 +35,12 @@ Outcome e adoption são CANDIDATO no Léxico.
 | --------------------- | ------------------------------------------------- |
 | Resultado × threshold | {after metric × threshold acordado}               |
 | Claim econômico       | {NÃO HÁ · qual, com evidência proporcional}       |
-| Veredito              | {VALIDADO · FALSIFICADO · EVIDÊNCIA INSUFICIENTE} |
+| Veredito técnico      | {VALIDADO · FALSIFICADO · EVIDÊNCIA INSUFICIENTE} |
+| Validação do cliente  | {pessoa · função · DD-MM-AAAA · PENDENTE}         |
 
 O threshold não se redefine depois de observado o resultado; testimonial não
-entra como evidência (DC-GA-089).
+entra como evidência (DC-GA-089). O veredito técnico é parecer da Orison; o
+outcome só está validado com a validação do cliente (DC-GC-10-007, DR-10).
 
 ## Proveniência do cartão
 

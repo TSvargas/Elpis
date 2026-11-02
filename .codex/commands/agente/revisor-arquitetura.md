@@ -13,5 +13,6 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-promocao` — Testar promoção · Engenharia › Ciclo de vida
 - `/task:testar-vertical` — Testar composição vertical · Engenharia › Arquitetura
 - `/task:testar-nome` — Testar nome e fronteira · Engenharia › Arquitetura
+- `/task:testar-divergencia-versoes` — Testar divergência de versões · Conselho › Competência decisória
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -1,6 +1,6 @@
 ---
 id: testar-encerramento
-version: v2
+version: v3
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [ciclo-de-vida, implantacao]
@@ -61,7 +61,10 @@ Onde buscar cada resposta (leitura local, não da fonte):
 
 - **1:** o deployment fecha em Outcome Validated, Hypothesis Falsified ou
   Explicitly Abandoned, com o learning registrado (pattern
-  `conduzir-implantacao`; `testar-outcome` e o Field Learning Record).
+  `conduzir-implantacao`; `testar-outcome` e o Field Learning Record). Outcome
+  Validated exige o veredito técnico VALIDADO e a validação do cliente
+  registrada no cartão Outcome Evidence (DC-GC-10-007 · CONVERTER · MANTER,
+  DR-10); veredito técnico sozinho não basta.
 - **2 e 3:** o cartão
   `artefatos/templates/ciclo-de-vida/artifact-classification.md` do loop,
   preenchido pela `classificar-artifact` e conferido por

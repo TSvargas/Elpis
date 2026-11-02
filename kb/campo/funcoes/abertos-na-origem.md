@@ -30,8 +30,11 @@ intervenção humana real.
 
 ### HP-GA-029 · Primeira contratação de Projetos mais consultative/field
 
-Plausível se a Umbrella comprimir o technical build; decisão das DR-10/12
-depois do workload real.
+Plausível se a Umbrella comprimir o technical build; decisão das DR-10/12 depois
+do workload real. Observação da conversão: recebida tematicamente pela DR-10
+(`kb/conselho/competencia-decisoria/`), que não cria estrutura de funções
+(DC-GC-10-014 · DESCARTAR · N/A) e não cita este ID; segue hipótese, à espera do
+workload real e da DR-12.
 
 ### HP-GA-030 · O Founder pode cobrir de início a função Consultative/Field
 
@@ -176,10 +179,13 @@ artifact = product; self-sufficiency = zero Orison support; agent classes
 espelhando o organograma Palantir.
 
 ADIAR: staffing model fixo por deployment; contratação "FDE" ou "Deployment
-Strategist"; Product Council ou RFC universal de promotion; thresholds
-numéricos rígidos de recurrence ou promotion; knowledge infrastructure (DR-11);
-economics de human residual e Productization (DR-12); organização formal de
-Consultative, Engineering e Productization (DR-10).
+Strategist"; Product Council ou RFC universal de promotion; thresholds numéricos
+rígidos de recurrence ou promotion; knowledge infrastructure (DR-11); economics
+de human residual e Productization (DR-12); organização formal de Consultative,
+Engineering e Productization (DR-10). Observação da conversão: a DR-10 respondeu
+com lista de decisões e competências, não com organização nem staffing
+(DC-GC-10-001 · CONVERTER · ADICIONAR; DC-GC-10-014); o adiamento segue, com
+workload e economics na DR-12.
 
 ## Recebidas de unidades anteriores
 

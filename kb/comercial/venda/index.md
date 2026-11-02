@@ -159,5 +159,8 @@ nunca se reproduz.
 - `kb/conselho/constituicao/` — os três ramos do mapa mestre (Closure Check).
 - `kb/comercial/design/` — a DR-09: estágio de evidência em toda peça, mock
   honesto, prova social com outcome e autorização, narrativa decision-first.
+- `kb/conselho/competencia-decisoria/` — a DR-10 mantém o paid-first: fórmula e
+  fallback antes do contrato, caixa e acesso legítimo, baseline real e threshold
+  relativo antes do build (DC-GC-10-008 · CONVERTER · MANTER, F-GC-10-11).
 - Handoffs da DR-07 e a recepção nas DRs de destino:
   `artefatos/conversao/dr-07.md`.

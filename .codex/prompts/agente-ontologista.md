@@ -19,5 +19,6 @@ capacidades abaixo com o command de cada uma e pergunte qual executar.
 - `/task:testar-reconciliacao` — Testar reconciliação · Engenharia › Ontology
 - `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
 - `/task:testar-revalidacao` — Testar revalidação semântica · Engenharia › Ontology
+- `/task:testar-release-action` — Testar release × Action · Conselho › Competência decisória
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

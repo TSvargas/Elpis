@@ -1,9 +1,9 @@
 ---
 id: testar-outcome
-version: v3
+version: v4
 agents: [revisor-implantacao]
 requires_tasks: []
-kb_domains: [implantacao]
+kb_domains: [implantacao, competencia-decisoria]
 effect: read
 integrations: []
 argument-hint: "[loop e o resultado que se quer declarar]"
@@ -16,10 +16,12 @@ cadeia de atribuição e compara o resultado com o threshold acordado antes do
 build.
 
 Origem: PG-GA-04-07, DC-GA-083, DC-GA-084, DC-GA-089, MAP-GA-04-G, F-GA-04-17,
-F-GA-04-18 e F-GA-04-26, em `~/Palantir/conversao/dr-04.md`.
+F-GA-04-18 e F-GA-04-26, em `~/Palantir/conversao/dr-04.md`; PG-GC-10-04
+(itens 2 e 3), DC-GC-10-007, DC-GC-10-008 e F-GC-10-11, em
+`~/Palantir/conversao/dr-10.md`.
 
-Linguagem: outcome e adoption são CANDIDATO no Léxico; baseline, threshold e
-attribution são termos da fonte.
+Linguagem: outcome e adoption são CANDIDATO no Léxico; capability é NÃO
+TRADUZIDO; baseline, threshold e attribution são termos da fonte.
 
 ## Entradas
 
@@ -79,10 +81,44 @@ Regras locais, não da fonte:
   período, critério, validação do cliente e limites da atribuição
   (DC-GC-09-009) e a autorização do cliente.
 
+### PG-GC-10-04 · itens 2 e 3 (DR-10)
+
+O Ownership and Outcome Gate da DR-10 roda repartido
+(`kb/conselho/competencia-decisoria/concepts/ownership-e-outcome.md`). Aqui
+rodam os itens 2 e 3, cada um com resultado próprio:
+
+2. Baseline e success logic foram pactuados; threshold real confirmado após
+   access?
+3. A Orison distingue medir de validar outcome?
+
+A Orison mede e organiza; o cliente valida outcome, semantic meaning e adoption
+(DC-GC-10-007 · CONVERTER · MANTER, DC-GA-097). Contrato e caixa vêm antes dos
+dados; baseline real e threshold relativo se confirmam após o acesso e antes do
+build, com fallback pactuado (DC-GC-10-008 · CONVERTER · MANTER, F-GC-10-11,
+DC-GC-07-023).
+
+Regras locais, não da fonte:
+
+- Item 2 consome a evidência do checkpoint de viabilidade
+  (`testar-viabilidade`) e do First Loop Contract; não refaz o checkpoint.
+- Item 3 pergunta se a competência é respeitada: SIM quando a Orison só mede
+  e organiza e a validação fica com o cliente; NÃO quando a Orison, a Elpis ou
+  o Builder se apresentam como quem valida. O estado da validação do cliente é
+  outro campo: o veredito VALIDADO desta task é **parecer técnico da Elpis**
+  sobre a cadeia e o threshold, e outcome validado é o que o cliente valida,
+  com quem e quando. Sem essa validação, o campo fica PENDENTE DO CLIENTE, o
+  fechamento não é `Outcome Validated` e nenhuma peça ou relatório chama o
+  resultado de outcome validado.
+- O item 2 fica NÃO AVALIADO antes de haver resultado a declarar.
+
 ## Critérios de aceite
 
 - [ ] Os nove elos têm evidência ou estão marcados como falta.
+- [ ] O cartão Outcome Evidence traz o veredito técnico e a validação do
+      cliente em campos separados.
 - [ ] O threshold usado é o acordado antes do build.
+- [ ] Os itens 2 e 3 do PG-GC-10-04 têm resultado próprio, e a validação do
+      cliente aparece separada do parecer técnico.
 - [ ] O veredito é VALIDADO, FALSIFICADO ou EVIDÊNCIA INSUFICIENTE, com o
       learning para o fechamento do First Loop Contract.
 
@@ -96,7 +132,10 @@ Baseline: valor ... em ... (antes do live: sim | não) · Threshold: valor ... a
 Elos 3 a 9: ok | falta (evidência)
 Resultado × threshold: ... × ...
 Attribution confidence: ... (por quê)
-Veredito: VALIDADO | FALSIFICADO | EVIDÊNCIA INSUFICIENTE (elos que faltam)
+Veredito técnico: VALIDADO | FALSIFICADO | EVIDÊNCIA INSUFICIENTE (elos que faltam)
+Validação do cliente: pessoa · função · data | PENDENTE DO CLIENTE
+PG-GC-10-04 · item 2 · baseline, success logic e threshold pós-access: SIM | NÃO | NÃO AVALIADO
+PG-GC-10-04 · item 3 · medir ≠ validar respeitado: SIM | NÃO (quem se apresentou como validador)
 Learning para o fechamento: ...
 ```
 

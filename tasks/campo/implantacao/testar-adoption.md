@@ -1,9 +1,9 @@
 ---
 id: testar-adoption
-version: v1
+version: v2
 agents: [revisor-implantacao]
 requires_tasks: []
-kb_domains: [implantacao]
+kb_domains: [implantacao, competencia-decisoria]
 effect: read
 integrations: []
 argument-hint: "[loop em First Loop Live e a evidência de uso]"
@@ -16,10 +16,11 @@ real repetido no Operational Workflow e se a decisão mudou, separando adoption
 de training, checklist ou capability disponível.
 
 Origem: PG-GA-04-06, DC-GA-082, MC-04-006, F-GA-04-16 e GP-GA-027, em
-`~/Palantir/conversao/dr-04.md`.
+`~/Palantir/conversao/dr-04.md`; PG-GC-10-04 (item 4) e DC-GC-10-007, em
+`~/Palantir/conversao/dr-10.md`.
 
-Linguagem: adoption, operator e production são CANDIDATO no Léxico; capability é
-NÃO TRADUZIDO; o workflow é o Operational Workflow do cliente.
+Linguagem: adoption, outcome, operator e production são CANDIDATO no Léxico;
+capability é NÃO TRADUZIDO; o workflow é o Operational Workflow do cliente.
 
 ## Entradas
 
@@ -50,6 +51,19 @@ Training concluído ≠ adoption (regra do gate). "Adotado" exige uso real
 repetido no Operational Workflow por período ou contexto suficiente; training,
 completion e checklist não bastam (DC-GA-082).
 
+### PG-GC-10-04 · item 4 (DR-10)
+
+O Ownership and Outcome Gate da DR-10 roda repartido
+(`kb/conselho/competencia-decisoria/concepts/ownership-e-outcome.md`). Aqui
+roda o item 4, com resultado próprio:
+
+4. Adoção observada no operador? Go-live não equivale a outcome.
+
+O resultado é SIM só quando as seis perguntas do Adoption Gate dão ADOTADO com
+uso do operator; go-live, training ou disponibilidade respondem NÃO. A validação
+da adoption é do cliente (DC-GC-10-007 · CONVERTER · MANTER); o veredito desta
+task é parecer técnico. Antes do First Loop Live, o item fica NÃO AVALIADO.
+
 Regras locais, não da fonte:
 
 - Compare com a adoption evidence declarada no First Loop Contract antes do
@@ -76,6 +90,7 @@ Regras locais, não da fonte:
 - [ ] Training, checklist ou disponibilidade não entraram como evidência.
 - [ ] O veredito é ADOTADO, NÃO ADOTADO ou EVIDÊNCIA INSUFICIENTE, e o cartão
       está preenchido.
+- [ ] O item 4 do PG-GC-10-04 tem resultado próprio.
 
 ## Saída
 
@@ -89,6 +104,7 @@ Loop: ... · Operational Workflow: ...
 Declarado no First Loop Contract: ... | NÃO DECLARADO
 Veredito: ADOTADO | NÃO ADOTADO | EVIDÊNCIA INSUFICIENTE
 Operação × desenho: o que foi observado em operação real
+PG-GC-10-04 · item 4 · adoção observada no operador: SIM | NÃO | NÃO AVALIADO
 ```
 
 ## Falhas conhecidas
