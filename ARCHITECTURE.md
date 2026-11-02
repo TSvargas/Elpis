@@ -143,8 +143,9 @@ sem agente próprio: os gates rodam com `revisor-doutrina`, `ontologista`,
 #### Tópico: Comercial
 
 **Fontes Palantir:** DR-07 (aquisição e conversão comercial) e DR-09 (marca,
-semântica e prova); a DR-08 entra num momento propício, com gate explícito do
-Nobel (30-10-2026)
+semântica e prova); a DR-08 não será convertida por ora (Nobel, 02-11-2026):
+o gate que torna B2G viável está distante, e ela fica no Notion e em
+`~/Palantir` para conversão futura
 
 **Subtópicos:** `venda` (DR-07) e `design` (DR-09: design, apresentação e
 narrativa, com o terreno da revisão de marca em `artefatos/decisoes-design.md`).
@@ -680,8 +681,9 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    (`comercial/design`, `revisor-design`, com as fontes de design reunidas e o
    terreno da revisão de marca) e a DR-10 em 02-11-2026
    (`conselho/competencia-decisoria`, gates nos agentes existentes, PG-GC-10-04
-   repartido); a DR-08 fica para o momento certo, com gate explícito do Nobel;
-   seguem DR-11 a 14, ainda não iniciadas na origem, as pesquisas
+   repartido); a DR-08 não será convertida por ora, porque o gate que torna B2G
+   viável está distante (Nobel, 02-11-2026); seguem a DR-11, com cuidado
+   adicional, e as DR-12 a 14, ainda não iniciadas na origem, as pesquisas
    (`~/Palantir/pesquisas/`; as bases comerciais externas, fora do corpus
    Palantir) e os adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
 4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em

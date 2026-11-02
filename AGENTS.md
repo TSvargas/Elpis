@@ -19,8 +19,11 @@ registry de KBs. O legado anterior à reforma é recuperável pela tag
 `kb/conselho/constituicao/concepts/arquitetura-transversal.md`. O Bloco II
 começou com a DR-07 (29-10-2026, `comercial/venda`) e seguiu para a DR-09
 (30-10-2026, `comercial/design`) e para a DR-10 (02-11-2026,
-`conselho/competencia-decisoria`, sem agente próprio); a DR-08 será convertida
-no momento certo, com gate explícito do Nobel.
+`conselho/competencia-decisoria`, sem agente próprio). A DR-08 não será
+convertida por ora (Nobel, 02-11-2026): o gate que torna B2G viável na Orison
+está distante, e ela fica no Notion e em `~/Palantir` para conversão futura. A
+próxima unidade é a DR-11, das mais importantes do programa, com cuidado
+adicional na ficha, na construção e na revisão.
 
 ## Orison Ontology
 
