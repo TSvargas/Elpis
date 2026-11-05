@@ -5,6 +5,30 @@ departamental. Este arquivo é a instrução canônica para Claude Code e Codex;
 `.claude/CLAUDE.md` apenas o importa. Para a arquitetura completa, leia
 `ARCHITECTURE.md`. Este arquivo comanda comportamento de sessão — não descreve.
 
+## Hierarquia funcional e handoff
+
+A ordem de execução é mecanismos determinísticos existentes, Workers para
+unidades definidas e Chiefs para plano, revisão e coordenação. Human participa
+em qualquer camada quando o contrato reservar uma decisão ou quando for preciso
+mudar objetivo, autorização ou rota. Verificação acompanha todas as camadas.
+
+Worker/Chief é papel de execução, separado de modelo, autoridade e permissões.
+Sol/Sonnet podem atuar como Chiefs delimitados; Astra/Opus em julgamento mais
+difícil. Modelo/esforço seguem natureza e assertividade; usage só desempata
+rotas elegíveis. Falta de cota não autoriza baixar qualidade.
+
+Use a política global em `~/dotfiles/docs/execution-hierarchy.md` e o
+transporte `~/dotfiles/docs/handoff.md`. Handoff declara contexto mínimo,
+escopo, restrições, modelo/esforço, gate e condição de devolução. Quem conduz
+coleta e aceita ou devolve; processo concluído não é entrega aceita.
+Worker não delega. Subagentes nativos permanecem negados.
+
+Os gates e limites deste projeto prevalecem sobre defaults operacionais.
+O novo protocolo não amplia escrita externa, acesso a dados ou authority.
+No comando, PAPEL significa worker ou chief; Human não é executor automático.
+Workers em agy/vibe/kilo não recebem material confidencial ou estratégico nem
+acesso ao diretório que o contém. Human não precisa reconfirmar ação já autorizada.
+
 ## Estado atual
 
 Nova base em construção desde a tag `crafting-a-new-age` (19-10-2026): ativos
@@ -67,7 +91,7 @@ ou pelas tasks `criar-*` do `arquiteto-ativos`, e só está pronto com
 `python3 scripts/engenharia/validar-ativos.py` em 0 erro e entrada em
 `artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
 origem, escopo de validade e teste, com a evidência de `/task:testar-promocao`;
-material de cliente não vai a estagiário.
+material de cliente não vai a Worker restrito.
 
 Script primeiro (decisão do Nobel em 21-10-2026): o que um script resolve, um
 script resolve. Cálculo, comparação, validação, leitura de volta e reconciliação
@@ -121,7 +145,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
   referência separada, e a destilação é revisada contra ele no delta.
 - Pendência recebida não é pendência resolvida: só a adjudicação que cita o ID a
   encerra.
-- O corpus é material estratégico: não vai a estagiário.
+- O corpus é material estratégico: não vai a Worker restrito.
 - Mapas de conversão e ferramentas de conversão são intermediários: saem quando
   a conversão terminar.
 
@@ -200,6 +224,6 @@ Os limites são lei: forçam economia de contexto por chamada de agente.
   `node .codex/tools/convert-claude-agents.cjs`, rodado no fechamento de toda
   capacidade que cria ou altera agente.
 - Commands vivem no Claude Code, a interface da Elpis; o Codex entra por
-  despacho do Claude (`despachar --para codex`). Os shims em `.codex/prompts/`
+  handoff do Chief condutor (`handoff --para codex --papel PAPEL --modelo ID --esforco NIVEL`). Os shims em `.codex/prompts/`
   são legados.
 - RTK no Codex é best-effort: prefixar comandos de shell com `rtk`.
