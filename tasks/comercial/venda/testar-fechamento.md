@@ -1,6 +1,6 @@
 ---
 id: testar-fechamento
-version: v2
+version: v3
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [venda]
@@ -21,8 +21,8 @@ do Project é a `testar-encerramento`.
 Origem: PG-GC-07-04, PG-GC-07-03 (antes de assinar ou cobrar), MC-GC-07-04,
 MC-GC-07-05, DC-GC-07-006, DC-GC-07-011, DC-GC-07-012, DC-GC-07-022, F-GC-07-05,
 F-GC-07-06, F-GC-07-07, F-GC-07-15, CT-GC-07-05 e CT-GC-07-07, em
-`~/Palantir/conversao/dr-07.md`; item 4 do PG-GC-09-04 e DC-GC-09-007, em
-`~/Palantir/conversao/dr-09.md`.
+`~/Palantir/conversao/dr-07.md`; item 4 do gate da demo, em
+`kb/comercial/design/concepts/estagio-de-evidencia.md`.
 
 Linguagem: paid-first é TRADUZIDO; contrato é TRADUZIDO (unidade jurídica);
 outcome é CANDIDATO.
@@ -84,11 +84,10 @@ pagamento não compra semantic authority (F-GC-07-07) nem autoriza prometer
 métrica não demonstrada (CT-GC-07-05). Tarifa, percentual e parâmetros são da
 DR-12; a cláusula final não se implementa neste gate.
 
-Demo que pede dado, credencial ou engenharia real do cliente (item 4 do
-PG-GC-09-04, encaminhado pela `testar-mock`) exige antes instrumento válido,
-caixa, aprovação e acesso: esta task confere instrumento e caixa. Sessão com
-dado real é o checkpoint da DR-07, não prova grátis de pré-venda
-(DC-GC-09-007).
+Demo que pede dado, credencial ou engenharia real do cliente (item 4 do gate
+da demo, encaminhado pela `testar-mock`) exige antes instrumento válido, caixa,
+aprovação e acesso: esta task confere instrumento e caixa. Sessão com dado real
+é o checkpoint da DR-07, não prova grátis de pré-venda.
 
 Regras locais, não da fonte:
 

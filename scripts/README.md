@@ -66,6 +66,18 @@ biblioteca padrão; não escolhe tarifa, não reconhece receita nem decide
 alocação. Regressões, com o ensaio manual de números fictícios, em
 `scripts/comercial/testes/calcular-contribuicao-teste.py`.
 
+### Cópia do design system
+
+`scripts/comercial/sincronizar-design-system.py` confere se
+`kb/comercial/design/references/design-system.md` é igual ao `DESIGN.md` do
+repositório do DS (`~/Orison/Tatico/designSystem/`) e, com `--copiar`,
+reescreve só a cópia. A origem vence. Conferido por quem conduz as tasks de
+`tasks/comercial/design/` antes de citar a norma; atualizado no último passo
+de `kb/comercial/design/patterns/mudar-o-design-system.md`. Biblioteca padrão;
+códigos 0 (igual ou atualizada), 1 (divergente ou ausente) e 2 (origem
+ilegível). Regressões em
+`scripts/comercial/testes/sincronizar-design-system-teste.py`.
+
 ### Testes
 
 `scripts/engenharia/testes/validar-ativos-teste.py` contém as regressões do

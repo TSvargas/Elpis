@@ -148,6 +148,11 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 - O corpus é material estratégico: não vai a Worker restrito.
 - Mapas de conversão e ferramentas de conversão são intermediários: saem quando
   a conversão terminar.
+- Exceção: `comercial/design` saiu da conversão em 07-11-2026 (decisão do
+  Nobel). A fonte dele é o Orison Design System v4.7, com o `DESIGN.md`
+  copiado em `kb/comercial/design/references/` e conferido por
+  `scripts/comercial/sincronizar-design-system.py`; não reintroduzir ali a
+  DR-09 nem as referências da Palantir.
 
 ## Onde cada ativo vive
 

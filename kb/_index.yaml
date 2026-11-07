@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-02"
+last_updated: "2026-11-07"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -471,61 +471,46 @@ domains:
 
   design:
     name: Design, apresentação e narrativa
-    description: "Gate de Conversão de Marca, Semântica e Prova (DR-09, Bloco II): três camadas com autoridades distintas (marca, interface operacional, evidência), estado e risk tier separados da cor de marca, estágio de evidência em toda peça, mock honesto, Command Center como loop verificável, operador móvel, design como custo de adoption, narrativa decision-first com voz proporcional à prova e marca revisável até o Gate B; com as referências reunidas (Atlas Palantir, baseline Orison, correspondência, evidências e manifesto das fontes) e o terreno da revisão de marca"
+    description: "Como a Orison se mostra, do logo à tela do operador: a norma visual vigente (Orison Design System v4.7, com o DESIGN.md copiado em references/) e as regras de evidência da Orison: marca separada de estado, risco e evidência, estágio de evidência em toda peça, demo honesta, loop visível com a falha aberta, teste com operador no celular, design como custo de adoption, narrativa decision-first com voz proporcional à prova e o caminho de uma mudança visual pelo repositório do DS"
     path: comercial/design
-    version: v1
+    version: v2
     primary_agent: revisor-design
-    validated: "2026-11-06"
-    source: "~/Palantir/conversao/dr-09.md (Bloco II, FECHADA em 2026-10-29; captura de 2026-10-29), com os insumos preservados pela adjudicação final (DR-09 bruta e KIT-09 em ~/Palantir/fontes/), as pesquisas de frontend em ~/Palantir/pesquisas/ e os estudos e a baseline em ~/Orison/Tatico/; mapa em artefatos/conversao/dr-09.md; registro em artefatos/decisoes-design.md; cartão em artefatos/templates/design/"
+    validated: "2026-11-07"
+    source: "~/Orison/Tatico/designSystem/DESIGN.md v4.7.0 (aprovado pelo Nobel em 2026-11-06; implementação em src/tokens/), copiado em references/design-system.md e conferido por scripts/comercial/sincronizar-design-system.py; regras de evidência, narrativa e teste com operador mantidas pelo Nobel em 2026-11-07 ao estipular o DS; cartão em artefatos/templates/design/"
     canon: pendente
     entry_points:
       index: index.md
       quick_reference: quick-reference.md
     concepts:
+      - name: identidade
+        path: concepts/identidade.md
+        confidence: 0.85
       - name: tres-camadas
         path: concepts/tres-camadas.md
-        confidence: 0.80
+        confidence: 0.85
       - name: estagio-de-evidencia
         path: concepts/estagio-de-evidencia.md
+        confidence: 0.85
+      - name: loop-visivel
+        path: concepts/loop-visivel.md
         confidence: 0.80
+      - name: operador-movel
+        path: concepts/operador-movel.md
+        confidence: 0.80
+      - name: custo-de-design
+        path: concepts/custo-de-design.md
+        confidence: 0.85
       - name: narrativa
         path: concepts/narrativa.md
         confidence: 0.80
-      - name: marca-revisavel
-        path: concepts/marca-revisavel.md
-        confidence: 0.80
-      - name: command-center
-        path: concepts/command-center.md
-        confidence: 0.75
-      - name: operador-movel
-        path: concepts/operador-movel.md
-        confidence: 0.75
-      - name: custo-de-design
-        path: concepts/custo-de-design.md
-        confidence: 0.80
     patterns:
-      - name: conduzir-revisao-de-marca
-        path: patterns/conduzir-revisao-de-marca.md
-        confidence: 0.6
+      - name: mudar-o-design-system
+        path: patterns/mudar-o-design-system.md
+        confidence: 0.85
     references:
-      - name: abertos-na-origem
-        path: abertos-na-origem.md
-        note: "Hipóteses HP-GC-09-001 a 007, adiados e descartados com gatilho e premissa de reabertura, handoffs, as oito perguntas adversariais, observações sobre a origem e pendências recebidas de unidades anteriores; nada aqui é regra"
-      - name: fontes
-        path: references/fontes.md
-        note: "Manifesto de todas as fontes de design: localização, revisão, natureza, precedência, direitos e como abrir; o bruto fica onde está"
-      - name: atlas-palantir
-        path: references/atlas-palantir.md
-        note: "Síntese consultável do repertório visual e de interface da Palantir por camada (marca/web, Blueprint, Foundry), com classe de origem por entrada; não recomenda valor para a Orison"
-      - name: baseline-orison
-        path: references/baseline-orison.md
-        note: "O DS Orison v3.0 (baseline revisável, decisão do Nobel em 2026-10-30), a variante grafite e as aplicações, descritivos, com as marcas da DR-09"
-      - name: correspondencia
-        path: references/correspondencia.md
-        note: "Palantir × Orison por camada, auditoria do KIT, perguntas do Gate B e Crosswalk; diferenças e perguntas, sem recomendação adotada"
-      - name: evidencias
-        path: references/evidencias.md
-        note: "Índice dos 114 EV, 14 VA, MC, CT e GP da DR-09 bruta, com o estado dos cinco experimentos depois do Gate e do KIT"
+      - name: design-system
+        path: references/design-system.md
+        note: "Cópia literal do DESIGN.md v4.7.0 do Orison Design System (tokens no frontmatter, componentes, padrões, assinaturas de estado, risco e evidência, movimento, peças de marca); a origem no repositório do DS vence, e o código do DS vence o documento"
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

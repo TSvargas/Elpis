@@ -1,118 +1,105 @@
 # Custo de design
 
-> **Propósito**: por que design se julga pelo custo de adoção, de erro e de
-> manutenção, por que motion serve a feedback e não a teatro, e por que a Orison
-> não importa um design system grande nem retrabalha a evidência visual antes da
-> hora.
+> **Propósito**: por que a Orison julga uma interface por erro, compreensão e
+> manutenção, não por gosto, e o que isso impõe ao movimento e a todo elemento
+> visual novo.
 >
-> **Confiança**: 0.8
+> **Confiança**: 0.85
 >
-> **Fonte**: `~/Palantir/conversao/dr-09.md`, F-GC-09-08, DC-GC-09-011,
-> DC-GC-09-016, DC-GC-09-017, DC-GC-09-019, PG-GC-09-05 e a tabela I/O · Cost ·
-> Return (Bloco II, FECHADA em 29-10-2026 por aprovação Founder após adversarial
-> Opus; captura de 29-10-2026)
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0), seções Motion,
+> Icons e Do's and Don'ts; gate de simplicidade e reuso, regra própria da Orison
+> mantida pelo Nobel em 07-11-2026
 >
-> **Validado em**: 30-10-2026
+> **Validado em**: 07-11-2026
 
 ---
 
 ## Visão geral
 
-Estética não compensa erro de operador. A DR-09 mede uma interface por erro,
+Estética não compensa erro de operador. Uma interface se mede por erro,
 compreensão, ação segura, adoption e esforço de manutenção, incluindo a hora do
-Founder, cujo valor vem da DR-12. Daí três consequências: animação só quando
-informa uma transição; nada de copiar o Blueprint ou o site da Palantir como
-design system da Orison; e nenhuma rodada de captura de vídeo e evidência visual
-da Palantir antes de o design visual do Gate B começar de fato.
-
-Linguagem: adoption e outcome são CANDIDATO no Léxico.
+Founder. Daí três consequências: o movimento só existe quando informa; todo
+elemento novo precisa provar que resolve uma incerteza que o catálogo atual não
+resolve; e nenhum sistema visual de terceiro entra inteiro.
 
 ---
 
 ## O conceito
 
-### Os findings
+### Movimento para feedback, não teatro
 
-- **F-GC-09-08:** o Motion System da Orison foi lido, mas o comportamento de
-  interfaces reais e os vídeos da Palantir não foram testados por inteiro. Não
-  escolher cinemática a partir de transcrições.
+O DS v4.7 limita o movimento a estado, continuidade, progresso e conclusão:
 
-### As decisões
+- Feedback de 120 ms (hover, pressão, chevron de seção).
+- Menu, dica e popover sem movimento; a dica só mantém o atraso de 300 ms.
+- Diálogo 200 ms, gaveta 240 ms, aviso 200 ms com saída de 160 ms.
+- Seleção pareada: a vista desliza até o objeto, que pulsa uma vez.
+- Dados que mudam passam do valor antigo ao novo em 300 ms.
+- A barra de recarga corre porque é progresso; o esqueleto fica parado.
+- Nada de entrada de página, lista em cascata ou hero cinematográfico.
+- Movimento reduzido torna tudo instantâneo, inclusive no JavaScript.
 
-- **DC-GC-09-019 · Design is Adoption Cost** (CONVERTER · ADICIONAR): julgar a
-  UI por erro, compreensão, safe action, adoption e esforço de manutenção,
-  incluindo o custo-hora do Founder (DR-12).
-- **DC-GC-09-011 · Motion for Feedback, not Theater** (ADAPTAR · REFINAR):
-  animação comunica transição de estado, progresso, falha ou conclusão; testar
-  reduced motion, desempenho e distração. Hero cinematográfico sem retorno
-  demonstrado fica em ADIAR.
-- **DC-GC-09-016 · Large Design System Import Rejected** (DESCARTAR · N/A): não
-  copiar o Blueprint, as cores, a quantidade de ícones, os componentes ou o site
-  da Palantir como DS Orison; produto, contexto, ciclo de vida e maturidade são
-  outros. Reabre só para componente isolado, com requisito, teste e direitos de
-  uso.
-- **DC-GC-09-017 · Palantir Motion and Visual Evidence Deferred** (ADIAR · N/A):
-  gatilho, início efetivo do design visual do Gate B, com capturas originais e
-  inspeção de vídeo, contraste, mobile e origem; não retrabalhar todas as fontes
-  antes disso.
+Os tokens estão em `src/tokens/motion-tokens.css` do DS.
 
-### PG-GC-09-05 · Simplicity / Capacity / Visual Reuse Gate
+### Catálogo antes de criação
 
-Sete perguntas, resumidas: que incerteza do comprador ou do operador o elemento
-novo elimina; há alternativa mais simples em linguagem, texto, ícone ou diagrama
-já existente; o custo inicial e de manutenção em horas Founder está registrado;
-o elemento serve com a mesma semântica à proposta, ao mock, ao produto e ao
-suporte; a evidência é observação, inferência, hipótese ou outcome; guardar o
-Atlas visual agora é necessário, só as capturas usadas em decisão; há gatilho do
-Gate B ou da DR-12 que justifique a complexidade. Falha: ADIAR o componente ou o
-efeito, em vez de criar um mini-Blueprint. Execução em
+O DS já tem componentes, padrões e 49 ícones (desenho Lucide, traço 2). Um
+elemento novo começa perguntando se algo do catálogo já resolve. Ícone cresce um
+por vez, com rótulo. Componente de outro sistema só entra isolado, com
+requisito, teste e direitos de uso; o sistema inteiro, nunca.
+
+### O gate de simplicidade e reuso
+
+1. Que incerteza do comprador ou do operador o elemento elimina?
+2. Há alternativa mais simples no DS ou em texto, ícone ou diagrama já
+   existente?
+3. O custo de fazer e de manter, em horas Founder, está registrado?
+4. O elemento serve com a mesma semântica à proposta, ao mock, ao produto e ao
+   suporte?
+5. A evidência a favor é observação, inferência, hipótese ou outcome?
+6. Há gatilho que justifique a complexidade adicional?
+
+Falha: ADIAR o elemento ou usar a alternativa simples. Passou: o elemento vai
+como rodada de aprovação no DS (`patterns/mudar-o-design-system.md`), nunca
+direto aos tokens. Execução em
 `tasks/comercial/design/testar-elemento-visual.md`.
 
-### I/O · Cost · Return (resumo da fonte)
+### Custo e retorno por mecanismo
 
-| Mecanismo            | Output verificável            | Retorno testável        |
-| -------------------- | ----------------------------- | ----------------------- |
-| Category grammar     | teach-back claro              | menos confusão, não CAC |
-| Semantic UI          | estágio e risco distintos     | menos erro de ação      |
-| Reconciliation proof | estado reconciliado e owner   | auditoria possível      |
-| Mobile typography    | conclusão sem erro de leitura | menos atrito            |
-| Claims               | material rotulado             | menos overclaim         |
-| Case                 | referência genuína            | evidência reutilizável  |
-
-Na fonte, cada linha tem também input (descrição do problema, estado e
-authority, event e baseline reais, operador e aparelho, estágio e evidência,
-outcome e consentimento) e custo (discovery e copy, design e engenharia,
-observability e UI, teste e manutenção, escrita e versão, acompanhamento e
-prova).
+| Mecanismo              | Output verificável            | Retorno testável         |
+| ---------------------- | ----------------------------- | ------------------------ |
+| Gramática de decisão   | teach-back claro              | menos confusão           |
+| Semântica na UI        | estágio e risco distintos     | menos erro de ação       |
+| Prova de reconciliação | estado reconciliado e owner   | auditoria possível       |
+| Tipo legível no móvel  | conclusão sem erro de leitura | menos atrito             |
+| Claims rotulados       | material com estágio          | menos promessa excessiva |
+| Caso                   | referência genuína            | evidência reutilizável   |
 
 ---
 
 ## Na Elpis
 
-Leitura da conversão, não da fonte. Transferir a pesquisa para a Elpis, como a
-adjudicação final pede, é organizar e destilar o que já foi coletado, com
-proveniência; não é nova captura, inspeção de vídeo ou reextração, que a
-DC-GC-09-017 adia (`references/fontes.md`). O DS e o Motion System atuais
-continuam intactos (DC-GC-09-020). A hora do Founder segue a tarifa interna
-provisória da DR-07 até a DR-12
-(`kb/comercial/venda/concepts/economia-da-conta.md`).
+A hora do Founder segue a tarifa interna provisória da venda até a DR-12
+(`kb/comercial/venda/concepts/economia-da-conta.md`). O revisor não cria nem
+altera o DS: propõe veredito, e a mudança é do Nobel no repositório do DS.
 
 ---
 
 ## Referência rápida
 
-| Pergunta                               | Resposta                      |
-| -------------------------------------- | ----------------------------- |
-| Tela bonita compensa erro de operador? | Não (DC-GC-09-019)            |
-| Animação para impressionar?            | ADIAR sem retorno demonstrado |
-| Adotar o Blueprint como DS Orison?     | Não; só componente isolado    |
-| Capturar os vídeos da Palantir agora?  | Não; gatilho da DC-GC-09-017  |
-| Elemento novo sem custo em horas?      | Não passa no PG-GC-09-05      |
+| Pergunta                               | Resposta                   |
+| -------------------------------------- | -------------------------- |
+| Tela bonita compensa erro de operador? | Não                        |
+| Animação para impressionar?            | Não; só estado e progresso |
+| Menu ou dica com animação?             | Não; sem movimento         |
+| Importar um design system de terceiro? | Não; só componente isolado |
+| Elemento novo sem custo em horas?      | Não passa no gate          |
+| Elemento aprovado vai aos tokens?      | Não direto; rodada no DS   |
 
 ---
 
 ## Relacionados
 
 - [Operador móvel](operador-movel.md) — o custo de adoção no celular
-- [Marca revisável](marca-revisavel.md) — a baseline e o Gate B
+- [Identidade](identidade.md) — o que a marca não faz
 - `kb/comercial/venda/concepts/economia-da-conta.md` — a hora do Founder

@@ -1,10 +1,10 @@
 # Peça · {título} · {versão}
 
-Cartão da DR-09 (DC-GC-09-014, DC-GC-09-005, DC-GC-09-009, PG-GC-09-02). Um por
-versão de peça externa: site, proposta, deck, demo, caso, post. A
-`tasks/comercial/design/testar-peca.md` devolve o conteúdo proposto; quem conduz
-grava. Outcome, adoption e mock demo são CANDIDATO no Léxico; capability é NÃO
-TRADUZIDO e aparece só como rótulo de estágio.
+Cartão de peça externa: site, proposta, deck, demo, caso, post. Um por versão.
+Guarda o estágio de evidência, o rótulo, a evidência, o consentimento e os
+limites de cada claim (`kb/comercial/design/concepts/estagio-de-evidencia.md`).
+A `tasks/comercial/design/testar-peca.md` devolve o conteúdo proposto; quem
+conduz grava.
 
 ## 1. A peça
 
@@ -15,6 +15,7 @@ TRADUZIDO e aparece só como rótulo de estágio.
 | Autor              | {pessoa}                                      |
 | Público e contexto | {para quem, em que etapa do percurso}         |
 | Onde está          | {path ou URL da versão}                       |
+| Versão do DS       | {v4.7.0 ou a vigente}                         |
 
 ## 2. Claims
 
@@ -23,7 +24,7 @@ Um bloco por claim: cada frase, número, tela ou logo que promete algo.
 ```text
 Claim: "{texto}" · local: {página, slide, seção}
 Estágio: CAPABILITY | MOCK | LIVE | ADOPTED | OUTCOME
-Rótulo na superfície: {texto do rótulo} | AUSENTE
+Rótulo na superfície: {texto do rótulo ou selo} | AUSENTE
 Evidência: {path, gate passado e data} | SEM EVIDÊNCIA
 Outcome: baseline {valor · data} · threshold {valor} · período {janela} ·
   fonte {quem mediu} · validação do cliente {pessoa · data} | N/A

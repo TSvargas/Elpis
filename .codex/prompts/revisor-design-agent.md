@@ -9,7 +9,7 @@ Ative o agente `revisor-design` no fluxo atual usando `.claude/agents/revisor-de
 
 ## Contexto do agente
 
-Testa peças, interfaces e elementos visuais contra o Gate de Marca, Semântica e Prova da DR-09: estágio de evidência e rótulo de cada claim antes de publicar site, proposta, deck, demo ou caso; separação entre cor de marca, estado e risk tier numa interface operacional, com o teste do operador no celular; e a necessidade, o custo e o reuso de um componente, efeito ou ativo visual novo. Apoia a revisão de marca reunindo a baseline Orison, as referências da Palantir e a evidência. Use antes de publicar uma peça, antes de levar um componente à UI operacional, depois de testar uma tela com operador e antes de criar elemento visual. Só lê e propõe veredito; não decide a marca, não altera o design system nem ocupa função do cliente.
+Testa peças, interfaces e elementos visuais contra o Orison Design System v4.7 e as regras de evidência da Orison: estágio de evidência e rótulo de cada claim antes de publicar site, proposta, deck, demo ou caso; conformidade de uma tela com a norma do DS, separação entre cor de marca, estado e risk tier e o teste do operador no celular; e a necessidade, o custo e o reuso de um componente, efeito ou ativo visual novo antes de ele virar rodada de aprovação no DS. Use antes de publicar uma peça, antes de levar um componente à UI operacional, depois de testar uma tela com operador e antes de propor elemento visual. Só lê e propõe veredito; não decide a marca, não altera o design system nem ocupa função do cliente.
 
 ## Ativação
 

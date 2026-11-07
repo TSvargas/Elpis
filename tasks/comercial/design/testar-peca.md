@@ -1,6 +1,6 @@
 ---
 id: testar-peca
-version: v1
+version: v2
 agents: [revisor-design]
 requires_tasks: []
 kb_domains: [design, venda, implantacao]
@@ -11,18 +11,16 @@ argument-hint: "[peça antes de publicar: site, proposta, deck, demo, caso ou po
 
 # Testar peça
 
-Aplica o Evidence/Claim Gate (PG-GC-09-02) a uma peça antes de ela ser publicada
-ou entregue: diz em que estágio de evidência está cada claim, se o rótulo
-aparece onde a promessa é feita, se outcome tem baseline e fonte, se o cliente
-autorizou o que é dele e se as limitações estão no mesmo artefato. Devolve o
-conteúdo proposto para o cartão de peça.
+Aplica o gate de evidência e claim a uma peça antes de ela ser publicada ou
+entregue: diz em que estágio de evidência está cada claim, se o rótulo aparece
+onde a promessa é feita, se outcome tem baseline e fonte, se o cliente autorizou
+o que é dele e se as limitações estão no mesmo artefato. Confere também a peça
+contra a norma de peças do Orison Design System v4.7 e devolve o conteúdo
+proposto para o cartão de peça.
 
-Origem: PG-GC-09-02, MAP-GC-09-B, DC-GC-09-005, DC-GC-09-009, DC-GC-09-012,
-DC-GC-09-014, DC-GC-09-015, F-GC-09-05, F-GC-09-06 e F-GC-09-09, em
-`~/Palantir/conversao/dr-09.md`.
-
-Linguagem: outcome, adoption, production e mock demo são CANDIDATO; capability é
-NÃO TRADUZIDO e aparece só como rótulo da fonte (CAPABILITY).
+Origem: `kb/comercial/design/concepts/estagio-de-evidencia.md`,
+`concepts/narrativa.md` e `concepts/identidade.md`, com a seção Brand Pieces de
+`kb/comercial/design/references/design-system.md` (`DESIGN.md` v4.7.0).
 
 ## Entradas
 
@@ -36,8 +34,11 @@ NÃO TRADUZIDO e aparece só como rótulo da fonte (CAPABILITY).
 
 ## Pré-condições
 
-- `kb/comercial/design/concepts/estagio-de-evidencia.md` e
-  `kb/comercial/design/concepts/narrativa.md` lidos nesta sessão.
+- Quem conduz rodou `python3 scripts/comercial/sincronizar-design-system.py` e a
+  cópia está igual à origem; divergente, o veredito avisa e cita a versão da
+  origem.
+- `kb/comercial/design/concepts/estagio-de-evidencia.md`,
+  `concepts/narrativa.md` e `concepts/identidade.md` lidos nesta sessão.
 - A peça existe; este gate não a escreve nem a reescreve.
 - Material de cliente fica onde está: cite o path, sem copiar dado para a
   resposta além do necessário.
@@ -46,42 +47,47 @@ NÃO TRADUZIDO e aparece só como rótulo da fonte (CAPABILITY).
 
 Separe a peça em claims: cada frase, número, tela ou logo que promete algo. Para
 cada claim, o estágio vem do loop, não da peça. LIVE é loop em produção, com
-direitos autorizados (MAP-GC-09-B).
+direitos autorizados.
 
-Responda às sete perguntas do PG-GC-09-02, claim a claim quando couber:
+Responda às sete perguntas do gate, claim a claim quando couber:
 
 1. É capability, demo sintética, produção, adoption ou outcome?
 2. O rótulo aparece na própria superfície em que a promessa é feita?
-3. O contexto sintético de dados e de semântica está explícito?
+3. O contexto sintético de dados e de significado está explícito?
 4. Para outcome: há baseline, threshold, período e fonte do resultado?
 5. Reconciliação técnica e validação semântica aparecem como fatos separados?
-6. O cliente aprovou o uso de dados, screenshot, nome e referência, quando
+6. O cliente aprovou o uso de dados, tela, nome e referência, quando
    pertinentes?
 7. Objeções e limitações estão no mesmo artefato, não escondidas na
    documentação?
 
-Falha da fonte: o claim não se publica; corrige-se ou rebaixa-se o estágio.
+Falha: o claim não se publica; corrige-se ou rebaixa-se o estágio.
 
-Confira também a voz (DC-GC-09-012, F-GC-09-09): a peça promete outcome antes do
-checkpoint, ou trata "inevitável" como garantia de resultado ao cliente? Isso é
-promessa acima da evidência: exige correção antes de publicar. E a abertura
-(DC-GC-09-013): começa pela decisão do interlocutor ou por "IA" e plataforma?
+Confira também:
 
-Caso de cliente como prova social: só depois de outcome observado e autorização
-(F-GC-09-06); produção em série de referências espera o gatilho da DC-GC-09-015.
+- **Voz:** a peça promete outcome antes do checkpoint, ou trata "inevitável"
+  como garantia de resultado? Isso é promessa acima da prova e exige correção
+  antes de publicar.
+- **Abertura:** começa pela decisão do interlocutor ou por "IA" e plataforma?
+- **Prova social:** caso de cliente só depois de outcome observado e
+  autorização; produção em série de referências espera o gatilho de
+  `concepts/estagio-de-evidencia.md`.
+- **Norma de peça do DS:** formato da peça, tema (marca no escuro, leitura no
+  claro), um filete crimson de 3 px e nenhum outro uso de crimson, selo de
+  estágio no número, lockup do sprite, sem hero cinematográfico.
 
-Regras locais, não da fonte:
+Regras:
 
-- O estágio se prova pelos registros do deployment lifecycle (DR-04): LIVE pede
-  o parecer PRONTO PARA LIVE da `testar-prontidao-live` e evidência datada de
-  que o loop entrou em operação real no escopo autorizado (o marco First Loop
-  Live); ADOPTED, a `testar-adoption`; OUTCOME, a `testar-outcome`. O parecer de
+- O estágio se prova pelos registros do deployment lifecycle: LIVE pede o
+  parecer PRONTO PARA LIVE da `testar-prontidao-live` e evidência datada de que
+  o loop entrou em operação real no escopo autorizado (o marco First Loop Live);
+  ADOPTED, a `testar-adoption`; OUTCOME, a `testar-outcome`. O parecer de
   prontidão sozinho não prova LIVE. Sem esses registros, o estágio máximo é MOCK
   ou CAPABILITY.
 - Sem evidência para um claim, o estágio dele é o mais baixo que a evidência
   sustenta, e o veredito diz qual rebaixamento resolve.
-- A abertura decision-first entra como achado e hipótese de teach-back
-  (HP-GC-09-001), não como bloqueio editorial.
+- A abertura pela decisão entra como achado e hipótese de teach-back, não como
+  bloqueio editorial.
 - A task devolve o cartão preenchido na resposta; quem conduz o grava, se
   quiser, a partir de `artefatos/templates/design/peca.md`.
 - Dado de cliente não vai a estagiário.
@@ -98,7 +104,7 @@ Regras locais, não da fonte:
 Na resposta, neste formato:
 
 ```text
-Peça: ... · Versão: ... · Superfície: ...
+Peça: ... · Versão: ... · Superfície: ... · DS: v{versão da cópia}
 Claim 1: "..." (onde)
   Estágio: CAPABILITY | MOCK | LIVE | ADOPTED | OUTCOME · evidência: ...
   2 Rótulo na superfície: SIM | NÃO
@@ -110,6 +116,7 @@ Claim 2: ...
 7 Limitações no mesmo artefato: SIM | NÃO
 Voz: PROPORCIONAL | PROMESSA ACIMA DA PROVA ({onde}; corrigir)
 Abertura: PELA DECISÃO | POR "IA" OU PLATAFORMA (achado, não bloqueio)
+Norma de peça: CONFORME | DESVIO ({o quê})
 Veredito: PUBLICAR | REBAIXAR ({claim} → {estágio}) | NÃO PUBLICAR ({claims})
 Cartão proposto: (conteúdo para artefatos/templates/design/peca.md)
 ```
@@ -120,9 +127,10 @@ Cartão proposto: (conteúdo para artefatos/templates/design/peca.md)
 | ---------------------------------------- | ------------------------------------- |
 | "Em produção" num mock bem acabado       | Pergunta 1; estágio vem do loop       |
 | Rótulo só no rodapé ou no alt da imagem  | Pergunta 2; na superfície da promessa |
-| Depoimento usado como prova de resultado | F-GC-09-06; precisa de medida         |
+| Depoimento usado como prova de resultado | Prova social; precisa de medida       |
 | Logo de cliente sem autorização          | Pergunta 6; não publicar              |
 | Limitação só na documentação técnica     | Pergunta 7; trazer para a peça        |
 | "Reduz 30% dos custos" sem baseline      | Pergunta 4; rebaixar ou medir         |
-| "Em operação" com só o PRONTO PARA LIVE  | Regra local; falta o First Loop Live  |
-| "Resultado inevitável" no site           | DC-GC-09-012; corrigir antes          |
+| "Em operação" com só o PRONTO PARA LIVE  | Regra; falta o First Loop Live        |
+| "Resultado inevitável" no site           | Voz; corrigir antes                   |
+| Título da peça em crimson                | Norma de peça; só o filete de 3 px    |

@@ -1,5 +1,5 @@
 ---
-description: "Aplica o Simplicity / Capacity / Visual Reuse Gate (PG-GC-09-05) antes de criar um componente, efeito, motion, ícone, template ou ativo visual novo: diz que…"
+description: "Aplica o gate de simplicidade e reuso antes de criar um componente, efeito, movimento, ícone, template ou ativo visual que o Orison Design System v4.7 não…"
 argument-hint: "[elemento visual proposto: componente, efeito, motion, ícone, template ou ativo, com o problema que resolve e as horas previstas]"
 ---
 

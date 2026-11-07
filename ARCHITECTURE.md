@@ -142,13 +142,15 @@ sem agente próprio: os gates rodam com `revisor-doutrina`, `ontologista`,
 
 #### Tópico: Comercial
 
-**Fontes Palantir:** DR-07 (aquisição e conversão comercial) e DR-09 (marca,
-semântica e prova); a DR-08 não será convertida por ora (Nobel, 02-11-2026):
-o gate que torna B2G viável está distante, e ela fica no Notion e em
-`~/Palantir` para conversão futura
+**Fontes:** DR-07 (aquisição e conversão comercial) e o Orison Design System
+v4.7 (`design`, que saiu da conversão Palantir em 07-11-2026 por decisão do
+Nobel); a DR-08 não será convertida por ora (Nobel, 02-11-2026): o gate que
+torna B2G viável está distante, e ela fica no Notion e em `~/Palantir` para
+conversão futura
 
-**Subtópicos:** `venda` (DR-07) e `design` (DR-09: design, apresentação e
-narrativa, com o terreno da revisão de marca em `artefatos/decisoes-design.md`).
+**Subtópicos:** `venda` (DR-07) e `design` (design, apresentação e narrativa:
+a norma do DS v4.7, copiada do repositório do DS, e as regras de evidência da
+Orison).
 Demanda e contratação pública (DR-08) nascem como irmãos quando a fronteira
 for fixada. As bases comerciais externas, com The Behaviour Ops Manual à
 frente de Full Sales System e Predictable Revenue, têm a porta em

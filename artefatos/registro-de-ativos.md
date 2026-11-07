@@ -1200,3 +1200,48 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
 - Escrito pelo Codex em execução delimitada (`261102-040212-codex`, devolvido
   com dúvida de convenção; `261102-041410-codex`, aceito).
 — [Claude Code · 02-11-2026]
+
+## 07-11-2026 · Design passa a ter o Orison Design System como fonte
+
+- Necessidade: o Nobel estipulou o DS v4.7 (06-11-2026) e pediu que os frutos
+  dele estivessem nos itens de inteligência, com o `DESIGN.md` dentro de uma
+  KB, e que os registros da DR-09 e da Palantir saíssem do domínio de design.
+  Escopo escolhido por ele em 07-11-2026: só o domínio de design; as outras
+  DRs, os mapas anteriores e os `abertos` de outras unidades ficam como estão.
+- Ativos:
+  - removidos: `kb/comercial/design/references/` `atlas-palantir`,
+    `correspondencia`, `evidencias`, `fontes` e `baseline-orison`;
+    `abertos-na-origem.md`; concepts `marca-revisavel` e `command-center`;
+    pattern `conduzir-revisao-de-marca`; `artefatos/decisoes-design.md`;
+    mapa `artefatos/conversao/dr-09.md`;
+  - criados: `references/design-system.md` (cópia literal do `DESIGN.md`
+    v4.7.0); concepts `identidade` e `loop-visivel`; pattern
+    `mudar-o-design-system`; script
+    `scripts/comercial/sincronizar-design-system.py`, com testes em
+    `scripts/comercial/testes/sincronizar-design-system-teste.py`;
+  - reescritos em torno do DS, sem IDs da DR-09: index, quick-reference e
+    concepts `tres-camadas`, `estagio-de-evidencia`, `operador-movel`,
+    `custo-de-design` e `narrativa`; tasks `testar-interface` v2 (resultado
+    novo de conformidade com a norma do DS), `testar-peca` v2 (norma de peça)
+    e `testar-elemento-visual` v2 (catálogo do DS; PROSSEGUIR leva à rodada no
+    DS); agente `revisor-design` v3; cartão `artefatos/templates/design/`;
+  - atualizados: o gate da demo no lugar do PG-GC-09-04 em `testar-mock` v3,
+    `testar-fechamento` v3 e `testar-viabilidade` v3; `testar-outcome` v5;
+    `demanda-e-prova-social` e o index da venda; `kb/_index.yaml` (domínio
+    v2); `artefatos/topicos.yaml` v1.9; `AGENTS.md` (exceção na conversão
+    Palantir); `ARCHITECTURE.md`; `scripts/README.md`; commands e projeção
+    Codex gerados.
+- Origem: `~/Orison/Tatico/designSystem/DESIGN.md` v4.7.0 (commit `2ec11c4`,
+  `main` do DS). As regras de evidência, narrativa e teste com operador, que o
+  DS não cobre, ficam como regras próprias da Orison, mantidas pelo Nobel.
+- Escopo de validade: a cópia vale enquanto o script a confere igual à origem;
+  o código do DS vence o documento. O teste com operador no celular, a Prova
+  Real e o canon no OrisonOS seguem pendentes.
+- Observação: a cópia literal carrega as citações da DR-09 e da Palantir que
+  o próprio `DESIGN.md` tem (14 linhas); limpá-las é mudança no repositório
+  do DS.
+- Teste: validador com 0 erro e 0 aviso; suítes do validador (87), da
+  contribuição e do script novo (3) OK; `audit-codex-parity.cjs` OK; cobertura
+  dos mapas restantes (DR-00.1 a 07, DR-10 e Closure) com 0 erro, igual a
+  antes.
+— [Claude Code · 07-11-2026]

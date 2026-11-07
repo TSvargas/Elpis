@@ -1,79 +1,82 @@
 # Design · referência rápida
 
-> **Fonte**: `~/Palantir/conversao/dr-09.md` (Bloco II, FECHADA em 29-10-2026;
-> captura de 29-10-2026). Eixo A · Eixo B como na fonte.
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0 do repositório do
+> DS, aprovado pelo Nobel em 06-11-2026) e as regras próprias da Orison mantidas
+> em 07-11-2026. Valor exato: o `design-system.md`.
 >
-> **Validado em**: 30-10-2026
+> **Validado em**: 07-11-2026
 
-## Decisões DC-GC-09
+## A norma numa página
 
-| DC  | Nome curto                          | A · B                 |
-| --- | ----------------------------------- | --------------------- |
-| 001 | Brand Baseline Revisable            | TESTAR · N/A          |
-| 002 | Brand ≠ Operational Semantics       | CONVERTER · ADICIONAR |
-| 003 | State Taxonomy                      | ADAPTAR · ADICIONAR   |
-| 004 | Risk Tier Visibility                | CONVERTER · ADICIONAR |
-| 005 | Evidence Stage Label                | CONVERTER · ADICIONAR |
-| 006 | Mock Must Stay Honest               | CONVERTER · REFINAR   |
-| 007 | Paid Real Session = DR-07           | ADAPTAR · REFINAR     |
-| 008 | Reconciliation Proof                | ADAPTAR · ADICIONAR   |
-| 009 | Outcome with Baseline               | CONVERTER · REFINAR   |
-| 010 | Mobile Operator Adoption Gate       | ADAPTAR · ADICIONAR   |
-| 011 | Motion for Feedback, not Theater    | ADAPTAR · REFINAR     |
-| 012 | Brand Voice Internal/External       | ADAPTAR · REFINAR     |
-| 013 | Decision-First Category Grammar     | ADAPTAR · REFINAR     |
-| 014 | Documentary Claim Registry          | ADAPTAR · ADICIONAR   |
-| 015 | Reference Factory Deferred          | ADIAR · N/A           |
-| 016 | Large Design System Import          | DESCARTAR · N/A       |
-| 017 | Palantir Motion and Visual Evidence | ADIAR · N/A           |
-| 018 | No Founder-Persona Copy             | DESCARTAR · N/A       |
-| 019 | Design is Adoption Cost             | CONVERTER · ADICIONAR |
-| 020 | No Retroactive Canonization         | CONVERTER · MANTER    |
+- **North Star:** "A Bancada de Decisão". A marca é neutra e recua; quem fala é
+  a operação.
+- **Temas:** um conjunto de tokens, dois temas. Escuro para marca e comunicação,
+  claro para produto.
+- **Cor:** neutra fria na tela. Azul só para ação, link, foco, aba ativa e
+  seleção. Verde, laranja e vermelho só para resultado. Crimson só identidade:
+  um filete de 3 px por peça, nunca ação, erro, risco, dado ou texto.
+- **Dourado de ambiente:** faixa que avisa que a tela é sintética.
+- **Dados:** quatro séries fixas (índigo, turquesa, rosa, ouro), até quatro por
+  gráfico, cor segue a entidade, um eixo y só.
+- **Tipo:** Montserrat 400, 500 e 600 em texto, interface e todo número
+  (tabular); Hanken Grotesk 500 só em título de marca. Piso de 12 px; corpo de
+  16 px que não encolhe no celular; tabela em 14 px só no desktop. Sem peso 300
+  nem Cormorant.
+- **Espaço e forma:** base 4 px; controle de 36 px, 44 px no toque abaixo de 900
+  px. Superfície reta, controle com 4 px, tag com 3 px. Sombra só no que flutua.
+- **Ícones:** desenho Lucide, traço 2, pontas retas, 16 e 20 px, sempre com
+  rótulo em estado e risco.
+- **Contraste:** texto ≥ 4,5:1; borda de controle e foco ≥ 3:1, nos dois temas.
 
-Onde cada uma está: 002 a 004 em `tres-camadas`; 005 a 007, 009, 014 e 015 em
-`estagio-de-evidencia`; 008 e 009 em `command-center`; 010 em `operador-movel`;
-011, 016, 017 e 019 em `custo-de-design`; 012 e 013 em `narrativa`; 001, 018 e
-020 em `marca-revisavel`.
+## Os três eixos que nunca se fundem
+
+| Eixo      | Como aparece                                               |
+| --------- | ---------------------------------------------------------- |
+| Estado    | Oito estados, tag com ícone e texto; em andamento é neutro |
+| Risco     | Acromático, por forma; sem contrato, "Não classificado"    |
+| Evidência | Faixa dourada na tela sintética; selo tracejado no número  |
+
+Estados: Proposta, Aguardando aprovação, Aprovada, Writeback enviado,
+Reconciliando, Reconciliada, Divergente, Falhou. Reconciliada não é outcome.
+Risco: baixo em texto, médio com contorno, alto com escudo, irreversível com
+cadeado; irreversível pede confirmação digitada.
+
+## Estágios de evidência
+
+| Selo no DS     | Rótulo no cartão | O que exige                           |
+| -------------- | ---------------- | ------------------------------------- |
+| capability     | CAPABILITY       | Função demonstrada, não efeito        |
+| ilustrativo    | MOCK             | Dado sintético explícito, rotulado    |
+| em operação    | LIVE             | Loop em produção, direitos dados      |
+| adotado        | ADOPTED          | Operador incorporou o fluxo           |
+| outcome medido | OUTCOME          | Baseline, janela, critério, validação |
+
+## Movimento
+
+Só para estado, continuidade, progresso ou conclusão. Menu, dica e popover não
+se movem. Feedback 120 ms, diálogo 200, gaveta 240, dados 300. Nada de entrada
+de página nem cascata. Movimento reduzido torna tudo instantâneo, inclusive no
+JavaScript.
 
 ## Gates e onde rodam
 
-| Gate                                   | Task                         |
-| -------------------------------------- | ---------------------------- |
-| PG-GC-09-01 Operational Semantic Layer | `testar-interface`           |
-| PG-GC-09-02 Evidence/Claim             | `testar-peca`                |
-| PG-GC-09-03 Mobile Operator Adoption   | `testar-interface`           |
-| PG-GC-09-04 Demo and Paid Handoff      | `testar-mock` (itens 1–3, 6) |
-| PG-GC-09-05 Simplicity/Capacity/Reuse  | `testar-elemento-visual`     |
+| Gate                        | Task                     |
+| --------------------------- | ------------------------ |
+| Norma do DS numa tela       | `testar-interface`       |
+| Semântica operacional       | `testar-interface`       |
+| Operador no celular         | `testar-interface`       |
+| Evidência e claim de peça   | `testar-peca`            |
+| Simplicidade, custo e reuso | `testar-elemento-visual` |
+| Demo e passagem ao pago     | `testar-mock` (venda)    |
 
-Do PG-GC-09-04, o item 4 roda na `testar-fechamento` e o 5 na
-`testar-viabilidade`. As tasks da DR-09 são do `revisor-design`; as três da
-venda, do `revisor-comercial`.
+As três de design são do `revisor-design`; a `testar-mock`, do
+`revisor-comercial`, que leva a parte de caixa à `testar-fechamento` e o
+checkpoint à `testar-viabilidade`.
 
-## Mapas
-
-- **MAP-GC-09-A:** marca · interface operacional · evidência, cada uma com a sua
-  autoridade.
-- **MAP-GC-09-B:** contato → incerteza → decisão real na língua do cliente →
-  mecanismo e limites com etiqueta (CAPABILITY, MOCK, LIVE, ADOPTED, OUTCOME) →
-  CTA compatível → proposta → DR-07 → build → outcome → referência consentida.
-- **MAP-GC-09-C:** estado real e owner → baseline → proposta → approval → Action
-  e writeback → reconciliation → state e adoção → outcome vs baseline → feedback
-  e SUSTAIN, DEEPEN, LEARN.
-- **MAP-GC-09-D:** marca externa, proposta e deck, mock, produto e operador
-  móvel, material com resultado: cada contexto com o seu tratamento.
-
-## Cinco regras de bolso
+## Regras de bolso
 
 1. Cor de marca não classifica Action; estado e risco são eixos diferentes.
 2. Toda peça diz o estágio da prova e o que não comprova, no mesmo lugar.
 3. Outcome só com baseline, período, critério, validação e limite.
-4. Operador e aparelho reais decidem se a tela serve; nenhum pixel novo agora.
-5. Nada vira norma de marca antes do Gate B; o DS atual é baseline revisável. Em
-   06-11-2026 o Nobel decidiu a revisão: o DS passou à v4.7
-   (`artefatos/decisoes-design.md`); canon e Prova Real seguem pendentes.
-
-## Findings
-
-F-GC-09-01 a 03 em `tres-camadas`; 04 e 09 em `narrativa`; 05, 06 e 10 em
-`estagio-de-evidencia`; 07 em `operador-movel`; 08 em `custo-de-design`.
-Hipóteses HP-GC-09-001 a 007 e handoffs em `abertos-na-origem.md`.
+4. Operador e aparelho reais decidem se a tela serve.
+5. Mudança visual passa por rodada no DS; a KB só acompanha.

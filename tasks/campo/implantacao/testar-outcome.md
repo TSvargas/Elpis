@@ -1,6 +1,6 @@
 ---
 id: testar-outcome
-version: v4
+version: v5
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao, competencia-decisoria]
@@ -77,9 +77,9 @@ Regras locais, não da fonte:
   datas (baseline e threshold antes do live) e comparação numérica com o
   threshold.
 - VALIDADO aqui não publica nada. Levar o outcome a uma peça externa (site,
-  proposta, caso) passa pela `testar-peca` (PG-GC-09-02, DR-09), com baseline,
-  período, critério, validação do cliente e limites da atribuição
-  (DC-GC-09-009) e a autorização do cliente.
+  proposta, caso) passa pela `testar-peca` (`kb/comercial/design/`), com
+  baseline, período, critério, validação do cliente e limites da atribuição e
+  a autorização do cliente.
 
 ### PG-GC-10-04 · itens 2 e 3 (DR-10)
 

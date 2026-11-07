@@ -1,5 +1,5 @@
 ---
-description: "Aplica o Evidence/Claim Gate (PG-GC-09-02) a uma peça antes de ela ser publicada ou entregue: diz em que estágio de evidência está cada claim, se o rótulo…"
+description: "Aplica o gate de evidência e claim a uma peça antes de ela ser publicada ou entregue: diz em que estágio de evidência está cada claim, se o rótulo aparece…"
 argument-hint: "[peça antes de publicar: site, proposta, deck, demo, caso ou post, com a versão e a evidência de cada claim]"
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: "Testa peças, interfaces e elementos visuais contra o Gate de Marca, Semântica e Prova da DR-09: estágio de evidência e rótulo de cada claim antes de publicar…"
+description: "Testa peças, interfaces e elementos visuais contra o Orison Design System v4.7 e as regras de evidência da Orison: estágio de evidência e rótulo de cada claim…"
 argument-hint: "$ARGUMENTS"
 ---
 

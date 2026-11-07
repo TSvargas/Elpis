@@ -1,53 +1,40 @@
 # Design, apresentação e narrativa
 
-> **Propósito**: como a Orison comunica e mostra decision/action loops com
-> identidade própria e confiança proporcional à evidência, vindo da DR-09,
-> segunda unidade do Bloco II: marca, interface operacional e evidência como
-> camadas distintas; estágio de evidência em toda peça; mock honesto; Command
-> Center como loop verificável; operador móvel; design como custo de adoption;
-> narrativa decision-first; marca revisável até o Gate B. Reúne também as fontes
-> de design da Palantir e da Orison e o terreno da revisão de marca. Não é
-> redesign nem norma visual nova.
+> **Propósito**: como a Orison se mostra, do logo à tela do operador. Reúne a
+> norma visual vigente, o Orison Design System v4.7, e as regras de como uma
+> peça ou uma interface mostra decisões e evidência: marca separada de estado,
+> risco e evidência; estágio de evidência em toda peça; narrativa que abre pela
+> decisão do cliente; teste com operador no celular; design como custo de
+> adoption.
 >
-> **Fonte**: `~/Palantir/conversao/dr-09.md` (Bloco II, FECHADA em 29-10-2026
-> por aprovação Founder após adversarial Opus; KIT-09 e DR-09 bruta auditados;
-> captura de 29-10-2026; Notion `40878d0d08598119a503eb85ff75fd9e`). Canon no
-> OrisonOS: pendente.
+> **Fonte**: `references/design-system.md`, cópia literal do `DESIGN.md` v4.7.0
+> do repositório `~/Orison/Tatico/designSystem/` (aprovado pelo Nobel em
+> 06-11-2026; implementação em `src/tokens/tokens.css` e
+> `src/tokens/motion-tokens.css`). As regras de evidência, narrativa e teste com
+> operador são regras próprias da Orison, mantidas pelo Nobel em 07-11-2026 ao
+> estipular o DS v4.7. Canon no OrisonOS: pendente.
 >
-> **Validado em**: 30-10-2026
+> **Validado em**: 07-11-2026
 
 ---
 
-## Pergunta que a DR responde
+## Como esta KB se relaciona com o DS
 
-Como comunicar e visualizar decision/action loops com identidade própria e
-confiança proporcional à evidência, sem deixar a cor da marca esconder risk
-tiers, o mock se passar por produção ou a densidade visual impedir o operador de
-adotar?
+O repositório do DS é a fonte. Lá ficam o site, os tokens, os ícones, o logo e o
+`DESIGN.md`; se o código e o documento divergirem, o código vence. Esta KB
+guarda uma cópia literal do `DESIGN.md` e destila dele o que os agentes da Elpis
+precisam para revisar peças, interfaces e elementos visuais.
 
-Estado declarado na fonte: unidade encerrada sem implementação visual. Nenhuma
-norma visual Orison foi alterada, nenhuma interface foi implementada, e o Gate B
-continua futuro. Todos os compromissos são teóricos e sujeitos à Prova Real.
+A cópia se confere e se atualiza por script:
 
-A adjudicação executiva: o Orison Design System atual é referência inicial
-revisável, não identidade imutável. As referências da Palantir (marca,
-Blueprint, Foundry e AIP, atlas visual) são insumo para a escolha futura do
-Founder com a Elpis, inclusive para mudança substancial. A conversão preserva a
-necessidade de semântica operacional, evidência e legibilidade móvel. Manter,
-refinar ou substituir fica para a transferência aprofundada da pesquisa à Elpis;
-o Gate não aprova redesign, token nem componente, e nada se importa sem avaliar
-função e direitos. A Palantir não comprovou efeito da estética isolada em
-confiança ou closing; a Orison torna os próprios limites e provas explícitos
-quando existirem.
+```bash
+python3 scripts/comercial/sincronizar-design-system.py           # confere
+python3 scripts/comercial/sincronizar-design-system.py --copiar  # atualiza
+```
 
-A adjudicação final: PASS, DR-09 fechada por aprovação Founder. Preservar os 114
-EV e o Design System Atlas como insumos para a transferência à Elpis e a criação
-dos itens de inteligência; DS e Motion atuais intactos só operacionalmente, não
-como escolhas definitivas; nenhuma alteração canônica.
-
-**Separação** (da fonte): marca ≠ estado; estado ≠ risco; autorização ≠
-execução; reconciliação ≠ outcome; demo ≠ proof. No estágio atual são protocolos
-de design, não afirmações sobre produto existente.
+Toda task de design confere a cópia antes de citar a norma. Mudança visual nova
+não nasce aqui: segue o roteiro `patterns/mudar-o-design-system.md`, com rodada
+de aprovação no repositório do DS.
 
 ---
 
@@ -55,99 +42,93 @@ de design, não afirmações sobre produto existente.
 
 ### Conceitos (< 150 linhas cada)
 
-| Arquivo                            | O que cobre                            |
-| ---------------------------------- | -------------------------------------- |
-| `concepts/tres-camadas.md`         | MAP-A, estado e risco, PG-01           |
-| `concepts/estagio-de-evidencia.md` | MAP-B, claims, mock, outcome, PG-02/04 |
-| `concepts/narrativa.md`            | Voz proporcional, decision-first       |
-| `concepts/marca-revisavel.md`      | MAP-D, baseline revisável, Gate B      |
-| `concepts/command-center.md`       | MAP-C, reconciliação visível           |
-| `concepts/operador-movel.md`       | Mobile, adoption, PG-03                |
-| `concepts/custo-de-design.md`      | Custo de adoption, motion, PG-05, I/O  |
+| Arquivo                            | O que cobre                              |
+| ---------------------------------- | ---------------------------------------- |
+| `concepts/identidade.md`           | Logo, crimson, dois temas, peças         |
+| `concepts/tres-camadas.md`         | Marca ≠ estado ≠ risco ≠ evidência       |
+| `concepts/estagio-de-evidencia.md` | Estágios, claims, outcome, demo honesta  |
+| `concepts/loop-visivel.md`         | Bancada, cadeia de estado, falha aberta  |
+| `concepts/operador-movel.md`       | Regras móveis do DS e teste com operador |
+| `concepts/custo-de-design.md`      | Custo de adoption, movimento, reuso      |
+| `concepts/narrativa.md`            | Decision-first, voz proporcional à prova |
 
 ### Padrões (< 200 linhas cada)
 
-| Arquivo                                 | O que cobre                        |
-| --------------------------------------- | ---------------------------------- |
-| `patterns/conduzir-revisao-de-marca.md` | Roteiro aberto da revisão de marca |
+| Arquivo                             | O que cobre                          |
+| ----------------------------------- | ------------------------------------ |
+| `patterns/mudar-o-design-system.md` | Do pedido à rodada, ao código e à KB |
 
 ### Referências
 
-| Arquivo                         | O que cobre                              |
-| ------------------------------- | ---------------------------------------- |
-| `quick-reference.md`            | DC-GC-09-001 a 020, gates, mapas         |
-| `abertos-na-origem.md`          | Hipóteses, adiados, handoffs, recebidas  |
-| `references/fontes.md`          | Manifesto de todas as fontes de design   |
-| `references/atlas-palantir.md`  | Repertório Palantir por camada           |
-| `references/baseline-orison.md` | DS Orison v4.7 vigente e a v3.0 anterior |
-| `references/correspondencia.md` | Palantir × Orison e perguntas do Gate B  |
-| `references/evidencias.md`      | Índice dos EV, VA, MC, CT e GP da bruta  |
+| Arquivo                       | O que cobre                        |
+| ----------------------------- | ---------------------------------- |
+| `quick-reference.md`          | A norma numa página, gates e tasks |
+| `references/design-system.md` | `DESIGN.md` v4.7.0, cópia literal  |
 
-Terreno da revisão de marca: `artefatos/decisoes-design.md`. Cartão de peça:
-`artefatos/templates/design/peca.md`.
+Cartão de peça: `artefatos/templates/design/peca.md`.
 
 ---
 
 ## Ordem de carregamento
 
-| Nível             | Arquivos                  | Quando usar              |
-| ----------------- | ------------------------- | ------------------------ |
-| **Básico**        | `quick-reference.md`      | Primeira consulta        |
-| **Intermediário** | o concept do tema         | Antes de aplicar um gate |
-| **Avançado**      | `references/` e o pattern | Na revisão de marca      |
+| Nível             | Arquivos                      | Quando usar              |
+| ----------------- | ----------------------------- | ------------------------ |
+| **Básico**        | `quick-reference.md`          | Primeira consulta        |
+| **Intermediário** | o concept do tema             | Antes de aplicar um gate |
+| **Avançado**      | `references/design-system.md` | Valor exato, componente  |
 
-As references são longas e servem a consulta pontual: abra a seção que
-interessa, não o arquivo inteiro.
+O `design-system.md` é longo (cerca de 870 linhas, com os tokens no
+frontmatter): abra a seção que interessa, não o arquivo inteiro.
 
 ---
 
 ## Uso por agente
 
-| Agente                | Arquivos primários                 | Quando carrega        |
-| --------------------- | ---------------------------------- | --------------------- |
-| `revisor-design`      | quick-reference, concept, cartão   | Em cada gate da DR-09 |
-| `revisor-comercial`   | `estagio-de-evidencia`             | Na `testar-mock`      |
-| `revisor-implantacao` | `command-center`, `operador-movel` | Em adoption e outcome |
+| Agente                | Arquivos primários               | Quando carrega         |
+| --------------------- | -------------------------------- | ---------------------- |
+| `revisor-design`      | quick-reference, concept, cartão | Em cada task de design |
+| `revisor-comercial`   | `estagio-de-evidencia`           | Na `testar-mock`       |
+| `revisor-implantacao` | `loop-visivel`, `operador-movel` | Em adoption e outcome  |
 
 ---
 
-## Linguagem
+## Pendências
 
-Termos do programa usados neste domínio, com o estado no Léxico capturado em
-19-10-2026 (`~/Palantir/fontes/lexico/`). CANDIDATO vale como linguagem de
-análise, não como canon. NÃO TRADUZIDO aparece só como texto da fonte.
+- Teste com operador real no celular: nenhuma tela do DS foi testada com um
+  operador de PME no aparelho dele. As regras móveis do DS não substituem o
+  teste (`concepts/operador-movel.md`).
+- Prova Real: nada do DS é produto implementado num loop de cliente.
+- Textos das peças de marca: provisórios no DS; a redação final e os arquivos de
+  entrega (PNG, PDF) estão por fazer.
+- Registro versionado de claims, mocks e consentimento: não existe; hoje há só o
+  cartão de peça. A memória institucional que o abrigaria espera a DR-11.
+- Canon no OrisonOS: pendente.
 
-| Termo                          | Estado        | Uso aqui                        |
-| ------------------------------ | ------------- | ------------------------------- |
-| Action, authority              | TRADUZIDO     | Como na DR-03                   |
-| conta / account                | TRADUZIDO     | Account, unidade comercial      |
-| paid-first                     | TRADUZIDO     | Como na DR-07                   |
-| workflow                       | TRADUZIDO     | Operational ou Execution        |
-| mock demo                      | CANDIDATO     | Demonstração sintética rotulada |
-| outcome, adoption, operator    | CANDIDATO     | Como nas DR-04 e DR-05          |
-| production, write-back, State  | CANDIDATO     | Estágios e elos do loop         |
-| bootcamp, offering, product    | CANDIDATO     | Só citados; product qualificado |
-| capability                     | NÃO TRADUZIDO | Só como rótulo CAPABILITY da DR |
-| semantic layer                 | NÃO TRADUZIDO | Só no termo candidato da DR-09  |
-| sistema operacional da empresa | NÃO TRADUZIDO | Só citando a Palantir           |
-| platform / plataforma          | REJEITADO     | Só citando a Palantir           |
+---
 
-Termos que a DR-09 indica ao Léxico como candidatos, sem adjudicação lexical:
-operational semantic layer, evidence stage / claim stage e reconciliation
-evidence (este, só depois de fechamento). Sem entrada no Léxico, ficam como
-termos da fonte: brand container, risk tier, Command Center, teach-back, claim,
-Brand v2. "Founder" é o Nobel.
+## Outros consumidores do sistema visual
+
+- **Terminal e diagramas:** `~/dotfiles/docs/visualization.md` ainda descreve a
+  v3.0 (fundo `#0a0a0a`), e o Kitty usa a paleta grafite. Divergência conhecida,
+  a resolver no dotfiles.
+- **OrisonOS:** o tema Obsidian Orison usa o crimson `#8b1a1a` como
+  negative/high, o que o DS v4 proíbe. Só leitura daqui.
+- **Logos:** v2 em `~/Orison/Tatico/logos/v2-neutro/` (PNG, favicons e SVG
+  mestres), gerados por `exploracao/logo/gerador/` do DS; a v1 continua na raiz
+  da pasta.
+- **Skills:** `criativo-estatico-orison` produz anúncios a partir de um
+  `DESIGN.md`; o da Orison é o v4.7.
+- **Versão anterior:** a v3.0 (Cormorant, crimson como ação, Motion System com
+  hero 3D, voz no DS) está só na tag `ds-v3.0` do repositório do DS e não volta
+  sem decisão do Nobel.
 
 ---
 
 ## Dependências externas
 
-- `kb/comercial/venda/` — o percurso da DR-07: mock neutro, paid-first,
-  checkpoint de viabilidade e prova social.
+- `kb/comercial/venda/` — mock neutro, paid-first, checkpoint de viabilidade e
+  prova social.
 - `kb/engenharia/ontologia/` — Action Contract, risk tier, authority e
-  reconciliação (DR-03); a interface os mostra e não os decide.
-- `kb/campo/implantacao/` — baseline, First Loop, adoption e outcome (DR-04).
-- `kb/conselho/doutrina/` — categoria (DC-GA-024, ADIAR) e narrativa externa
-  (DR-01).
-- Handoffs da DR-09 e a recepção nas unidades anteriores:
-  `artefatos/conversao/dr-09.md`.
+  reconciliação: a interface os mostra e não os decide.
+- `kb/campo/implantacao/` — baseline, First Loop, adoption e outcome.
+- `kb/conselho/doutrina/` — categoria (DC-GA-024, adiada) e narrativa externa.

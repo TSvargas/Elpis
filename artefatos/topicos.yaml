@@ -33,7 +33,7 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.8"
+version: "1.9"
 last_updated: "2026-11-02"
 
 topicos:
@@ -63,7 +63,9 @@ topicos:
   comercial:
     nome: Comercial
     escopo: "Qual conta: aquisição, operação da Selection Function, proposta e conversão."
-    fontes: [DR-07, DR-08, DR-09]
+    # O subtópico design saiu da conversão Palantir em 07-11-2026, por decisão
+    # do Nobel: a fonte dele passou a ser o Orison Design System v4.7.
+    fontes: [DR-07, DR-08, Orison Design System]
     # Geração de demanda (DC-GC-07-002: problema próprio, com as pesquisas de
     # inbound e outbound, como Full Sales System e Predictable Revenue) e
     # contratação pública (DR-08) ficam fora de `venda`: nascem como irmãos
@@ -81,8 +83,8 @@ topicos:
         fontes: [DR-07]
       design:
         nome: Design, apresentação e narrativa
-        escopo: "Gate de Marca, Semântica e Prova (DR-09): comunicação, apresentação e representação visual da decisão e da evidência. Marca como contêiner revisável, semântica operacional de estado e risk tier separada da marca, estágio de evidência em toda peça, mock honesto, outcome com baseline e proveniência, operador móvel e design como custo de adoption, mais o terreno da revisão de marca com as referências Palantir e a baseline Orison. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; nenhuma norma visual nova antes do Gate B."
-        fontes: [DR-09]
+        escopo: "Como a Orison se mostra: a norma visual vigente (Orison Design System v4.7, cuja fonte é o repositório do DS) e as regras de evidência da Orison para peças e interfaces. Marca separada de estado, risco e evidência; estágio de evidência em toda peça; demo honesta; loop visível com a falha aberta; teste com operador no celular; design como custo de adoption; narrativa decision-first. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; mudança visual nasce em rodada de aprovação no repositório do DS, não aqui."
+        fontes: [Orison Design System v4.7]
 
   campo:
     nome: Campo

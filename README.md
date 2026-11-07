@@ -150,6 +150,7 @@ Nenhum handoff entre Execution Workflows declarado.
 ### Comercial
 
 - `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
+- `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 
 ### Engenharia
 

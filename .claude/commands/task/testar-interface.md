@@ -1,5 +1,5 @@
 ---
-description: "Aplica a uma interface operacional dois gates, com resultados independentes: o Operational Semantic Layer Gate (PG-GC-09-01), que diz se o componente pode ir…"
+description: "Aplica a uma interface operacional três verificações, com resultados independentes: a norma do Orison Design System v4.7, que diz se a tela segue os tokens e…"
 argument-hint: "[componente ou tela de interface operacional, com a Action, o usuário e o registro de teste com operador, se houver]"
 ---
 
