@@ -1237,9 +1237,9 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
 - Escopo de validade: a cópia vale enquanto o script a confere igual à origem;
   o código do DS vence o documento. O teste com operador no celular, a Prova
   Real e o canon no OrisonOS seguem pendentes.
-- Observação: a cópia literal carrega as citações da DR-09 e da Palantir que
-  o próprio `DESIGN.md` tem (14 linhas); limpá-las é mudança no repositório
-  do DS.
+- Observação: a cópia literal carregava as citações da DR-09 e da Palantir que
+  o próprio `DESIGN.md` tinha (14 linhas); o Nobel pediu a limpeza, feita no
+  repositório do DS em 07-11-2026 e refletida na cópia.
 - Teste: validador com 0 erro e 0 aviso; suítes do validador (87), da
   contribuição e do script novo (3) OK; `audit-codex-parity.cjs` OK; cobertura
   dos mapas restantes (DR-00.1 a 07, DR-10 e Closure) com 0 erro, igual a
