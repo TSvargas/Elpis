@@ -73,15 +73,15 @@ de design, não afirmações sobre produto existente.
 
 ### Referências
 
-| Arquivo                         | O que cobre                             |
-| ------------------------------- | --------------------------------------- |
-| `quick-reference.md`            | DC-GC-09-001 a 020, gates, mapas        |
-| `abertos-na-origem.md`          | Hipóteses, adiados, handoffs, recebidas |
-| `references/fontes.md`          | Manifesto de todas as fontes de design  |
-| `references/atlas-palantir.md`  | Repertório Palantir por camada          |
-| `references/baseline-orison.md` | DS Orison v3.0, grafite e aplicações    |
-| `references/correspondencia.md` | Palantir × Orison e perguntas do Gate B |
-| `references/evidencias.md`      | Índice dos EV, VA, MC, CT e GP da bruta |
+| Arquivo                         | O que cobre                              |
+| ------------------------------- | ---------------------------------------- |
+| `quick-reference.md`            | DC-GC-09-001 a 020, gates, mapas         |
+| `abertos-na-origem.md`          | Hipóteses, adiados, handoffs, recebidas  |
+| `references/fontes.md`          | Manifesto de todas as fontes de design   |
+| `references/atlas-palantir.md`  | Repertório Palantir por camada           |
+| `references/baseline-orison.md` | DS Orison v4.7 vigente e a v3.0 anterior |
+| `references/correspondencia.md` | Palantir × Orison e perguntas do Gate B  |
+| `references/evidencias.md`      | Índice dos EV, VA, MC, CT e GP da bruta  |
 
 Terreno da revisão de marca: `artefatos/decisoes-design.md`. Cartão de peça:
 `artefatos/templates/design/peca.md`.

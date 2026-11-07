@@ -68,7 +68,9 @@ venda, do `revisor-comercial`.
 2. Toda peça diz o estágio da prova e o que não comprova, no mesmo lugar.
 3. Outcome só com baseline, período, critério, validação e limite.
 4. Operador e aparelho reais decidem se a tela serve; nenhum pixel novo agora.
-5. Nada vira norma de marca antes do Gate B; o DS atual é baseline revisável.
+5. Nada vira norma de marca antes do Gate B; o DS atual é baseline revisável. Em
+   06-11-2026 o Nobel decidiu a revisão: o DS passou à v4.7
+   (`artefatos/decisoes-design.md`); canon e Prova Real seguem pendentes.
 
 ## Findings
 

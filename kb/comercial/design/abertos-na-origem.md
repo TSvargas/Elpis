@@ -154,7 +154,9 @@ comprometer adoção.
   escura que midnight, dark-first e as duas famílias. Decisão do Nobel em
   30-10-2026: a baseline revisável da Elpis é a v3.0, com a variante grafite
   como alternativa registrada; o texto da DR não muda e o PG-GC-09-03 vale
-  inteiro.
+  inteiro. Nota de 06-11-2026: o Nobel decidiu a revisão e o DS passou à v4.7
+  (piso de 12 px, raio 4 em controle, crimson só identidade); a baseline foi
+  atualizada e o PG-GC-09-03 continua pendente.
 - **Experimentos da bruta:** o 2º (mock rotulado × não rotulado) foi corrigido
   pelo KIT (CT-K09-03) e pela DC-GC-09-006; o 4º (propostas com e sem "o que
   este material não prova") conflita com o item 7 do PG-GC-09-02 e não foi
@@ -212,7 +214,8 @@ Do Nobel, 30-10-2026, não da fonte:
 - Agente novo `revisor-design`, só de leitura e proposta, com `testar-peca`,
   `testar-interface` e `testar-elemento-visual`.
 - Baseline revisável: `orisonDesign.md` v3.0 do repositório, com a variante
-  grafite registrada como alternativa.
+  grafite registrada como alternativa. Substituída em 06-11-2026 pelo DS v4.7,
+  por decisão do Nobel (`artefatos/decisoes-design.md`).
 - As decisões de design não são executadas agora; o terreno fica em
   `artefatos/decisoes-design.md`, sem regra rígida.
 - A DR-08 será convertida em momento propício, com gate explícito do Nobel; a

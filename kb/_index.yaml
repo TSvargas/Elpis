@@ -475,7 +475,7 @@ domains:
     path: comercial/design
     version: v1
     primary_agent: revisor-design
-    validated: "2026-10-30"
+    validated: "2026-11-06"
     source: "~/Palantir/conversao/dr-09.md (Bloco II, FECHADA em 2026-10-29; captura de 2026-10-29), com os insumos preservados pela adjudicação final (DR-09 bruta e KIT-09 em ~/Palantir/fontes/), as pesquisas de frontend em ~/Palantir/pesquisas/ e os estudos e a baseline em ~/Orison/Tatico/; mapa em artefatos/conversao/dr-09.md; registro em artefatos/decisoes-design.md; cartão em artefatos/templates/design/"
     canon: pendente
     entry_points:
@@ -506,7 +506,7 @@ domains:
     patterns:
       - name: conduzir-revisao-de-marca
         path: patterns/conduzir-revisao-de-marca.md
-        confidence: 0.55
+        confidence: 0.6
     references:
       - name: abertos-na-origem
         path: abertos-na-origem.md

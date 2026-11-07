@@ -1,22 +1,21 @@
 # Baseline Orison
 
-> **Propósito**: descrever o sistema visual e verbal que a Orison tem hoje, a
-> baseline revisável da DR-09, para o Nobel e o `revisor-design` compararem com
-> as referências da Palantir. Descreve; não decide nem recomenda.
+> **Propósito**: descrever o sistema visual que a Orison tem hoje, para o Nobel
+> e o `revisor-design` compararem com as referências da Palantir. Descreve; não
+> decide nem recomenda.
 >
 > **Confiança**: 0.85 para os valores (lidos dos arquivos citados em
-> 30-10-2026); as marcas da DR-09 são leitura da conversão.
+> 06-11-2026); as marcas da DR-09 são leitura da conversão.
 >
-> **Fonte**: `~/Orison/Tatico/designSystem/` (`@orison/design-system` 3.0.0,
-> commit `330e75e` de 10-08-2026): `orisonDesign.md` v3.0, `orisonMotion.md`
-> v3.0, `src/tokens/tokens.css` e `DESIGN.md` 3.0-grafite.1 (não rastreado,
-> 20-10-2026); `~/Orison/Tatico/logos/`; `~/dotfiles/docs/visualization.md` e
-> `~/dotfiles/kitty/.config/kitty/palette-viva.conf`;
-> `~/Umbrella/OrisonOS/_system/canvas/CANVAS_DESIGN_SYSTEM_AUDIT.md` (só
-> leitura). Decisão do Nobel em 30-10-2026: a baseline é a v3.0 do repositório,
-> com a variante grafite como alternativa registrada.
+> **Fonte**: `~/Orison/Tatico/designSystem/` (`@orison/design-system` 4.7.0,
+> commit `2ec11c4` de 06-11-2026, no `main` do DS): `DESIGN.md` v4.7.0,
+> `src/tokens/tokens.css`, `src/tokens/motion-tokens.css`, o registro das
+> rodadas em `docs/fusao-palantir.md` e a auditoria de cobertura em
+> `docs/cobertura-palantir.md`; `~/Orison/Tatico/logos/` (README da v2); a v3.0
+> na tag `ds-v3.0` do mesmo repositório. Decisões do Nobel de 06-11-2026,
+> registradas em `artefatos/decisoes-design.md`.
 >
-> **Validado em**: 30-10-2026
+> **Validado em**: 06-11-2026
 
 ---
 
@@ -24,149 +23,150 @@
 
 São três coisas diferentes, que não se fundem numa configuração única:
 
-1. **DS v3.0**, o sistema vigente. No repositório, `src/tokens/tokens.css` é a
-   implementação e o `orisonDesign.md` o acompanha: se divergirem, o código
-   vence e o documento é corrigido.
-2. **Variante grafite**, alternativa aprovada no terminal em 20-10-2026. Os
-   dotfiles a implementam no terminal; os componentes web descritos nela não
-   foram implementados.
-3. **Aplicações e consumidores**: templates, logos, o terminal, o tema do
-   Obsidian e as skills que leem um DESIGN.md.
+1. **DS v4.7**, o sistema vigente desde 06-11-2026. No repositório,
+   `src/tokens/tokens.css` é a implementação e o `DESIGN.md` o acompanha: se
+   divergirem, o código vence e o documento é corrigido.
+2. **DS v3.0**, o sistema anterior, preservado na tag `ds-v3.0`; resumido abaixo
+   para comparação.
+3. **Aplicações e consumidores**: logos, terminal, OrisonOS e skills que leem um
+   DESIGN.md.
 
-Valores e vetos daqui são o estado atual, não decisões da DR-09. A DR-09 trata
-tudo isto como ponto de comparação (DC-GC-09-001) e manda não mexer até a
-decisão (DC-GC-09-020).
+O DS v4 nasceu da revisão de marca que a DR-09 deixa ao Founder (DC-GC-09-001):
+dezesseis rodadas de aprovação no repositório do DS (F01 a F16), com a Palantir
+como referência pesada, sem cópia literal (DC-GC-09-016). O registro de cada
+rodada, com as opções e a escolha, está em `docs/fusao-palantir.md` do DS.
 
 ---
 
-## DS v3.0
+## DS v4.7
 
 ### Identidade
 
-- Personalidade visual: Calculada, Precisa, Sóbria, Inevitável. Público:
-  executivos, heads de operações e decisores técnicos de B2B médio a grande.
-- Princípio: "menos elementos, mais peso"; corolário da v3.0, "subtração não é
-  compressão" (densidade é marca, ilegibilidade é defeito).
-- Escuridão intencional: fundos quase pretos, tipografia editorial e um único
-  acento, o crimson.
-- A v3.0 (10-08-2026) reconstruiu tipo, contraste e semântica: duas rampas
-  separadas por família, tracking em em, crimson fora do texto, cor consciente
-  de fundo e acessibilidade implementada. Antes, 83,4% das declarações de
-  tamanho estavam abaixo de 12 px.
+- North Star: "A Bancada de Decisão". Marca neutra que recua; quem fala é a
+  operação.
+- Logo v2: símbolo D2 "Lâmina" (anéis cortados no eixo, linha central passando
+  pelo corte; decidir vem de _de-caedere_, cortar fora) e wordmark em Hanken
+  Grotesk 600, caixa alta, tracking 0,1 em, em contorno. Uma cor só; a variante
+  crimson do logo foi retirada pelo Nobel e pode voltar.
+- Dois temas dos mesmos tokens: escuro para marca e comunicação, claro para
+  produto.
 
 ### Cor
 
-- Superfícies: `black` `#0a0a0a`, `midnight` `#111113` (primária), `surface`
-  `#0d0d0f` (elevação), `border` `#2e2e2e`, `slate` `#3a3a3a`, `off-white`
-  `#e8e6e1` (quente, nunca branco puro).
-- Acento em três papéis: `crimson` `#8B1A1A` só preenchimento (botão, barra,
-  símbolo, série de gráfico); `red` `#A52020` hover; `crimson-text` `#F06070`
-  toda tipografia crimson e também `focus`. Crimson uma vez por tela, na ação
-  mais importante.
-- Texto: `#f7f5f0`, `#edeae4`, `#d4d2cd`, `#bcbab5`, sem opacidade para variar.
-- Semântica: `negative-hi` `#8B1A1A`, `negative-md` `#C0392B`, `alert-hi`
-  `#8B4A1A`, `alert-md` `#C0622B`, `positive-hi` `#1A5C2E`, `positive-md`
-  `#27834A` (preenchimentos); texto `positive-tx` `#7ddfa7`; delta negativo em
-  `crimson-text`.
-- Escopo `[data-ground="light"]` inverte a rampa inteira; sobre claro, o crimson
-  `#8B1A1A` vira a tinta legível.
-- Dataviz: sequencial crimson e neutro em 8 degraus, divergente em 5, categórica
-  com 6 cores no máximo e crimson como série primária; cor nunca é a única
-  codificação.
+- Neutra fria (rampa do Blueprint): canvas `#f6f7f9`, superfície `#ffffff`,
+  borda `#d3d8de`, borda de controle `#738091`, texto `#1c2127` e `#5f6b7c`; no
+  escuro, canvas `#1c2127` e superfície `#252a31`.
+- Azul só para ação, link, foco, aba ativa e seleção: `#2d72d2` (hover
+  `#215db0`, pressionado `#184a90`).
+- Verde, laranja e vermelho só para resultado (`#238551`, `#c87619`, `#cd4246`),
+  nunca para estado em andamento nem série de dados.
+- Crimson `#8b1a1a` só identidade: nas peças de marca, um filete de 3 px por
+  peça. Nunca ação, erro, risco, dado, texto ou fundo.
+- Dourado de ambiente (`#fbd065` com texto `#5c4405`) avisa que a tela é
+  sintética ou demonstração.
+- Dados: quatro séries próprias, em ordem fixa (índigo `#7961db`, turquesa
+  `#00a396`, rosa `#db2c6f`, ouro `#eda100`), validadas para daltonismo em todos
+  os pares nos dois temas. Até quatro séries por gráfico.
 
 ### Tipografia
 
-- Display Cormorant Garamond Light 300: 64, 44, 34, 26 e 20 px, tracking em em.
-- Texto Montserrat: 20, 18, 16 (prosa), 14, 13 e 12 px (label, piso absoluto).
-  Medida de 68ch. No máximo dois pesos (300 e 400). Mono só para medida.
-- Caixa alta é marcador de estrutura; prosa nunca.
+- Montserrat 400, 500 e 600 para texto, interface e todos os números
+  (tabulares); Hanken Grotesk 500 só em títulos de marca. Cormorant e peso 300
+  saíram.
+- Escala: título 24, seção 18, corpo e UI 16, UI densa 14 (só tabela no
+  desktop), meta 14, rótulo 13, KPI 28, display 56, 40 e 32. Piso de 12 px; a
+  escala não encolhe no celular.
 
 ### Layout, forma e profundidade
 
-- Container de 1080 px e sidebar de 240 px; calha de 2 px entre blocos irmãos;
-  escala de 4 a 160 px em base 8; breakpoints 1120, 900 e 600 px; abaixo de 900
-  px todo controle tem 44 px de altura e a rampa de texto não encolhe.
-- Raio: só 0 (toda superfície) e full (marcas como dot e knob).
-- Profundidade por contraste tonal; duas sombras funcionais (hover de card e
-  modal); borda de 1 px delimita.
+- Base 4 px; controle 36 px no desktop e 44 px no toque; linha de tabela 36 px;
+  barra superior 48 px; navegação 200 px; inspetor 360 px; assistente 320 px.
+  Breakpoints 1280, 900 e 600 px.
+- Raio: superfície 0, controle 4 px, tag 3 px, marca circular 9999 px.
+- Sombra só no que flutua: nível 1 (menu, popover) e nível 3 (diálogo, gaveta,
+  aviso). Painel da página não tem sombra.
 
-### Acessibilidade e componentes
+### Semântica operacional
 
-- Texto ≥ 4,5:1 contra o fundo real, indicadores ≥ 3:1, foco global visível,
-  alvo de toque de 44 px, `prefers-reduced-motion` em CSS e JS.
-- Botões Primary (crimson) e Ghost; ação destrutiva usa Ghost com texto
-  `crimson-text`. Quatro badges semânticos, input de 16 px, data table.
-- "Piso de craft": checagens de contraste, espaço, tipo, motion, estados e
-  cópia, e uma lista de defaults recusados (cards iguais, hero-métrica, eyebrow
-  em toda seção, texto em gradiente, vidro, mono como fantasia).
+- Estado: oito estados (Proposta, Aguardando aprovação, Aprovada, Writeback
+  enviado, Reconciliando, Reconciliada, Divergente, Falhou), tag com ícone e
+  texto; em andamento é neutro, só o resultado tem cor. No inspetor, cadeia
+  vertical com hora, ator e, na falha, motivo, owner e remediação.
+- Risco: acromático, por forma (baixo em texto, médio com contorno, alto e
+  irreversível preenchidos em tinta); sem contrato, "Não classificado".
+- Evidência: faixa dourada para tela sintética; selo tracejado por número
+  (capability, ilustrativo, em operação, adotado, outcome medido); KPI de
+  outcome sempre com baseline, janela, critério e selo.
+- Permissão: quatro papéis fixos, com o teto de risco que cada um aprova;
+  irreversível sempre exige confirmação digitada.
 
-### Voz
+### Componentes e padrões
 
-A Orison "é" Calculada, Precisa, Sóbria, Inevitável e Direta; nunca jovial,
-humilde em excesso, técnica demais, genérica ou reativa. Vocabulário aprovado
-(precisão, resultado, transformação, organismo, estrutura, inteligência,
-operação, velocidade, clareza, decisão, processo, escala) e proibido (inovação,
-disruptivo, ecossistema, solução, plataforma, sinérgico, holístico, alavancar,
-empoderar, jornada, user-centric, best-in-class). Regra: "se não conseguimos
-quantificar, não dizemos".
+- Componentes: botões (primário, secundário, mínimo, perigo), campos, seleção,
+  tags, alertas, aviso efêmero com desfazer antes do writeback, abas, chips,
+  tabela, dica, tag removível, segmentado, menu de ações, confirmação com bloco
+  de impacto, progresso neutro, seleção em massa, gaveta, filtro facetado,
+  período, formulário de action, comentários, anexos, seletor de pessoa.
+- Padrões: bancada (navegação, fila e inspetor com seções recolhíveis), página
+  do objeto (comparação atual × proposto, trace, linhagem, rede em lista e grafo
+  simples ou aprofundado, histórico com janela e reprodução, assistente fixo com
+  resposta em andamento), interfaces de aplicação (shell com trilho, tabela,
+  quadro e mapa do mesmo conjunto, vistas pareadas, inbox, busca com Ctrl K,
+  ícone de objeto), telas de sistema (entrada, pessoas, permissões, convite,
+  configurações), frescor e carregamento dos dados, dado pessoal mascarado com
+  revelação registrada, barra inferior no celular.
+- Movimento de interação: só onde comunica estado, continuidade ou progresso
+  (diálogo, gaveta, aviso, seleção pareada, dados que mudam, recarga, rede,
+  etapa nova); menu, dica e popover não se movem; movimento reduzido torna tudo
+  instantâneo, inclusive no JavaScript.
 
-### Aplicações e brand book
+### Marca e peças
 
-- Templates: cartão de visita, assinatura de e-mail, capa de slide 16:9, capa de
-  proposta A4 e banner do LinkedIn.
-- Brand book em 38 seções HTML (`src/sections/`, 00 a 37): símbolo, lockups,
-  paleta, tipografia, voz, aplicações, componentes, motion, dataviz, KPI cards,
-  `34-command-layout`, `35-hero-3d`, `36-realtime-motion` e colofão.
-- Como abrir: `npm --prefix ~/Orison/Tatico/designSystem run dev` (Vite);
-  `run verify` confere as invariantes.
+Hero do site com o símbolo em escala, banner editorial, apresentação com capa
+escura e slides claros, capa de proposta escura com o quadro da decisão,
+assinatura de e-mail, LinkedIn e cartão de visita. Toda peça abre pela decisão
+do cliente, diz o estágio da evidência onde o número aparece e o que ele não
+comprova. Os textos das peças são provisórios.
+
+### Acessibilidade e verificação
+
+Texto ≥ 4,5:1 e borda de controle e foco ≥ 3:1 nos dois temas, foco global de 2
+px, alvo de 44 px no toque, estado e risco sempre com texto e ícone, falha que
+não some sozinha. `npm run verify` confere dez invariantes, entre elas o piso de
+12 px, cor só por token, crimson só nas seções de marca e contraste medido dos
+tokens.
 
 ---
 
-## Motion v3.0
+## Antes: DS v3.0
 
-- Princípio: cada frame serve a uma função (comunicar estado, guiar atenção,
-  confirmar ação); "menos movimento, mais intenção"; nunca bouncy, playful ou
-  lento sem propósito.
-- Durações: `instant` 80 ms, `fast` 150, `base` 250, `moderate` 400, `slow` 600,
-  `dramatic` 900 e `cinematic` 1400 ms.
-- Reduced motion: durações a 0,01 s, sem deslocamento nem stagger, opacidade
-  mantida porque informa; o agendamento em JS também colapsa.
-- Templates para Elpis (CLI), apresentação a cliente, landing page e dashboard;
-  governança de desempenho, acessibilidade, composição e naming.
+Para comparação; detalhes na tag `ds-v3.0`.
 
----
+- Escuridão intencional: fundos quase pretos e off-white quente; crimson como
+  CTA, foco e negativo (`negative-hi`).
+- Cormorant Garamond Light 300 nos títulos; Montserrat 300 e 400.
+- Raio só 0 e full; calha de 2 px entre blocos.
+- Motion System com durações de 80 a 1400 ms, hero 3D e command center.
+- Voz e narrativa no próprio DS ("Calculada, Precisa, Sóbria, Inevitável").
 
-## Variante grafite (20-10-2026)
-
-- Nasceu da leitura diária no terminal; conserva identidade, rampas,
-  espaçamento, geometria e voz do vigente.
-- Superfícies: `black` `#1f1f21`, `midnight` e `surface` `#27272a`, `border`
-  `#454548`, `slate` `#4c4c50`, `gray` `#9a9994`.
-- Crimson institucional mantido (`#8B1A1A`, hover `#A52020`); `crimson-text` e
-  `focus` passam a `#f06574`.
-- Semântica de texto: negativo `#eb6b61`, alerta `#f26915`, positivo `#1ba174`,
-  link `#1da3a7`; paleta ANSI com 16 índices.
-- Personalidade visual: Calculada, Precisa, Sóbria, **Direta** (o vigente diz
-  Inevitável).
-- Implementação no terminal: `palette-viva.conf` do Kitty (fundo `#1f1f21`).
+O v4 retirou do DS a voz e a narrativa, o Motion System da v3 e o command
+center; o crimson saiu da semântica.
 
 ---
 
 ## Outros consumidores
 
-- **Terminal e diagramas:** `~/dotfiles/docs/visualization.md` ainda aponta o
-  `orisonDesign.md` v3.0 e o fundo `#0a0a0a`, enquanto o Kitty já usa a paleta
-  grafite. Divergência registrada, não resolvida aqui.
+- **Terminal e diagramas:** `~/dotfiles/docs/visualization.md` ainda descreve o
+  `orisonDesign.md` v3.0 e o fundo `#0a0a0a`, e o Kitty usa a paleta grafite
+  (20-10-2026). Divergência registrada, não resolvida aqui.
 - **OrisonOS:** o tema Obsidian Orison usa crimson `#8b1a1a` como negative/high
-  e cinco outros presets semânticos (auditoria de 08-08-2026). Só leitura.
-- **Logos:** 15 PNG em `~/Orison/Tatico/logos/` (símbolo, lockups horizontal e
-  vertical em preto, midnight e branco, wallpapers); o SVG original está em
-  `src/assets/symbol.svg` do DS.
-- **Skills:** `criativo-estatico-orison` produz anúncios estáticos a partir de
-  um DESIGN.md (método validado num cliente); `impeccable` é ferramenta de
-  design, não fonte.
-- **Notion:** as páginas "Design System Orison", "Motion Design System" e "Brand
-  Prompts" não são fonte da verdade.
+  (auditoria de 08-08-2026). Só leitura.
+- **Logos:** v2 em `~/Orison/Tatico/logos/v2-neutro/` (PNG, favicons e SVG
+  mestres), gerados por `exploracao/logo/gerador/` do DS; a v1 continua na raiz
+  da pasta.
+- **Skills:** `criativo-estatico-orison` produz anúncios a partir de um
+  DESIGN.md; o do DS agora é o v4.7. `impeccable` é ferramenta de design, não
+  fonte.
 
 ---
 
@@ -174,18 +174,17 @@ quantificar, não dizemos".
 
 Leitura da conversão, para orientar a revisão, sem decidir:
 
-- **Crimson = negative-hi** (F-GC-09-02): vale na v3.0 e na grafite; o
-  `crimson-text` também é o foco e o texto de ação destrutiva no Ghost, perto do
-  negativo da grafite. Tema da DC-GC-09-002 e da DC-GC-09-004.
-- **Tamanhos pequenos** (F-GC-09-07): os 11, 9 e 8 px citados pela DR são da
-  v2.0; a v3.0 tem piso de 12 px. O teste com operador (PG-GC-09-03) continua
-  pendente.
-- **Elevação:** o KIT nota `surface` mais escura que `midnight`; vale na v3.0; a
-  grafite iguala as duas.
-- **Motion:** princípio já orientado a estado; a DC-GC-09-011 pede teste de
-  reduced motion, desempenho e distração, e o `35-hero-3d` cai no hero
-  cinematográfico que ela deixa em ADIAR sem retorno demonstrado.
-- **Command layout:** a seção 34 é a superfície em que o MAP-GC-09-C e o
-  PG-GC-09-01 se aplicariam.
-- **Voz:** "Inevitável" é tema da DC-GC-09-012 (tom interno, nunca garantia); o
-  veto a "plataforma" coincide com o REJEITADO do Léxico.
+- **Crimson = negative-hi** (F-GC-09-02): não vale mais no DS v4, em que o
+  crimson é só identidade e a falha usa o vermelho de resultado. Continua no
+  tema do OrisonOS. Tema da DC-GC-09-002 e da DC-GC-09-004.
+- **Estado e risco** (DC-GC-09-003 e 004): o DS v4 tem semântica própria de
+  estado, de risk tier e de estágio de evidência, separada da marca.
+- **Tamanhos pequenos** (F-GC-09-07): piso de 12 px; o teste com operador no
+  celular (PG-GC-09-03) continua pendente.
+- **Motion** (DC-GC-09-011): o v4 limita o movimento a feedback e testa reduced
+  motion; desempenho e distração com operador real não foram testados. O hero
+  cinematográfico saiu.
+- **Command Center** (MAP-GC-09-C): a bancada, a página do objeto e a cadeia de
+  estado materializam o loop como design; nada disso é produto implementado.
+- **Gate B:** a decisão do Nobel muda o DS no repositório; o canon no OrisonOS e
+  a Prova Real seguem pendentes.

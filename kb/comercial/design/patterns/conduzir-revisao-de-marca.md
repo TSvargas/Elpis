@@ -5,7 +5,8 @@
 > evidência, ver as opções e registrar o estado da decisão, sem ordem
 > obrigatória e sem criar norma antes do Gate B.
 >
-> **Confiança**: 0.55 — roteiro provisório; nunca usado numa revisão real.
+> **Confiança**: 0.6 — roteiro provisório; a primeira revisão real (06-11-2026)
+> seguiu o espírito dele em rodadas no repositório do DS, sem os gates da Elpis.
 > Conferido só contra a fonte e contra os ativos existentes.
 >
 > **Fonte**: `~/Palantir/conversao/dr-09.md`, adjudicação executiva,
@@ -55,7 +56,7 @@ Os passos são sugestão. Pule, inverta ou pare onde fizer sentido.
 
 Executar uma decisão (mudar o DS, o Motion, os templates) fica fora deste
 roteiro. No repositório do DS, o código é a verdade e o documento acompanha
-(`orisonDesign.md` v3.0).
+(`DESIGN.md` v4.7 desde 06-11-2026).
 
 ## O que a fonte já fechou
 
