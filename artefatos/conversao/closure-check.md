@@ -6,11 +6,11 @@
 >
 > **Convertido em**: 25-10-2026.
 >
-> **OrisonOS**: canon pendente em todas as linhas. Na ratificação, cada linha
+> **Canon**: pendente em todas as linhas, na Ontology em código. Na ratificação, cada linha
 > recebe a nota correspondente, e a destilação da Elpis é revisada contra ela.
 
 Registro intermediário: sai quando a conversão terminar. Uma linha por ID, no
-formato `ID · natureza e eixos → destinos na Elpis · canon no OrisonOS`, com
+formato `ID · natureza e eixos → destinos na Elpis · canon na Ontology em código`, com
 paths a partir da raiz da Elpis. Total: 18 IDs (2 MAP, 4 CT, 5 WI, 7 DC) e
 nenhuma seção de handoffs; os watch items encaminham no próprio texto.
 Destino: KB `constituicao` (concepts `arquitetura-transversal` e
@@ -96,7 +96,7 @@ confirmação do Codex.
   kb/engenharia/ontologia/abertos-na-origem.md,
   kb/engenharia/ontologia/concepts/engine-e-toolchain.md,
   kb/engenharia/ontologia/quick-reference.md · decisão
-- DC-GA-145 · decisão, ADIAR, gatilho no desenho conjunto OrisonOS + Umbrella →
+- DC-GA-145 · decisão, ADIAR, gatilho no desenho conjunto Ontology em código + Umbrella →
   .claude/agents/ontologista.md,
   artefatos/templates/ciclo-de-vida/README.md,
   artefatos/templates/implantacao/README.md,

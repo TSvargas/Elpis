@@ -30,7 +30,7 @@ application é NÃO TRADUZIDO. Workflow na decomposição vai qualificado
 | --------------------------------------------- | --------------- | ----------- |
 | A vertical ou offering e o problema que serve | Nobel ou agente | sim         |
 | Componentes previstos                         | Nobel ou agente | não         |
-| Mecanismos que já existem na Orison           | Elpis, OrisonOS | não         |
+| Mecanismos que já existem na Orison           | Elpis           | não         |
 
 ## Pré-condições
 

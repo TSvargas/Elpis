@@ -2,9 +2,8 @@
 
 Registro provisório das exceções doutrinárias (PG-GA-01-03, DC-GA-023) e das
 apostas de horizonte longo (PG-GA-01-05, DC-GA-020). A fonte previa "decisão
-explícita no Notion"; como o Notion deixou de ser fonte da verdade e o OrisonOS
-ainda não recebe notas novas, o Nobel decidiu em 20-10-2026 abrigar o registro
-aqui até a migração para o OrisonOS.
+explícita no Notion"; como o Notion deixou de ser fonte da verdade, o Nobel decidiu
+em 20-10-2026 abrigar o registro aqui até a migração para a Ontology em código.
 
 Regras:
 

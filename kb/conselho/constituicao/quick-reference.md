@@ -38,7 +38,7 @@
 - **DC-GA-141** (ADAPTAR/REFINAR) Três ramos: SUSTAIN, DEEPEN, LEARN.
 - **DC-GA-142** (ADAPTAR/REFINAR) Productization = consolidação de obrigações.
 - **DC-GA-143** (CONVERTER/ADICIONAR) Stewardship ≠ Authority.
-- **DC-GA-144** (ADAPTAR/REFINAR) Boundary funcional OrisonOS/Umbrella.
+- **DC-GA-144** (ADAPTAR/REFINAR) Boundary funcional Ontology em código/Umbrella.
 - **DC-GA-145** (ADIAR) Atribuição física de runtime.
 - **DC-GA-146** (CONVERTER/REFINAR) Reconciliation constitucional no runtime.
 - **DC-GA-147** (CONVERTER/ADICIONAR) SUSTAIN é o ramo da recorrência.

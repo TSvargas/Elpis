@@ -5,7 +5,7 @@ estágio de evidência, o rótulo, a evidência, o consentimento e os limites de
 cada claim de uma peça externa.
 
 Fonte: `kb/comercial/design/` (regras de evidência da Orison e o Orison Design
-System v4.7). Canon no OrisonOS: pendente.
+System v4.7). Canon na Ontology em código: pendente.
 
 ## O cartão
 

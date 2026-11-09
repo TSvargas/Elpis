@@ -8,7 +8,7 @@
 > após revisão Founder + adversarial; versão pós-Closure de 01-10-2026),
 > `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md` e
 > `~/Palantir/conversao/closure-check.md` (Closure Check Transversal, aprovado
-> em 01-10-2026). Canon no OrisonOS: pendente.
+> em 01-10-2026). Canon na Ontology em código: pendente.
 >
 > **Validado em**: 25-10-2026
 

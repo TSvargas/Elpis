@@ -45,7 +45,7 @@ usado para bloquear o que a Orison ainda não tem.
   reabre quando o gatilho registrado ocorrer.
 - Exceções doutrinárias e apostas de horizonte longo ficam no registro
   provisório `artefatos/decisoes-doutrina.md`.
-- A doutrina vem do Gate A; o canon futuro é o OrisonOS. A Elpis aplica, não
+- A doutrina vem do Gate A; o canon futuro é a Ontology em código. A Elpis aplica, não
   canoniza.
 
 ## Capacidades

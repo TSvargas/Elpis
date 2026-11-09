@@ -42,7 +42,7 @@ agente procura.}
 
 - Conhecimento: consulte `kb/_index.yaml` e abra apenas os arquivos de
   `{dominio}` que a tarefa exige.
-- Fonte de verdade: `{path no OrisonOS ou sistema de origem}`. Cite a fonte;
+- Fonte de verdade: `{path no sistema de origem}`. Cite a fonte;
   destile, não copie.
 - {Regras de domínio que o agente não teria como inferir: políticas, critérios,
   números e convenções da Orison.}

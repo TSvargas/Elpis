@@ -9,7 +9,7 @@ Ative o agente `ontologista` no fluxo atual usando `.claude/agents/ontologista.m
 
 ## Contexto do agente
 
-Testa as peças da Ontology da Orison contra a DR-03 (Ontology como protocolo): admissão de Object Type, State Contract, fronteira Function/Action, Action Contract, authority, reconciliação, mudança na Ontology, revalidação semântica no deployment (DR-04) e a fronteira release × Action (DR-10), preenchendo os cartões do Template v0 como desenho. Use ao modelar ou mudar a Ontology de um loop, ao desenhar uma Action ou o seu authority, e ao ler o OrisonOS contra o protocolo. Só lê e propõe veredito; não aprova.
+Testa as peças da Ontology da Orison contra a DR-03 (Ontology como protocolo): admissão de Object Type, State Contract, fronteira Function/Action, Action Contract, authority, reconciliação, mudança na Ontology, revalidação semântica no deployment (DR-04) e a fronteira release × Action (DR-10), preenchendo os cartões do Template v0 como desenho. Use ao modelar ou mudar a Ontology de um loop, ao desenhar uma Action ou o seu authority, e ao ler a Ontology em código contra o protocolo. Só lê e propõe veredito; não aprova.
 
 ## Ativação
 

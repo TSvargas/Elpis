@@ -7,8 +7,8 @@
 >
 > **Fonte**: `~/Palantir/conversao/dr-03.md` (fechada no Gate A em 29-09-2026
 > após revisão Founder + adversarial; versão pós-Closure capturada em
-> 01-10-2026; Notion `3ea78d0d0859812886c4cfa4aeb51200`). Canon no OrisonOS:
-> pendente.
+> 01-10-2026; Notion `3ea78d0d0859812886c4cfa4aeb51200`). Canon na Ontology em
+> código: pendente.
 >
 > **Validado em**: 21-10-2026
 
@@ -28,13 +28,13 @@ reconhecer que a Elpis já tinha proto-Actions e padrões de authority, sem
 confundi-la com a Ontology inteira. O maior corte de complexidade é adiar
 branching, segurança, mapping e runtime. O maior princípio de transferência é
 Shared Mechanics × Institutional Semantics. Nenhuma página canônica de Projetos,
-Elpis/Umbrella, Controladoria ou OrisonOS foi alterada pela DR.
+Elpis/Umbrella, Controladoria ou conhecimento organizacional foi alterada pela DR.
 
 Registro de fechamento na fonte: aprovada na revisão Founder; revisão
 adversarial incorporada (risk tier no Action Contract, semantic owner separado
 de data/source owner, reconciliação técnica separada da revalidação semântica,
 `workflow` como fronteira Operational × Execution); constraints preservadas:
-scope da credencial ≤ Authority Contract e IDs imutáveis no OrisonOS.
+scope da credencial ≤ Authority Contract e IDs imutáveis na Ontology em código.
 
 ---
 
@@ -52,7 +52,7 @@ scope da credencial ≤ Authority Contract e IDs imutáveis no OrisonOS.
 | `concepts/authority.md`                 | MAP-GA-03-D, rights v0, ceiling           |
 | `concepts/reconciliacao.md`             | MAP-GA-03-F, técnica e semântica          |
 | `concepts/historico-e-ciclo-de-vida.md` | Audit, lifecycle v0, Change Gate          |
-| `concepts/engine-e-toolchain.md`        | MAP-GA-03-G, fronteira com o OrisonOS     |
+| `concepts/engine-e-toolchain.md`        | MAP-GA-03-G, fronteira com o código       |
 
 ### Referências
 
@@ -80,19 +80,6 @@ Cartões do Template v0: `artefatos/templates/ontologia/`.
 | Agente        | Arquivos primários                | Quando carrega                |
 | ------------- | --------------------------------- | ----------------------------- |
 | `ontologista` | quick-reference, concept e cartão | Em toda task de gate da DR-03 |
-
----
-
-## Referência no OrisonOS
-
-A Canonical Ontology Language vive em `../OrisonOS/_system/ontology/`. Em
-21-10-2026 ela está na versão 0.1.0 (Bootstrap II-A, de 05-09-2026, revisão
-humana pendente), anterior à DR-03 do Gate. Por isso esta KB mantém `canon:
-pendente` e trata o II-A como referência separada. O delta item a item está em
-`artefatos/conversao/delta-orisonos-ii-a.md`; em resumo, o II-A ainda não traz
-State Contract, Authority Contract composto, risk tier, a separação entre
-semantic owner e data owner nem os gates, e chama de "ratified core terms" os
-termos que o Léxico mantém CANDIDATO.
 
 ---
 

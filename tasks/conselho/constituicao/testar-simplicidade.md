@@ -25,7 +25,7 @@ Origem: PG-GA-00.1-02, DC-GA-006 e F-GA-00.1-06, em
 | Proposta: o que se quer criar ou importar | Nobel ou agente | sim         |
 | Problema que motiva a proposta            | Nobel ou agente | sim         |
 | Benefício esperado                        | Nobel ou agente | não         |
-| O que já existe e cobre parte da função   | Elpis, OrisonOS | não         |
+| O que já existe e cobre parte da função   | Elpis           | não         |
 
 ## Pré-condições
 

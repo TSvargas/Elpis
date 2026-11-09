@@ -6,7 +6,7 @@ Orison, interno ou de cliente; o Field Learning Record registra o deployment
 inteiro.
 
 Fontes: `~/Palantir/conversao/dr-04.md` e `~/Palantir/conversao/dr-05.md`
-(Gate A, fechadas em 30-09-2026). Canon no OrisonOS: pendente. Destilação em
+(Gate A, fechadas em 30-09-2026). Canon na Ontology em código: pendente. Destilação em
 `kb/campo/implantacao/` e `kb/campo/funcoes/`; condução em
 `kb/campo/implantacao/patterns/conduzir-implantacao.md`.
 

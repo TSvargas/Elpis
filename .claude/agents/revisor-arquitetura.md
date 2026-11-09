@@ -54,7 +54,7 @@ ainda não tem.
   reabre quando o gatilho registrado ocorrer.
 - Capability é NÃO TRADUZIDO e fica em inglês; não é a "capacidade" da camada
   de criação. Agent, na fonte, não é o agente da Elpis.
-- A arquitetura vem do Gate A; o canon futuro é o OrisonOS. A Elpis aplica, não
+- A arquitetura vem do Gate A; o canon futuro é a Ontology em código. A Elpis aplica, não
   canoniza.
 
 ## Capacidades

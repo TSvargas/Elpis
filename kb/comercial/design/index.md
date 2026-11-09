@@ -12,7 +12,7 @@
 > 06-11-2026; implementação em `src/tokens/tokens.css` e
 > `src/tokens/motion-tokens.css`). As regras de evidência, narrativa e teste com
 > operador são regras próprias da Orison, mantidas pelo Nobel em 07-11-2026 ao
-> estipular o DS v4.7. Canon no OrisonOS: pendente.
+> estipular o DS v4.7. Canon na Ontology em código: pendente.
 >
 > **Validado em**: 07-11-2026
 
@@ -102,7 +102,7 @@ frontmatter): abra a seção que interessa, não o arquivo inteiro.
   entrega (PNG, PDF) estão por fazer.
 - Registro versionado de claims, mocks e consentimento: não existe; hoje há só o
   cartão de peça. A memória institucional que o abrigaria espera a DR-11.
-- Canon no OrisonOS: pendente.
+- Canon na Ontology em código: pendente.
 
 ---
 
@@ -111,8 +111,6 @@ frontmatter): abra a seção que interessa, não o arquivo inteiro.
 - **Terminal e diagramas:** `~/dotfiles/docs/visualization.md` ainda descreve a
   v3.0 (fundo `#0a0a0a`), e o Kitty usa a paleta grafite. Divergência conhecida,
   a resolver no dotfiles.
-- **OrisonOS:** o tema Obsidian Orison usa o crimson `#8b1a1a` como
-  negative/high, o que o DS v4 proíbe. Só leitura daqui.
 - **Logos:** v2 em `~/Orison/Tatico/logos/v2-neutro/` (PNG, favicons e SVG
   mestres), gerados por `exploracao/logo/gerador/` do DS; a v1 continua na raiz
   da pasta.

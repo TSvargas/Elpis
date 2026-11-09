@@ -16,7 +16,7 @@ departamentos da Orison: a Orison é um organismo único, e a pasta de um ativo
 serve à navegação, não à autoridade.
 
 ```
-elpis-core (núcleo nativo) + Moldes Orison (anatomia cognitiva) + Conhecimento governado (OrisonOS) = Elpis
+elpis-core (núcleo nativo) + Moldes Orison (anatomia cognitiva) + Conhecimento governado (Ontology em código) = Elpis
 ```
 
 ### Camada: Núcleo
@@ -34,7 +34,7 @@ execução, reconciliação, audit e lifecycle
 
 ### Camada: Conteúdo
 
-**Origem:** OrisonOS
+**Origem:** Programa Palantir; canon futuro na Ontology em código
 
 **Papel:** Domínio real — metodologia, decisões, conhecimento organizacional
 
@@ -54,16 +54,15 @@ recuperável pela tag `base-pre-reforma`.
 ## 2. Orison Ontology — arquitetura de responsabilidades
 
 A Orison Ontology atravessa Umbrella no sentido amplo de Data + Logic + Action +
-Security / Governance. A Canonical Ontology Language vive no OrisonOS, em
-`../OrisonOS/_system/ontology/ONTOLOGY_CONSTITUTION.md` e
-`ONTOLOGY_LANGUAGE.md`; não duplicar o registry nesta Elpis.
+Security / Governance. A Ontology da Orison e dos clientes será construída em
+código, a partir do piloto em `~/Palantir/piloto` (decisão do Nobel,
+09-11-2026); não há vault.
 
-OrisonOS detém organizational knowledge/control authority e é o primary semantic
-/ knowledge / governed local-state plane. Elpis detém executable asset/runtime
+A Ontology em código detém organizational knowledge/control authority e é o
+primary semantic / knowledge plane. Elpis detém executable asset/runtime
 authority e atua como agentic logic and execution plane. Isso define
-responsabilidades, não filesystem rígido: Functions locais podem existir no
-OrisonOS e state executivo na Elpis. Elpis não recebe autoridade institucional
-sobre OrisonOS por executar lógica.
+responsabilidades, não filesystem rígido. Elpis não recebe autoridade
+institucional por executar lógica.
 
 Future Bridge: **NOT IMPLEMENTED**. Action substrate: **NOT IMPLEMENTED**.
 Object Model e integração ontológica da Elpis ainda não implementados. Function
@@ -176,7 +175,7 @@ Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 **Subtópicos:** `criacao`, `arquitetura` (DR-02), `ontologia` (DR-03),
 `ciclo-de-vida` (DR-06), `conversao` (intermediário)
 
-**Integrações previstas:** Obsidian, GitHub, Supabase
+**Integrações previstas:** GitHub, Supabase
 
 **Regras:**
 
@@ -569,7 +568,7 @@ agente embute as capacidades, que o agente lista ao ser chamado sem pedido. O
 **Rationale:** Decisão do Nobel: DR-00.1 como piloto e depois uma DR por vez, na
 sequência do programa, pela camada de criação. Cada unidade tem mapa de destino
 com cobertura total dos IDs e revisão adversarial do Codex; o corpus não vai a
-estagiário. A fonte Palantir fica na KB, e o canon ratificado no OrisonOS entra
+estagiário. A fonte Palantir fica na KB, e o canon ratificado na Ontology em código entra
 como referência separada, revisada no delta
 
 ### Decisão: `AGENTS.md` canônico, `CLAUDE.md` importa (12-10-2026)
@@ -599,7 +598,7 @@ em texto
 
 ### Decisão: Ground truth por referência, destilado
 
-**Rationale:** O ativo referencia a fonte (OrisonOS ou sistema de origem) e
+**Rationale:** O ativo referencia a fonte (sistema de origem) e
 destila; nunca copia verbatim
 
 ### Decisão: AIOX removido da Elpis (19-10-2026)
@@ -659,7 +658,7 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador    |
 | Conversão Palantir | Gate A em 25-10-2026; DR-07 em 29-10-2026; Bloco II segue  |
 | Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026     |
-| Costura OrisonOS   | Só leitura por filesystem; física adiada (DC-GA-145)       |
+| Ontology em código | Piloto em `~/Palantir/piloto`; física adiada (DC-GA-145)   |
 
 **Próximas fases:**
 
@@ -672,12 +671,8 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    validou a conversão como uma arquitetura só
    (`artefatos/conversao/closure-check.md`) e deu o mapa mestre
    (`kb/conselho/constituicao/concepts/arquitetura-transversal.md`).
-2. Costura com o OrisonOS, na sequência decidida em 21-10-2026: aplicação
-   documental do protocolo num loop interno; DR-04 a 06 e Closure; revisão do
-   delta do II-A (`artefatos/conversao/delta-orisonos-ii-a.md`) no vault; e o
-   desenho físico da DC-GA-145. A Elpis é a toolchain que constrói e atualiza o
-   OrisonOS, testando bridge e credential ceiling na prática; até lá, lê o vault
-   pelo sistema de arquivos e não escreve nele.
+2. Ontology em código, a partir do piloto em `~/Palantir/piloto` (decisão do
+   Nobel, 09-11-2026), com o desenho físico da DC-GA-145.
 3. Bloco II, uma unidade por vez: a DR-07 entrou em 29-10-2026
    (`comercial/venda`, `revisor-comercial`) e a DR-09 em 30-10-2026
    (`comercial/design`, `revisor-design`, com as fontes de design reunidas e o
@@ -690,8 +685,8 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    Palantir) e os adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
 4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
    `~/AIOX`; passa pelo `testar-camada` quando começar.
-5. Promoção ao OrisonOS quando o vault ratificar o canon: referência separada e
-   revisão do delta em cada KB convertida.
+5. Promoção à Ontology em código quando o canon for ratificado: referência
+   separada e revisão de cada KB convertida.
 
 ---
 

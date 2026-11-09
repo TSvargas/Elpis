@@ -48,9 +48,8 @@ confirmação externa são estados diferentes.
 ## Código próprio e conhecimento governado
 
 Nobel direcionou a ontologia operacional do piloto para código próprio em
-27-10-2026. O Obsidian deixa de ser a hipótese de implementação desse runtime.
-Isso não move automaticamente a autoridade institucional do OrisonOS para a
-Elpis, nem altera os originais aprovados do Gate A. O registry canônico e sua
+27-10-2026. Isso não move a autoridade institucional para a Elpis nem altera
+os originais aprovados do Gate A. O registry canônico e sua
 eventual migração exigem uma decisão e um delta próprios.
 
 CLI ou API podem ligar a Elpis ao piloto. Só existe integração operacional após

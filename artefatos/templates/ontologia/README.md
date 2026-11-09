@@ -6,8 +6,7 @@ cartão registra uma peça da Ontology de um loop, de um deployment da Orison ou
 de um cliente.
 
 Fonte: `~/Palantir/conversao/dr-03.md` (Gate A, fechada em 29-09-2026). Canon
-no OrisonOS: pendente; o II-A do vault ainda não traz esses contracts (delta em
-`artefatos/conversao/delta-orisonos-ii-a.md`). Destilação em
+na Ontology em código: pendente. Destilação em
 `kb/engenharia/ontologia/`.
 
 ## Os cartões

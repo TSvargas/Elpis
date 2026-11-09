@@ -12,7 +12,7 @@
 > **Fonte**: `~/Palantir/conversao/dr-10.md` (Bloco II, FECHADA em 29-10-2026
 > por aprovação Founder com adversarial Opus incorporado; KIT-10 e DR-10 bruta
 > auditados; captura de 29-10-2026; Notion `40878d0d0859819f8271cc0b0fe00019`).
-> Canon no OrisonOS: pendente.
+> Canon na Ontology em código: pendente.
 >
 > **Validado em**: 02-11-2026
 

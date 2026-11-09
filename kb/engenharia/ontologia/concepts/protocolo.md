@@ -41,12 +41,12 @@ definida só como "semantic layer" (DC-GA-046 · CONVERTER/ADICIONAR).
 
 ### Protocolo antes do substrate
 
-Primeiro se definem contracts e invariantes; só depois se escolhe como OrisonOS
-e Umbrella implementam cada um (F-GA-03-02). Linguagem, contracts e lifecycle
-vêm antes de decidir como Obsidian, OrisonOS, bancos ou Elpis materializam cada
+Primeiro se definem contracts e invariantes; só depois se escolhe como a
+Ontology em código e a Umbrella implementam cada um (F-GA-03-02). Linguagem, contracts e lifecycle
+vêm antes de decidir como código, bancos ou Elpis materializam cada
 parte (DC-GA-047 · ADAPTAR/ADICIONAR). Nenhuma ferramenta é automaticamente a
 Ontology nem a fonte de verdade universal: o protocolo deve sobreviver a
-Notion, Obsidian, banco, API ou outro substrate (Ground Truth da DR).
+Notion, banco, API ou outro substrate (Ground Truth da DR).
 
 ### A cadeia do contract (executive adjudication, reproduzida da fonte)
 
@@ -106,9 +106,9 @@ EXECUTION
 Os "agents" do diagrama são termo da fonte (NÃO TRADUZIDO), não os agentes da
 Elpis.
 
-### OrisonOS não é a Ontology
+### O substrate não é a Ontology
 
-OrisonOS pode hospedar linguagem, state e conhecimento, mas a Ontology não é
+Um substrate pode hospedar linguagem, state e conhecimento, mas a Ontology não é
 definida pela ferramenta (CT-GA-014, em
 [abertos-na-origem.md](../abertos-na-origem.md)). Em 09-2026 não existia
 protocolo formal com primitives, contracts e lifecycle independentes do

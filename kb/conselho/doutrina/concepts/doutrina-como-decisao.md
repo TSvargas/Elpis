@@ -61,7 +61,7 @@ memória de decisão, sem estrutura paralela, até a DR-11 consolidar
 A implementação mínima na fonte era "decisão explícita no Notion; nenhum
 committee, votação ou estrutura adicional". O Notion deixou de ser fonte da
 verdade; por decisão do Nobel em 20-10-2026, o registro fica provisoriamente em
-`artefatos/decisoes-doutrina.md`, até o OrisonOS recebê-lo. Continua sem
+`artefatos/decisoes-doutrina.md`, até a Ontology em código recebê-lo. Continua sem
 committee nem votação.
 
 ---

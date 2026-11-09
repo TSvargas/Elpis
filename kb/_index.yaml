@@ -34,7 +34,7 @@ limits:
 confidence_scale:
   - range: "0.95–1.00"
     label: "Validado e testado"
-    meaning: "Validado contra fonte primária (OrisonOS ou sistema de origem) E confirmado na prática"
+    meaning: "Validado contra fonte primária (sistema de origem) E confirmado na prática"
   - range: "0.85–0.94"
     label: "Validado"
     meaning: "Validado contra fonte primária, ainda não testado na prática"
@@ -68,8 +68,8 @@ templates:
 #              propriedade da KB, NÃO é débito: uma KB v1 EXISTE.
 #     primary_agent: agente que consome este domínio com mais frequência
 #     validated: "AAAA-MM-DD" — data da última revisão de conteúdo
-#     source: origem do conteúdo (OrisonOS, sistema de origem, filebase), com data ou revisão
-#     canon: referência ao canon ratificado no OrisonOS, separada de source;
+#     source: origem do conteúdo (sistema de origem, filebase), com data ou revisão
+#     canon: referência ao canon ratificado na Ontology em código, separada de source;
 #            "pendente" enquanto não houver. Ratificado o canon, a destilação
 #            é revisada contra ele no delta.
 #     entry_points:

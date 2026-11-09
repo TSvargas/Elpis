@@ -1,7 +1,7 @@
 # Engine e toolchain
 
 > **Propósito**: o Template v0 que a Orison prepara para cada deployment, quem
-> implementa o protocolo e o que a fronteira entre OrisonOS e Elpis já fechou
+> implementa o protocolo e o que a fronteira entre a Ontology em código e a Elpis já fechou
 > ou deixou adiado.
 >
 > **Confiança**: 0.85
@@ -59,14 +59,14 @@ Elpis/Umbrella pode implementar Engine, Toolchain e Execution sob Authority
 Contracts, sem authority semântica ou operacional própria. Authority, source
 systems e Actions humanas ou do cliente ficam fora do runtime (CT-GA-015).
 Atribuição física, naming, storage e topologia de deployment continuam ADIADOS
-pela DC-GA-145 (correção CT-GA-040 do Closure Check). A HP-GA-016 (OrisonOS
+pela DC-GA-145 (correção CT-GA-040 do Closure Check). A HP-GA-016 (a Ontology em código
 hospeda linguagem, representação e state) e a HP-GA-017 (Elpis/Umbrella
 implementa grande parte do Engine e da Toolchain) seguem hipóteses
 ([abertos-na-origem.md](../abertos-na-origem.md)).
 
-Handoff "Implementação pós-Gate": desenhar OrisonOS e Umbrella juntos a partir
+Handoff "Implementação pós-Gate": desenhar a Ontology em código e a Umbrella juntas a partir
 do protocolo, engine e toolchain aprovados, não antes. Constraint preservada: a
-identidade de Object ou Resource no OrisonOS usa ID imutável próprio.
+identidade de Object ou Resource na Ontology em código usa ID imutável próprio.
 
 ### Workflow nas duas identidades
 
@@ -82,15 +82,10 @@ Interoperar ontologies ou runtimes independentes é válido, mas não há proble
 Orison equivalente hoje (MC-03-007 e DC-GA-064 · ADIAR), gatilho em
 [abertos-na-origem.md](../abertos-na-origem.md).
 
-### Na costura com o OrisonOS (10-2026)
+### Ontology em código (11-2026)
 
-O OrisonOS está no Bootstrap II-A (Ontology Language, 05-09-2026, revisão
-humana pendente), anterior à DR-03 do Gate; as etapas II-B (Object Model) a
-II-G (adaptação Elpis/Bridge) estão bloqueadas. A Elpis lê o vault pelo sistema
-de arquivos e não escreve nele. O delta entre o II-A e o Gate está em
-`artefatos/conversao/delta-orisonos-ii-a.md`. Decisão do Nobel em 21-10-2026: a
-Elpis é a toolchain que vai construir e atualizar o OrisonOS, testando os
-limites de bridge e de credential ceiling na prática.
+A Ontology da Orison e dos clientes será construída em código, sem vault, a
+partir do piloto em `~/Palantir/piloto` (decisão do Nobel, 09-11-2026).
 
 ---
 

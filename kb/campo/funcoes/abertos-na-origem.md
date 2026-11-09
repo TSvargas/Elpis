@@ -104,7 +104,7 @@ Trabalho humano legítimo não deve virar desculpa para repetição não acumula
 ## Lacunas
 
 Lacunas da Ground Truth que a DR-05 nomeou. O mecanismo que a DR define não as
-encerra: o canon segue pendente no OrisonOS.
+encerra: o canon segue pendente na Ontology em código.
 
 ### GP-GA-031 · Field Function Contract ausente
 

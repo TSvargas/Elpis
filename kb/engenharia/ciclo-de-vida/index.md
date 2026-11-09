@@ -8,7 +8,7 @@
 >
 > **Fonte**: `~/Palantir/conversao/dr-06.md` (fechada no Gate A em 01-10-2026
 > após revisão Founder + adversarial, versão pós-Closure; Notion
-> `3ec78d0d085981f5b916e05d250f5b77`). Canon no OrisonOS: pendente.
+> `3ec78d0d085981f5b916e05d250f5b77`). Canon na Ontology em código: pendente.
 >
 > **Validado em**: 24-10-2026
 

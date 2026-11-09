@@ -54,6 +54,6 @@
 ## Links rápidos
 
 <!-- Links para recursos externos relevantes ao domínio:
-     notas do OrisonOS, ferramentas, documentação externa. -->
+     ferramentas, documentação externa. -->
 
 - [{{Recurso}}]({{url ou caminho relativo}}) — {{Para que serve}}
