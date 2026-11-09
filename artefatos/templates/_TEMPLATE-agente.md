@@ -9,6 +9,9 @@
   artefatos/diretriz-de-criacao.md. Command gerado: /agente:{papel}.
   O corpo é o prompt do agente: escreva só o que define o trabalho. Sem tiers, sem
   matrizes de confidence, sem checklists de pre-flight, sem roteiro de como reportar.
+  Unidade NOVO: acrescente artifact-classification no frontmatter, com
+  role, scope e lifecycle pelo cartão dos três eixos. Legado fica por grupo;
+  o campo não concede autoridade. Regra de 08-11-2026 na diretriz.
   Remova este comentário e as seções opcionais que não se aplicam.
 -->
 ---

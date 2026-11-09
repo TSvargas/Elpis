@@ -1,0 +1,213 @@
+version: v1
+researched-at: '2026-11-09'
+purpose: Catálogo documental de planos e declaração da Orison; não é saldo ao vivo nem autorização.
+owner: arquiteto-ativos
+refresh-task: tasks/engenharia/criacao/avaliar-plano-servico.md
+refresh-triggers:
+- mudança de plano comunicada pelo Nobel
+- 'antes de operação custosa: confirmar saldo e ciclo'
+- 403, 429 ou divergência de tarifa
+- renovação ou mudança de modelo legado/atual
+account-evidence: Nobel declarou gratuito nos três serviços em 09-11-2026; nenhum painel ou
+  saldo consultado nesta rodada.
+services:
+  apollo:
+    function: comercial/prospeccao; CRM relacionado a venda, sem operação incorporada
+    current-plan: Free
+    plan-evidence: declarado pelo Nobel
+    observed-balance: null
+    reset-at: null
+    billing-generation: PENDENTE
+    sources:
+    - https://www.apollo.io/pricing
+    - https://docs.apollo.io/docs/api-pricing
+    - https://docs.apollo.io/reference/rate-limits
+    - https://docs.apollo.io/docs/apollo-cli-overview
+    - https://docs.apollo.io/docs/developer-faqs
+    pricing-evidence: Índice público da página oficial anuncia valores abaixo, mas abertura
+      direta não expôs tabela e FAQ usa Custom. Valores são referência provisória; confirmar
+      no painel antes de orçamento ou compra.
+    plans:
+      Free:
+        usd-month: 0
+        credits-year-advertised: 900
+        grant: mensal; 75/mês é equivalência aritmética, não saldo observado
+        record-selection-advertised: 25
+      Basic:
+        usd-month-annual-equivalent: 49
+        annual-commitment-usd: 588
+        credits-year-advertised: 30000
+        grant: antecipado no anual
+        record-selection-advertised: 1000
+      Professional:
+        usd-month-annual-equivalent: 79
+        annual-commitment-usd: 948
+        credits-year-advertised: 48000
+        grant: antecipado no anual
+        record-selection-advertised: 2500
+      Organization:
+        usd-seat-month-annual-equivalent: 119
+        min-seats-advertised: 3
+        annual-min-commitment-usd: 4284
+        credits-seat-year-advertised: 72000
+        record-selection-advertised: 10000
+      Custom:
+        price: null
+        limits: cotação; FAQ atual usa este nome; não presumir igualdade com Organization
+    rate-limits:
+      unit: por equipe e endpoint, janelas simultâneas; legado pode diferir
+      general-minute-hour-day:
+        Free:
+        - 50
+        - 200
+        - 600
+        Basic:
+        - 200
+        - 400
+        - 2000
+        Professional:
+        - 200
+        - 400
+        - 2000
+        Organization:
+        - 200
+        - 600
+        - 6000
+      search-minute-hour-day:
+        Free:
+        - 50
+        - 200
+        - 600
+        paid:
+        - 200
+        - 6000
+        - 50000
+      enrichment-minute-hour-day:
+        Free:
+        - 50
+        - 200
+        - 600
+        Free-bulk:
+        - 20
+        - 100
+        - 600
+        paid:
+        - 1000
+        - null
+        - null
+      null-means: 'somente nesta tabela: sem teto horário/diário anunciado para enrichment pago;
+        créditos continuam limitados'
+      exceptions:
+      - 'analytics: 5/h'
+      - 'export conversations Free: 1/min e 20/h'
+    credit-costs:
+      people-search: 0
+      crm-management: 0
+      people-enrichment-native: 1 por demografia/email +8 se celular retornado; máximo 9 sem
+        waterfall
+      people-get: 1
+      companies-search: 1/página, até 100 resultados
+      company-enrichment-or-get: 1/organização
+      jobs: 1/página
+      news: 1/página
+      conversation-with-ai-insights: 1/conversa
+      waterfall: variável; pode exceder 20 por email e 45 por telefone; não aplicar teto 9
+    access-caveat: Free precisa de email corporativo em certas buscas/enriquecimentos. services.md
+      registrou API_INACCESSIBLE em 06-10-2026. Não reproduzido; registrar conflito e verificar
+      elegibilidade sem contornar bloqueio.
+    free-first: Filtrar por pessoa/empresa na busca de pessoas de custo zero se habilitada;
+      deduplicar antes de enriquecer; gastar só no shortlist, sem celular ou waterfall por default;
+      orçamento/reserva explícitos e reconciliação de créditos.
+    unknown:
+    - saldo real e reset
+    - email corporativo elegível
+    - limites de sequências e caixas aplicáveis à conta
+    - preços de cobrança mensal
+    - entitlements efetivos por endpoint
+    decision: MANTER Free por decisão do Nobel; não gastar nem enviar nesta abstração
+  vercel:
+    function: engenharia/deployment
+    current-plan: Hobby (gratuito declarado)
+    plan-evidence: Nobel; nome comercial inferido do tier gratuito
+    observed-balance: null
+    sources:
+    - https://vercel.com/docs/plans/hobby
+    - https://vercel.com/docs/plans/pro-plan
+    - https://vercel.com/docs/limits
+    plans:
+      Hobby:
+        usd-month: 0
+        commercial-use: false
+        monthly-included:
+          active-cpu-hours: 4
+          memory-gb-hours: 360
+          function-invocations: 1000000
+          analytics-events: 50000
+        on-exceed: normalmente aguardar reset; limites específicos variam
+      Pro:
+        usd-month: 20
+        deploying-seats-included: 1
+        additional-seat-usd-month: 20
+        usage-credit-usd-month: 20
+        cdn-requests-included: 1000000
+        cdn-transfer-tb-month: 1
+        on-exceed: cobrança sob demanda; crédito expira mensalmente
+      Enterprise:
+        price: null
+        limits: sob contrato/cotação; não presumir ilimitado
+    unknown:
+    - consumo e equipe efetivos
+    - tarifas por recurso/região
+    - SLA e quotas Enterprise
+    decision: Hobby não elegível para uso comercial, mesmo com baixa carga; avaliar Pro ou alternativa
+      elegível antes de deployment comercial.
+  netlify:
+    function: engenharia/deployment
+    current-plan: Free
+    plan-evidence: Nobel
+    observed-balance: null
+    billing-generation: 'PENDENTE: credit-based ou legacy'
+    sources:
+    - https://www.netlify.com/pricing/
+    - https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/
+    - https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/
+    plans:
+      Free-credit-based:
+        usd-month: 0
+        credits-month: 300
+        hard-limit: true
+      Personal-credit-based:
+        reference-usd-month: 9
+        credits-month: 1000
+        auto-recharge: 500 créditos / USD 5, se ativada
+      Pro-credit-based:
+        reference-start-usd-month: 20
+        credits-month-start: 3000
+        other-tiers: 5000 a 20000; preço específico pendente
+        auto-recharge: 1500 créditos / USD 10, se ativada
+        rollover: 'tier >=5000: um ciclo adicional'
+      Enterprise:
+        price: null
+        limits: contrato e taxas próprias
+      Legacy:
+        price: null
+        limits: confirmar geração e quotas no painel; não aplicar tabela de créditos
+    pricing-caveat: Página pública renderizou Personal 9/12/15 e Pro 20/20/25; documentação
+      cita 9 e início 20. Confirmar preço ofertado à conta. Migração de legado para créditos
+      não é reversível.
+    credit-rates:
+      production-deploy: 15
+      preview-or-branch-deploy: 0
+      compute-gb-hour: 10
+      bandwidth-gb: 20
+      web-requests-10000: 2
+      ai-usage-usd: 180
+      forms: 0
+    on-exhaustion: todos os projetos da equipe pausam; Free não oferece recarga
+    unknown:
+    - geração de cobrança
+    - saldo, reset e uso da equipe
+    - tarifa ofertada e tier Pro
+    - limites legacy e contrato Enterprise
+    decision: 'Otimizar Free: previews, reduzir tráfego/compute e agrupar releases; confirmar
+      geração antes de aplicar os 300 créditos.'

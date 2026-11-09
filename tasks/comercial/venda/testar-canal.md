@@ -56,7 +56,7 @@ Regras locais, não da fonte:
 - Qualquer pergunta sem resposta impede começar o experimento.
 - O experimento registra horas Founder por etapa, porque a restrição imediata é
   o tempo do Founder (F-GC-07-14).
-- Usar uma ferramenta de prospecção (por exemplo, a skill `apollo-cli`) não
+- Usar uma ferramenta de prospecção (por exemplo, a skill **apollo-cli**) não
   dispensa este gate.
 
 ## Critérios de aceite

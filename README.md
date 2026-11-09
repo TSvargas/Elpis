@@ -46,6 +46,8 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Arquiteto de ativos — `/agente:arquiteto-ativos`
 
 - `/wf:criar-capacidade` — Criar capacidade · Engenharia › Criação de ativos
+- `/wf:abstrair-cli` — Abstrair CLI · Engenharia › Criação de ativos
+- `/task:avaliar-plano-servico` — Avaliar plano de serviço · Engenharia › Criação de ativos
 - `/task:classificar-ativo` — Classificar ativo · Engenharia › Criação de ativos
 - `/task:criar-kb` — Criar KB · Engenharia › Criação de ativos
 - `/task:criar-script` — Criar script · Engenharia › Criação de ativos
@@ -54,6 +56,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
 - `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
 - `/task:registrar-aprendizado-piloto` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
+- `/task:encerrar-abstracao-cli` — Encerrar abstração de CLI · Engenharia › Criação de ativos
 
 ### Ontologista — `/agente:ontologista`
 
@@ -66,6 +69,18 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
 - `/task:testar-revalidacao` — Testar revalidação semântica · Engenharia › Ontology
 - `/task:testar-release-action` — Testar release × Action · Conselho › Competência decisória
+
+### Operador de deploy — `/agente:operador-deploy`
+
+- `/task:validar-conexao-deploy` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `/task:publicar-preview` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `/task:diagnosticar-deployment` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+
+### Operador de prospecção — `/agente:operador-prospeccao`
+
+- `/task:validar-conexao-comercial` — Validar conexão comercial · Comercial › Prospecção operacional · Apollo — adaptador de prospecção (pendente)
+- `/task:pesquisar-prospects` — Pesquisar prospects · Comercial › Prospecção operacional · Apollo — adaptador de prospecção (pendente)
+- `/task:enriquecer-prospects` — Enriquecer prospects · Comercial › Prospecção operacional · Apollo — adaptador de prospecção (pendente)
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
@@ -119,7 +134,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ## Handoffs
 
-Nenhum handoff entre Execution Workflows declarado.
+- `/wf:abstrair-cli` · Engenharia › Criação de ativos → `/wf:criar-capacidade` · Engenharia › Criação de ativos — `HC-ABSTRAIR-CRIAR`
 
 ## Conhecimento
 
@@ -133,6 +148,7 @@ Nenhum handoff entre Execution Workflows declarado.
 
 - `kb/comercial/venda/` — Venda
 - `kb/comercial/design/` — Design, apresentação e narrativa
+- `kb/comercial/prospeccao/` — Prospecção operacional
 
 ### Campo
 
@@ -144,6 +160,7 @@ Nenhum handoff entre Execution Workflows declarado.
 - `kb/engenharia/arquitetura/` — Arquitetura
 - `kb/engenharia/ontologia/` — Ontology
 - `kb/engenharia/ciclo-de-vida/` — Ciclo de vida
+- `kb/engenharia/deployment/` — Deployment técnico
 
 ## Scripts
 
@@ -154,8 +171,10 @@ Nenhum handoff entre Execution Workflows declarado.
 
 ### Engenharia
 
+- `scripts/engenharia/calcular-valor-plano.py` — Calcula cenários de plano sem rede, credenciais ou mutação.
 - `scripts/engenharia/conferir-classificacao.py` — Confere a completude de um cartão preenchido de classificação de artifacts.
 - `scripts/engenharia/conferir-lexico.py` — Lista suspeitas lexicais para triagem humana, sem alterar arquivos.
+- `scripts/engenharia/limpar-artefatos-temporarios.py` — Encerra um dossiê temporário após conferir destinos, registro e gates.
 - `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
 - `scripts/engenharia/sincronizar-commands.py` — Gera commands e índice de ativos; preserva manuais e verifica pendências.
 - `scripts/engenharia/validar-ativos.py` — Valida contratos e referências dos ativos Orison; --listar mostra inventário.

@@ -125,6 +125,22 @@ class Validador:
         if isinstance(valor, bool) or not isinstance(valor, (str, int, float)) or not str(valor).strip():
             self.erro(origem, "version ausente ou inválida")
 
+    def classificacao(self, meta: dict, origem: str) -> None:
+        """Valida a forma da classificação individual, sem inferir os eixos.
+
+        Legado continua classificado por grupo. Unidades NOVO passam a declarar
+        os três eixos; a decisão semântica permanece no gate humano.
+        """
+        if "artifact-classification" not in meta:
+            return
+        campos = ("role", "scope", "lifecycle")
+        valor = self.mapa(meta["artifact-classification"], origem, "artifact-classification")
+        for campo in campos:
+            if not texto(valor.get(campo)):
+                self.erro(origem, f"artifact-classification exige {campo} não vazio")
+        if set(valor) - set(campos):
+            self.erro(origem, "artifact-classification contém campo desconhecido")
+
     def ler(self, caminho: Path) -> str:
         try:
             return self.inv.ler(caminho)
@@ -150,6 +166,7 @@ class Validador:
                 self.erro(origem, "id de domínio inválido")
                 continue
             info = self.mapa(bruto, origem, dominio)
+            self.classificacao(info, f"{origem}:{dominio}")
             path = info.get("path")
             match = re.fullmatch(rf"({ID})/({ID})/?", path) if texto(path) else None
             base = None
@@ -201,6 +218,7 @@ class Validador:
         registro = {}
         for i, bruto in enumerate(self.lista(self.inv.integracoes.get("integrations"), origem, "integrations")):
             item = self.mapa(bruto, origem, f"integrations[{i}]")
+            self.classificacao(item, f"{origem}:integrations[{i}]")
             ident, prefixo = item.get("id"), item.get("tool_prefix")
             if not texto(ident) or not texto(prefixo):
                 self.erro(origem, f"integrations[{i}] exige id e tool_prefix não vazios")
@@ -281,6 +299,7 @@ class Validador:
             if m.get(ident) != a.nome:
                 self.erro(origem, f"{ident} '{m.get(ident)}' difere do arquivo")
             self.versao(m, origem)
+            self.classificacao(m, origem)
             for dominio in self.strings(m.get("kb_domains"), origem, "kb_domains"):
                 if dominio not in dominios:
                     self.erro(origem, f"kb_domains '{dominio}' não registrado nem pendente")
@@ -345,6 +364,7 @@ class Validador:
 
         for w in self.inv.workflows:
             m, origem = w.meta, w.relativo
+            self.classificacao(m, origem)
             if m.get("id") != w.nome:
                 self.erro(origem, f"id '{m.get('id')}' difere do arquivo")
             self.subtopico(w)

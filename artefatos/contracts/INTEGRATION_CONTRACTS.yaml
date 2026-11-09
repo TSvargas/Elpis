@@ -29,7 +29,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v3
+version: v4
 
 # Formato por integração:
 #
@@ -51,4 +51,100 @@ version: v3
 #   kb_domain: {plataforma}          # domínio de KB da plataforma em kb/_index.yaml
 #   validated: AAAA-MM-DD            # data da última validação de conexão
 
-integrations: []
+integrations:
+- id: vercel-deployment
+  name: Vercel — adaptador de deployment (pendente)
+  transport: cli
+  tool_prefix: vercel
+  runtime:
+  - claude
+  - codex
+  identity: 'PENDENTE: principal e conta não verificados; referência candidata VERCEL_TOKEN
+    via secret-run, sem comprovação de existência.'
+  scope: 'PENDENTE: conta/equipe e projeto/site a delimitar; somente preview e consultas
+    autorizadas após validação.'
+  authority: Nobel aprova o uso concreto; aprovação dos ativos em 08-11-2026 não
+    autoriza operar conta.
+  barrier: Tasks recusam chamadas com ceiling diferente de DENTRO; sandbox/permissões
+    do runtime. Não há hook específico instalado; contrato documental não é enforcement.
+  ceiling: PENDENTE
+  ceiling_evidence: Ajuda local comprova disponibilidade, não alcance da credencial
+    nem delegação.
+  system_owner: Vercel como fornecedor; titular da conta e autoridade contratual
+    PENDENTES.
+  binding_steward: 'PENDENTE: manutenção dos ativos pelo arquiteto-ativos não comprova
+    stewardship do binding.'
+  ownership_evidence: SEM EVIDÊNCIA de ownership da conta ou binding; registro declarativo
+    pendente, sem ativação.
+  validation: tasks/engenharia/deployment/validar-conexao-deploy.md
+  kb_domain: deployment
+  validated: null
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#vercel
+  observed-cli-version: 65.12.1
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+- id: netlify-deployment
+  name: Netlify — adaptador de deployment (pendente)
+  transport: cli
+  tool_prefix: netlify
+  runtime:
+  - claude
+  - codex
+  identity: 'PENDENTE: principal e conta não verificados; referência candidata NETLIFY_AUTH_TOKEN
+    via secret-run, sem comprovação de existência.'
+  scope: 'PENDENTE: conta/equipe e projeto/site a delimitar; somente preview e consultas
+    autorizadas após validação.'
+  authority: Nobel aprova o uso concreto; aprovação dos ativos em 08-11-2026 não
+    autoriza operar conta.
+  barrier: Tasks recusam chamadas com ceiling diferente de DENTRO; sandbox/permissões
+    do runtime. Não há hook específico instalado; contrato documental não é enforcement.
+  ceiling: PENDENTE
+  ceiling_evidence: Ajuda local comprova disponibilidade, não alcance da credencial
+    nem delegação.
+  system_owner: Netlify como fornecedor; titular da conta e autoridade contratual
+    PENDENTES.
+  binding_steward: 'PENDENTE: manutenção dos ativos pelo arquiteto-ativos não comprova
+    stewardship do binding.'
+  ownership_evidence: SEM EVIDÊNCIA de ownership da conta ou binding; registro declarativo
+    pendente, sem ativação.
+  validation: tasks/engenharia/deployment/validar-conexao-deploy.md
+  kb_domain: deployment
+  validated: null
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#netlify
+  observed-cli-version: 27.16.2
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+
+- id: apollo-prospeccao
+  name: Apollo — adaptador de prospecção (pendente)
+  transport: cli
+  tool_prefix: apollo
+  runtime:
+  - claude
+  - codex
+  identity: 'PENDENTE: principal e conta a conferir; OAuth gerenciado pela CLI, sem
+    inspeção de token.'
+  scope: 'Prospecção delimitada: identidade/uso, busca de pessoas e enriquecimento
+    autorizado; sem CRM ou envio.'
+  authority: Nobel aprova critérios e orçamento; ficha 1A de 09-11-2026 não ativa
+    conexão.
+  barrier: Tasks bloqueiam chamadas sem ceiling DENTRO; sandbox e permissões do runtime.
+    Nenhum hook novo instalado.
+  ceiling: PENDENTE
+  ceiling_evidence: Ajuda local e Free declarado não comprovam alcance OAuth ou delegação.
+  system_owner: Apollo como fornecedor; titularidade contratual da conta PENDENTE.
+  binding_steward: PENDENTE; arquiteto mantém ativos, não presume stewardship do binding.
+  ownership_evidence: Sem evidência de titularidade e steward nesta rodada.
+  validation: tasks/comercial/prospeccao/validar-conexao-comercial.md
+  kb_domain: prospeccao
+  validated: null
+  observed-cli-version: 2.1.0
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#apollo
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA

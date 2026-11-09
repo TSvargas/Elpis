@@ -25,7 +25,8 @@ task e o índice de ativos do README raiz. Chamado no fechamento e pelas tasks
 
 `scripts/engenharia/verificar-cobertura.py` confere IDs definidos, handoffs e
 destinos de um mapa Palantir. Chamado pela task
-`tasks/engenharia/conversao/verificar-cobertura.md`. Usa somente a biblioteca padrão.
+`tasks/engenharia/conversao/verificar-cobertura.md`. Usa somente a biblioteca
+padrão.
 
 ### Conferência lexical
 
@@ -36,11 +37,11 @@ biblioteca padrão. Aceita arquivos ou diretórios e `--lexico` para selecionar 
 JSON; códigos 0, 1 e 2 indicam, respectivamente, ausência de suspeitas,
 suspeitas e erro. Grafias, nomes de gates e exceções de caixa ficam em
 `scripts/engenharia/lexico-aliases.yaml` (JSON compatível com YAML). Exclui
-"ambiente", "aplicação", "configuração", "admissibilidade" e "plataforma"
-por colisão com palavras comuns; "link" minúsculo é excluído por colisão com
-cor ou componente, assim como "delta" e "echo" minúsculos. Essas exclusões
-podem ocultar usos lexicais. Não decide sentido nem substitui revisão humana.
-Testes em `scripts/engenharia/testes/conferir-lexico-teste.py`.
+"ambiente", "aplicação", "configuração", "admissibilidade" e "plataforma" por
+colisão com palavras comuns; "link" minúsculo é excluído por colisão com cor ou
+componente, assim como "delta" e "echo" minúsculos. Essas exclusões podem
+ocultar usos lexicais. Não decide sentido nem substitui revisão humana. Testes
+em `scripts/engenharia/testes/conferir-lexico-teste.py`.
 
 ### Leitor
 
@@ -49,8 +50,8 @@ Testes em `scripts/engenharia/testes/conferir-lexico-teste.py`.
 ### Registro de aprendizado do piloto
 
 `scripts/engenharia/registrar-aprendizado-piloto.py` confere hashes de fontes
-explícitas e cria registros locais sem sobrescrita, com leitura de volta e
-retry idempotente. Chamado por
+explícitas e cria registros locais sem sobrescrita, com leitura de volta e retry
+idempotente. Chamado por
 `tasks/engenharia/criacao/registrar-aprendizado-piloto.md`. Testes de regressão
 em `scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py`. Não chama
 servidor ou banco do piloto e não promove conhecimento automaticamente.
@@ -60,23 +61,33 @@ servidor ou banco do piloto e não promove conhecimento automaticamente.
 `scripts/comercial/calcular-contribuicao.py` calcula margem antes do Founder,
 custo-sombra da hora Founder, contribuição econômica e contribuição por hora
 pela fórmula do MAP-GC-07-D (DR-07), sem contar o custo Founder duas vezes.
-Executado pelo condutor na `tasks/comercial/venda/revisar-conta.md`, que
-confere a saída registrada. Somente leitura e
-biblioteca padrão; não escolhe tarifa, não reconhece receita nem decide
-alocação. Regressões, com o ensaio manual de números fictícios, em
-`scripts/comercial/testes/calcular-contribuicao-teste.py`.
+Executado pelo condutor na `tasks/comercial/venda/revisar-conta.md`, que confere
+a saída registrada. Somente leitura e biblioteca padrão; não escolhe tarifa, não
+reconhece receita nem decide alocação. Regressões, com o ensaio manual de
+números fictícios, em `scripts/comercial/testes/calcular-contribuicao-teste.py`.
 
 ### Cópia do design system
 
 `scripts/comercial/sincronizar-design-system.py` confere se
 `kb/comercial/design/references/design-system.md` é igual ao `DESIGN.md` do
-repositório do DS (`~/Orison/Tatico/designSystem/`) e, com `--copiar`,
-reescreve só a cópia. A origem vence. Conferido por quem conduz as tasks de
-`tasks/comercial/design/` antes de citar a norma; atualizado no último passo
-de `kb/comercial/design/patterns/mudar-o-design-system.md`. Biblioteca padrão;
+repositório do DS (`~/Orison/Tatico/designSystem/`) e, com `--copiar`, reescreve
+só a cópia. A origem vence. Conferido por quem conduz as tasks de
+`tasks/comercial/design/` antes de citar a norma; atualizado no último passo de
+`kb/comercial/design/patterns/mudar-o-design-system.md`. Biblioteca padrão;
 códigos 0 (igual ou atualizada), 1 (divergente ou ausente) e 2 (origem
 ilegível). Regressões em
 `scripts/comercial/testes/sincronizar-design-system-teste.py`.
+
+### Limpeza de abstração
+
+`scripts/engenharia/limpar-artefatos-temporarios.py` é chamado por
+`tasks/engenharia/criacao/encerrar-abstracao-cli.md`. Prepara manifesto com
+hashes de intermediários, destinos e registro; por padrão confere sem apagar.
+`--aplicar` remove apenas o dossiê direto em `artefatos/temporarios/`, depois
+dos gates de ativos/commands. Recusa symlinks, destinos alterados e arquivos
+novos; permite retomar remoção parcial. Não segue links nem usa limpeza
+recursiva indiscriminada. Testes isolados em
+`scripts/engenharia/testes/limpar-artefatos-temporarios-teste.py`.
 
 ### Testes
 
@@ -95,9 +106,9 @@ O inventário lê agentes flat em `.claude/agents/`, tasks em
 `workflows/{topico}/[{subtopico}/]{id}.yaml`, com tópicos e subtópicos
 registrados em `artefatos/topicos.yaml`; pasta de subtópico não registrado ou
 nível mais fundo é erro. DEFINEs ficam em `define/{id}.md` na mesma pasta do
-workflow; `.yaml` dentro de `define/` é erro. Ignora `README.md`,
-nomes iniciados por `_` ou `.` e `workflows/template/`. Duplicados do mesmo tipo
-em tópicos diferentes, paths fora do layout e registro inválido são erros que
+workflow; `.yaml` dentro de `define/` é erro. Ignora `README.md`, nomes
+iniciados por `_` ou `.` e `workflows/template/`. Duplicados do mesmo tipo em
+tópicos diferentes, paths fora do layout e registro inválido são erros que
 impedem geração. Domínios de KB usam path `{topico}/{subtopico}/` relativo a
 `kb/`: o segundo segmento é subtópico registrado do tópico e é a chave do
 domínio. Scripts `.py`/`.sh` na raiz são erro; subpastas precisam ser tópicos ou
@@ -143,6 +154,12 @@ limite. A linha `**Fonte**:` deve ter conteúdo e aparecer antes da primeira
 seção de nível 2. Domínios pendentes são aceitos tanto em agentes quanto em
 tasks, mesmo quando `domains` está vazio.
 
+Unidades NOVO podem declarar `artifact-classification` com `role`, `scope` e
+`lifecycle` no frontmatter ou registro. O validador exige três strings não
+vazias e recusa campos desconhecidos; não julga o valor semântico. O legado
+permanece por grupo. Regressões em
+`scripts/engenharia/testes/classificacao-individual-teste.py`.
+
 Agentes exigem `version` e `kb_domains`. Tasks exigem também `agents`,
 `requires_tasks`, `effect` e `integrations`, usando listas vazias quando
 cabível. Workflows exigem `resume` com `state_file` sob `workflows/.estado/`; o
@@ -185,11 +202,11 @@ ou sem o par de marcadores ordenados, o gerador o preserva.
 
 O índice lista os agentes por identificador e suas dependências na ordem
 declarada: workflows antes de tasks. Cada linha traz command, título, nome do
-tópico (com "› subtópico" quando o ativo está numa pasta de subtópico) e nomes das integrações
-registradas, com fallback para o id. Ativos sem
-dependência declarada por agente aparecem em "Sem agente dono". O greeting do
-command de agente embute as mesmas linhas e orienta a apresentação do papel
-quando o pedido estiver vazio.
+tópico (com "› subtópico" quando o ativo está numa pasta de subtópico) e nomes
+das integrações registradas, com fallback para o id. Ativos sem dependência
+declarada por agente aparecem em "Sem agente dono". O greeting do command de
+agente embute as mesmas linhas e orienta a apresentação do papel quando o pedido
+estiver vazio.
 
 Conhecimento e scripts são agrupados pelos tópicos registrados. Domínios vêm de
 `kb/_index.yaml`; scripts vêm de `scripts/{topico}/*.py`, com guard
@@ -220,8 +237,8 @@ item; referências em prosa, comentários HTML e blocos de código cercados não
 contam. Tags `span` são decoração transparente. IDs repetidos na fonte contam
 uma vez. Handoffs são itens `- **DR-XX:**` ou `- DR-XX:` na seção Handoffs,
 inclusive sob subtítulos; `DR-XX/YY` é uma chave única, preservada no mapa.
-Handoffs sem rótulo DR (Gate B, Léxico) não entram nessa contagem e se
-conferem à mão.
+Handoffs sem rótulo DR (Gate B, Léxico) não entram nessa contagem e se conferem
+à mão.
 
 O mapa contém itens `- ID · natureza → destinos · canon`, com continuações
 indentadas, e itens `- handoff DR-XX · ...`. Destinos aceitam crases, vírgula ou
@@ -249,11 +266,10 @@ python3 scripts/engenharia/testes/validar-ativos-teste.py
 As fixtures nascem em diretórios temporários. A suíte cobre ativos válidos,
 capacidade somente de KB, referências entre papéis e tasks, erros de contrato,
 integrações, limites, commands manuais e gerados, verificação sem escrita e
-poda. Cobre também tópicos e subtópicos inválidos, ids duplicados entre
-tópicos, níveis de pasta indevidos, paridade de DEFINE, paths de KB e
-organização de scripts.
-Confere a ausência de mutações quando o inventário contém erros. Também executa
-fixtures para índice, greeting e cobertura: ordem, títulos, tópicos,
+poda. Cobre também tópicos e subtópicos inválidos, ids duplicados entre tópicos,
+níveis de pasta indevidos, paridade de DEFINE, paths de KB e organização de
+scripts. Confere a ausência de mutações quando o inventário contém erros. Também
+executa fixtures para índice, greeting e cobertura: ordem, títulos, tópicos,
 integrações, preservação do README fora do bloco, ausência de marcadores,
 verificação sem escrita, cada erro de cobertura e contenção dos destinos.
 Executa ainda uma cópia temporária do conversor Codex para conferir os quatro
@@ -268,3 +284,10 @@ aponte a suíte para ela:
 ```sh
 python3 scripts/engenharia/testes/validar-ativos-teste.py --conversor /tmp/conversor.cjs
 ```
+
+## Valor de plano de serviço
+
+`engenharia/calcular-valor-plano.py ENTRADA.json` calcula custo incremental,
+benefício, saldo, ROI e ponto de equilíbrio; opcionalmente limita unidades por
+saldo e reserva de créditos. Consumidor: `avaliar-plano-servico`. Não acessa
+rede nem compra. Schema e premissas ficam na task; número ausente não vira zero.

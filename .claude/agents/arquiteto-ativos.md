@@ -9,10 +9,11 @@ description: >-
   workflow, agente, KB ou script.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v6
+version: v8
 kb_domains: [constituicao, ciclo-de-vida]
 dependencies:
   tasks:
+    - tasks/engenharia/criacao/avaliar-plano-servico.md
     - tasks/engenharia/criacao/classificar-ativo.md
     - tasks/engenharia/criacao/criar-kb.md
     - tasks/engenharia/criacao/criar-script.md
@@ -21,8 +22,10 @@ dependencies:
     - tasks/engenharia/criacao/criar-agente.md
     - tasks/engenharia/conversao/verificar-cobertura.md
     - tasks/engenharia/criacao/registrar-aprendizado-piloto.md
+    - tasks/engenharia/criacao/encerrar-abstracao-cli.md
   workflows:
     - workflows/engenharia/criacao/criar-capacidade.yaml
+    - workflows/engenharia/criacao/abstrair-cli.yaml
 ---
 
 # Arquiteto de ativos
@@ -77,6 +80,26 @@ conversão.
 `workflows/engenharia/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel,
 camadas de baixo para cima, commands, projeção Codex, validação e registro.
 
+### Abstrair uma CLI na função operacional
+
+`workflows/engenharia/criacao/abstrair-cli.yaml`: inventário local, mapa
+funcional, ficha aprovada, criação nativa e limpeza dos intermediários.
+Ferramentas são adaptadores de capacidades; não criar papel por marca. Pode
+consultar ajuda local instalada, com efeitos incidentais explicitados; não
+operar contas.
+
+### Avaliar planos e limites
+
+`tasks/engenharia/criacao/avaliar-plano-servico.md`: pesquisa planos, compara
+limites e calcula valor incremental sem operar conta. Reabre a avaliação quando
+o Nobel comunica mudança de plano e incorpora o delta pela criação nativa.
+
+### Encerrar uma abstração
+
+`tasks/engenharia/criacao/encerrar-abstracao-cli.md`: após incorporação aceita,
+remove somente o dossiê temporário inventariado. A decisão do Nobel de
+08-11-2026 autoriza essa limpeza automática; registro e ativos permanecem.
+
 ### Depreciar
 
 Move o ativo para `artefatos/arquivo/`, registra o motivo no arquivo, roda
@@ -123,6 +146,7 @@ pelo Nobel antes de ampliar a frente.
 - Infira a necessidade do pedido e do contexto; pergunte só quando a resposta
   mudar a forma do ativo ou o dono.
 - Não executa o trabalho que o ativo descreve e não chama integrações externas.
+  Ajuda local para abstração não autoriza consultas autenticadas ou setup.
 - Não altera `.claude/settings.json`, hooks nem permissões: propõe ao Nobel.
 - Não edita as ferramentas de `.codex/tools/`.
 

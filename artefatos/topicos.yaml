@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.9"
-last_updated: "2026-11-02"
+version: "1.11"
+last_updated: "2026-11-09"
 
 topicos:
   conselho:
@@ -76,6 +76,8 @@ topicos:
     # comerciais externas, com The Behaviour Ops Manual à frente, têm a porta
     # em kb/comercial/venda/index.md; a fronteira delas se decide depois de
     # lida a obra.
+    # Em 09-11-2026, Nobel aprovou prospeccao operacional (1A); a doutrina
+    # ampla de demanda continua pendente, sem migração da DR-07.
     subtopicos:
       venda:
         nome: Venda
@@ -85,6 +87,11 @@ topicos:
         nome: Design, apresentação e narrativa
         escopo: "Como a Orison se mostra: a norma visual vigente (Orison Design System v4.7, cuja fonte é o repositório do DS) e as regras de evidência da Orison para peças e interfaces. Marca separada de estado, risco e evidência; estágio de evidência em toda peça; demo honesta; loop visível com a falha aberta; teste com operador no celular; design como custo de adoption; narrativa decision-first. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; mudança visual nasce em rodada de aprovação no repositório do DS, não aqui."
         fontes: [Orison Design System v4.7]
+
+      prospeccao:
+        nome: Prospecção operacional
+        escopo: "Descoberta, shortlist e enriquecimento seletivo com orçamento; não altera a doutrina de demanda nem os gates de venda. Apollo é adaptador; decisão 1A do Nobel em 09-11-2026."
+        fontes: ["Nobel, 09-11-2026", "Apollo CLI 2.1.0"]
 
   campo:
     nome: Campo
@@ -125,3 +132,8 @@ topicos:
         nome: Conversão Palantir
         escopo: "Ferramentas e mapas da conversão do Programa Palantir; intermediário, sai quando a conversão terminar."
         fontes: []
+
+      deployment:
+        nome: Deployment técnico
+        escopo: "Deploy, alvo, preview e diagnóstico técnico de aplicações Orison; Vercel e Netlify são adaptadores, não domínios. Não substitui o deployment operacional de campo/implantacao. Decisão do Nobel em 08-11-2026."
+        fontes: ["Nobel, 08-11-2026", "Vercel CLI 65.12.1", "Netlify CLI 27.16.2"]

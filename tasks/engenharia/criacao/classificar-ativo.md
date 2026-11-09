@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v3
+version: v5
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
@@ -39,43 +39,51 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    e data ou revisão). Separe o que é geral do que é aplicação num cliente:
    regra de cliente só vira regra geral com segunda ocorrência ou decisão do
    Nobel. Contradição entre fontes vai anotada, não arbitrada.
-3. Decomponha a necessidade em unidades e classifique cada uma pela "Decisão
+3. Para CLI, classifique pela função natural do trabalho (deployment, gestão de
+   projetos, dados, comercial), nunca pelo fornecedor. Reutilize primeiro
+   domínio e papel existentes; a ferramenta é adaptador. Conhecimento do
+   fornecedor fica em referência sob demanda da capacidade, separado de conta e
+   cliente. Dossiê de abstração usa `artefatos/temporarios/<id>/` e sai após
+   incorporação e aceite, por `encerrar-abstracao-cli`. Incluir matriz de
+   planos, acesso por família, custos e parecer de `avaliar-plano-servico`;
+   plano anunciado não comprova saldo nem entitlement da conta. Registrar
+   destino da atualização caso o plano mude.
+4. Decomponha a necessidade em unidades e classifique cada uma pela "Decisão
    rápida" da diretriz. Uma capacidade costuma render conhecimento (KB), ações
    (tasks) e, às vezes, uma sequência (workflow).
-4. Para cada task e workflow, indique o agente dono: primeiro um existente;
+5. Para cada task e workflow, indique o agente dono: primeiro um existente;
    agente novo só pelo critério da diretriz. Agente, Execution Workflow, script
    ou integração externa nova passa antes pelo Simplicity Gate (PG-GA-00.1-02,
-   `tasks/conselho/constituicao/testar-simplicidade.md`); o veredito entra no critério da
-   linha. Camada ou módulo de topo novo passa também por
+   `tasks/conselho/constituicao/testar-simplicidade.md`); o veredito entra no
+   critério da linha. Camada ou módulo de topo novo passa também por
    `tasks/engenharia/arquitetura/testar-camada.md`, nome de arquitetura novo ou
    reaproveitado por `tasks/engenharia/arquitetura/testar-nome.md`, e material
    promovido de outra filebase por
    `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
-5. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
+6. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
    Integração que não está no registro vira unidade própria, com as sete peças
    da diretriz; permissões e hooks entram como proposta ao Nobel. Passo
-   determinístico já feito à mão vira script; o que ainda não rodou fica na
-   task até o primeiro uso conferido (diretriz, "Script primeiro"). O risk tier
-   do Action Contract de cada task `criar-*` vale para o caso estreito: unidade
-   que mexe em gate, contrato compartilhado, authority ou ativo com vários
+   determinístico já feito à mão vira script; o que ainda não rodou fica na task
+   até o primeiro uso conferido (diretriz, "Script primeiro"). O risk tier do
+   Action Contract de cada task `criar-*` vale para o caso estreito: unidade que
+   mexe em gate, contrato compartilhado, authority ou ativo com vários
    consumidores traz o tier reavaliado no critério da linha.
-6. Nomeie em kebab-case: task como verbo no infinitivo mais objeto específico,
+7. Nomeie em kebab-case: task como verbo no infinitivo mais objeto específico,
    workflow como processo, agente como papel, domínio de KB como assunto. O id é
    único na Elpis inteira.
-7. Escolha o tópico de cada KB, task, workflow e script em
+8. Escolha o tópico de cada KB, task, workflow e script em
    `artefatos/topicos.yaml` pela função do ativo no loop, não pelo dono nem por
    departamento. Ativo que não cabe em nenhum tópico vira pergunta ao Nobel, não
    tópico novo.
-8. Dentro do tópico, escolha o subtópico registrado que cobre a função; ele é a
+9. Dentro do tópico, escolha o subtópico registrado que cobre a função; ele é a
    pasta do ativo (`kb/`, `tasks/` e `workflows/{topico}/{subtopico}/`).
    Subtópico nasce com a unidade que fixa a fronteira dele: sem um que caiba, o
    ativo fica na pasta do tópico, e subtópico novo vai como proposta ao Nobel na
    ficha.
-9. Diga em que grupo de `artefatos/ativos/classificacao-tres-eixos.md` cada
-   unidade entra (papel × escopo × lifecycle, DR-06). Unidade que não cabe em
-   nenhum grupo, ou difere do seu, é NOVO: aciona o campo por ativo da
-   diretriz ("Ciclo de vida") e vai ao Nobel. Lugar não é evidência de
-   escopo.
+10. Diga em que grupo de `artefatos/ativos/classificacao-tres-eixos.md` cada
+    unidade entra (papel × escopo × lifecycle, DR-06). Unidade que não cabe em
+    nenhum grupo, ou difere do seu, é NOVO: aciona o campo por ativo da diretriz
+    ("Ciclo de vida") e vai ao Nobel. Lugar não é evidência de escopo.
 
 ## Critérios de aceite
 

@@ -1245,3 +1245,140 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
   dos mapas restantes (DR-00.1 a 07, DR-10 e Closure) com 0 erro, igual a
   antes.
 — [Claude Code · 07-11-2026]
+
+
+## 09-11-2026 · Deployment técnico e abstração funcional de CLIs
+
+Fechamento: DEPLOYMENT-CLI-2026-11-09. Ficha aprovada pelo Nobel em
+08-11-2026, com correção para deploy/deployment, ferramentas como adaptadores
+funcionais e descarte de intermediários após uso. Continuação autorizada em
+09-11-2026. Alterações compartilhadas e papel novo tratados como MEDIUM na
+construção; não houve autorização nem execução de operação de conta.
+
+Criados domínio e subtópico `engenharia/deployment`, agente
+`operador-deploy`, tasks `validar-conexao-deploy`, `publicar-preview` e
+`diagnosticar-deployment`. Vercel e Netlify são referências da capacidade,
+sem agente ou domínio por fornecedor. Registro declarativo dos bindings
+`vercel-deployment` e `netlify-deployment`: ownership, principal, scope e
+credential ceiling PENDENTES; nenhuma conexão operacional atestada.
+
+Simplicity Gate: PROSSEGUIR com a menor capacidade comum para conexão,
+preview e diagnóstico. Problema pagador: erro de alvo e descoberta repetida;
+benefício esperado, ainda não medido, é reduzir esses erros na produção.
+O arquiteto mantém os ativos; o operador executa o contrato autorizado. Papel
+separado porque os revisores e o arquiteto não operam essas escritas. Scripts
+de deployment, MCPs, produção, dados e administração de contas foram adiados.
+
+Naming/Boundary Gate: QUALIFICAR como deployment técnico. Comparado a
+`campo/implantacao`, função, contract, authority envelope e owner/lifecycle
+não são os mesmos; o qualificador reduz ambiguidade. A decisão do Nobel usa
+o termo técnico de software, sem reclassificar o deployment operacional da
+fonte Palantir. NOVO nos grupos 10/11 de
+`artefatos/ativos/classificacao-tres-eixos.md` aciona o campo individual
+`artifact-classification`; legacy permanece classificado por grupo. Validador
+confere a forma dos três eixos, não sua verdade semântica.
+
+Depois da rodada manual, criados Execution Workflow `abstrair-cli` e DEFINE,
+task `encerrar-abstracao-cli` e script
+`scripts/engenharia/limpar-artefatos-temporarios.py`. Reutilizam
+`classificar-ativo`, `criar-capacidade` e suas tasks pelo contrato
+HC-ABSTRAIR-CRIAR. O checkpoint de aprovação e a sequência com fechamento
+justificam Execution Workflow, não uma task única. Simplicity Gate:
+PROSSEGUIR; owner do custo futuro é `arquiteto-ativos`. Script de limpeza
+reproduz descarte manual conferido em fixture isolada, sem efeito externo.
+
+Fonte: ajudas locais Vercel 65.12.1 e Netlify 27.16.2, coletadas em
+08-11-2026; 585 entradas Vercel, 67 Netlify e duas ajudas raiz. As 654 capturas
+foram reconciliadas com o manifesto, invocações e hashes. SHA-256 agregado do
+manifesto: d3be232ccc7f1aa04bb7833dccc92e5b67ef1ea86218544f9e7f70e4b640a1f6.
+A destilação fica em `kb/engenharia/deployment/`, com links oficiais e versões;
+recursos fora do recorte ficam registrados nas referências como candidatos,
+não capacidades habilitadas. API Netlify 2.63.1 consultada para leitura de
+deployment por id; não houve chamada autenticada ao endpoint.
+
+Escopo de validade: documentação, ajuda instalada e consistência local.
+Inventário não prova entitlement, segurança do output, runtime ou ausência de
+comandos ocultos. Sem patterns operacionais validados. Skills pesquisadas:
+nenhuma instalada; a candidata Vercel aguarda necessidade, e a skill Netlify
+apresentou divergência sobre build e convenções próprias de recuperação.
+
+Gates: 87 testes existentes, 10 testes de limpeza e 3 testes da classificação
+individual aprovados; cartão dos três eixos com 0 problema; validador com
+0 erro e 6 avisos de ceiling PENDENTE, todos esperados. Commands, README e
+projeções gerados pelos mecanismos nativos; paridade Codex conferida. Não
+houve deploy, build de aplicação, leitura de segredo ou ativação de binding.
+
+Aceite da incorporação pelo condutor: conteúdo útil, decisões e limites
+preservados nos destinos duráveis; dossiê liberado para limpeza pelo manifesto
+nativo, conforme decisão do Nobel. O resultado efetivo da remoção é registrado
+abaixo após leitura de volta. Contratos, moldes, registro e trabalho alheio
+não integram o descarte.
+— [Codex · 09-11-2026]
+
+Limpeza efetiva de DEPLOYMENT-CLI-2026-11-09 concluída em 09-11-2026 pelo
+script nativo: 662 arquivos temporários e o manifesto de encerramento
+removidos. Leitura de volta confirmou ausência do dossiê e preservação dos
+59 destinos duráveis pelos hashes anteriores à remoção. Gates de ativos e
+commands passaram antes da exclusão. Nenhuma cópia do dossiê foi retida.
+— [Codex · 09-11-2026]
+
+## 09-11-2026 · Prospecção operacional e limites de serviços
+
+Fechamento: APOLLO-PLANOS-2026-11-09. Nobel autorizou o segundo teste de
+abstrair-cli, avaliação de planos e retroativo Vercel/Netlify; declarou Free nos
+três e priorizou aproveitar o Apollo gratuito. Aprovou ficha 1A: subtópico
+comercial/prospeccao, KB, operador-prospeccao e tasks validar-conexao-comercial,
+pesquisar-prospects e enriquecer-prospects. Decisão registrada em topicos e KB;
+cartão founder decidido removido. CRM e pipeline mapeados para venda, sem
+operação incorporada; nenhum envio ou ativação de sequence autorizado.
+
+Execution Workflow abstrair-cli v2 executado até criação: inventário, planos,
+classificação aprovada e handoff HC-ABSTRAIR-CRIAR. Construção nativa por
+criar-kb, criar-script, criar-task, criar-workflow e criar-agente; retorno aceito
+pelo condutor após gates. Workflow declarativo conduzido na sessão, sem alegar
+runner automático. Dossiê fica liberado para limpeza por manifesto ao fechar.
+
+Fonte: Apollo CLI 2.1.0 instalada, 101 ajudas (raiz + 20 famílias + 80 folhas),
+exit 0 e hashes reconciliados, mapa 101/101. SHA-256 do inventário:
+c08ef04faaac674a1ffbcd196de3c9553d378c9c077a18c8c0481bb9663a6fa5.
+Fontes oficiais de planos, API, créditos e rate limits consultadas em
+09-11-2026; links no adaptador e PLANOS_SERVICOS.yaml. Skill apollo-cli existente
+v4.0.0 consultada, sem nova instalação. Registro local services.md de 06-10-2026
+relata 403 Free; documentação atual condiciona acessos ao email corporativo.
+Divergência preservada: não houve revalidação autenticada nem conclusão de que
+pagar resolveria. Origem externa informa, não concede authority.
+
+Simplicity Gate: PROSSEGUIR para três operações recorrentes e distintas com
+contexto e orçamento comum; revisor-comercial permanece somente revisor. Sem
+wrapper externo especulativo ou agente por marca. Naming/Boundary Gate:
+QUALIFICAR como prospecção operacional; venda exclui geração de demanda e seus
+gates permanecem. Classificação: novo grupo 12 para operador/tasks, KB grupo 1,
+criação/cálculo grupo 3 e binding pendente grupo 11. Risk tier MEDIUM na
+alteração compartilhada, autorizada no pedido e na ficha. Nenhuma mudança de
+permissão ou hook.
+
+Avaliar-plano-servico e calcular-valor-plano tornam repetível a comparação de
+quota, acesso e custo incremental. Caso manual sintético: custo 300, benefício
+400, saldo 100 e equilíbrio 3 horas; script reproduziu, sem inferir ROI real.
+Reserva 15 em saldo hipotético 75 permite 60 unidades a custo 1, ou 6 a custo 9.
+Preços anuais não viram mensalidade contratável. Mudança de plano comunicada
+reabre verificação e delta pela criação nativa; não existe sincronização viva
+com billing. Catálogo separa oferta, declaração e desconhecido; preços dinâmicos,
+legado, saldo e reset continuam pendentes onde não houve prova.
+
+Retroativo deployment: Hobby Vercel não elegível para operação comercial;
+Netlify distingue crédito/legado, custo de deploy e consumo de preview. Bindings
+apontam ao catálogo. Ajuste de markup em testar-canal distingue nome de skill de
+invocação CLI, evitando falso positivo sem conceder integração ao revisor.
+
+Validação: 87 testes existentes + 6 testes de cálculo aprovados; classificação
+13 entradas, 0 problemas; comandos sincronizados e paridade Codex conferida.
+Validador: 0 erros, 9 avisos esperados de ceiling PENDENTE. Sintaxe, consistência
+e cálculo locais não comprovam runtime, saldo ou acesso. Nenhuma consulta de
+conta, consumo de crédito, compra, deploy, envio ou leitura de segredo.
+— [Codex · 09-11-2026]
+
+Limpeza efetiva APOLLO-PLANOS-2026-11-09: 107 temporários e manifesto
+removidos pelo script nativo. Dossiê ausente e 94 destinos duráveis íntegros
+por SHA-256 na leitura de volta; nenhuma cópia bruta retida.
+— [Codex · 09-11-2026]

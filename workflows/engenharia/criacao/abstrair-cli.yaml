@@ -1,0 +1,70 @@
+id: abstrair-cli
+name: Abstrair CLI
+version: v2
+description: >-
+  Incorpora uma CLI à capacidade funcional da Orison pela camada nativa de
+  criação e remove o dossiê temporário depois da destilação aceita.
+argument-hint: "[CLI instalada e necessidade operacional]"
+conductor: arquiteto-ativos
+define_ref: workflows/engenharia/criacao/define/abstrair-cli.md
+mode: interactive
+steps:
+  - id: inventariar
+    agent: arquiteto-ativos
+    inline: true
+    does: >-
+      Confere executável, versão e efeito da ajuda; captura a superfície local
+      em artefatos/temporarios/<id>/bruta, sem operar conta nem ler segredos.
+      Só executa ajuda após verificar autorização para qualquer escrita local
+      incidental. Registra invocações, hashes, aliases, formas de subcomando,
+      fontes oficiais, divergências e limites. Não presume completude oculta.
+    outputs: [dossie, inventario, manifesto-de-captura]
+    gate: "Superfície descoberta reconciliada com capturas; versão, erros e gaps explícitos; nenhum comando operacional executado"
+    on_fail: escalate
+  - id: planos
+    agent: arquiteto-ativos
+    task: tasks/engenharia/criacao/avaliar-plano-servico.md
+    does: >-
+      Pesquisa limites de todos os planos, distingue plano anunciado, declarado
+      e observado, mapeia acesso e custo por família e calcula cenários.
+      Prioriza otimização do plano vigente. Não consulta conta nem compra.
+    outputs: [matriz-de-planos, limites-e-lacunas, parecer-economico]
+    gate: "Fontes e datas explícitas; plano vigente, acesso, quota e custo separados; cálculo reproduzível ou ausência de entradas declarada"
+    on_fail: escalate
+  - id: classificar
+    agent: arquiteto-ativos
+    task: tasks/engenharia/criacao/classificar-ativo.md
+    does: >-
+      Mapeia comandos a resultados e funções naturais, reutiliza ativos,
+      separa transporte de papel e avalia skills apenas se houver lacuna.
+      Inclui retenção, destinos, matriz de planos e parecer econômico na ficha.
+    outputs: [ficha-aprovada, mapa-funcional]
+    gate: "Nobel aprova a ficha; cada unidade tem destino funcional ou decisão de não incorporar; não há agente criado só pelo nome da CLI"
+    on_fail: return_to:classificar
+  - id: construir
+    agent: arquiteto-ativos
+    inline: true
+    does: >-
+      Entrega a ficha aprovada ao Execution Workflow criar-capacidade pelo
+      contrato HC-ABSTRAIR-CRIAR. Conduz suas tasks nativas e aguarda retorno;
+      a aprovação já registrada não se repete. Retoma aqui somente depois
+      de ativos, projeções, gates e registro concluídos. Não ativa bindings
+      com identidade, ownership ou ceiling pendentes.
+    outputs: [ativos-duraveis, registro, evidencias-de-validacao]
+    gate: "Retorno de criar-capacidade com 0 erro, commands atualizados, projeções conferidas e registro; cobertura semântica aceita pelo condutor"
+    on_fail: escalate
+  - id: encerrar
+    agent: arquiteto-ativos
+    task: tasks/engenharia/criacao/encerrar-abstracao-cli.md
+    outputs: [registro-compacto, dossie-removido]
+    gate: "Dossiê ausente; destinos íntegros e proveniência compacta preservada; nenhum dado em uso removido"
+    on_fail: escalate
+handoffs:
+  - to: criar-capacidade
+    contract: HC-ABSTRAIR-CRIAR
+completion:
+  condition: "Ativos incorporados e validados, registro compacto preservado e dossiê temporário removido"
+  artifacts: [ativos-duraveis, artefatos/registro-de-ativos.md]
+  next_steps: ["Primeiro uso operacional autorizado; ajustar somente pela falha observada"]
+resume:
+  state_file: workflows/.estado/abstrair-cli.md

@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-07"
+last_updated: "2026-11-08"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -511,6 +511,63 @@ domains:
       - name: design-system
         path: references/design-system.md
         note: "Cópia literal do DESIGN.md v4.7.0 do Orison Design System (tokens no frontmatter, componentes, padrões, assinaturas de estado, risco e evidência, movimento, peças de marca); a origem no repositório do DS vence, e o código do DS vence o documento"
+
+  deployment:
+    name: Deployment técnico
+    description: Alvo, preview e diagnóstico técnico; CLIs como adaptadores da capacidade
+      funcional.
+    path: engenharia/deployment
+    version: v2
+    primary_agent: operador-deploy
+    validated: '2026-11-08'
+    source: Decisão do Nobel em 08-11-2026; ajuda Vercel 65.12.1 e Netlify 27.16.2;
+      documentação oficial nos adaptadores. Validação documental, sem runtime autenticado.
+    canon: Decisão operacional do Nobel em 08-11-2026, registrada nesta capacidade; decisões e documentação técnica no repositório responsável.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+    - name: alvo-e-verificacao
+      path: concepts/alvo-e-verificacao.md
+      confidence: 0.85
+    patterns: []
+    references:
+    - name: vercel
+      path: references/vercel.md
+      note: Adaptador técnico e limites; não comprova conexão operacional.
+    - name: netlify
+      path: references/netlify.md
+      note: Adaptador técnico e limites; não comprova conexão operacional.
+
+  prospeccao:
+    name: Prospecção operacional
+    description: Descoberta e enriquecimento seletivo com orçamento; Apollo como adaptador.
+    path: comercial/prospeccao
+    version: v1
+    primary_agent: operador-prospeccao
+    validated: '2026-11-09'
+    source: Nobel, ficha 1A de 09-11-2026; ajuda Apollo 2.1.0 e fontes oficiais no adaptador.
+    canon: Decisão operacional do Nobel; não altera doutrina comercial.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+    - name: qualificacao-e-orcamento
+      path: concepts/qualificacao-e-orcamento.md
+      confidence: 0.8
+    patterns: []
+    references:
+    - name: apollo
+      path: references/apollo.md
+      note: Sintaxe, fronteiras e limites; runtime não validado.
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

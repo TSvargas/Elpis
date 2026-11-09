@@ -5,7 +5,7 @@
 # Seções novas (fases canônicas, transições de status) entram quando houver
 # workflows reais que as exijam.
 
-version: v3
+version: v5
 
 # =============================================================================
 # RESOLUÇÃO DE AGENTES
@@ -87,7 +87,22 @@ handoffs:
       - open_items: array         # pendências que o workflow de destino assume
       - blockers: array           # impedimentos ativos, se status = blocked
 
-  contracts: []
+  contracts:
+    - id: HC-ABSTRAIR-CRIAR
+      from_workflow: abstrair-cli
+      to_workflow: criar-capacidade
+      when: "ficha aprovada pelo Nobel; inventário e mapa funcional disponíveis"
+      receiving_agent: arquiteto-ativos
+      delivers:
+        required: [ficha-aprovada, mapa-funcional, dossie-temporario, fontes-e-limites, matriz-de-planos, parecer-economico]
+      artifact: "artefatos/temporarios/<id>/anotacoes/ficha.md"
+      gate:
+        condition: "aprovação registrada e todas as unidades com destino ou decisão explícita"
+        on_fail: "return_to:classificar"
+      return_to: "abstrair-cli:encerrar"
+      returns: [ativos-duraveis, registro, evidencias-de-validacao]
+      retention: "origem preservada até retorno aceito; encerrar-abstracao-cli limpa depois"
+
   # Exemplo — closing → faturamento:
   #
   # - id: HC-001

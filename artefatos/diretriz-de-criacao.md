@@ -8,8 +8,8 @@ usar, em que ordem e com que regras.
 Origem: versão de teste criada e usada na Bluesmart em 18-10-2026 e 19-10-2026,
 promovida em 19-10-2026 com as correções da revisão do Codex.
 
-Lifecycle owner: `arquiteto-ativos`, que versiona, mantém a compatibilidade
-com validador, moldes e tasks `criar-*` e faz a manutenção por delta (decisão do
+Lifecycle owner: `arquiteto-ativos`, que versiona, mantém a compatibilidade com
+validador, moldes e tasks `criar-*` e faz a manutenção por delta (decisão do
 Nobel em 20-10-2026).
 
 ## Execução: task e workflow
@@ -19,14 +19,15 @@ baixo comprovadamente não comporta o trabalho.
 
 É o Simplicity Gate da constituição (DC-GA-006, PG-GA-00.1-02) aplicado aos
 ativos: agente, Execution Workflow, script ou integração externa nova passa por
-`tasks/conselho/constituicao/testar-simplicidade.md` na classificação, e o veredito entra no
-critério da linha da ficha.
+`tasks/conselho/constituicao/testar-simplicidade.md` na classificação, e o
+veredito entra no critério da linha da ficha.
 
 Os gates da arquitetura (DR-02) entram no mesmo ponto, por decisão do Nobel em
 20-10-2026: camada ou módulo de topo novo, inclusive a `elpis-core`, passa por
 `tasks/engenharia/arquitetura/testar-camada.md`; nome de arquitetura novo ou
-reaproveitado, inclusive subtópico, por `tasks/engenharia/arquitetura/testar-nome.md`;
-material promovido de outra filebase, por `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
+reaproveitado, inclusive subtópico, por
+`tasks/engenharia/arquitetura/testar-nome.md`; material promovido de outra
+filebase, por `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
 
 ```text
 task  ──não cabe──>  workflow
@@ -199,8 +200,7 @@ tasks e dos workflows de que ele é dono: chamado sem pedido, o agente se
 apresenta e lista essas capacidades, com o command de cada uma. No mesmo passo,
 o gerador reescreve o índice de ativos do `README.md` (bloco entre os marcadores
 `ativos:inicio` e `ativos:fim`): ativos por agente, handoffs entre workflows,
-KBs e scripts, por tópico.
-Nenhum dos dois se edita à mão.
+KBs e scripts, por tópico. Nenhum dos dois se edita à mão.
 
 O command de agente carrega o papel na conversa principal, para a operação
 interativa. Carregar um papel não instancia o agente: o campo `tools` não é
@@ -240,10 +240,14 @@ Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
    inclusive leitura (DC-GA-098). O validador exige evidência para DENTRO e
    VIOLADO, recusa task que declare ou use integração com ceiling VIOLADO e
    avisa com PENDENTE. Cada entrada é um External Binding (DC-GA-120): dono do
-   sistema externo, binding steward e a evidência dos dois, sem default
-   (decisão do Nobel em 24-10-2026).
-2. **KB da plataforma**, independente de cliente: referência rápida, inventário
-   de tools ou comandos e efeito de cada escrita (imediata ou em rascunho).
+   sistema externo, binding steward e a evidência dos dois, sem default (decisão
+   do Nobel em 24-10-2026).
+2. **KB da capacidade funcional**, independente de cliente: referência rápida e
+   adaptadores de fornecedor sob demanda, com comandos e efeito das escritas.
+   Decisão do Nobel em 08-11-2026: organizar pelo trabalho natural da Orison,
+   não pela marca da CLI. Inventário bruto é temporário; conhecimento útil é
+   destilado. Uma CLI pode servir mais de uma função sem criar um agente por
+   CLI.
 3. **Pattern de aplicação**, quando há conta ou cliente: identificadores,
    decisão sobre cada default, o que continua manual.
 4. **Barreira**: permissões do runtime (leitura liberada, escrita com
@@ -254,8 +258,8 @@ Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
 6. **Wrapper** de CLI ou API como script de efeito externo, quando a CLI não tem
    modo seguro (por exemplo, só comandos de leitura).
 7. **Declaração** em cada task: `integrations: [{id}]`. Comando de CLI vai em
-   código (inline ou bloco) para o validador detectar o uso; uso sem
-   declaração é erro.
+   código (inline ou bloco) para o validador detectar o uso; uso sem declaração
+   é erro.
 
 `integrations` é metadado: não instala a conexão nem concede autoridade. O que o
 runtime não tem (o Codex sem um MCP, por exemplo) chega por arquivo exportado
@@ -277,10 +281,10 @@ outra filebase para a Elpis:
 
 - registre em `artefatos/registro-de-ativos.md` a origem (caminho e data ou
   revisão da fonte), o escopo de validade e o teste realizado, com a evidência
-  de `tasks/engenharia/ciclo-de-vida/testar-promocao.md` (recurrence,
-  invariant, segundo alvo e, na fase final, lifecycle owner e comparação com
-  as cópias paralelas que a Orison já mantém, DR-06), inclusive quando a
-  promoção é recusada;
+  de `tasks/engenharia/ciclo-de-vida/testar-promocao.md` (recurrence, invariant,
+  segundo alvo e, na fase final, lifecycle owner e comparação com as cópias
+  paralelas que a Orison já mantém, DR-06), inclusive quando a promoção é
+  recusada;
 - regra de um cliente só vira regra geral com segunda ocorrência ou decisão do
   Nobel; até lá, fica como aplicação no domínio do cliente;
 - fontes que se contradizem não se arbitram em silêncio: as duas versões ficam
@@ -307,10 +311,10 @@ fechamento:
    `scripts/engenharia/validar-ativos.py` com 0 erro e entrada no registro de
    ativos.
 
-O workflow `workflows/engenharia/criacao/criar-capacidade.yaml` conduz essa sequência;
-cada camada tem sua task (`tasks/engenharia/criar-*.md`). Validador limpo prova
-consistência, não qualidade: o ativo se prova no primeiro uso real e se ajusta
-pela falha observada.
+O workflow `workflows/engenharia/criacao/criar-capacidade.yaml` conduz essa
+sequência; cada camada tem sua task (`tasks/engenharia/criar-*.md`). Validador
+limpo prova consistência, não qualidade: o ativo se prova no primeiro uso real e
+se ajusta pela falha observada.
 
 ## Convenções
 
@@ -339,16 +343,49 @@ Criar, usar, atualizar, depreciar.
 - Todo ativo é validado por `scripts/engenharia/validar-ativos.py` antes de ser
   dado como pronto.
 
-Os três eixos (DR-06; decisão do Nobel em 24-10-2026). Todo ativo é um
-artifact classificável por papel arquitetural × escopo semântico ×
-lifecycle/stewardship (DC-GA-113), sem dedução pelo lugar (PG-GA-06-01). A
-classificação por grupo, com evidência, está em
-`artefatos/ativos/classificacao-tres-eixos.md`: a maior parte dos ativos é
-Tooling/Deployment, Shared Orison Mechanism e Orison Shared Lifecycle, com o
-`arquiteto-ativos` mantendo e o Nobel decidindo; o registro da doutrina e os
-ativos da conversão e do AIOX são temporários; as projeções e os commands dos
-runtimes são External Binding. A ficha da `classificar-ativo` diz o grupo de
-cada unidade nova. O campo por ativo no frontmatter fica ADIADO, com gatilho:
-a primeira unidade marcada NOVO, que difere do seu grupo ou não cabe em
-nenhum. Levar um artifact de escopo local a domain ou shared passa pela
+Os três eixos (DR-06; decisão do Nobel em 24-10-2026). Todo ativo é um artifact
+classificável por papel arquitetural × escopo semântico × lifecycle/stewardship
+(DC-GA-113), sem dedução pelo lugar (PG-GA-06-01). A classificação por grupo,
+com evidência, está em `artefatos/ativos/classificacao-tres-eixos.md`: a maior
+parte dos ativos é Tooling/Deployment, Shared Orison Mechanism e Orison Shared
+Lifecycle, com o `arquiteto-ativos` mantendo e o Nobel decidindo; o registro da
+doutrina e os ativos da conversão e do AIOX são temporários; as projeções e os
+commands dos runtimes são External Binding. A ficha da `classificar-ativo` diz o
+grupo de cada unidade nova. O gatilho NOVO ocorreu com deployment técnico em
+08-11-2026, sob a ficha aprovada pelo Nobel. Unidades NOVO declaram
+`artifact-classification`, com `role`, `scope` e `lifecycle`: no frontmatter de
+agente/task, no YAML de workflow, no registro do domínio de KB e na entrada do
+binding. Os valores vêm do cartão de classificação; desconhecido fica
+`SEM RESPOSTA`, sem fingir ownership. O validador confere forma, não semântica.
+Ativos existentes continuam no grupo; não há migração geral de frontmatter.
+Levar um artifact de escopo local a domain ou shared passa pela
 `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
+
+## Retenção de abstrações de CLI
+
+Decisão do Nobel em 08-11-2026: dossiês de captura, análise e ficha vivem em
+`artefatos/temporarios/<id>/`. Após incorporação aceita e validação, a task
+`tasks/engenharia/criacao/encerrar-abstracao-cli.md` remove automaticamente esse
+conjunto pelo script de limpeza, sem nova confirmação. Não manter cópia em
+`arquivo/`, KB ou outro dossiê. Persistem apenas ativos destilados e registro
+compacto de origem, revisão, hash agregado, decisões e testes.
+
+A limpeza é etapa obrigatória do Execution Workflow `abstrair-cli`, não um job
+por idade: material em uso ou com cobertura pendente permanece para retomada.
+Contratos, moldes, registros append-only e artifacts de cliente não são
+descartáveis por essa regra. Não executar limpeza ampla de `artefatos/`.
+
+## Planos de serviços
+
+Decisão do Nobel em 09-11-2026: abstração de CLI inclui planos, limites e
+cálculo incremental de valor. Priorizar o plano vigente e registrar restrições
+por operação, quota, janela de rate limit e cobrança. A task
+`avaliar-plano-servico` alimenta a ficha e o handoff de criação; o cálculo roda
+em script. Preço publicado, plano declarado, saldo observado e authority são
+evidências distintas.
+
+O catálogo datado e as declarações da Orison ficam em
+`artefatos/contracts/PLANOS_SERVICOS.yaml`. Mudança de plano comunicada reabre
+verificação de limites e delta dos ativos; compra e ampliação de authority
+continuam decisões separadas. Limites pendentes não viram ilimitados. Não há
+sincronização automática com billing implementada.

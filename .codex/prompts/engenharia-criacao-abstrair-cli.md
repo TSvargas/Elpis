@@ -1,0 +1,20 @@
+---
+description: "Conduz o workflow Orison abstrair-cli via agente condutor"
+argument-hint: "$ARGUMENTS"
+---
+
+Generated from workflows/engenharia/criacao/abstrair-cli.yaml.
+Prefer native Codex skills for reusable workflows; this prompt is a compatibility shim.
+
+# Abstrair CLI
+
+Conduza o workflow `abstrair-cli` com `arquiteto-ativos` como agente condutor quando ele estiver ativo no repo.
+
+## Ativação
+
+1. Resolva o condutor pelo workflow: use o primeiro `sequence[].agent` de orquestração; se ausente, peça ao operador qual agente conduz.
+2. Carregue `workflows/engenharia/criacao/abstrair-cli.yaml` e conduza a sequência declarada nele.
+   - Antes do primeiro step, confirme que o DEFINE em `workflows/engenharia/criacao/define/abstrair-cli.md` existe e tem Clarity Score >= 12/15.
+3. Preserve a fonte de verdade: a lógica vive no YAML/DEFINE/task referenciada, não neste prompt.
+4. Quando um agente executor for necessário, leia `.claude/agents/{nome}.md` ou use `.codex/agents/{nome}.toml` ao spawnar subagente Codex.
+5. Quando houver caminho `.codex` equivalente, use-o como espelho Codex; quando não houver, trate `.claude` como fonte legada canônica.

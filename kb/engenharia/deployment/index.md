@@ -1,0 +1,45 @@
+# Deployment técnico
+
+> **Propósito**: orientar deploy, alvo e diagnóstico de uma entrega técnica,
+> independentemente do fornecedor que a executa.
+>
+> **Fonte**: decisão do Nobel de 08-11-2026; ajuda local Vercel 65.12.1 e
+> Netlify 27.16.2; documentação oficial referenciada por adaptador.
+>
+> **Validado em**: 08-11-2026, documentação e ajuda; runtime não validado.
+
+## Navegação
+
+- [Referência rápida](quick-reference.md): decisão e limites do primeiro uso.
+- [Alvo e verificação](concepts/alvo-e-verificacao.md): identidade, efeito,
+  preview, produção e reconciliação.
+- [Vercel](references/vercel.md): adaptação e diferenças da CLI observada.
+- [Netlify](references/netlify.md): adaptação e diferenças da CLI observada.
+
+## Fronteira funcional
+
+Deployment aqui é entrega técnica de software: build, envio, estado remoto e
+diagnóstico. O deployment operacional de `campo/implantacao` inclui atores,
+adoption e outcome; um deploy READY não satisfaz esses gates institucionais. O
+qualificador técnico resolve a colisão de nome sem mudar o canon de campo.
+
+O agente `operador-deploy` consome esta KB nas três tasks de deployment.
+`arquiteto-ativos` mantém o conteúdo pela camada de criação. Uma nova CLI entra
+como adaptador da função que atende, não como agente ou domínio próprio.
+Cloudflare poderá integrar deployment quando houver caso e binding definidos.
+Trello, Supabase, Apollo.io e Cal.com devem ser classificados pelo trabalho real
+de gestão de projetos, dados ou comercial; não entram aqui por serem CLIs. Esses
+exemplos de direção não criam ativos nem integrações antecipadamente.
+
+## Maturidade e carregamento
+
+Carregar a referência rápida e somente o adaptador selecionado. Não carregar
+inventários inteiros como prompt. Não há patterns operacionais validados nesta
+v1: nenhuma conta nem aplicação foi operada para construir a KB.
+
+O registro de integrações mantém os bindings pendentes. Contexto de conta,
+projeto e cliente pertence ao workspace operacional, separado desta KB. Decisões
+e documentação técnica permanecem no repositório responsável. Ontologia em
+código segue o piloto em construção; esta KB não a substitui. Dependências: os
+gates de authority em `engenharia/ontologia` e de implantação em
+`campo/implantacao`.

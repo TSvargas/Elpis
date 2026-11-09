@@ -9,6 +9,9 @@
   exploratória não vira task. Classificação: artefatos/diretriz-de-criacao.md.
   Princípios: artefatos/README.md.
   Validação: python3 scripts/engenharia/validar-ativos.py.
+  Unidade NOVO: acrescente artifact-classification no frontmatter, com
+  role, scope e lifecycle pelo cartão dos três eixos. Legado fica por grupo;
+  o campo não concede autoridade. Regra de 08-11-2026 na diretriz.
   Remova este comentário e as seções que não se aplicam.
 -->
 ---

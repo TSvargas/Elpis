@@ -1,7 +1,6 @@
 # Artefatos
 
-Artefatos de processo da Elpis: dois documentos de governança e quatro
-subpastas.
+Artefatos de processo e governança da Elpis.
 
 ## Documento: [diretriz-de-criacao.md](diretriz-de-criacao.md)
 
@@ -37,6 +36,14 @@ mantidos para referência
 
 Moldes são referência, nunca trabalho em andamento. Projeções Codex não são
 escritas à mão: são geradas por `.codex/tools/`.
+
+## Pasta: `temporarios/`
+
+Dossiês em uso de abstração de CLIs, separados em `bruta/` e `anotacoes/`. Após
+incorporação aceita, `encerrar-abstracao-cli` remove o dossiê por manifesto,
+hashes e gates. A limpeza integra `abstrair-cli`; não arquivar a captura em
+outra pasta. O registro de ativos preserva proveniência compacta. Contratos,
+moldes e registros duráveis não entram nessa limpeza.
 
 ## Princípios dos moldes
 
@@ -78,3 +85,8 @@ Ao preencher um molde:
 10. **Execução sem supervisão declara término.** Agente ou workflow que roda sem
     operador presente (subagente em loop, pipeline) declara uma condição
     objetiva de conclusão e o que entrega ao final.
+
+Planos e quotas publicados, declaração da Orison e lacunas ficam no catálogo
+`contracts/PLANOS_SERVICOS.yaml`. Ele é durável e atualizado por delta;
+inventários e simulações consumidas continuam temporários. Não guarda segredos
+nem equivale a telemetria da conta.
