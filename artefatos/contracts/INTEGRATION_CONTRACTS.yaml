@@ -29,7 +29,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v4
+version: v6
 
 # Formato por integração:
 #
@@ -148,3 +148,51 @@ integrations:
     role: Access/Integration
     scope: External Binding
     lifecycle: SEM RESPOSTA
+
+- id: calcom-agendamento
+  name: Cal.com — agendamento (conexão confirmada; ceiling pendente)
+  transport: cli
+  tool_prefix: calcom
+  runtime:
+  - claude
+  - codex
+  identity: Perfil Orison / username orison, fuso America/Sao_Paulo; login realizado
+    pelo Nobel, consumido nativamente pela CLI sem inspeção de credenciais.
+  scope: 'Agenda individual comercial: identidade, disponibilidade, criação/reagendamento/cancelamento
+    delimitados; sem administração.'
+  authority: Nobel autorizou testes de leitura em 09-11-2026 após login, prevalecendo
+    sobre o gate pendente apenas nessa rodada. Escrita e futuras operações seguem
+    seus gates.
+  barrier: Tasks bloqueiam chamadas sem ceiling DENTRO; sandbox e permissões do runtime,
+    sem hook específico novo.
+  ceiling: PENDENTE
+  ceiling_evidence: GET autenticado confirmou conexão, não alcance completo da credencial.
+    Autorização pontual de leitura não comprova ceiling geral; permanece PENDENTE.
+  system_owner: Cal.com fornecedor; Nobel declara operar a conta Orison. Titularidade
+    contratual não verificada.
+  binding_steward: PENDENTE; arquiteto mantém ativos, não presume stewardship do binding.
+  ownership_evidence: Nobel informou login e autorizou validação; perfil Orison/orison
+    observado. Contrato e steward ainda não comprovados.
+  validation: tasks/comercial/agendamento/validar-conexao-agenda.md
+  kb_domain: agendamento
+  validated: '2026-11-09'
+  observed-cli-version: 0.0.1
+  observed-cli-package: '@calcom/cli'
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#calcom
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PARCIAL
+    identity-http: 200
+    calendars-http: 200
+    connected-calendars: 1
+    event-types-http: 200
+    event-types-count: 0
+    availability: 'NÃO TESTADA: nenhum tipo de evento, tanto por username quanto consulta
+      própria sem filtro.'
+    writes: 'NÃO TESTADAS: sem booking ou convite real.'
+    guard: Processo de teste restringiu fetch a GET api.cal.com e quatro endpoints;
+      temporário, não enforcement persistente.
+    plan: Free individual declarado; resposta consultada não prova billing.

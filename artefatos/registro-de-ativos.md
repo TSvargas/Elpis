@@ -1382,3 +1382,99 @@ Limpeza efetiva APOLLO-PLANOS-2026-11-09: 107 temporários e manifesto
 removidos pelo script nativo. Dossiê ausente e 94 destinos duráveis íntegros
 por SHA-256 na leitura de volta; nenhuma cópia bruta retida.
 — [Codex · 09-11-2026]
+
+## 09-11-2026 · Agendamento comercial com Cal.com
+
+Fechamento: CALCOM-AGENDAMENTO-2026-11-09. Nobel aprovou 1A: subtópico
+comercial/agendamento, KB, operador-agenda e tasks validar-conexao-agenda,
+consultar-disponibilidade e gerir-agendamento. Aprovou 2A: substituir CLI
+terceira pela oficial fixada, preservando credenciais e sem login. Plano Free
+individual declarado; CRM adiado. Commit anterior a2c06bb preserva o trabalho
+anterior desta série; push reservado ao Nobel.
+
+Execution Workflow abstrair-cli v2 conduzido na sessão: inventário, avaliação
+de planos, classificação aprovada e handoff HC-ABSTRAIR-CRIAR a criar-capacidade.
+Tasks criar-kb, criar-task e criar-agente executadas; criar-script e
+criar-workflow dispensadas, pois CLI oficial e mecanismos existentes bastam.
+Retorno aceito com cobertura semântica, registro e gates. Não há runner novo.
+
+Origem: calcom-cli 0.1.0 (bcharleson/calcom-cli), 79 ajudas; substituída por
+@calcom/cli 0.0.1 (calcom/companion), 282 ajudas incluindo raiz e 46 entradas de
+topo, alias whoami/me reconciliado. Todos os filhos anunciados cobertos, exceto
+help genérico. Fontes oficiais e hash do pacote no adaptador da KB.
+SHA-256 dos inventários de captura, respectivamente:
+faea277930426b80b73029df56c66667f3671996b90f44a92f9d690fba93d93b
+3014500b1a1eceffc4631dfba114070ecab7928e8e20ee6717e3a063b0c421ac.
+Mapa funcional cobre 282/282 entradas oficiais; nenhuma família concede acesso
+por proximidade. Administração, equipes, organizações, identidade, pagamento,
+webhooks, CRM e gravações não viraram capacidades nesta rodada.
+
+Instalação oficial com versão fixa e scripts de lifecycle desativados; binário
+e versão conferidos. Os 191 arquivos JS instalados coincidem com o pacote
+inspecionado. Fixture sintética sem rede/conta: anterior repete três POST após
+dois 500; oficial termina com erro após um POST diante de 500. Isso comprova o
+caminho testado, não todos os erros nem idempotência remota. Não houve acesso a
+credenciais, login, consulta autenticada ou convite. services.md do dotfiles
+corrigido para CLI oficial; alteração fora deste repositório, sem commit.
+
+Simplicity Gate: PROSSEGUIR, três operações recorrentes com um contexto comum.
+Naming/Boundary Gate: QUALIFICAR agendamento em comercial; função não é marca,
+CRM ou prospecção. KB grupo 1, agente/tasks grupo 13, binding grupo 11 e
+projeções grupo 8. Mudança compartilhada MEDIUM aprovada; gerir-agendamento é
+HIGH pelos efeitos em terceiros, com delegação explícita antes da execução.
+Nenhuma skill adicionada: CLI e referências resolvem a lacuna observada.
+
+Catálogo de planos atualizado: Free individual, Teams, Organizations e
+Enterprise; quota de API separada de reuniões e acesso efetivo. Manter Free.
+Cálculo sintético com calcular-valor-plano.py: USD20/h, custos adicionais e
+benefícios medidos zero; USD12 exige 0,6h/mês (36min), USD28 exige 1,4h (84min).
+Equivalentes de contrato anual, não oferta de mensalidade avulsa. Sem benefício
+medido, ambos os cenários têm ROI -1; não justificam upgrade. Mudança de plano
+reabre avaliar-plano-servico e delta de catálogo, binding e referência.
+
+Validação: 0 erros e 12 avisos de ceiling PENDENTE; classificação com 14 entradas
+e 0 problemas; commands sem delta, paridade Codex OK, diff sem erros de espaço.
+Bindings permanecem não operacionais até evidência de principal, ownership,
+steward e ceiling. Instalação e documentação não provam acesso à conta.
+Dossiê liberado para limpeza por manifesto; nenhum destino depende dele.
+— [Codex · 09-11-2026]
+
+Limpeza efetiva CALCOM-AGENDAMENTO-2026-11-09: 372 temporários e manifesto
+removidos pelo mecanismo nativo. Dossiê ausente e 32 destinos duráveis
+íntegros por SHA-256 na leitura de volta. Cartão decidido removido após
+incorporação das decisões. Nenhuma captura bruta foi arquivada.
+— [Codex · 09-11-2026]
+
+## 09-11-2026 · Validação autenticada parcial de agendamento
+
+Nobel informou login na CLI oficial e autorizou testes necessários, depois
+commit, adiando a próxima CLI. Autorização explícita prevaleceu sobre o bloqueio
+PENDENTE apenas para esta rodada de leitura; nenhum alcance da credencial foi
+inferido. Sessão nativa consumida exclusivamente pela CLI, sem inspeção do
+credential store. CAL_API_KEY continua via secret-run quando usada.
+
+Seis GET autenticados bem-sucedidos (HTTP 200): identidade duas vezes para
+reconciliar o nome de marca, eventos por username e sem filtro, calendários duas
+vezes para confirmar schema. Perfil Orison/orison, fuso America/Sao_Paulo; um
+calendário conectado e zero tipos de evento. Primeira tentativa restrita falhou
+por DNS do sandbox, sem resposta HTTP; execução de rede escalada em seguida.
+Saídas projetadas em memória, sem persistência de payload bruto ou segredos.
+
+Guard temporário restringiu host api.cal.com, método GET, quatro endpoints,
+redirects desativados e timeout; nenhum POST, refresh ou convite executado.
+Sem tipo de evento, disponibilidade não foi testada. Não criar configuração de
+agenda por inferência. Escritas, sincronização, billing e alcance completo da
+credencial não foram validados. Binding registra conexão parcial e mantém
+ceiling PENDENTE, ownership contratual e steward não comprovados.
+
+Correção baseada na execução: calendars list --json retorna lista, não envelope;
+alguns comandos descartam erro do SDK. A task exige HTTP e schema além de exit
+code, e aceita login nativo feito pelo Nobel sob autorização expressa sem ler
+segredos. Agente e tasks v2; atualização de referência e projeções no fechamento.
+— [Codex · 09-11-2026]
+
+Fechamento da validação parcial: validador com 0 erros e 12 avisos esperados de
+ceiling pendente; classificação 14 entradas e 0 problemas; commands sincronizados,
+paridade Codex OK e diff sem erro de espaço. Scripts e resultados temporários
+de teste removidos após incorporação; nenhuma criação ou alteração remota.
+— [Codex · 09-11-2026]

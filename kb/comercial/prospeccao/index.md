@@ -25,8 +25,9 @@ somente as tasks autorizadas. Apollo não define a arquitetura comercial.
 
 CRM, deals e registros de relacionamento ficam funcionalmente junto a venda, mas
 não receberam tasks operacionais nesta rodada. Campanhas, envio, ativação de
-sequences e gravações continuam fora do escopo do operador. Cal.com ou outro
-serviço será classificado pelo resultado real, não anexado automaticamente.
+sequences e gravações continuam fora do escopo do operador. Agendamento fica em
+comercial/agendamento, com Cal.com como primeiro adaptador; não integra esta
+capacidade.
 
 ## Uso e maturidade
 

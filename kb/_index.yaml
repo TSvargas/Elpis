@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-08"
+last_updated: "2026-11-09"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -89,6 +89,32 @@ templates:
 #         note: o que consultar aqui (sem limite de linhas)
 
 domains:
+  agendamento:
+    name: Agendamento
+    description: Disponibilidade e compromissos comerciais individuais; Cal.com como
+      adaptador.
+    path: comercial/agendamento
+    version: v1
+    primary_agent: operador-agenda
+    validated: '2026-11-09'
+    source: Nobel 1A/2A, 09-11-2026; CLI oficial @calcom/cli 0.0.1 e fontes do adaptador.
+    canon: Decisão operacional do Nobel; sem alteração da doutrina comercial.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+    - name: compromisso-e-reconciliacao
+      path: concepts/compromisso-e-reconciliacao.md
+      confidence: 0.8
+    patterns: []
+    references:
+    - name: calcom
+      path: references/calcom.md
+      note: Ajuda, teste sintético e consultas autenticadas parciais; escrita não validada.
   constituicao:
     name: Constituição
     description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A) e a arquitetura transversal do Closure Check: loop causal, quatro lentes, três unidades, gates, método do Gate, mapa mestre e invariantes transversais"

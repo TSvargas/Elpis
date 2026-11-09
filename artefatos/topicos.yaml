@@ -33,7 +33,7 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.11"
+version: "1.12"
 last_updated: "2026-11-09"
 
 topicos:
@@ -79,6 +79,11 @@ topicos:
     # Em 09-11-2026, Nobel aprovou prospeccao operacional (1A); a doutrina
     # ampla de demanda continua pendente, sem migração da DR-07.
     subtopicos:
+      agendamento:
+        nome: Agendamento
+        escopo: Disponibilidade e compromissos individuais no comercial; sem CRM.
+          Subtópico aprovado pelo Nobel em 09-11-2026, decisão 1A.
+        fontes: [Nobel 1A/2A em 09-11-2026, Cal.com CLI oficial 0.0.1]
       venda:
         nome: Venda
         escopo: "Gate de Conversão Comercial (DR-07): seleção comercial privada, descoberta consultiva, mock neutro, proposta, compromisso pago com checkpoint de viabilidade antes do build e economia da relação em SUSTAIN, DEEPEN e LEARN, com a hora do Founder valorada. Pagar não tira do cliente access, meaning, authority nem adoption."

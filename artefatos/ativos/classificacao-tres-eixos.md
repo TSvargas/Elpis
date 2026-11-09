@@ -250,7 +250,8 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 ### 11 · Bindings pendentes de serviços
 
 - Paths: `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`, entradas
-  `vercel-deployment`, `netlify-deployment` e `apollo-prospeccao`
+  `vercel-deployment`, `netlify-deployment`, `apollo-prospeccao` e
+  `calcom-agendamento`
 - Eixo A · B · C: Access/Integration · External Binding · SEM RESPOSTA
 - Semantic authority: Nobel sobre adoção; autoridade contratual da conta ainda
   não comprovada
@@ -260,7 +261,7 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
   `arquiteto-ativos` mantém apenas os ativos internos
 - Decide deprecation: Nobel sobre o registro interno; conta depende do titular
 - Specificity: SEM RESPOSTA — não existe instância de conta validada
-- Binding: É BINDING; dono do sistema externo: fornecedor Vercel/Netlify/Apollo,
+- Binding: É BINDING; dono do sistema externo: fornecedor Vercel/Netlify/Apollo/Cal.com,
   titular da conta PENDENTE; binding steward: PENDENTE
 - Evidência: instalação local e ajuda versionada, sem comprovação de conta,
   ownership, autenticação ou alcance de credencial; ceiling PENDENTE bloqueia
@@ -281,6 +282,21 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 - Evidência: ficha aprovada; três tasks, envelope e KB; ceiling ainda PENDENTE
 - Observação: KB no grupo 1; cálculo e avaliação de planos no grupo 3;
   PLANOS_SERVICOS.yaml é contrato documental mantido, não telemetria nem saldo
+
+### 13 · Agendamento comercial
+
+- Paths: `.claude/agents/operador-agenda.md`, `tasks/comercial/agendamento/`
+- Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
+  Lifecycle
+- Semantic authority: Nobel, decisão 1A de 09-11-2026
+- Operational authority: Nobel ou principal delegado no binding comprovado
+- Mantém tecnicamente: arquiteto-ativos pelas tasks nativas de criação
+- Absorve incompatibilidade e external change: arquiteto-ativos nos adaptadores
+- Decide deprecation: Nobel
+- Specificity: A — função comercial; fornecedor é adaptador
+- Binding: NÃO É BINDING; contrato Cal.com no grupo 11
+- Evidência: ficha 1A e substituição 2A aprovadas; KB, três tasks e envelope;
+  conta não validada, ceiling PENDENTE. KB no grupo 1 e projeção no grupo 8.
 
 ## Decisões de lifecycle ligadas
 

@@ -1,4 +1,4 @@
-version: v1
+version: v2
 researched-at: '2026-11-09'
 purpose: Catálogo documental de planos e declaração da Orison; não é saldo ao vivo nem autorização.
 owner: arquiteto-ativos
@@ -8,7 +8,7 @@ refresh-triggers:
 - 'antes de operação custosa: confirmar saldo e ciclo'
 - 403, 429 ou divergência de tarifa
 - renovação ou mudança de modelo legado/atual
-account-evidence: Nobel declarou gratuito nos três serviços em 09-11-2026; nenhum painel ou
+account-evidence: Nobel declarou gratuito em Vercel, Netlify e Apollo; Cal.com Free individual confirmado em 09-11-2026; nenhum painel ou
   saldo consultado nesta rodada.
 services:
   apollo:
@@ -211,3 +211,47 @@ services:
     - limites legacy e contrato Enterprise
     decision: 'Otimizar Free: previews, reduzir tráfego/compute e agrupar releases; confirmar
       geração antes de aplicar os 300 créditos.'
+  calcom:
+    function: comercial/agendamento
+    current-plan: Individuals Free
+    plan-evidence: Nobel, 09-11-2026; somente ele por enquanto
+    observed-balance: null
+    sources:
+    - https://cal.com/pricing
+    - https://cal.com/docs/api-reference/v2/introduction
+    - https://cal.com/docs/agents
+    plans:
+      Individuals:
+        usd-month: 0
+        users: 1
+        advertised-unlimited:
+        - links
+        - calendars
+        - meetings
+      Teams:
+        usd-seat-month-annual-equivalent: 12
+        annual-one-seat-usd: 144
+        teams: 1
+        features: round-robin e colaboração
+      Organizations:
+        usd-seat-month-annual-equivalent: 28
+        annual-one-seat-usd: 336
+        features: subequipes e controles organizacionais
+      Enterprise:
+        price: null
+        limits: cotação e contrato; sem quotas presumidas
+    rate-limits:
+      api-key-default-requests-minute: 120
+      scope: default da API key; não quota por plano; aumentos exigem suporte
+    unknown:
+    - entitlement efetivo por endpoint
+    - limites e créditos SMS/AI
+    - preço avulso mensal, impostos e adicionais
+    - calendários conectados e configuração efetiva
+    free-first: Intervalos e paginação limitados; reusar metadados válidos; reconsultar
+      disponibilidade antes da escrita; sem polling contínuo.
+    value-scenario: 'SINTÉTICO USD20/h, custos adicionais zero: Teams 0,6h/mês (36min);
+      Organizations 1,4h (84min). Não é ROI observado; equivalente anual não é cobrança
+      mensal.'
+    decision: MANTER Free individual; sem demanda de equipe ou ganho medido para upgrade.
+      Reabrir avaliar-plano-servico após mudança.

@@ -70,6 +70,12 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:testar-revalidacao` — Testar revalidação semântica · Engenharia › Ontology
 - `/task:testar-release-action` — Testar release × Action · Conselho › Competência decisória
 
+### Operador de agenda — `/agente:operador-agenda`
+
+- `/task:validar-conexao-agenda` — Validar conexão de agenda · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+- `/task:consultar-disponibilidade` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+- `/task:gerir-agendamento` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+
 ### Operador de deploy — `/agente:operador-deploy`
 
 - `/task:validar-conexao-deploy` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
@@ -146,6 +152,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Comercial
 
+- `kb/comercial/agendamento/` — Agendamento
 - `kb/comercial/venda/` — Venda
 - `kb/comercial/design/` — Design, apresentação e narrativa
 - `kb/comercial/prospeccao/` — Prospecção operacional
