@@ -486,13 +486,8 @@ contracts, ativos, arquivo)
 
 **Papel:** Nenhum registrado
 
-### Superfície: `.codex/prompts/`
-
-**Papel:** Shims legados `/prompts:*`; exigem `CODEX_HOME=$(pwd)/.codex`
-
 **Commands:** o Claude Code é a interface da Elpis e os commands vivem nele; o
-Codex entra por despacho do Claude (`despachar --para codex`, ver
-`~/dotfiles/docs/despacho.md`). Os shims de `.codex/prompts/` são legados.
+Codex entra por handoff do Chief (`~/dotfiles/docs/handoff.md`).
 
 ---
 

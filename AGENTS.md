@@ -34,8 +34,9 @@ acesso ao diretório que o contém. Human não precisa reconfirmar ação já au
 O Nobel lê só `founder/` e a resposta final do Chief; política e modelo do
 cartão em `~/dotfiles/docs/execution-hierarchy.md`. Camadas aqui: `founder/`
 (Human); `AGENTS.md`, `ARCHITECTURE.md`, `kb/`, `workflows/`, `artefatos/` e
-`.claude/agents/` (Chief); `tasks/` e as projeções de commands e prompts
-(Worker); `scripts/` e `.codex/tools/` (Mecanismo). Capturas de QA, renders e
+`.claude/agents/`, `tasks/` e commands (Chief: o Chief executa e entrega a
+Worker por handoff, conforme o contexto); `scripts/` e `.codex/tools/`
+(Mecanismo). Capturas de QA, renders e
 relatórios de execução não entram no git.
 
 ## Estado atual
@@ -237,6 +238,5 @@ Os limites são lei: forçam economia de contexto por chamada de agente.
   `node .codex/tools/convert-claude-agents.cjs`, rodado no fechamento de toda
   capacidade que cria ou altera agente.
 - Commands vivem no Claude Code, a interface da Elpis; o Codex entra por
-  handoff do Chief condutor (`handoff --para codex --papel PAPEL --modelo ID --esforco NIVEL`). Os shims em `.codex/prompts/`
-  são legados.
+  handoff do Chief condutor (`handoff --para codex --papel PAPEL --modelo ID --esforco NIVEL`).
 - RTK no Codex é best-effort: prefixar comandos de shell com `rtk`.

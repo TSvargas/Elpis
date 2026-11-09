@@ -199,17 +199,17 @@ que faz a manutenção por delta, pela camada de criação, dentro dessa sessão
 
 ### 8b · Espelhos e shims fora da descoberta
 
-- Paths: `.codex/commands/`, `.codex/skills/`, `.codex/prompts/`
+- Paths: `.codex/commands/`, `.codex/skills/`
 - Eixo A · B · C: Tooling/Deployment · SEM RESPOSTA · SEM RESPOSTA
 - Semantic authority: o Nobel, sobre o conteúdo espelhado
 - Operational authority: o Nobel
 - Mantém tecnicamente: `arquiteto-ativos`, pelos conversores que os geram
 - Absorve incompatibilidade e external change: SEM RESPOSTA
-- Decide deprecation: o Nobel; a poda dos shims legados já está prevista
+- Decide deprecation: o Nobel; os shims `/prompts:*` saíram em 09-11-2026
 - Specificity: SEM RESPOSTA — não examinada nesta classificação
 - Binding (PG-GA-06-04): SEM EVIDÊNCIA de consumo pelo runtime: o
-  `.codex/README.md` diz que `commands/` não é path de descoberta, que os
-  shims de `prompts/` exigem `CODEX_HOME` próprio e que `skills/` é espelho
+  `.codex/README.md` diz que `commands/` não é path de descoberta, e que
+  `skills/` é espelho
 - Evidência: `.codex/README.md`, "Espelhos e compatibilidade"
 
 ### 9 · Skills de terceiros
