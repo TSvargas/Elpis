@@ -96,7 +96,7 @@ support universais.
 ## Lacunas
 
 Lacunas da Ground Truth que a DR-06 nomeou. O mecanismo que a DR define não as
-encerra: o canon segue pendente no OrisonOS.
+encerra: o canon segue pendente na Ontology em código.
 
 ### GP-GA-038 · Artifact Classification Contract ausente
 

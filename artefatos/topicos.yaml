@@ -131,7 +131,7 @@ topicos:
         fontes: [DR-06]
       ontologia:
         nome: Ontology
-        escopo: "Ontology como protocolo operacional (DR-03): linguagem, contracts técnicos, gates e Template v0. O canon vive no OrisonOS; a semântica de cada cliente pertence ao cliente."
+        escopo: "Ontology como protocolo operacional (DR-03): linguagem, contracts técnicos, gates e Template v0. O canon será a Ontology em código; a semântica de cada cliente pertence ao cliente."
         fontes: [DR-03]
       conversao:
         nome: Conversão Palantir

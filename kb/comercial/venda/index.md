@@ -8,8 +8,8 @@
 >
 > **Fonte**: `~/Palantir/conversao/dr-07.md` (Bloco II, PASS · fechada após
 > revisão Founder + Opus, sem data explícita de fechamento; captura de
-> 18-10-2026; Notion `3fc78d0d085981e1bfd9cef0d003194a`). Canon no OrisonOS:
-> pendente.
+> 18-10-2026; Notion `3fc78d0d085981e1bfd9cef0d003194a`). Canon na Ontology em
+> código: pendente.
 >
 > **Validado em**: 29-10-2026
 

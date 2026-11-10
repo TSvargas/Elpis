@@ -5,7 +5,7 @@ classificação de artifacts nos três eixos e o lifecycle ownership de uma
 decisão de promoção, recusa ou stop state.
 
 Fonte: `~/Palantir/conversao/dr-06.md` (Gate A, fechada em 01-10-2026).
-Canon no OrisonOS: pendente. Destilação em `kb/engenharia/ciclo-de-vida/`.
+Canon na Ontology em código: pendente. Destilação em `kb/engenharia/ciclo-de-vida/`.
 
 ## Os cartões
 

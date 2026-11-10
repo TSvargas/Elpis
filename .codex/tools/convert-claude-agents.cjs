@@ -7,7 +7,6 @@ const path = require('path');
 const repoRoot = path.resolve(__dirname, '..', '..');
 const sourceDir = path.join(repoRoot, '.claude', 'agents');
 const targetDir = path.join(repoRoot, '.codex', 'agents');
-const promptTargetDir = path.join(repoRoot, '.codex', 'prompts');
 
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -62,47 +61,6 @@ function writeTextIfChanged(target, content) {
   fs.writeFileSync(target, content);
 }
 
-function promptSlugForAgent(file) {
-  return path.basename(file, '.md').toLowerCase();
-}
-
-function writeAgentPrompt(file, meta) {
-  const slug = promptSlugForAgent(file);
-  const name = meta.name || path.basename(file, '.md');
-  const description = meta.description || `${name} migrated from Claude Code.`;
-  const agentPath = `.claude/agents/${file}`;
-  const codexAgentPath = `.codex/agents/${path.basename(file, '.md')}.toml`;
-  const prompt = [
-    '---',
-    `description: ${JSON.stringify(`Ativa o agente Orison ${name}`)}`,
-    'argument-hint: "$ARGUMENTS"',
-    '---',
-    '',
-    `# Agent ${name}`,
-    '',
-    `Ative o agente \`${name}\` no fluxo atual usando \`${agentPath}\` como fonte canônica.`,
-    '',
-    '## Contexto do agente',
-    '',
-    description.trim(),
-    '',
-    '## Ativação',
-    '',
-    `1. Leia \`${agentPath}\` antes de executar comportamento especializado do agente.`,
-    `2. Se a intenção for delegação/subagent Codex, use \`${codexAgentPath}\` como configuração nativa do subagente.`,
-    '3. Se a intenção for apenas continuar no thread atual, incorpore a persona, responsabilidades, KB policy e handoff rules do agente sem spawnar subagente.',
-    '4. Preserve limites de engine: instruções Claude-only no frontmatter não são executáveis no Codex; traduza para a superfície Codex disponível.',
-    '5. Use os argumentos do operador como demanda específica:',
-    '',
-    '```text',
-    '$ARGUMENTS',
-    '```',
-    '',
-  ].join('\n');
-
-  writeTextIfChanged(path.join(promptTargetDir, `${slug}-agent.md`), prompt);
-}
-
 function convertFile(file) {
   const raw = fs.readFileSync(path.join(sourceDir, file), 'utf8');
   const [meta, body] = parseFrontmatter(raw);
@@ -124,11 +82,9 @@ function convertFile(file) {
   lines.push(`developer_instructions = ${tomlMultiline(instructions)}`);
 
   writeTextIfChanged(path.join(targetDir, `${path.basename(file, '.md')}.toml`), `${lines.join('\n')}\n`);
-  writeAgentPrompt(file, meta);
 }
 
 fs.mkdirSync(targetDir, { recursive: true });
-fs.mkdirSync(promptTargetDir, { recursive: true });
 for (const file of fs.readdirSync(sourceDir).filter((entry) => entry.endsWith('.md')).sort()) {
   convertFile(file);
 }

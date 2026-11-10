@@ -44,8 +44,8 @@ Sem chave estável não há relação confiável entre edits, links, history e
 reconciliação (F-GA-03-05). Todo Object operacional precisa de identidade
 estável suficiente ao seu lifecycle, reusando a disciplina de upsert por chave
 da Elpis e das idempotency keys da Controladoria (DC-GA-050 ·
-CONVERTER/REFINAR). Constraint preservada para a implementação pós-Gate: no
-OrisonOS, a identidade de Object ou Resource usa ID imutável próprio; filename e
+CONVERTER/REFINAR). Constraint preservada para a implementação pós-Gate: na
+Ontology em código, a identidade de Object ou Resource usa ID imutável próprio; filename e
 título são labels mutáveis.
 
 ### Estado tipado, não o backend da Palantir

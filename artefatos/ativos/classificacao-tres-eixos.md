@@ -25,7 +25,7 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 - Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
   Lifecycle
 - Semantic authority: o Nobel, Founder que aprovou o Gate A; o canon ratificado
-  será do OrisonOS
+  será da Ontology em código
 - Operational authority: o Nobel
 - Mantém tecnicamente: `arquiteto-ativos` (`criar-kb`)
 - Absorve incompatibilidade e external change: `arquiteto-ativos`, no delta
@@ -99,15 +99,16 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 - Operational authority: o Nobel
 - Mantém tecnicamente: a conversa principal grava, com o APPROVE do Nobel
 - Absorve incompatibilidade e external change: SEM RESPOSTA até a migração
-- Decide deprecation: o Nobel, ao migrar o registro para o OrisonOS
+- Decide deprecation: o Nobel, ao migrar o registro para a Ontology em código
 - Specificity: NÃO SE APLICA — registro único, sem cópia nem variante
 - Binding: NÃO SE APLICA
-- Evidência: cabeçalho do registro ("abrigar o registro aqui até a migração para
-  o OrisonOS", decisão de 20-10-2026). O registro guarda decisões
-  institucionais, que pertencem à authority de conhecimento do OrisonOS
-  (`AGENTS.md`); por isso o papel é Representation/State e o escopo, temporário.
-  O caderno de design (30-10-2026) entra pelo mesmo motivo: o próprio arquivo
-  diz que não é canon e que a decisão ratificada vai ao OrisonOS
+- Evidência: cabeçalho do registro ("abrigar o registro aqui até a migração", decisão
+  de 20-10-2026). O registro guarda decisões institucionais, que pertencem à
+  authority de conhecimento da Ontology em código
+  (`AGENTS.md`); por isso o papel é Representation/State e o escopo,
+  temporário. O caderno de design (30-10-2026) entra pelo mesmo motivo: o
+  próprio arquivo diz que não é canon e que a decisão ratificada vai à
+  Ontology em código
 
 ### 5 · Gates que preparam entradas do registro
 
@@ -193,17 +194,17 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 
 ### 8b · Espelhos e shims fora da descoberta
 
-- Paths: `.codex/commands/`, `.codex/skills/`, `.codex/prompts/`
+- Paths: `.codex/commands/`, `.codex/skills/`
 - Eixo A · B · C: Tooling/Deployment · SEM RESPOSTA · SEM RESPOSTA
 - Semantic authority: o Nobel, sobre o conteúdo espelhado
 - Operational authority: o Nobel
 - Mantém tecnicamente: `arquiteto-ativos`, pelos conversores que os geram
 - Absorve incompatibilidade e external change: SEM RESPOSTA
-- Decide deprecation: o Nobel; a poda dos shims legados já está prevista
+- Decide deprecation: o Nobel; os shims `/prompts:*` saíram em 09-11-2026
 - Specificity: SEM RESPOSTA — não examinada nesta classificação
 - Binding (PG-GA-06-04): SEM EVIDÊNCIA de consumo pelo runtime: o
-  `.codex/README.md` diz que `commands/` não é path de descoberta, que os shims
-  de `prompts/` exigem `CODEX_HOME` próprio e que `skills/` é espelho
+  `.codex/README.md` diz que `commands/` não é path de descoberta, e que
+  `skills/` é espelho
 - Evidência: `.codex/README.md`, "Espelhos e compatibilidade"
 
 ### 9 · Skills de terceiros

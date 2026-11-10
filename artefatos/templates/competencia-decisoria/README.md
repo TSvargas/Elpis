@@ -6,7 +6,7 @@ sete perguntas da MAP-GC-10-A: decisão, competência, executor, verificador,
 registro, ausência ou falha e sustentação.
 
 Fonte: `~/Palantir/conversao/dr-10.md` (Bloco II, FECHADA em 29-10-2026).
-Canon no OrisonOS: pendente. Destilação em `kb/conselho/competencia-decisoria/`.
+Canon na Ontology em código: pendente. Destilação em `kb/conselho/competencia-decisoria/`.
 
 ## O cartão
 

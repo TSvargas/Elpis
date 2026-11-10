@@ -17,7 +17,7 @@
 
 Veredito da fonte: PASS, Gate A aprovado com quatro correções materiais de
 integração, sem reabrir unidade: a bifurcação depois do outcome, o refinamento
-econômico de Productization, a reclassificação da boundary OrisonOS/Umbrella e
+econômico de Productization, a reclassificação da boundary Ontology em código/Umbrella e
 Reconciliation com SUSTAIN de volta ao mapa mestre (CT-GA-038 a 041, em
 [abertos-na-origem.md](../abertos-na-origem.md)). Não se achou authority ou
 ownership órfão estrutural, "platform" ou camada Palantir importada sem
@@ -43,7 +43,7 @@ NÃO TRADUZIDO; workflow vai qualificado.
 4. **Learning continuity:** PASS.
 5. **Simplicity / complexity budget:** PASS.
 6. **Epistemic integrity:** PASS; Field→Core segue empiricamente incompleto.
-7. **Implementation separation:** PASS; nada de OrisonOS, Umbrella, IAM ou
+7. **Implementation separation:** PASS; nada de Ontology em código, Umbrella, IAM ou
    tooling foi implementado pelo Gate.
 8. **Lexical integrity:** PASS arquitetural; a consolidação do Léxico vem logo
    depois do Gate.

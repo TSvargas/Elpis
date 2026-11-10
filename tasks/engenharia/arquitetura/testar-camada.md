@@ -29,7 +29,7 @@ TRADUZIDO; use case e configuration são CANDIDATO.
 | Proposta: a camada, o módulo ou o sistema     | Nobel ou agente | sim         |
 | Constraint que motiva a proposta              | Nobel ou agente | sim         |
 | Casos de uso ou domínios onde ela aparece     | documentos      | não         |
-| Contracts e mecanismos que já existem         | Elpis, OrisonOS | não         |
+| Contracts e mecanismos que já existem         | Elpis           | não         |
 
 ## Pré-condições
 

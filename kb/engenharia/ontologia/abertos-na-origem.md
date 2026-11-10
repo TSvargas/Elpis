@@ -24,7 +24,7 @@ técnico. `workflow` e `Connections` vão qualificados; "meta-workflow", na font
 
 Status epistemológico: não comprovadas. Use só como hipótese marcada.
 
-### HP-GA-016 · OrisonOS hospeda a linguagem/representation/state da Ontology
+### HP-GA-016 · A Ontology em código hospeda a linguagem/representation/state da Ontology
 
 Fortemente compatível.
 
@@ -50,7 +50,7 @@ Compatível com meta-workflows, agents, Connections·Orquestração e execução
 
 - **Estado na origem:** adicionar granularidade só mediante falha.
 
-### HP-GA-020 · State Contract reduz drift entre OrisonOS e systems externos
+### HP-GA-020 · State Contract reduz drift entre a Ontology em código e systems externos
 
 - **Estado na origem:** validar primeiro em loops com Asaas, Cal e CRM.
 
@@ -61,7 +61,7 @@ Compatível com meta-workflows, agents, Connections·Orquestração e execução
 
 ## Contradições
 
-### CT-GA-012 · Notion/OrisonOS como Ground Truth × Representation ≠ universal source of truth
+### CT-GA-012 · Notion como Ground Truth × Representation ≠ universal source of truth
 
 - **Estado na origem:** resolver por escopo: canon documental pode ter uma
   fonte; estado operacional pode ter várias fontes authoritative.
@@ -75,9 +75,9 @@ permission de tooling, sem representar a legitimidade institucional.
 - **Observação da conversão:** a DR trata o tema em MC-03-002 e DC-GA-054, sem citar
   o ID.
 
-### CT-GA-014 · "OrisonOS = Ontology" × Ontology como protocolo
+### CT-GA-014 · "ferramenta = Ontology" × Ontology como protocolo
 
-OrisonOS pode hospedar linguagem, state e conhecimento, mas a Ontology não é
+Um substrate pode hospedar linguagem, state e conhecimento, mas a Ontology não é
 definida pela ferramenta.
 
 - **Observação da conversão:** a DR trata o tema em DC-GA-047, sem citar o ID.
@@ -199,19 +199,19 @@ por Object ou Property nem sistemas por célula.
 Branching/proposals/protected resources; segurança fina por Object, Property ou
 célula; type mapping estilo Foundry↔Gotham; framework complexo de migração de
 schema; orquestração genérica de compensação; atribuição física e naming final
-OrisonOS × Elpis/Umbrella depois da fronteira funcional; implementação física
+Ontology em código × Elpis/Umbrella depois da fronteira funcional; implementação física
 da Engine/Toolchain.
 
 ## Decisão reclassificada
 
-### DC-GA-069 · OrisonOS × Elpis/Umbrella boundary
+### DC-GA-069 · Ontology em código × Elpis/Umbrella boundary
 
 **GATILHO SATISFEITO · RECLASSIFICADA NO CLOSURE CHECK.** Fronteira funcional
 fechada pela DC-GA-144: Representation/State existe independente do runtime;
 Elpis/Umbrella pode implementar Engine/Toolchain/Execution sob Authority
 Contracts e sem authority semântica ou operacional própria. Atribuição física,
 naming, storage e topologia de deployment seguem ADIADOS pela DC-GA-145, cujo
-gatilho é o desenho conjunto OrisonOS + Umbrella depois da canonização
+gatilho é o desenho conjunto Ontology em código + Umbrella depois da canonização
 (CT-GA-040, em `kb/conselho/constituicao/abertos-na-origem.md`).
 
 ## Decisões descartadas

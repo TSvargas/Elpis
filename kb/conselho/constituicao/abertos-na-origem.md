@@ -151,7 +151,7 @@ Orison, artifacts customer-specific já geram obrigação futura.
   corrigidos para consolidação contra N obrigações paralelas (DC-GA-142;
   `kb/engenharia/ciclo-de-vida/concepts/produtizacao.md`).
 
-#### CT-GA-040 · ADIAR OrisonOS/Umbrella com gatilho DR-05/06 já satisfeito
+#### CT-GA-040 · ADIAR Ontology em código/Umbrella com gatilho DR-05/06 já satisfeito
 
 As DR-02/03 adiaram a classificação da Elpis/Umbrella até as boundaries de
 Representation, Human × System e Ownership fecharem; elas fecharam. O que fecha
@@ -167,7 +167,7 @@ sem possuir semantic/operational authority
 ```
 
 ```text
-OrisonOS = produto/runtime X
+Ontology em código = produto/runtime X
 Umbrella = produto/runtime Y
 substrate físico
 naming final
@@ -215,7 +215,7 @@ branching, proposals e protected resources; security topology fina; mapping
 Foundry/Gotham; tooling de interfaces; Product Council/RFC; "platform" de
 packaging e versioning; compensation e orchestration universais; definição de
 categoria antes das DR-09/12. Gatilho satisfeito e corrigido no Closure: a
-boundary funcional OrisonOS × Elpis/Umbrella (DC-GA-144, DC-GA-145). Observação
+boundary funcional Ontology em código × Elpis/Umbrella (DC-GA-144, DC-GA-145). Observação
 da conversão: a DR-09 (`kb/comercial/design/`, 30-10-2026) fechou sem definir
 categoria; a entrada segue como a fonte a declarou.
 

@@ -66,7 +66,7 @@ Function; transação distribuída universal; event sourcing ou state machine
 universal; ledger monolítico; lock-in artificial.
 
 ADIAR: branching e proposals; segurança fina; type mapping; migração complexa
-de schema; compensação genérica; atribuição física OrisonOS × Elpis;
+de schema; compensação genérica; atribuição física Ontology em código × Elpis;
 implementação física da Engine/Toolchain.
 
 CONVERTER ou ADAPTAR agora: protocolo operacional; Object, Object Type,
@@ -94,6 +94,6 @@ modelagem por loop.
 
 - [Protocolo](concepts/protocolo.md) — MAP-GA-03-A
 - [Engine e toolchain](concepts/engine-e-toolchain.md) — Template v0 e a
-  fronteira com o OrisonOS
+  fronteira com a Ontology em código
 - [Abertos na origem](abertos-na-origem.md) — hipóteses, ADIAR e DESCARTAR
 - `~/Palantir/conversao/dr-03.md` — texto aprovado no Gate A

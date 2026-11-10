@@ -5,7 +5,7 @@ registra uma oportunidade, da proposta ao checkpoint de viabilidade; o Account
 Economics registra uma conta, com uma linha por loop, ao longo da relação.
 
 Fonte: `~/Palantir/conversao/dr-07.md` (Bloco II, fechada após revisão Founder +
-Opus). Canon no OrisonOS: pendente. Destilação em `kb/comercial/venda/`;
+Opus). Canon na Ontology em código: pendente. Destilação em `kb/comercial/venda/`;
 condução em `kb/comercial/venda/patterns/conduzir-venda.md`.
 
 ## Os cartões

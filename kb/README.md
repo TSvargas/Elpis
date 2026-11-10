@@ -76,7 +76,7 @@ que aplica `artefatos/diretriz-de-criacao.md`:
 
 1. Copie `_template/` para `kb/{topico}/{subtopico}/`: o domínio é um subtópico
    registrado em `artefatos/topicos.yaml`, uma KB por subtópico.
-2. Preencha a partir da fonte de verdade (OrisonOS, sistema de origem ou
+2. Preencha a partir da fonte de verdade (sistema de origem ou
    filebase): destile, cite a fonte na linha `**Fonte**:` do cabeçalho, não
    copie verbatim. Datas do texto em DD-MM-AAAA.
 3. Registre o domínio em `_index.yaml` com `path: {topico}/{subtopico}`,

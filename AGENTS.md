@@ -29,6 +29,16 @@ No comando, PAPEL significa worker ou chief; Human não é executor automático.
 Workers em agy/vibe/kilo não recebem material confidencial ou estratégico nem
 acesso ao diretório que o contém. Human não precisa reconfirmar ação já autorizada.
 
+## Cadeia de comando documental
+
+O Nobel lê só `founder/` e a resposta final do Chief; política e modelo do
+cartão em `~/dotfiles/docs/execution-hierarchy.md`. Camadas aqui: `founder/`
+(Human); `AGENTS.md`, `ARCHITECTURE.md`, `kb/`, `workflows/`, `artefatos/` e
+`.claude/agents/`, `tasks/` e commands (Chief: o Chief executa e entrega a
+Worker por handoff, conforme o contexto); `scripts/` e `.codex/tools/`
+(Mecanismo). Capturas de QA, renders e
+relatórios de execução não entram no git.
+
 ## Estado atual
 
 Nova base em construção desde a tag `crafting-a-new-age` (19-10-2026): ativos
@@ -51,12 +61,12 @@ adicional na ficha, na construção e na revisão.
 
 ## Orison Ontology
 
-A Canonical Ontology Language vive no OrisonOS, em
-`../OrisonOS/_system/ontology/ONTOLOGY_CONSTITUTION.md` e
-`ONTOLOGY_LANGUAGE.md`; não duplicar o registry aqui. OrisonOS detém
-organizational knowledge/control authority; Elpis detém executable asset/runtime
-authority. Elpis não recebe autoridade institucional sobre OrisonOS por executar
-lógica.
+A Ontology da Orison e dos clientes será construída em código, a partir do
+piloto em `~/Palantir/piloto` (decisão do Nobel, 09-11-2026); não há vault. Nas
+fontes do Programa Palantir, "OrisonOS" designa essa camada de conhecimento:
+leia como Ontology em código. Ela detém organizational knowledge/control
+authority; Elpis detém executable asset/runtime authority. Elpis não recebe
+autoridade institucional por executar lógica.
 
 Future Bridge, Action substrate e Object Model: **NOT IMPLEMENTED**. Function
 não concede mutation authority; Action será o boundary governado. Separar Agent
@@ -147,14 +157,14 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
   Inconsistência vira observação sobre a origem.
 - Cada unidade tem um mapa em `artefatos/conversao/{unidade}.md`: uma linha por
   ID e handoff, com o destino na Elpis (path a partir da raiz) e o canon futuro
-  no OrisonOS. Um ID pode ir para vários destinos.
+  na Ontology em código. Um ID pode ir para vários destinos.
 - Por unidade: ficha aprovada pelo Nobel, construção, cobertura
   (`/task:verificar-cobertura`, 0 erro), revisão adversarial de fidelidade pelo
   Codex, registro de ativos, commit e a linha "Implementação na Elpis" no
   `~/Palantir/README.md`. Termos do Léxico (`~/Palantir/fontes/lexico/`)
   CANDIDATO ou NÃO TRADUZIDO vêm marcados onde aparecem; `workflow` sempre
   qualificado.
-- A KB guarda a fonte Palantir. O canon ratificado no OrisonOS entra como
+- A KB guarda a fonte Palantir. O canon ratificado na Ontology em código entra como
   referência separada, e a destilação é revisada contra ele no delta.
 - Pendência recebida não é pendência resolvida: só a adjudicação que cita o ID a
   encerra.
@@ -196,8 +206,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 - Todo ativo nasce de um molde e nasce v1. Atualizar é operação de delta: ler o
   estado atual antes de consultar a fonte, corrigir só o obsoleto, preservar o
   válido. Git é o histórico.
-- Ground truth por referência: o ativo cita a fonte (OrisonOS ou sistema de
-  origem) e destila; nunca copia verbatim.
+- Ground truth por referência: o ativo cita a fonte (sistema de origem) e destila; nunca copia verbatim.
 - Agente declara `kb_domains` inexistente → registrar em `pending_domains` no
   `kb/_index.yaml`. Nunca fingir que uma KB pendente existe.
 - Persona do agente inline no `.md`. Integração consumida é documentada no corpo
@@ -242,6 +251,5 @@ Os limites são lei: forçam economia de contexto por chamada de agente.
   `node .codex/tools/convert-claude-agents.cjs`, rodado no fechamento de toda
   capacidade que cria ou altera agente.
 - Commands vivem no Claude Code, a interface da Elpis; o Codex entra por
-  handoff do Chief condutor (`handoff --para codex --papel PAPEL --modelo ID --esforco NIVEL`). Os shims em `.codex/prompts/`
-  são legados.
+  handoff do Chief condutor (`handoff --para codex --papel PAPEL --modelo ID --esforco NIVEL`).
 - RTK no Codex é best-effort: prefixar comandos de shell com `rtk`.

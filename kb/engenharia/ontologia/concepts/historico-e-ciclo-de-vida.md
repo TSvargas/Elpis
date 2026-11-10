@@ -72,11 +72,11 @@ proposal só nasce se este gate não puder ser cumprido com mudança controlada
 simples. Execução em `tasks/engenharia/ontologia/testar-mudanca-ontology.md`, cartão em
 `artefatos/templates/ontologia/mudanca.md`.
 
-### Na Elpis e no OrisonOS
+### Na Elpis
 
-Em 10-2026, mudanças na Elpis e no OrisonOS passam por Git, diff, validadores e
+Em 10-2026, mudanças na Elpis passam por Git, diff, validadores e
 ratificação humana quando exigida: é a exceção transitória de direct write de
-engenharia, registrada nos dois repositórios, e não Ontology Action.
+engenharia, registrada no repositório, e não Ontology Action.
 
 ---
 

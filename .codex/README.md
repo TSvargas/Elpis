@@ -17,7 +17,6 @@ lida nativamente pelo Codex e importada pelo Claude Code.
 |---|---|
 | `skills/` | Espelho de `.claude/skills/` |
 | `commands/` | Espelho de `.claude/commands/`; não é path de descoberta do Codex |
-| `prompts/` | Shims legados `/prompts:*`; exigem `CODEX_HOME=$(pwd)/.codex` |
 | `tools/` | Conversores e auditoria de paridade |
 
 ## Regeneração
@@ -32,6 +31,5 @@ node .codex/tools/audit-codex-parity.cjs
 
 ## Commands
 
-Os commands vivem no Claude Code, a interface da Elpis; o Codex entra por despacho
-do Claude (`despachar --para codex`, ver `~/dotfiles/docs/despacho.md`). Os shims de
-`prompts/` são legados.
+Os commands vivem no Claude Code, a interface da Elpis; o Codex entra por
+handoff do Chief (`~/dotfiles/docs/handoff.md`).

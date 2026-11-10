@@ -140,7 +140,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   pós-Closure de 01-10-2026) e
   `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md`; vocabulário do
   Léxico capturado em `~/Palantir/fontes/lexico/` (19-10-2026).
-- Escopo de validade: geral (constituição da Orison). Canon no OrisonOS
+- Escopo de validade: geral (constituição da Orison). Canon na Ontology em código
   pendente.
 - Teste: cobertura dos 31 IDs e 9 handoffs por grep (cada destino existe e
   cita o ID). As três tasks executadas pelo Codex em casos reais da própria
@@ -207,7 +207,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   destinos com path a partir da raiz).
 - Origem: `~/Palantir/conversao/dr-01.md` (fechada em 26-09-2026); Léxico em
   `~/Palantir/fontes/lexico/` (19-10-2026).
-- Escopo de validade: geral (doutrina da Orison). Canon no OrisonOS pendente.
+- Escopo de validade: geral (doutrina da Orison). Canon na Ontology em código pendente.
 - Teste: cobertura de 61 IDs, 9 handoffs e 117 destinos, 0 erro. As cinco
   tasks executadas pelo Codex: Selection Gate sobre Bluesmart × leads Meta Ads
   → PENDENTE (cinco vetos sem evidência: economia do mercado, observabilidade
@@ -275,7 +275,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Origem: `~/Palantir/conversao/dr-02.md` (fechada em 28-09-2026, versão
   pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026).
 - Escopo de validade: geral (arquitetura da Orison e organização da Elpis).
-  Canon no OrisonOS pendente.
+  Canon na Ontology em código pendente.
 - Teste: Simplicity Gate do agente novo → PROSSEGUIR (estender o
   `revisor-de-doutrina` deixaria nome e contrato errados; dar os gates ao
   `arquiteto-de-ativos` o faria julgar as próprias propostas; owner do custo: o
@@ -319,7 +319,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 ## 21-10-2026 · Ontology (DR-03)
 
 - Necessidade: converter a DR-03 do Gate A (Ontology como Representação e
-  Execução), a primeira costura entre a Elpis e o OrisonOS.
+  Execução), a primeira costura da Elpis com a Ontology.
 - Ativos criados: subtópico `engenharia/ontologia`; KB `ontologia` em
   `kb/engenharia/ontologia/` (index, quick-reference, `abertos-na-origem.md` e
   os concepts `protocolo`, `mecanica-e-semantica`, `linguagem-primitiva`,
@@ -331,9 +331,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `testar-state-contract.md`, `testar-function-action.md`,
   `testar-action-contract.md`, `testar-authority.md`,
   `testar-reconciliacao.md` e `testar-mudanca-ontology.md`; mapa
-  `artefatos/conversao/dr-03.md`; documento de delta
-  `artefatos/conversao/delta-orisonos-ii-a.md` para a revisão do II-A pelo
-  Nobel.
+  `artefatos/conversao/dr-03.md`.
 - Ativos atualizados: `revisor-de-arquitetura` v2 (11 tasks, KB `ontologia`);
   mapas da DR-00.1, DR-01 e DR-02 com o handoff DR-03 recebido (HP-GA-003,
   HP-GA-010, HP-GA-011, HP-GA-014, GP-GA-012 e GP-GA-013 seguem abertos);
@@ -341,14 +339,13 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   conversão" separada do estado na origem; `ARCHITECTURE.md` §3, §5 e §11;
   "Comece por aqui" do `README.md`.
 - Origem: `~/Palantir/conversao/dr-03.md` (fechada em 29-09-2026, versão
-  pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026); OrisonOS
-  II-A 0.1.0 (05-09-2026) como referência separada, só leitura.
-- Escopo de validade: geral (protocolo da Ontology). Canon no OrisonOS
+  pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026).
+- Escopo de validade: geral (protocolo da Ontology). Canon na Ontology em código
   pendente; cartões preenchidos pertencem ao deployment, nunca à KB.
 - Decisões do Nobel em 21-10-2026: costura só por leitura no sistema de
   arquivos, canal Local REST API with MCP fora até a DC-GA-145; moldes v3 numa
   unidade depois da DR-03; a Elpis é a toolchain que vai construir e atualizar
-  o OrisonOS, testando bridge e credential ceiling na prática.
+  a Ontology em código, testando bridge e credential ceiling na prática.
 - Teste: cobertura de 93 IDs, 5 handoffs e 238 destinos, 0 erro. As sete tasks
   executadas pelo Codex sobre o loop interno de cobranças da Orison no Asaas
   (documental, sem chamar o Asaas): Object Type "Cobrança" → NÃO MODELAR AINDA
@@ -472,8 +469,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   - tasks perdem a palavra que o gate já carrega. As de Ontology ficam como
     estão, porque encurtá-las deixava o id ambíguo na Elpis.
 - Simplicity Gate do `ontologista`, aplicado em linha: PROSSEGUIR.
-  - Função: os gates da DR-03 com contexto próprio (KB, cartões, delta do
-    OrisonOS).
+  - Função: os gates da DR-03 com contexto próprio (KB e cartões).
   - Mínimo: agente só de leitura que herda as tasks existentes.
   - Problema pagador: um revisor com onze tasks de dois domínios, e a decisão
     do Nobel.
@@ -521,7 +517,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   01-10-2026); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
   Check entra só como observação de compatibilidade (DC-GA-141, 146, 147,
   CT-GA-041, WI-GA-01), sem converter os IDs dele.
-- Escopo de validade: geral (deployment lifecycle). Canon no OrisonOS
+- Escopo de validade: geral (deployment lifecycle). Canon na Ontology em código
   pendente; cartões preenchidos pertencem ao deployment, nunca à KB.
 - Decisões do Nobel em 21-10-2026:
   - subtópico `campo/implantacao` e agente `revisor-implantacao`;
@@ -611,7 +607,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   01-10-2026); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
   Check entra só como observação de compatibilidade (teoremas 4, 5, 11 e 12 e
   "Technical Stewardship never implies Semantic or Operational Authority").
-- Escopo de validade: geral (Field System). Canon no OrisonOS pendente;
+- Escopo de validade: geral (Field System). Canon na Ontology em código pendente;
   cartões preenchidos pertencem ao deployment.
 - Decisões do Nobel em 21-10-2026:
   - subtópico `campo/funcoes`;
@@ -702,7 +698,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Origem: `~/Palantir/conversao/dr-06.md` (fechada em 01-10-2026, versão
   pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
   Check entra só como observação (CT-GA-039, DC-GA-142, DC-GA-143, WI-GA-01).
-- Escopo de validade: geral (Artifact Lifecycle). Canon no OrisonOS
+- Escopo de validade: geral (Artifact Lifecycle). Canon na Ontology em código
   pendente; cartões preenchidos de cliente pertencem ao deployment.
 - Decisões do Nobel em 24-10-2026:
   - subtópico `engenharia/ciclo-de-vida`;
@@ -919,7 +915,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   nova DR anunciada não equivale a DR lida, e nenhum MCP Figma foi instalado.
 - Promoção: orientação interna no grupo da ficha inicial. Segundo domínio,
   binding empresarial, outcome e lifecycle compartilhado não avaliados. As
-  decisões e o registry canônico do OrisonOS e as DRs do Gate A não mudam.
+  decisões, o registry canônico e as DRs do Gate A não mudam.
 - Testes dos ativos: oito regressões do registrador aprovadas; validador com
   0 erro e 0 aviso; commands sem pendências; auditoria de paridade Codex OK;
   `git diff --check` limpo. QA documental em
@@ -1236,7 +1232,7 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
   DS não cobre, ficam como regras próprias da Orison, mantidas pelo Nobel.
 - Escopo de validade: a cópia vale enquanto o script a confere igual à origem;
   o código do DS vence o documento. O teste com operador no celular, a Prova
-  Real e o canon no OrisonOS seguem pendentes.
+  Real e o canon na Ontology em código seguem pendentes.
 - Observação: a cópia literal carregava as citações da DR-09 e da Palantir que
   o próprio `DESIGN.md` tinha (14 linhas); o Nobel pediu a limpeza, feita no
   repositório do DS em 07-11-2026 e refletida na cópia.
