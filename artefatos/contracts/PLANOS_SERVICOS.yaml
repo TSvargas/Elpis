@@ -1,4 +1,4 @@
-version: v2
+version: v3
 researched-at: '2026-11-09'
 purpose: Catálogo documental de planos e declaração da Orison; não é saldo ao vivo nem autorização.
 owner: arquiteto-ativos
@@ -12,7 +12,7 @@ account-evidence: Nobel declarou gratuito em Vercel, Netlify e Apollo; Cal.com F
   saldo consultado nesta rodada.
 services:
   apollo:
-    function: comercial/prospeccao; CRM relacionado a venda, sem operação incorporada
+    function: comercial/outbound; CRM relacionado a venda, sem operação incorporada
     current-plan: Free
     plan-evidence: declarado pelo Nobel
     observed-balance: null
@@ -255,3 +255,40 @@ services:
       mensal.'
     decision: MANTER Free individual; sem demanda de equipe ou ganho medido para upgrade.
       Reabrir avaliar-plano-servico após mudança.
+  meta-ads:
+    function: comercial/inbound; mídia paga como recorte inicial
+    current-plan: NÃO APLICÁVEL como Free/Pro; BM e conta Orison futuras
+    plan-evidence: Nobel em 10-11-2026; nenhuma conta consultada
+    observed-balance: null
+    sources:
+    - https://pypi.org/project/meta-ads/
+    - https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-cli/ads-cli-overview
+    - https://developers.facebook.com/docs/marketing-api/overview/rate-limiting/
+    - https://www.facebook.com/business/news/meta-ads-ai-connectors
+    researched-at: '2026-11-10'
+    cli:
+      installed: 1.1.0
+      public-version-observed: 1.3.1
+      upgrade: Não realizado
+    dimensions:
+      cli-price: 'PENDENTE: preço não comprovado; distribuição disponível não prova
+        custo operacional zero'
+      connector-price: 'PENDENTE: beta gratuito citado historicamente, não reconfirmado'
+      api-access-tier: 'PENDENTE: não é plano de assinatura presumido'
+      api-quota: PENDENTE por conta/nível/endpoint; fontes retornaram 429
+      ad-spend: Verba, moeda, orçamento, billing e limites a definir após BM
+    research-limit: Documentação Meta retornou 429 ou login; nenhum número de quota
+      inferido.
+    value-scenarios:
+      label: SINTÉTICO BRL/mês, não orçamento aprovado
+      media: 500
+      additional-operations: 100
+      incremental-margin-600:
+        net: 0
+        roi: 0
+      incremental-margin-900:
+        net: 300
+        roi: 0.5
+      mechanism: scripts/engenharia/calcular-valor-plano.py
+    decision: MEDIR e manter binding pendente. Antes de gastar, definir resultado útil,
+      margem e teto; mudança de acesso/custo reabre avaliar-plano-servico.

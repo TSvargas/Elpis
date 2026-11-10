@@ -29,7 +29,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v6
+version: v7
 
 # Formato por integração:
 #
@@ -119,8 +119,8 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
 
-- id: apollo-prospeccao
-  name: Apollo — adaptador de prospecção (pendente)
+- id: apollo-outbound
+  name: Apollo — adaptador de outbound (pendente)
   transport: cli
   tool_prefix: apollo
   runtime:
@@ -139,8 +139,8 @@ integrations:
   system_owner: Apollo como fornecedor; titularidade contratual da conta PENDENTE.
   binding_steward: PENDENTE; arquiteto mantém ativos, não presume stewardship do binding.
   ownership_evidence: Sem evidência de titularidade e steward nesta rodada.
-  validation: tasks/comercial/prospeccao/validar-conexao-comercial.md
-  kb_domain: prospeccao
+  validation: tasks/comercial/outbound/validar-conexao-outbound.md
+  kb_domain: outbound
   validated: null
   observed-cli-version: 2.1.0
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#apollo
@@ -196,3 +196,37 @@ integrations:
     guard: Processo de teste restringiu fetch a GET api.cal.com e quatro endpoints;
       temporário, não enforcement persistente.
     plan: Free individual declarado; resposta consultada não prova billing.
+
+- id: meta-inbound-orison
+  name: Meta Ads — inbound Orison (pendente)
+  transport: cli
+  tool_prefix: meta
+  runtime:
+  - claude
+  - codex
+  identity: PENDENTE; BM Orison ainda não criada. META_ADS_ORISON_TOKEN é nome candidato
+    via secret-run, não referência instalada.
+  scope: Somente BM, conta e ids Orison aprovados; sem conta/MCP/token Bluesmart ou
+    wrapper genérico não validado.
+  authority: Nobel aprova plano e efeitos concretos; ficha e nomenclatura de 10-11-2026
+    autorizam criação documental, não conta.
+  barrier: Contrato bloqueia chamadas sem ceiling DENTRO; sandbox/permissões existentes,
+    sem hook ou enforcement novo.
+  ceiling: PENDENTE
+  ceiling_evidence: Sem BM, credencial ou delegação operacional comprovadas; ajuda
+    offline não valida acesso.
+  system_owner: Meta fornecedor; titularidade e conta Orison ainda pendentes.
+  binding_steward: PENDENTE; arquiteto mantém ativos internos, não presume stewardship
+    de conta.
+  ownership_evidence: Nobel informa conta/BM Orison futura; MCP conectado é Bluesmart
+    e não foi consultado.
+  validation: tasks/comercial/inbound/validar-conexao-inbound.md
+  kb_domain: inbound
+  validated: null
+  observed-cli-version: 1.1.0
+  observed-cli-package: meta-ads
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#meta-ads
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA

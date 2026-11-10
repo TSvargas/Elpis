@@ -1474,3 +1474,83 @@ ceiling pendente; classificação 14 entradas e 0 problemas; commands sincroniza
 paridade Codex OK e diff sem erro de espaço. Scripts e resultados temporários
 de teste removidos após incorporação; nenhuma criação ou alteração remota.
 — [Codex · 09-11-2026]
+
+## 10-11-2026 · Inbound Meta Ads e nomenclatura outbound
+
+Fechamento: META-INBOUND-OUTBOUND-2026-11-10. Nobel aprovou a ficha de mídia
+paga com nomes inbound/outbound, aplicação retroativa ao Apollo e commit sem
+teste remoto, pois a BM Orison ainda será criada. comercial/inbound recebe KB,
+operador-inbound, cinco tasks e operacao-inbound com DEFINE. comercial/outbound
+substitui comercial/prospeccao; operador-outbound e apollo-outbound substituem
+os ids anteriores. Tasks: validar-conexao-outbound, pesquisar-prospects-outbound
+e enriquecer-prospects-outbound. Commands, projeções e referências atualizados;
+nomes antigos removidos das superfícies ativas. Histórico append-only preservado.
+Renomear não autoriza emails, sequences ou CRM. Agendamento continua comum às
+origens; venda e design mantêm seus gates. Inbound cobre mídia paga no recorte
+aprovado, sem generalizar toda publicidade ou implementar conteúdo/SEO.
+
+Execution Workflow abstrair-cli v2: inventário, planos e ficha aprovados;
+HC-ABSTRAIR-CRIAR entregue ao criar-capacidade, conduzido na sessão pelo
+arquiteto-ativos. Criar-kb, criar-task, criar-workflow e criar-agente aplicados
+pelos moldes; camada de script dispensada, pois não há caso remoto manual
+validado que justifique novo wrapper. Cálculo e validadores existentes reusados.
+Nenhuma skill instalada. Retorno aceito após gates e revisão semântica local.
+
+Origem: meta-ads 1.1.0 instalada via uv/Python 3.13; 72 ajudas offline, exit 0,
+hashes e filhos anunciados reconciliados; mapa 72/72 com destino ou adiamento.
+Wrapper meta-ads inspecionado, não executado: injeta token genérico por secret-run.
+Captura com ambiente mínimo, dotenv desativado e audit hook restritivo de
+arquivos/rede/processos. Nenhum auth status, credencial, MCP ou conta acessado.
+SHA-256 do inventário de captura:
+a354a109c70e7d76593cde328567b2b68d52c6760b91790bc47b30031e3e36d0.
+SHA-256 do mapa funcional original (nomes corrigidos pela decisão acima):
+f12e52c5cc1700cdb8fa7e8c5482f55fddc37e7903a56cdf976ecd485566b105.
+SHA-256 do manifesto de origem Bluesmart:
+2f40514a5ad7568164a0b314825eb8c901016c69a66a80ef33d57d1de3d4a85e.
+
+Bluesmart, revisão 35e323a: agentes trafego/performance, workflow sessao-meta,
+tasks planejar-sessao-meta/exportar-insights-meta, KBs de efeitos e performance,
+guia de integração, classificador de tools e hook lidos como inspiração. Sem
+cópia direta de código/conteúdo, dados, IDs de conta, thresholds, público,
+marca, regras CTWA ou Trello. Nenhum arquivo Bluesmart alterado. Invariantes:
+plano antes da escrita, gates por efeito, fonte junto da conclusão e reconciliação
+antes de retry. Não transportar DRAFT do MCP para PAUSED da CLI.
+
+Trace testar-promocao: origem local de campo, recorrência no segundo contexto
+não demonstrada; invariant separável proposto, Orison plausível ainda sem BM.
+Decisão keep local para os artifacts do cliente; tooling interno novo pela
+aprovação explícita do Nobel, sem Domain Pattern ou promoção universal validada.
+Fases finais de lifecycle não satisfeitas; nenhum novo dever com o cliente.
+Manutenção dos ativos internos: arquiteto-ativos. Simplicity PROSSEGUIR: cinco
+operações distintas e workflow por checkpoints humanos; Naming QUALIFICAR:
+inbound/outbound por função, não marca. Grupo 14 para agente/tasks/workflow,
+KB grupo 1, binding grupo 11, projeções grupo 8; outbound continua grupo 12.
+
+Plano econômico: distinguir acesso API, tarifa do conector e mídia, sem inventar
+Free/Pro. Documentação Meta devolveu 429/login; quota, custo, permissões e saldo
+continuam pendentes. PyPI indicava 1.3.1; pacote testado permanece 1.1.0, sem
+upgrade. Catálogo guarda fontes e lacunas. Cenários locais BRL/mês, mídia 500 e
+operação 100: margem 600 gera saldo 0/ROI 0; margem 900 gera saldo 300/ROI 0,5.
+Calcular-valor-plano reproduziu resultados; não são orçamento ou retorno real.
+
+Binding meta-inbound-orison permanece PENDENTE, validated null. Nome candidato
+META_ADS_ORISON_TOKEN não prova existência. MCP/token da Bluesmart não são
+fallback. Nenhuma configuração MCP, permissão, hook, campanha ou gasto alterado.
+HIGH exige delegação específica, leitura de volta e comparação disponíveis;
+sem mecanismo determinístico, execução delegada de escrita retorna ao humano.
+
+Revisão local dos cenários do DEFINE: BM/ceiling ausentes bloqueiam chamadas;
+conta de cliente não substitui Orison; aprovação de preparo não ativa; PAUSED é
+escrita; timeout não repete; análise e preparo sem aplicação terminam sem ativar;
+modificação existente mantém aval próprio; sem comparação, escrita não delega.
+Conferência documental, não teste de enforcement ou execução remota. Gates:
+validar-ativos 0 erros, 17 avisos de ceiling PENDENTE; classificação 15 entradas,
+0 problemas; commands sem delta; paridade Codex OK; diff sem erro de espaço.
+Material pronto para encerramento por manifesto; síntese e limites preservados.
+— [Codex · 10-11-2026]
+
+Limpeza efetiva META-INBOUND-OUTBOUND-2026-11-10: 82 arquivos temporários
+e manifesto removidos pelo script nativo. Dossiê ausente; 51 destinos duráveis
+íntegros por SHA-256 na leitura de volta. Nenhum dado da Bluesmart ou fonte
+ainda em uso removido; sem cópia bruta arquivada.
+— [Codex · 10-11-2026]

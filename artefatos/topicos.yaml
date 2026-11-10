@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.12"
-last_updated: "2026-11-09"
+version: "1.13"
+last_updated: "2026-11-10"
 
 topicos:
   conselho:
@@ -76,8 +76,8 @@ topicos:
     # comerciais externas, com The Behaviour Ops Manual à frente, têm a porta
     # em kb/comercial/venda/index.md; a fronteira delas se decide depois de
     # lida a obra.
-    # Em 09-11-2026, Nobel aprovou prospeccao operacional (1A); a doutrina
-    # ampla de demanda continua pendente, sem migração da DR-07.
+    # Prospecção aprovada em 09-11-2026; renomeada outbound em 10-11-2026.
+    # Inbound aprovado na mesma data; doutrina ampla segue pendente.
     subtopicos:
       agendamento:
         nome: Agendamento
@@ -93,9 +93,15 @@ topicos:
         escopo: "Como a Orison se mostra: a norma visual vigente (Orison Design System v4.7, cuja fonte é o repositório do DS) e as regras de evidência da Orison para peças e interfaces. Marca separada de estado, risco e evidência; estágio de evidência em toda peça; demo honesta; loop visível com a falha aberta; teste com operador no celular; design como custo de adoption; narrativa decision-first. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; mudança visual nasce em rodada de aprovação no repositório do DS, não aqui."
         fontes: [Orison Design System v4.7]
 
-      prospeccao:
-        nome: Prospecção operacional
-        escopo: "Descoberta, shortlist e enriquecimento seletivo com orçamento; não altera a doutrina de demanda nem os gates de venda. Apollo é adaptador; decisão 1A do Nobel em 09-11-2026."
+      inbound:
+        nome: Inbound
+        escopo: Atração e aquisição receptiva; recorte inicial de mídia paga com
+          Meta Ads como adaptador. Não equivale a toda mídia paga nem implementa
+          conteúdo, SEO ou automação de marketing. Nome aprovado em 10-11-2026.
+        fontes: [Nobel em 10-11-2026, Meta Ads CLI 1.1.0]
+      outbound:
+        nome: Outbound
+        escopo: "Descoberta, shortlist e enriquecimento seletivo com orçamento; não altera a doutrina de demanda nem os gates de venda. Apollo é adaptador; decisão 1A do Nobel em 09-11-2026, renomeada outbound em 10-11-2026."
         fontes: ["Nobel, 09-11-2026", "Apollo CLI 2.1.0"]
 
   campo:

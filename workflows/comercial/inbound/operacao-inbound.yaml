@@ -1,0 +1,104 @@
+id: operacao-inbound
+name: Operação de inbound
+version: v1
+description: Conduz análise e operação de mídia paga com aprovações separadas de preparação
+  e aplicação.
+argument-hint: '[binding Orison, objetivo, limites e workspace]'
+conductor: operador-inbound
+define_ref: workflows/comercial/inbound/define/operacao-inbound.md
+artifact-classification:
+  role: Tooling/Deployment
+  scope: Shared Orison Mechanism
+  lifecycle: Orison Shared Lifecycle
+mode: interactive
+steps:
+- id: validar
+  agent: operador-inbound
+  task: tasks/comercial/inbound/validar-conexao-inbound.md
+  does: Comprova binding antes de consultar; sem BM, interrompe.
+  outputs:
+  - validar-resultado
+  gate: Conta Orison, principal, ownership, steward, autorização e ceiling DENTRO
+    comprovados; demais lacunas explícitas.
+  on_fail: escalate
+- id: analisar
+  agent: operador-inbound
+  task: tasks/comercial/inbound/analisar-desempenho-inbound.md
+  does: Analisa dados delimitados e decide se há proposta de alteração.
+  outputs:
+  - analisar-resultado
+  gate: Relatório com origem e cobertura; somente análise segue direto ao fechamento
+    sem escrita.
+  on_fail: escalate
+- id: planejar
+  agent: operador-inbound
+  task: tasks/comercial/inbound/planejar-operacao-inbound.md
+  does: Se houver operação, prepara plano; somente análise registra NÃO SE APLICA.
+  outputs:
+  - planejar-resultado
+  gate: Plano com antes/depois, teto e efeito, ou ramo somente análise registrado.
+  on_fail: escalate
+- id: aprovar-preparo
+  agent: operador-inbound
+  inline: true
+  does: Nobel aprova preparação e delegação HIGH, quando houver nova estrutura; caso
+    contrário registrar NÃO SE APLICA.
+  outputs:
+  - aprovar-preparo-resultado
+  gate: Aval explícito de preparação e registro prévio, ou ausência de preparação
+    justificada.
+  on_fail: escalate
+- id: preparar
+  agent: operador-inbound
+  task: tasks/comercial/inbound/preparar-campanha-inbound.md
+  does: Somente para nova estrutura com aval, cria PAUSED; demais ramos pulam sem
+    escrever.
+  outputs:
+  - preparar-resultado
+  gate: Entidades previstas lidas de volta e comparadas; nenhuma ativa; ou preparação
+    NÃO SE APLICA.
+  on_fail: escalate
+- id: aprovar-aplicacao
+  agent: operador-inbound
+  inline: true
+  does: Nobel revisa ids, valores e efeitos e aprova aplicação/delegação; somente
+    análise ou preparo sem aplicação registram NÃO SE APLICA.
+  outputs:
+  - aprovar-aplicacao-resultado
+  gate: Aval concreto de aplicação registrado; aprovação de preparação não basta.
+    Ramo sem aplicação registra explicitamente ausência de ativação/alteração.
+  on_fail: escalate
+- id: aplicar
+  agent: operador-inbound
+  task: tasks/comercial/inbound/aplicar-operacao-inbound.md
+  does: Aplica somente com aval específico; somente análise ou preparo sem ativação
+    pula sem escrever.
+  outputs:
+  - aplicar-resultado
+  gate: Readback e comparação disponíveis e concluídos, ou impedimento explícito;
+    nunca retry.
+  on_fail: escalate
+- id: fechar
+  agent: operador-inbound
+  inline: true
+  does: Registra resultado e próxima revisão no workspace; não aguarda performance
+    nem repete escrita.
+  outputs:
+  - fechar-resultado
+  gate: Cada operação tem resultado observado, ou INDETERMINADO/PENDENTE; análise
+    isolada tem relatório e ausência de escrita.
+  on_fail: escalate
+handoffs: []
+completion:
+  condition: Relatório e operações reconciliadas ou pendências explícitas; nenhum
+    efeito não autorizado.
+  artifacts:
+  - relatório/plano e registro no workspace autorizado
+  next_steps:
+  - Revisar resultado na data e critério definidos; não presumir retorno.
+errors:
+  conta-divergente: halt
+  escrita-incerta: escalate
+  sem-verificacao: halt
+resume:
+  state_file: workflows/.estado/operacao-inbound.md

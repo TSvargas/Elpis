@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-09"
+last_updated: "2026-11-10"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -89,6 +89,35 @@ templates:
 #         note: o que consultar aqui (sem limite de linhas)
 
 domains:
+  inbound:
+    name: Inbound
+    description: Aquisição receptiva; recorte inicial de mídia paga, Meta Ads como adaptador.
+    path: comercial/inbound
+    version: v1
+    primary_agent: operador-inbound
+    validated: '2026-11-10'
+    source: Nobel, ficha e nomes aprovados em 10-11-2026; CLI 1.1.0 e inspiração Bluesmart
+      35e323a.
+    canon: Decisão operacional; não promove doutrina ampla ou padrão universal.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+    - name: efeito-e-reconciliacao
+      path: concepts/efeito-e-reconciliacao.md
+      confidence: 0.8
+    - name: evidencia-e-economia
+      path: concepts/evidencia-e-economia.md
+      confidence: 0.8
+    patterns: []
+    references:
+    - name: meta-ads
+      path: references/meta-ads.md
+      note: Ajuda local; sem teste autenticado ou credencial Orison.
   agendamento:
     name: Agendamento
     description: Disponibilidade e compromissos comerciais individuais; Cal.com como
@@ -569,14 +598,14 @@ domains:
       path: references/netlify.md
       note: Adaptador técnico e limites; não comprova conexão operacional.
 
-  prospeccao:
-    name: Prospecção operacional
+  outbound:
+    name: Outbound
     description: Descoberta e enriquecimento seletivo com orçamento; Apollo como adaptador.
-    path: comercial/prospeccao
-    version: v1
-    primary_agent: operador-prospeccao
+    path: comercial/outbound
+    version: v2
+    primary_agent: operador-outbound
     validated: '2026-11-09'
-    source: Nobel, ficha 1A de 09-11-2026; ajuda Apollo 2.1.0 e fontes oficiais no adaptador.
+    source: Nobel, ficha 1A de 09-11-2026 e nome outbound em 10-11-2026; ajuda Apollo 2.1.0 e fontes oficiais no adaptador.
     canon: Decisão operacional do Nobel; não altera doutrina comercial.
     artifact-classification:
       role: Tooling/Deployment

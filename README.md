@@ -82,11 +82,20 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `/task:publicar-preview` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
 - `/task:diagnosticar-deployment` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
 
-### Operador de prospecção — `/agente:operador-prospeccao`
+### Operador de inbound — `/agente:operador-inbound`
 
-- `/task:validar-conexao-comercial` — Validar conexão comercial · Comercial › Prospecção operacional · Apollo — adaptador de prospecção (pendente)
-- `/task:pesquisar-prospects` — Pesquisar prospects · Comercial › Prospecção operacional · Apollo — adaptador de prospecção (pendente)
-- `/task:enriquecer-prospects` — Enriquecer prospects · Comercial › Prospecção operacional · Apollo — adaptador de prospecção (pendente)
+- `/wf:operacao-inbound` — Operação de inbound · Comercial › Inbound
+- `/task:validar-conexao-inbound` — Validar conexão de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `/task:analisar-desempenho-inbound` — Analisar desempenho de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `/task:planejar-operacao-inbound` — Planejar operação de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `/task:preparar-campanha-inbound` — Preparar campanha de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `/task:aplicar-operacao-inbound` — Aplicar operação de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+
+### Operador de outbound — `/agente:operador-outbound`
+
+- `/task:validar-conexao-outbound` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
+- `/task:pesquisar-prospects-outbound` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
+- `/task:enriquecer-prospects-outbound` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
@@ -152,10 +161,11 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Comercial
 
+- `kb/comercial/inbound/` — Inbound
 - `kb/comercial/agendamento/` — Agendamento
 - `kb/comercial/venda/` — Venda
 - `kb/comercial/design/` — Design, apresentação e narrativa
-- `kb/comercial/prospeccao/` — Prospecção operacional
+- `kb/comercial/outbound/` — Outbound
 
 ### Campo
 

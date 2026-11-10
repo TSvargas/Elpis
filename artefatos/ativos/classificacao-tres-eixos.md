@@ -251,8 +251,8 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 ### 11 · Bindings pendentes de serviços
 
 - Paths: `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`, entradas
-  `vercel-deployment`, `netlify-deployment`, `apollo-prospeccao` e
-  `calcom-agendamento`
+  `vercel-deployment`, `netlify-deployment`, `apollo-outbound` e
+  `calcom-agendamento` e `meta-inbound-orison`
 - Eixo A · B · C: Access/Integration · External Binding · SEM RESPOSTA
 - Semantic authority: Nobel sobre adoção; autoridade contratual da conta ainda
   não comprovada
@@ -262,15 +262,15 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
   `arquiteto-ativos` mantém apenas os ativos internos
 - Decide deprecation: Nobel sobre o registro interno; conta depende do titular
 - Specificity: SEM RESPOSTA — não existe instância de conta validada
-- Binding: É BINDING; dono do sistema externo: fornecedor Vercel/Netlify/Apollo/Cal.com,
+- Binding: É BINDING; dono do sistema externo: fornecedor Vercel/Netlify/Apollo/Cal.com/Meta,
   titular da conta PENDENTE; binding steward: PENDENTE
 - Evidência: instalação local e ajuda versionada, sem comprovação de conta,
   ownership, autenticação ou alcance de credencial; ceiling PENDENTE bloqueia
   chamadas externas. Registro declarativo não significa binding operacional
 
-### 12 · Prospecção operacional
+### 12 · Outbound operacional
 
-- Paths: `.claude/agents/operador-prospeccao.md`, `tasks/comercial/prospeccao/`
+- Paths: `.claude/agents/operador-outbound.md`, `tasks/comercial/outbound/`
 - Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
   Lifecycle
 - Semantic authority: Nobel, decisão 1A de 09-11-2026
@@ -298,6 +298,24 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 - Binding: NÃO É BINDING; contrato Cal.com no grupo 11
 - Evidência: ficha 1A e substituição 2A aprovadas; KB, três tasks e envelope;
   conta não validada, ceiling PENDENTE. KB no grupo 1 e projeção no grupo 8.
+
+### 14 · Inbound operacional
+
+- Paths: `.claude/agents/operador-inbound.md`, `tasks/comercial/inbound/`,
+  `workflows/comercial/inbound/`
+- Eixo A · B · C: Tooling/Deployment · Shared Orison Mechanism · Orison Shared
+  Lifecycle
+- Semantic authority: Nobel, ficha e nomenclatura de 10-11-2026
+- Operational authority: Nobel, sem delegação de conta implícita
+- Mantém tecnicamente: arquiteto-ativos pelas tasks nativas de criação
+- Absorve incompatibilidade e external change: arquiteto-ativos nos ativos
+- Decide deprecation: Nobel
+- Specificity: A — tooling interno de aquisição, adaptador separado do papel
+- Binding: NÃO É BINDING; Meta declarativo pendente no grupo 11
+- Evidência: ficha aprovada; ajuda local, sem BM ou operação remota. Inspiração
+  Bluesmart não é promoção de regra de cliente nem Domain Pattern validado.
+- Observação: KB grupo 1, projeções grupo 8; outbound renomeia grupo 12 sem
+  ampliar escopo a envio ou CRM.
 
 ## Decisões de lifecycle ligadas
 
