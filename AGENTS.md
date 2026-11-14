@@ -29,6 +29,13 @@ No comando, PAPEL significa worker ou chief; Human não é executor automático.
 Workers em agy/vibe/kilo não recebem material confidencial ou estratégico nem
 acesso ao diretório que o contém. Human não precisa reconfirmar ação já autorizada.
 
+## Arc e pieces
+
+A política de arc e pieces está em `~/dotfiles/docs/execution-hierarchy.md`.
+A retro de arc deste projeto gera piece com alvo em ativo daqui; a mudança
+segue a camada de criação e os gates locais. `registrar-aprendizado-piloto`
+continua válido para evidência do piloto.
+
 ## Cadeia de comando documental
 
 O Nobel lê só `founder/` e a resposta final do Chief; política e modelo do

@@ -61,7 +61,7 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 
 - Executar o trabalho que o ativo descreve. O workflow cria o ativo; o uso é
   outro momento.
-- Skills: seguem a spec agentskills.io e a skill `superpowers:writing-skills`.
+- Skills: seguem a spec agentskills.io.
 - Permissões, hooks e ativação de integrações: entram como proposta ao Nobel.
 - Ontology Actions: o que o workflow escreve é escrita de engenharia, coberta
   pelo Action Contract de cada task `criar-*` e, no fechamento, pela ficha
@@ -72,7 +72,7 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 | Tipo       | Restrição                                         | Impacto                        |
 | ---------- | ------------------------------------------------- | ------------------------------ |
 | Regra      | `artefatos/diretriz-de-criacao.md` decide a forma | Classificação não improvisa    |
-| Dados      | Material de cliente não vai a estagiário          | Redação fica com Senior        |
+| Dados      | Material de cliente não vai a Worker restrito (agy) | Redação fica com Chief         |
 | Plataforma | Agente novo só é detectado na sessão seguinte     | Pode exigir reiniciar a sessão |
 
 ## Contexto técnico
