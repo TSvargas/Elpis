@@ -9,20 +9,20 @@ Nobel achar tudo rápido.
 | Quando                                        | Command                                         |
 | --------------------------------------------- | ----------------------------------------------- |
 | Criar ou mudar um ativo                       | `/wf:criar-capacidade`                          |
-| Decidir que forma uma necessidade toma        | `/task:classificar-ativo`                       |
-| Propor camada, agente ou mecanismo novo       | `/task:testar-simplicidade`                     |
-| Dar um mecanismo como completo                | `/task:verificar-completude`                    |
-| Levar uma afirmação arquitetural a canon      | `/task:testar-afirmacao`                        |
-| Criar camada ou módulo de topo                | `/task:testar-camada`                           |
-| Reaproveitar ou criar um nome                 | `/task:testar-nome`                             |
-| Classificar um artifact existente             | `/task:classificar-artifact`                    |
-| Promover material de outra filebase           | `/task:testar-promocao`                         |
-| Modelar uma peça da Ontology de um loop       | `/task:testar-admissao-object`                  |
-| Delimitar o primeiro loop de um deployment    | `/task:testar-first-loop`                       |
-| Declarar adoption ou resultado de um loop     | `/task:testar-adoption`, `/task:testar-outcome` |
-| Decidir se uma atividade humana se automatiza | `/task:avaliar-trabalho-humano`                 |
-| Registrar um aprendizado de campo             | `/task:testar-aprendizado`                      |
-| Encerrar o Project de um deployment           | `/task:testar-encerramento`                     |
+| Decidir que forma uma necessidade toma        | `tasks/engenharia/criacao/classificar-ativo.md`                       |
+| Propor camada, agente ou mecanismo novo       | `tasks/conselho/constituicao/testar-simplicidade.md`                     |
+| Dar um mecanismo como completo                | `tasks/conselho/constituicao/verificar-completude.md`                    |
+| Levar uma afirmação arquitetural a canon      | `tasks/conselho/constituicao/testar-afirmacao.md`                        |
+| Criar camada ou módulo de topo                | `tasks/engenharia/arquitetura/testar-camada.md`                           |
+| Reaproveitar ou criar um nome                 | `tasks/engenharia/arquitetura/testar-nome.md`                             |
+| Classificar um artifact existente             | `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`                    |
+| Promover material de outra filebase           | `tasks/engenharia/ciclo-de-vida/testar-promocao.md`                         |
+| Modelar uma peça da Ontology de um loop       | `tasks/engenharia/ontologia/testar-admissao-object.md`                  |
+| Delimitar o primeiro loop de um deployment    | `tasks/campo/implantacao/testar-first-loop.md`                       |
+| Declarar adoption ou resultado de um loop     | `tasks/campo/implantacao/testar-adoption.md`, `tasks/campo/implantacao/testar-outcome.md` |
+| Decidir se uma atividade humana se automatiza | `tasks/campo/funcoes/avaliar-trabalho-humano.md`                 |
+| Registrar um aprendizado de campo             | `tasks/campo/funcoes/testar-aprendizado.md`                      |
+| Encerrar o Project de um deployment           | `tasks/campo/implantacao/testar-encerramento.md`                     |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -47,105 +47,105 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 - `/wf:criar-capacidade` — Criar capacidade · Engenharia › Criação de ativos
 - `/wf:abstrair-cli` — Abstrair CLI · Engenharia › Criação de ativos
-- `/task:avaliar-plano-servico` — Avaliar plano de serviço · Engenharia › Criação de ativos
-- `/task:classificar-ativo` — Classificar ativo · Engenharia › Criação de ativos
-- `/task:criar-kb` — Criar KB · Engenharia › Criação de ativos
-- `/task:criar-script` — Criar script · Engenharia › Criação de ativos
-- `/task:criar-task` — Criar task · Engenharia › Criação de ativos
-- `/task:criar-workflow` — Criar workflow · Engenharia › Criação de ativos
-- `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
-- `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
-- `/task:registrar-aprendizado-piloto` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
-- `/task:encerrar-abstracao-cli` — Encerrar abstração de CLI · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/avaliar-plano-servico.md` — Avaliar plano de serviço · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/classificar-ativo.md` — Classificar ativo · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-kb.md` — Criar KB · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-script.md` — Criar script · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-task.md` — Criar task · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-workflow.md` — Criar workflow · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-agente.md` — Criar agente · Engenharia › Criação de ativos
+- `tasks/engenharia/conversao/verificar-cobertura.md` — Verificar cobertura · Engenharia › Conversão Palantir
+- `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
 
 ### Ontologista — `/agente:ontologista`
 
-- `/task:testar-admissao-object` — Testar admissão de Object Type · Engenharia › Ontology
-- `/task:testar-state-contract` — Testar State Contract · Engenharia › Ontology
-- `/task:testar-function-action` — Testar Function ou Action · Engenharia › Ontology
-- `/task:testar-action-contract` — Testar Action Contract · Engenharia › Ontology
-- `/task:testar-authority` — Testar authority · Engenharia › Ontology
-- `/task:testar-reconciliacao` — Testar reconciliação · Engenharia › Ontology
-- `/task:testar-mudanca-ontology` — Testar mudança na Ontology · Engenharia › Ontology
-- `/task:testar-revalidacao` — Testar revalidação semântica · Engenharia › Ontology
-- `/task:testar-release-action` — Testar release × Action · Conselho › Competência decisória
+- `tasks/engenharia/ontologia/testar-admissao-object.md` — Testar admissão de Object Type · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-state-contract.md` — Testar State Contract · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-function-action.md` — Testar Function ou Action · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-action-contract.md` — Testar Action Contract · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-authority.md` — Testar authority · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-reconciliacao.md` — Testar reconciliação · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-mudanca-ontology.md` — Testar mudança na Ontology · Engenharia › Ontology
+- `tasks/engenharia/ontologia/testar-revalidacao.md` — Testar revalidação semântica · Engenharia › Ontology
+- `tasks/conselho/competencia-decisoria/testar-release-action.md` — Testar release × Action · Conselho › Competência decisória
 
 ### Operador de agenda — `/agente:operador-agenda`
 
-- `/task:validar-conexao-agenda` — Validar conexão de agenda · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
-- `/task:consultar-disponibilidade` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
-- `/task:gerir-agendamento` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+- `tasks/comercial/agendamento/validar-conexao-agenda.md` — Validar conexão de agenda · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+- `tasks/comercial/agendamento/consultar-disponibilidade.md` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+- `tasks/comercial/agendamento/gerir-agendamento.md` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
 
 ### Operador de deploy — `/agente:operador-deploy`
 
-- `/task:validar-conexao-deploy` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
-- `/task:publicar-preview` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
-- `/task:diagnosticar-deployment` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `tasks/engenharia/deployment/publicar-preview.md` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
 
 ### Operador de inbound — `/agente:operador-inbound`
 
 - `/wf:operacao-inbound` — Operação de inbound · Comercial › Inbound
-- `/task:validar-conexao-inbound` — Validar conexão de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
-- `/task:analisar-desempenho-inbound` — Analisar desempenho de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
-- `/task:planejar-operacao-inbound` — Planejar operação de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
-- `/task:preparar-campanha-inbound` — Preparar campanha de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
-- `/task:aplicar-operacao-inbound` — Aplicar operação de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `tasks/comercial/inbound/validar-conexao-inbound.md` — Validar conexão de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `tasks/comercial/inbound/analisar-desempenho-inbound.md` — Analisar desempenho de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `tasks/comercial/inbound/planejar-operacao-inbound.md` — Planejar operação de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `tasks/comercial/inbound/preparar-campanha-inbound.md` — Preparar campanha de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
+- `tasks/comercial/inbound/aplicar-operacao-inbound.md` — Aplicar operação de inbound · Comercial › Inbound · Meta Ads — inbound Orison (pendente)
 
 ### Operador de outbound — `/agente:operador-outbound`
 
-- `/task:validar-conexao-outbound` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
-- `/task:pesquisar-prospects-outbound` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
-- `/task:enriquecer-prospects-outbound` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
+- `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
+- `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
+- `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
-- `/task:testar-camada` — Testar nova camada · Engenharia › Arquitetura
-- `/task:classificar-artifact` — Classificar artifact · Engenharia › Ciclo de vida
-- `/task:testar-promocao` — Testar promoção · Engenharia › Ciclo de vida
-- `/task:testar-vertical` — Testar composição vertical · Engenharia › Arquitetura
-- `/task:testar-nome` — Testar nome e fronteira · Engenharia › Arquitetura
-- `/task:testar-divergencia-versoes` — Testar divergência de versões · Conselho › Competência decisória
+- `tasks/engenharia/arquitetura/testar-camada.md` — Testar nova camada · Engenharia › Arquitetura
+- `tasks/engenharia/ciclo-de-vida/classificar-artifact.md` — Classificar artifact · Engenharia › Ciclo de vida
+- `tasks/engenharia/ciclo-de-vida/testar-promocao.md` — Testar promoção · Engenharia › Ciclo de vida
+- `tasks/engenharia/arquitetura/testar-vertical.md` — Testar composição vertical · Engenharia › Arquitetura
+- `tasks/engenharia/arquitetura/testar-nome.md` — Testar nome e fronteira · Engenharia › Arquitetura
+- `tasks/conselho/competencia-decisoria/testar-divergencia-versoes.md` — Testar divergência de versões · Conselho › Competência decisória
 
 ### Revisor comercial — `/agente:revisor-comercial`
 
-- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial › Venda
-- `/task:testar-pre-venda` — Testar pré-venda · Comercial › Venda
-- `/task:testar-mock` — Testar mock · Comercial › Venda
-- `/task:testar-fechamento` — Testar fechamento · Comercial › Venda
-- `/task:testar-viabilidade` — Testar viabilidade · Comercial › Venda
-- `/task:revisar-conta` — Revisar conta · Comercial › Venda
-- `/task:testar-canal` — Testar canal · Comercial › Venda
+- `tasks/comercial/venda/avaliar-problema-conta.md` — Avaliar problema e conta · Comercial › Venda
+- `tasks/comercial/venda/testar-pre-venda.md` — Testar pré-venda · Comercial › Venda
+- `tasks/comercial/venda/testar-mock.md` — Testar mock · Comercial › Venda
+- `tasks/comercial/venda/testar-fechamento.md` — Testar fechamento · Comercial › Venda
+- `tasks/comercial/venda/testar-viabilidade.md` — Testar viabilidade · Comercial › Venda
+- `tasks/comercial/venda/revisar-conta.md` — Revisar conta · Comercial › Venda
+- `tasks/comercial/venda/testar-canal.md` — Testar canal · Comercial › Venda
 
 ### Revisor de design — `/agente:revisor-design`
 
-- `/task:testar-peca` — Testar peça · Comercial › Design, apresentação e narrativa
-- `/task:testar-interface` — Testar interface · Comercial › Design, apresentação e narrativa
-- `/task:testar-elemento-visual` — Testar elemento visual · Comercial › Design, apresentação e narrativa
+- `tasks/comercial/design/testar-peca.md` — Testar peça · Comercial › Design, apresentação e narrativa
+- `tasks/comercial/design/testar-interface.md` — Testar interface · Comercial › Design, apresentação e narrativa
+- `tasks/comercial/design/testar-elemento-visual.md` — Testar elemento visual · Comercial › Design, apresentação e narrativa
 
 ### Revisor de doutrina — `/agente:revisor-doutrina`
 
-- `/task:testar-simplicidade` — Testar simplicidade · Conselho › Constituição
-- `/task:verificar-completude` — Verificar completude · Conselho › Constituição
-- `/task:testar-afirmacao` — Testar afirmação estrutural · Conselho › Constituição
-- `/task:testar-doutrina` — Testar doutrina · Conselho › Doutrina
-- `/task:tratar-excecao` — Tratar exceção doutrinária · Conselho › Doutrina
-- `/task:testar-aposta` — Testar aposta longa · Conselho › Doutrina
-- `/task:testar-decisao-material` — Testar decisão material · Conselho › Competência decisória
+- `tasks/conselho/constituicao/testar-simplicidade.md` — Testar simplicidade · Conselho › Constituição
+- `tasks/conselho/constituicao/verificar-completude.md` — Verificar completude · Conselho › Constituição
+- `tasks/conselho/constituicao/testar-afirmacao.md` — Testar afirmação estrutural · Conselho › Constituição
+- `tasks/conselho/doutrina/testar-doutrina.md` — Testar doutrina · Conselho › Doutrina
+- `tasks/conselho/doutrina/tratar-excecao.md` — Tratar exceção doutrinária · Conselho › Doutrina
+- `tasks/conselho/doutrina/testar-aposta.md` — Testar aposta longa · Conselho › Doutrina
+- `tasks/conselho/competencia-decisoria/testar-decisao-material.md` — Testar decisão material · Conselho › Competência decisória
 
 ### Revisor de implantação — `/agente:revisor-implantacao`
 
-- `/task:testar-first-loop` — Testar first loop · Campo › Implantação
-- `/task:testar-atores` — Testar cobertura de atores · Campo › Implantação
-- `/task:testar-prontidao-build` — Testar prontidão para build · Campo › Implantação
-- `/task:testar-mudanca-operacional` — Testar mudança operacional · Campo › Implantação
-- `/task:testar-prontidao-live` — Testar prontidão para live · Campo › Implantação
-- `/task:testar-adoption` — Testar adoption · Campo › Implantação
-- `/task:testar-outcome` — Testar outcome · Campo › Implantação
-- `/task:testar-encerramento` — Testar encerramento · Campo › Implantação
-- `/task:avaliar-trabalho-humano` — Avaliar trabalho humano · Campo › Funções de campo
-- `/task:testar-aprendizado` — Testar aprendizado · Campo › Funções de campo
-- `/task:testar-operacao-cliente` — Testar operação pelo cliente · Campo › Funções de campo
-- `/task:testar-indisponibilidade` — Testar indisponibilidade do Founder · Conselho › Competência decisória
+- `tasks/campo/implantacao/testar-first-loop.md` — Testar first loop · Campo › Implantação
+- `tasks/campo/implantacao/testar-atores.md` — Testar cobertura de atores · Campo › Implantação
+- `tasks/campo/implantacao/testar-prontidao-build.md` — Testar prontidão para build · Campo › Implantação
+- `tasks/campo/implantacao/testar-mudanca-operacional.md` — Testar mudança operacional · Campo › Implantação
+- `tasks/campo/implantacao/testar-prontidao-live.md` — Testar prontidão para live · Campo › Implantação
+- `tasks/campo/implantacao/testar-adoption.md` — Testar adoption · Campo › Implantação
+- `tasks/campo/implantacao/testar-outcome.md` — Testar outcome · Campo › Implantação
+- `tasks/campo/implantacao/testar-encerramento.md` — Testar encerramento · Campo › Implantação
+- `tasks/campo/funcoes/avaliar-trabalho-humano.md` — Avaliar trabalho humano · Campo › Funções de campo
+- `tasks/campo/funcoes/testar-aprendizado.md` — Testar aprendizado · Campo › Funções de campo
+- `tasks/campo/funcoes/testar-operacao-cliente.md` — Testar operação pelo cliente · Campo › Funções de campo
+- `tasks/conselho/competencia-decisoria/testar-indisponibilidade.md` — Testar indisponibilidade do Founder · Conselho › Competência decisória
 
 ## Handoffs
 

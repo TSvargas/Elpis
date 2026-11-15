@@ -1,12 +1,13 @@
 ---
 id: testar-admissao-object
 version: v3
+executor: chief
+perfil: padrao
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[Object Type proposto e o loop que o motiva]"
 ---
 
 # Testar admissão de Object Type

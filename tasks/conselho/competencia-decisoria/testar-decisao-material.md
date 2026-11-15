@@ -1,12 +1,13 @@
 ---
 id: testar-decisao-material
 version: v1
+executor: chief
+perfil: profundo
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [competencia-decisoria, ontologia]
 effect: read
 integrations: []
-argument-hint: "[decisão material: objeto, risco, quem propõe e em que domínio]"
 ---
 
 # Testar decisão material

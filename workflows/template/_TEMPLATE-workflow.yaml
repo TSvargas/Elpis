@@ -32,6 +32,11 @@ mode: interactive
 
 steps:
   - id: "{step-id}"
+    executor: worker        # mecanismo | worker | chief | human
+    perfil: padrao            # só worker/chief: rapido | padrao | profundo | macro
+    # mecanismo: scripts/{topico}/{verbo-objeto}.py # arquivo existente da unidade ou gate
+    # Critérios: ~/dotfiles/docs/execution-hierarchy.md, "Chain of command por ativo de codebase".
+    # Mecanismo exige o path do script; human/mecanismo não declaram perfil.
     agent: "{agente}"
     task: "tasks/{topico}/{subtopico}/{verbo-objeto}.md"
     # Ou `inline`: o próprio agente executa o que está em `does`, sem task delegada.

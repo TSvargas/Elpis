@@ -1,12 +1,13 @@
 ---
 id: testar-vertical
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [arquitetura, ciclo-de-vida]
 effect: read
 integrations: []
-argument-hint: "[vertical ou offering proposta e o que ela precisa fazer]"
 ---
 
 # Testar composição vertical

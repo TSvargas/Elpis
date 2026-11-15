@@ -4,7 +4,10 @@
   Destino: tasks/{topico}/{subtopico}/{verbo-objeto}.md (sem subtópico no
   tópico: tasks/{topico}/{verbo-objeto}.md) — kebab-case; o id é o nome do
   arquivo, único na Elpis; tópico e subtópico de artefatos/topicos.yaml.
-  O agente dono referencia a task por path em `dependencies.tasks`.
+  O agente dono referencia a task por path em `dependencies.tasks`; não há command.
+  Executor e perfil: seção "Chain of command por ativo de codebase" de
+  ~/dotfiles/docs/execution-hierarchy.md. Mecanismo exige o path do script;
+  remova perfil quando executor for mecanismo ou human.
   Crie uma task quando a ação se repete e tem resultado verificável; ação única ou
   exploratória não vira task. Classificação: artefatos/diretriz-de-criacao.md.
   Princípios: artefatos/README.md.
@@ -17,12 +20,14 @@
 ---
 id: {verbo-objeto}
 version: v1
+executor: worker       # mecanismo | worker | chief | human
+perfil: padrao          # só worker/chief: rapido | padrao | profundo | macro
+# mecanismo: scripts/{topico}/{verbo-objeto}.py # arquivo existente da unidade ou gate
 agents: [{agente}]      # dono primeiro; informativo, não restringe acesso
 requires_tasks: []      # tasks que precisam ter rodado antes desta, por path
 kb_domains: []
 effect: read            # read: lê, calcula, propõe | write: muda estado fora do próprio artefato
 integrations: []        # ids de artefatos/contracts/INTEGRATION_CONTRACTS.yaml que a task chama
-argument-hint: "[{entrada}]"
 ---
 
 # {Verbo objeto, em linguagem natural}

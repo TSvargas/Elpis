@@ -96,7 +96,7 @@ class AtivosTeste(unittest.TestCase):
         self.fm(f".claude/agents/{nome}.md", meta, f"# {nome}\n" + ENVELOPE, comentario=True)
 
     def task(self, nome="ler-ativo", corpo=None, topico="engenharia", sub=None, **delta):
-        meta = {"id": nome, "version": "v1", "agents": ["autor"], "requires_tasks": [], "kb_domains": [], "effect": "read", "integrations": []}
+        meta = {"id": nome, "version": "v1", "agents": ["autor"], "requires_tasks": [], "kb_domains": [], "effect": "read", "integrations": [], "executor": "worker", "perfil": "rapido"}
         meta.update(delta)
         corpo = corpo if corpo is not None else "# Ler ativo\n\nLê um ativo.\n\n## Execução\n\nLeia.\n\n## Critérios de aceite\n\nLeu.\n\n## Saída\n\nRelatório.\n"
         pasta = f"{topico}/{sub}" if sub else topico
@@ -104,7 +104,7 @@ class AtivosTeste(unittest.TestCase):
 
     def workflow(self, nome="revisar", topico="engenharia", sub=None, passo="tasks/engenharia/ler-ativo.md", **delta):
         pasta = f"{topico}/{sub}" if sub else topico
-        dados = {"id": nome, "conductor": "autor", "define_ref": f"workflows/{pasta}/define/{nome}.md", "steps": [{"id": "ler", "agent": "autor", "task": passo, "gate": "Leitura concluída", "on_fail": "halt"}], "handoffs": [], "resume": {"state_file": f"workflows/.estado/{nome}.json"}}
+        dados = {"id": nome, "conductor": "autor", "define_ref": f"workflows/{pasta}/define/{nome}.md", "steps": [{"id": "ler", "agent": "autor", "task": passo, "executor": "worker", "perfil": "rapido", "gate": "Leitura concluída", "on_fail": "halt"}], "handoffs": [], "resume": {"state_file": f"workflows/.estado/{nome}.json"}}
         dados.update(delta)
         self.yaml(f"workflows/{pasta}/{nome}.yaml", dados)
         self.escrever(f"workflows/{pasta}/define/{nome}.md", "# DEFINE\n\n| Clarity Score | **12/15** |\n")
@@ -145,7 +145,7 @@ class AtivosTeste(unittest.TestCase):
         p = self.raiz / self.T
         meta, corpo = separar_frontmatter(p.read_text(encoding="utf-8"))
         if remover:
-            meta.pop(campo)
+            meta.pop(campo, None)
         else:
             meta[campo] = valor
         self.fm(self.T, meta, corpo)
@@ -153,7 +153,7 @@ class AtivosTeste(unittest.TestCase):
     def mudar_step(self, campo, valor=None, remover=False):
         dados = self.ler_yaml(self.W)
         if remover:
-            dados["steps"][0].pop(campo)
+            dados["steps"][0].pop(campo, None)
         else:
             dados["steps"][0][campo] = valor
         self.yaml(self.W, dados)
@@ -349,13 +349,13 @@ class AtivosTeste(unittest.TestCase):
     def test_command_orfao_e_manual_preservado(self):
         self.valido()
         self.escrever(".claude/commands/task/orfao.md", MARCA)
-        self.escrever(".claude/commands/task/manual.md", "# Manual\n")
+        self.escrever(".claude/commands/wf/manual.md", "# Manual\n")
         self.erro("command gerado órfão")
         self.assertEqual(self.gerar(verificar=True, podar=True), 1)
         self.assertTrue((self.raiz / ".claude/commands/task/orfao.md").exists())
         self.gerar(podar=True)
         self.assertFalse((self.raiz / ".claude/commands/task/orfao.md").exists())
-        self.assertEqual((self.raiz / ".claude/commands/task/manual.md").read_text(), "# Manual\n")
+        self.assertEqual((self.raiz / ".claude/commands/wf/manual.md").read_text(), "# Manual\n")
         self.assertEqual(self.validar(), ([], []))
 
     def test_agente_sem_command(self):
@@ -368,14 +368,82 @@ class AtivosTeste(unittest.TestCase):
         self.assertEqual(self.validar(), ([], []))
         self.assertEqual(carregar(self.raiz).ativos, [])
 
-    def test_toda_task_tem_command(self):
+    def test_task_sem_command_e_geracao_idempotente(self):
         self.agente(dependencies={"tasks": ["tasks/engenharia/ler-ativo.md"]})
         self.task()
         self.assertEqual(self.gerar(), 0)
-        self.assertTrue((self.raiz / ".claude/commands/task/ler-ativo.md").exists())
+        self.assertFalse((self.raiz / ".claude/commands/task").exists())
         self.assertEqual(self.validar(), ([], []))
-        (self.raiz / ".claude/commands/task/ler-ativo.md").unlink()
-        self.erro("command '.claude/commands/task/ler-ativo.md'")
+        antes = self.foto()
+        self.assertEqual(self.gerar(), 0)
+        self.assertEqual(self.foto(), antes)
+        self.assertFalse((self.raiz / ".claude/commands/task").exists())
+
+    def test_migracao_commands_task_preserva_fora_do_namespace(self):
+        self.valido()
+        legado = self.escrever(".claude/commands/task/ler-ativo.md", MARCA)
+        avulso = self.escrever(".claude/commands/manual.md", "# Manual\n")
+        self.erro("command gerado órfão")
+        antes = self.foto()
+        self.assertEqual(self.gerar(verificar=True, podar=True), 1)
+        self.assertEqual(self.foto(), antes)
+        self.assertEqual(self.gerar(podar=True), 0)
+        self.assertFalse(legado.parent.exists())
+        self.assertEqual(avulso.read_text(), "# Manual\n")
+        self.assertEqual(self.validar(), ([], []))
+
+    def test_executor_e_perfil_em_task_e_step(self):
+        self.valido()
+        for mudar in (self.mudar_task, self.mudar_step):
+            for executor in ("worker", "chief"):
+                mudar("executor", executor)
+                for perfil in ("rapido", "padrao", "profundo", "macro"):
+                    mudar("perfil", perfil)
+                    self.assertEqual(self.validar(), ([], []))
+            for valor in ("invalido", "", None, [], {}, True):
+                mudar("executor", valor)
+                self.erro("executor deve ser")
+            mudar("executor", remover=True)
+            self.erro("executor deve ser")
+            for executor in ("worker", "chief"):
+                mudar("executor", executor)
+                for valor in ("invalido", "", None, [], {}, True):
+                    mudar("perfil", valor)
+                    self.erro("perfil deve ser")
+                mudar("perfil", remover=True)
+                self.erro("perfil deve ser")
+                mudar("perfil", "rapido")
+            mudar("executor", "human")
+            self.erro("perfil só se aplica")
+            mudar("perfil", remover=True)
+            self.assertEqual(self.validar(), ([], []))
+            mudar("executor", "worker")
+            mudar("perfil", "rapido")
+
+    def test_mecanismo_em_task_e_step(self):
+        self.valido()
+        self.escrever("scripts/engenharia/checar.py", "# fixture\n")
+        (self.raiz / "scripts/engenharia/link.py").symlink_to("/tmp")
+        for mudar in (self.mudar_task, self.mudar_step):
+            for executor in ("worker", "chief", "human", "mecanismo"):
+                mudar("executor", executor)
+                if executor in ("human", "mecanismo"):
+                    mudar("perfil", remover=True)
+                else:
+                    mudar("perfil", "padrao")
+                mudar("mecanismo", "scripts/engenharia/checar.py")
+                self.assertEqual(self.validar(), ([], []))
+                for valor in ("scripts/ausente.py", "scripts/engenharia", "/tmp/fora.py",
+                              "../fora.py", "scripts/engenharia/link.py", "", None, [], {}):
+                    mudar("mecanismo", valor)
+                    self.erro("mecanismo '")
+                mudar("mecanismo", remover=True)
+                if executor == "mecanismo":
+                    self.erro("executor mecanismo exige mecanismo")
+                else:
+                    self.assertEqual(self.validar(), ([], []))
+            mudar("executor", "worker")
+            mudar("perfil", "rapido")
 
     def test_manual_no_destino_nao_e_sobrescrito(self):
         self.agente()
@@ -464,7 +532,7 @@ class AtivosTeste(unittest.TestCase):
     def test_inline_e_return_to(self):
         self.valido()
         dados = self.ler_yaml(self.W)
-        dados["steps"] = [{"id": "um", "agent": "autor", "inline": True, "does": "Ler.", "gate": "Leu.", "on_fail": "return_to:um"}]
+        dados["steps"] = [{"id": "um", "agent": "autor", "inline": True, "does": "Ler.", "executor": "worker", "perfil": "rapido", "gate": "Leu.", "on_fail": "return_to:um"}]
         self.yaml(self.W, dados)
         self.assertEqual(self.validar(), ([], []))
         self.mudar_step("on_fail", "return_to:ausente")
@@ -590,8 +658,8 @@ class AtivosTeste(unittest.TestCase):
         readme = self.escrever("README.md", "# Início\n\n" + gerador.INICIO + "\nvelho\n" + gerador.FIM + "\n\nFim preservado.\n")
         linhas = [
             "- `/wf:revisar` — Revisão completa · Engenharia · Canal de teste",
-            "- `/task:segunda` — Segunda task · Campo",
-            "- `/task:primeira` — Ler ativo · Engenharia · Canal de teste · sem-rotulo",
+            "- `tasks/campo/segunda.md` — Segunda task · Campo",
+            "- `tasks/engenharia/primeira.md` — Ler ativo · Engenharia · Canal de teste · sem-rotulo",
         ]
         self.assertEqual(self.gerar(), 0)
         texto = readme.read_text()
@@ -599,7 +667,7 @@ class AtivosTeste(unittest.TestCase):
         self.assertTrue(texto.endswith("\n\nFim preservado.\n"))
         self.assertIn("### autor — `/agente:autor`\n\n" + "\n".join(linhas), texto)
         self.assertLess(texto.index("/agente:autor"), texto.index("/agente:zeta"))
-        self.assertIn("### Sem agente dono\n\n- `/task:solta` — Task solta · Engenharia", texto)
+        self.assertIn("### Sem agente dono\n\n- `tasks/engenharia/solta.md` — Task solta · Engenharia", texto)
         self.assertIn("## Handoffs\n\nNenhum handoff entre Execution Workflows declarado.\n\n## Conhecimento", texto)
         self.assertIn("## Conhecimento\n\n### Engenharia\n\n- `kb/engenharia/teste/` — Base de teste", texto)
         self.assertIn("### Campo\n\n- `kb/campo/outro/` — Base de campo", texto)
@@ -761,10 +829,10 @@ class AtivosTeste(unittest.TestCase):
                                   "workflows": [self.W, "workflows/campo/outro.yaml"]})
         self.assertEqual(self.gerar(), 0)
         self.assertEqual(self.validar(), ([], []))
-        for command, ref in (("task/outra", "tasks/campo/outra.md"),
+        for command, ref in (("agente/autor", "tasks/campo/outra.md"),
                              ("wf/outro", "workflows/campo/outro.yaml")):
             self.assertIn(f"`{ref}`", (self.raiz / f".claude/commands/{command}.md").read_text())
-        self.assertFalse((self.raiz / ".claude/commands/task/campo").exists())
+        self.assertFalse((self.raiz / ".claude/commands/task").exists())
 
     def test_dependencias_exigem_layout_e_topico(self):
         self.valido()
@@ -882,13 +950,13 @@ class AtivosTeste(unittest.TestCase):
         self.subtopico("engenharia", "teste", "Base de teste")
         self.escrever("README.md", gerador.INICIO + "\n" + gerador.FIM + "\n")
         self.assertEqual(self.gerar(), 0)
-        for esperado in ("- `/task:ler-ativo` — Ler ativo · Engenharia › Base de teste",
+        for esperado in ("- `tasks/engenharia/teste/ler-ativo.md` — Ler ativo · Engenharia › Base de teste",
                          "- `/wf:revisar` — revisar · Engenharia › Base de teste"):
             self.assertIn(esperado, (self.raiz / "README.md").read_text())
             self.assertIn(esperado, (self.raiz / ".claude/commands/agente/autor.md").read_text())
         resultado = subprocess.run([sys.executable, "-B", str(SCRIPTS / "validar-ativos.py"),
                                     "--raiz", str(self.raiz), "--listar"], text=True, capture_output=True)
-        self.assertIn("/task:ler-ativo [subtópico:teste]", resultado.stdout)
+        self.assertIn("task por referência [subtópico:teste]", resultado.stdout)
 
     def test_kb_pasta_nao_registrada(self):
         for nome in ("solta", "_outra", ".oculta"):
@@ -1146,6 +1214,36 @@ class ClassificacaoTeste(unittest.TestCase):
 
 
 class ConversorTeste(unittest.TestCase):
+    def test_commands_codex_nao_recriam_tasks(self):
+        with tempfile.TemporaryDirectory(prefix="elpis-commands-codex-") as tmp:
+            raiz = Path(tmp)
+            scripts = raiz / ".codex/tools"
+            scripts.mkdir(parents=True)
+            for nome in ("convert-claude-commands.cjs", "audit-codex-parity.cjs"):
+                shutil.copy2(CONVERSOR.with_name(nome), scripts / nome)
+            (raiz / ".claude/agents").mkdir(parents=True)
+            for namespace in ("agente", "wf", "task"):
+                p = raiz / f".claude/commands/{namespace}/teste.md"
+                p.parent.mkdir(parents=True)
+                p.write_text(f"# {namespace}\n", encoding="utf-8")
+            comando = ["node", str(scripts / "convert-claude-commands.cjs")]
+            for _ in range(2):
+                resultado = subprocess.run(comando, text=True, capture_output=True)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                for namespace in ("agente", "wf"):
+                    self.assertEqual((raiz / f".codex/commands/{namespace}/teste.md").read_text(),
+                                     f"# {namespace}\n")
+                self.assertFalse((raiz / ".codex/commands/task").exists())
+            audit = ["node", str(scripts / "audit-codex-parity.cjs")]
+            resultado = subprocess.run(audit, text=True, capture_output=True)
+            self.assertEqual(resultado.returncode, 1)
+            self.assertIn("Task command namespace is retired", resultado.stderr)
+            (raiz / ".claude/commands/task/teste.md").unlink()
+            (raiz / ".claude/commands/task").rmdir()
+            self.assertEqual(subprocess.run(audit, capture_output=True).returncode, 0)
+            (raiz / ".codex/commands/task").mkdir()
+            self.assertEqual(subprocess.run(audit, capture_output=True).returncode, 1)
+
     def test_blocos_frontmatter_sem_gravar_no_repositorio(self):
         # Executa uma cópia do conversor completo numa árvore temporária.
         with tempfile.TemporaryDirectory(prefix="elpis-conversor-teste-") as tmp:

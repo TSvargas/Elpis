@@ -107,7 +107,7 @@ O que cada peça precisa ser (KB, script, task, workflow, agente) é decidido po
 ou pelas tasks `criar-*` do `arquiteto-ativos`, e só está pronto com
 `python3 scripts/engenharia/validar-ativos.py` em 0 erro e entrada em
 `artefatos/registro-de-ativos.md`. Material promovido de outra filebase registra
-origem, escopo de validade e teste, com a evidência de `/task:testar-promocao`;
+origem, escopo de validade e teste, com a evidência de `tasks/engenharia/ciclo-de-vida/testar-promocao.md`;
 material de cliente não vai a Worker restrito.
 
 Script primeiro (decisão do Nobel em 21-10-2026): o que um script resolve, um
@@ -166,7 +166,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
   ID e handoff, com o destino na Elpis (path a partir da raiz) e o canon futuro
   na Ontology em código. Um ID pode ir para vários destinos.
 - Por unidade: ficha aprovada pelo Nobel, construção, cobertura
-  (`/task:verificar-cobertura`, 0 erro), revisão adversarial de fidelidade pelo
+  (`tasks/engenharia/conversao/verificar-cobertura.md`, 0 erro), revisão adversarial de fidelidade pelo
   Codex, registro de ativos, commit e a linha "Implementação na Elpis" no
   `~/Palantir/README.md`. Termos do Léxico (`~/Palantir/fontes/lexico/`)
   CANDIDATO ou NÃO TRADUZIDO vêm marcados onde aparecem; `workflow` sempre
@@ -193,7 +193,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 | Task           | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`                                      | Referenciada por path completo em `dependencies.tasks`                          |
 | Workflow       | `workflows/{topico}/[{subtopico}/]{processo}.yaml`                                    | Declarativo, conduzido por agente                                               |
 | DEFINE         | `workflows/{topico}/[{subtopico}/]define/{processo}.md`                               | Par do workflow, mesma pasta e id, referenciado via `define_ref`                |
-| Command        | `.claude/commands/{agente,wf,task}/{id}.md`                                           | Gerado por `scripts/engenharia/sincronizar-commands.py`; avulso em `{verbo}.md` |
+| Command        | `.claude/commands/{agente,wf}/{id}.md`                                           | Gerado por `scripts/engenharia/sincronizar-commands.py`; avulso em `{verbo}.md` |
 | Script         | `scripts/{topico}/{verbo-objeto}.py`                                                  | Chamado por task; `python3` com biblioteca padrão e `python3-yaml`              |
 | Skill          | `.claude/skills/{nome}/SKILL.md`                                                      | Spec agentskills.io                                                             |
 | Tópicos        | `artefatos/topicos.yaml`                                                              | Registro dos tópicos e subtópicos                                               |
@@ -206,8 +206,7 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 ## Convenções
 
 - Arquivos e identificadores em kebab-case; o `id` de um ativo é o nome do
-  arquivo sem extensão e é único na Elpis inteira, porque o command não leva o
-  tópico.
+  arquivo sem extensão e é único na Elpis inteira, para manter referências inequívocas entre agentes e workflows.
 - Nenhum prefixo, pasta, namespace ou campo por departamento da Orison. A área
   de negócio, quando importa, aparece no conteúdo do ativo.
 - Todo ativo nasce de um molde e nasce v1. Atualizar é operação de delta: ler o
@@ -219,8 +218,12 @@ por vez (DR ou Closure Check), na sequência do programa, pela camada de criaç�
 - Persona do agente inline no `.md`. Integração consumida é documentada no corpo
   do agente (seção "Integrações") e declarada na task (`integrations`);
   `mcp_servers` no frontmatter é ignorado.
-- Commands de ativo são gerados, nunca escritos à mão: todo agente, workflow e
-  task tem o seu (`/agente:{papel}`, `/wf:{processo}`, `/task:{id}`).
+- Commands gerados existem só para agentes e workflows (`/agente:`, `/wf:`).
+  Tasks são citadas por path, sem command próprio.
+- Tasks e passos de workflow declaram `executor`: mecanismo, worker, chief ou human.
+  Worker/chief exigem `perfil`: rapido, padrao, profundo ou macro.
+  `mecanismo` aponta para script existente que resolve a unidade ou verifica seu gate.
+  Critérios: `~/dotfiles/docs/execution-hierarchy.md`, "Chain of command por ativo de codebase".
 - Datas em DD-MM-AAAA (19-10-2026) no texto. Nome de arquivo e campo de máquina
   (frontmatter, YAML, JSON) ficam em AAAA-MM-DD, que ordena.
 

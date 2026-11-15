@@ -1,12 +1,13 @@
 ---
 id: testar-reconciliacao
 version: v2
+executor: worker
+perfil: padrao
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[Action externa já desenhada ou executada, e o que se esperava dela]"
 ---
 
 # Testar reconciliação

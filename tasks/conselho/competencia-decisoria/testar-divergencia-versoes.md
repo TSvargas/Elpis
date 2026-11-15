@@ -1,12 +1,13 @@
 ---
 id: testar-divergencia-versoes
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [competencia-decisoria, ciclo-de-vida]
 effect: read
 integrations: []
-argument-hint: "[conta ou artifact, versões em uso e o que o contrato diz sobre suporte]"
 ---
 
 # Testar divergência de versões

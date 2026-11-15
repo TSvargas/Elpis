@@ -1,6 +1,8 @@
 ---
 id: validar-conexao-outbound
 version: v2
+executor: worker
+perfil: padrao
 agents:
 - operador-outbound
 requires_tasks: []
@@ -13,7 +15,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding, critérios, orçamento e workspace comercial]'
 ---
 
 # Validar conexão de outbound

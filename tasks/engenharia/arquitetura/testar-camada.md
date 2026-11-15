@@ -1,12 +1,13 @@
 ---
 id: testar-camada
 version: v2
+executor: chief
+perfil: profundo
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [arquitetura]
 effect: read
 integrations: []
-argument-hint: "[camada, módulo de topo ou sistema novo proposto e a constraint que o motiva]"
 ---
 
 # Testar nova camada

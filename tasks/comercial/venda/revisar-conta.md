@@ -1,12 +1,14 @@
 ---
 id: revisar-conta
 version: v1
+executor: chief
+perfil: padrao
+mecanismo: scripts/comercial/calcular-contribuicao.py
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [venda, implantacao]
 effect: read
 integrations: []
-argument-hint: "[conta com loop adotado: cartão account-economics, First Loop Contract e horas do período]"
 ---
 
 # Revisar conta

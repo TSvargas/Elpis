@@ -1,12 +1,13 @@
 ---
 id: testar-release-action
 version: v1
+executor: chief
+perfil: profundo
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [competencia-decisoria, ontologia, ciclo-de-vida]
 effect: read
 integrations: []
-argument-hint: "[mudança proposta: artifact, Actions que toca e ambiente do cliente]"
 ---
 
 # Testar release × Action

@@ -1,12 +1,13 @@
 ---
 id: testar-authority
 version: v4
+executor: chief
+perfil: profundo
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[Action ou escopo, e quem quer executá-la]"
 ---
 
 # Testar authority

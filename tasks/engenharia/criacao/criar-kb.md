@@ -1,12 +1,14 @@
 ---
 id: criar-kb
 version: v2
+executor: worker
+perfil: padrao
+mecanismo: scripts/engenharia/validar-ativos.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-argument-hint: "[domínio e arquivo, ou tema e fonte]"
 ---
 
 # Criar KB

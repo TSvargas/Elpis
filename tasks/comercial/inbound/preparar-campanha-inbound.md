@@ -1,6 +1,8 @@
 ---
 id: preparar-campanha-inbound
 version: v1
+executor: worker
+perfil: padrao
 agents:
 - operador-inbound
 requires_tasks:
@@ -15,7 +17,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding Orison, alvo, objetivo, orçamento e workspace]'
 ---
 
 # Preparar campanha de inbound

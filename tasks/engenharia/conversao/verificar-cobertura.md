@@ -1,12 +1,14 @@
 ---
 id: verificar-cobertura
 version: v2
+executor: worker
+perfil: padrao
+mecanismo: scripts/engenharia/verificar-cobertura.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: read
 integrations: []
-argument-hint: "[unidade Palantir: arquivo de conversão e mapa]"
 ---
 
 # Verificar cobertura

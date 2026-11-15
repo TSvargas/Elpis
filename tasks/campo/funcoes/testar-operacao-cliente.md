@@ -1,12 +1,13 @@
 ---
 id: testar-operacao-cliente
 version: v2
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [funcoes, implantacao, ciclo-de-vida]
 effect: read
 integrations: []
-argument-hint: "[loop adotado, quem opera hoje e o que se quer passar ao cliente]"
 ---
 
 # Testar operação pelo cliente

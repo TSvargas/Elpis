@@ -1,12 +1,14 @@
 ---
 id: classificar-artifact
 version: v2
+executor: chief
+perfil: padrao
+mecanismo: scripts/engenharia/conferir-classificacao.py
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [ciclo-de-vida]
 effect: read
 integrations: []
-argument-hint: "[artifact existente ou grupo, com paths, e o contexto material: deployment ou ativos internos]"
 ---
 
 # Classificar artifact

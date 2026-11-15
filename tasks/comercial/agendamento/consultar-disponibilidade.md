@@ -1,6 +1,8 @@
 ---
 id: consultar-disponibilidade
 version: v2
+executor: worker
+perfil: padrao
 agents:
 - operador-agenda
 requires_tasks:
@@ -14,7 +16,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding, alvo, fuso, autorização e workspace]'
 ---
 
 # Consultar disponibilidade

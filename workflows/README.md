@@ -49,7 +49,9 @@ Pela task `tasks/engenharia/criacao/criar-workflow.md` (ou pelo workflow
 1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e
    preencha até Clarity Score ≥ 12/15.
 2. Copie `template/_TEMPLATE-workflow.yaml` para `{processo}.yaml`, declare o
-   condutor e os steps, todos com `gate` e `on_fail`.
+   condutor e os steps, todos com `gate`, `on_fail` e `executor`. Worker/chief
+   exigem `perfil`; `mecanismo`, quando usado, aponta para script existente
+   da unidade ou do gate, pelos critérios da diretriz.
 3. Se entregar a outro workflow, registre o contrato em
    `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
 4. O command `/wf:{processo}` é gerado por

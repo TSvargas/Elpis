@@ -1,12 +1,14 @@
 ---
 id: criar-agente
 version: v2
+executor: worker
+perfil: padrao
+mecanismo: scripts/engenharia/validar-ativos.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-argument-hint: "[papel e as tasks e workflows que ele assume]"
 ---
 
 # Criar agente

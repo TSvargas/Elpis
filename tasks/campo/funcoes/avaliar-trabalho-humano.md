@@ -1,12 +1,13 @@
 ---
 id: avaliar-trabalho-humano
 version: v2
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [doutrina, funcoes]
 effect: read
 integrations: []
-argument-hint: "[atividade humana repetida num deployment ou na operação]"
 ---
 
 # Avaliar trabalho humano

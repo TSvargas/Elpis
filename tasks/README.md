@@ -13,8 +13,8 @@ tasks/{topico}/{verbo-objeto}.md             # tópico ainda sem subtópico
 
 Tópico e subtópico registrados em `artefatos/topicos.yaml`, kebab-case, verbo no
 infinitivo e objeto específico (`qualificar-lead.md`, `reconciliar-receita.md`).
-O `id` é o nome do arquivo e é único na Elpis: o command `/task:{id}` não leva
-tópico nem subtópico. Tópico não é departamento.
+O `id` é o nome do arquivo e é único na Elpis, inclusive entre tópicos e
+subtópicos. Tópico não é departamento.
 
 ## Referência pelo agente
 
@@ -41,5 +41,7 @@ Score e contexto de negócio ficam no DEFINE do workflow que a usa.
 Pela task `tasks/engenharia/criacao/criar-task.md` (ou pelo workflow
 `criar-capacidade`): copie `_template/_TEMPLATE-task.md` para
 `tasks/{topico}/{subtopico}/{verbo-objeto}.md`, preencha seguindo os princípios de
-`artefatos/README.md` e remova o que não se aplica. O command `/task:{id}` é
-gerado por `scripts/engenharia/sincronizar-commands.py`.
+`artefatos/README.md` e remova o que não se aplica. Declare `executor`,
+`perfil` para worker/chief e `mecanismo` quando houver script da unidade ou do
+gate. Tasks são referenciadas por path pelos agentes e workflows; não geram
+command. O gerador atualiza suas referências nos menus e no índice.

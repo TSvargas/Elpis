@@ -1,6 +1,8 @@
 ---
 id: diagnosticar-deployment
 version: v1
+executor: worker
+perfil: padrao
 agents: [operador-deploy]
 requires_tasks: [tasks/engenharia/deployment/validar-conexao-deploy.md]
 kb_domains: [deployment]
@@ -10,7 +12,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: "[deployment id, sintoma, alvo e janela de observação]"
 ---
 
 # Diagnosticar deployment

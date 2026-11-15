@@ -1,12 +1,13 @@
 ---
 id: testar-viabilidade
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-comercial]
 requires_tasks: [tasks/comercial/venda/testar-fechamento.md]
 kb_domains: [venda, implantacao]
 effect: read
 integrations: []
-argument-hint: "[conta com caixa recebido e acesso: baseline medida, dados, autoridades e o contrato]"
 ---
 
 # Testar viabilidade

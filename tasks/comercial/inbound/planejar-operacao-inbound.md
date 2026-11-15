@@ -1,6 +1,9 @@
 ---
 id: planejar-operacao-inbound
 version: v1
+executor: chief
+perfil: padrao
+mecanismo: scripts/engenharia/calcular-valor-plano.py
 agents:
 - operador-inbound
 requires_tasks:
@@ -14,7 +17,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding Orison, alvo, objetivo, orçamento e workspace]'
 ---
 
 # Planejar operação de inbound

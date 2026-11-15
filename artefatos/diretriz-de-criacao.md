@@ -73,6 +73,22 @@ valem:
 
 Ação única ou exploratória não vira task: faça e, se repetir, crie.
 
+Toda task e todo passo de workflow declaram `executor`, conforme "Chain of
+command por ativo de codebase" em `~/dotfiles/docs/execution-hierarchy.md`.
+Use `mecanismo` quando um script resolver a unidade inteira; `worker` para
+execução delimitada com gate verificável; `chief` para definição, plano ou
+julgamento; `human` para decisão reservada, gasto, publicação ou envio.
+
+Worker e chief exigem `perfil`: `rapido`, `padrao`, `profundo` ou `macro`.
+Worker usa `rapido` em leitura/resumo ou edição mecânica, `padrao` em escrita
+com contrato e `profundo` em execução complexa já definida. Chief usa `padrao`
+em julgamento delimitado e `profundo` em ambiguidade ou alto risco. `macro`
+cobre leitura acima de 150k tokens, respeitada a política de dados do provedor.
+O campo `mecanismo` aponta para arquivo existente: é obrigatório no executor
+`mecanismo` e acompanha worker/chief quando o script só faz parte ou valida.
+Não declarar modelos; usar o menor perfil com gate suficiente. O executor do
+passo considera seu gate, inclusive aprovação humana, além da task citada.
+
 Toda task declara o efeito:
 
 - `read`: lê, calcula ou propõe; grava só o próprio artefato de saída.
@@ -193,11 +209,11 @@ A porta de entrada, gerada por `scripts/engenharia/sincronizar-commands.py`:
 | -------- | ---------------------- |
 | Agente   | `/agente:{papel}`      |
 | Workflow | `/wf:{processo}`       |
-| Task     | `/task:{verbo-objeto}` |
 
-Todo agente, workflow e task tem command. O command de agente embute a lista das
-tasks e dos workflows de que ele é dono: chamado sem pedido, o agente se
-apresenta e lista essas capacidades, com o command de cada uma. No mesmo passo,
+Só agentes e workflows têm command. Tasks são citadas por path, sem command
+próprio. O command de agente embute a lista das tasks e dos workflows de que ele
+é dono: chamado sem pedido, o agente apresenta essas capacidades, com path de
+task ou command de workflow. No mesmo passo,
 o gerador reescreve o índice de ativos do `README.md` (bloco entre os marcadores
 `ativos:inicio` e `ativos:fim`): ativos por agente, handoffs entre workflows,
 KBs e scripts, por tópico. Nenhum dos dois se edita à mão.

@@ -1,12 +1,13 @@
 ---
 id: testar-aprendizado
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [funcoes, implantacao]
 effect: read
 integrations: []
-argument-hint: "[insight de campo, o deployment e quem o observou]"
 ---
 
 # Testar aprendizado

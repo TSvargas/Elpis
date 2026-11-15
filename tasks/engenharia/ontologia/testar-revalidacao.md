@@ -1,12 +1,13 @@
 ---
 id: testar-revalidacao
 version: v1
+executor: worker
+perfil: rapido
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia, implantacao]
 effect: read
 integrations: []
-argument-hint: "[loop em deployment e o que mudou na instituição ou no uso]"
 ---
 
 # Testar revalidação semântica

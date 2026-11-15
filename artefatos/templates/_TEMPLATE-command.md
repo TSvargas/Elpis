@@ -3,8 +3,8 @@
 
   Commands de ativo não se escrevem à mão:
   scripts/engenharia/sincronizar-commands.py gera
-  /agente:{papel}, /wf:{processo} e /task:{id} para todo ativo,
-  em .claude/commands/{agente,wf,task}/. Este molde serve ao command avulso, escrito à
+  /agente:{papel} e /wf:{processo} para agentes e workflows,
+  em .claude/commands/{agente,wf}/. Este molde serve ao command avulso, escrito à
   mão em .claude/commands/{verbo}.md → /{verbo} (kebab-case), que o gerador preserva.
   Só vira command avulso o gesto de rotina do operador sem ativo que o contenha.
   Codex: pendente (ARCHITECTURE.md §8). Princípios: artefatos/README.md.

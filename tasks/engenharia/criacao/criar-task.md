@@ -1,12 +1,14 @@
 ---
 id: criar-task
 version: v2
+executor: worker
+perfil: padrao
+mecanismo: scripts/engenharia/validar-ativos.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-argument-hint: "[verbo-objeto e o que a task entrega]"
 ---
 
 # Criar task
@@ -44,10 +46,10 @@ Cria ou atualiza uma task a partir do molde e a liga ao agente dono.
 - **Writeback externo:** não; nada sai do repositório
 - **Execução pelo tier:** LOW admite delegada + audit; a Elpis pede mais, a
   ficha aprovada (regra local)
-- **Side effects:** `dependencies.tasks` do agente dono, o command
-  `/task:{id}` e o índice do `README.md`
-- **Postcondition:** a task está no inventário, listada pelo dono, com command
-  gerado
+- **Side effects:** `dependencies.tasks` do agente dono, o menu de capacidades
+  do agente e o índice do `README.md`
+- **Postcondition:** a task está no inventário e referenciada por path pelo
+  dono, no menu de capacidades e no índice
 - **Audit:** diff e commit no Git; entrada no registro de ativos no fechamento
 - **Reconciliação:** `validar-ativos.py` (task × dono × referências) e
   `sincronizar-commands.py --verificar` (commands e índice); diferença se
@@ -63,7 +65,10 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    se aplicam.
 2. Frontmatter: `id` igual ao arquivo, `version: v1`, `agents` com o dono
    primeiro, `requires_tasks` por path, `kb_domains` registrados ou pendentes,
-   `effect`, `integrations` e `argument-hint`.
+   `effect`, `integrations` e `executor`; worker/chief exigem `perfil`. Declare
+   `mecanismo` com path existente quando houver script da unidade ou do gate,
+   pelos critérios da diretriz e da seção global "Chain of command por ativo
+   de codebase". Task não tem `argument-hint` nem command próprio.
 3. Corpo pelos princípios dos moldes (`artefatos/README.md`): o que define o
    trabalho, regras de domínio que o executor não inferiria, critérios de aceite
    verificáveis. Passo numerado só quando a ordem é regra. Passo determinístico
@@ -93,8 +98,8 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Saída
 
-`tasks/{topico}/{subtopico}/{id}.md`, o agente dono atualizado e
-`.claude/commands/task/{id}.md`.
+`tasks/{topico}/{subtopico}/{id}.md`, o agente dono atualizado, seu menu de
+capacidades e o índice do `README.md`.
 
 ## Falhas conhecidas
 

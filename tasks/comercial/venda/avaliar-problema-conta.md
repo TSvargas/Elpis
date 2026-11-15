@@ -1,12 +1,13 @@
 ---
 id: avaliar-problema-conta
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [doutrina, venda]
 effect: read
 integrations: []
-argument-hint: "[conta e problema candidatos, com o que se sabe de cada um]"
 ---
 
 # Avaliar problema e conta

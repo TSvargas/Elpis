@@ -1,12 +1,13 @@
 ---
 id: testar-prontidao-live
 version: v2
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
 effect: read
 integrations: []
-argument-hint: "[loop que quer entrar em First Loop Live]"
 ---
 
 # Testar prontidão para live

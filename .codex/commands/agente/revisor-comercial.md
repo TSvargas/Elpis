@@ -6,14 +6,14 @@ argument-hint: "[pedido]"
 Leia `.claude/agents/revisor-comercial.md` por inteiro e atue como esse agente nesta conversa, com o pedido: $ARGUMENTS
 
 Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
-capacidades abaixo com o command de cada uma e pergunte qual executar.
+capacidades abaixo com o command do workflow ou o path da task e pergunte qual executar.
 
-- `/task:avaliar-problema-conta` — Avaliar problema e conta · Comercial › Venda
-- `/task:testar-pre-venda` — Testar pré-venda · Comercial › Venda
-- `/task:testar-mock` — Testar mock · Comercial › Venda
-- `/task:testar-fechamento` — Testar fechamento · Comercial › Venda
-- `/task:testar-viabilidade` — Testar viabilidade · Comercial › Venda
-- `/task:revisar-conta` — Revisar conta · Comercial › Venda
-- `/task:testar-canal` — Testar canal · Comercial › Venda
+- `tasks/comercial/venda/avaliar-problema-conta.md` — Avaliar problema e conta · Comercial › Venda
+- `tasks/comercial/venda/testar-pre-venda.md` — Testar pré-venda · Comercial › Venda
+- `tasks/comercial/venda/testar-mock.md` — Testar mock · Comercial › Venda
+- `tasks/comercial/venda/testar-fechamento.md` — Testar fechamento · Comercial › Venda
+- `tasks/comercial/venda/testar-viabilidade.md` — Testar viabilidade · Comercial › Venda
+- `tasks/comercial/venda/revisar-conta.md` — Revisar conta · Comercial › Venda
+- `tasks/comercial/venda/testar-canal.md` — Testar canal · Comercial › Venda
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

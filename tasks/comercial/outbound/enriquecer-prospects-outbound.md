@@ -1,6 +1,8 @@
 ---
 id: enriquecer-prospects-outbound
 version: v2
+executor: human
+mecanismo: scripts/engenharia/calcular-valor-plano.py
 agents:
 - operador-outbound
 requires_tasks:
@@ -15,7 +17,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding, critérios, orçamento e workspace comercial]'
 ---
 
 # Enriquecer prospects de outbound

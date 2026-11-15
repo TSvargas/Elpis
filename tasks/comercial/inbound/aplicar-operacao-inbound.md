@@ -1,6 +1,7 @@
 ---
 id: aplicar-operacao-inbound
 version: v1
+executor: human
 agents:
 - operador-inbound
 requires_tasks:
@@ -15,7 +16,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding Orison, alvo, objetivo, orçamento e workspace]'
 ---
 
 # Aplicar operação de inbound

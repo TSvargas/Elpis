@@ -1,12 +1,13 @@
 ---
 id: criar-script
 version: v2
+executor: worker
+perfil: padrao
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-argument-hint: "[passo a automatizar e a task que o usa]"
 ---
 
 # Criar script

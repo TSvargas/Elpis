@@ -1,12 +1,13 @@
 ---
 id: testar-adoption
 version: v2
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao, competencia-decisoria]
 effect: read
 integrations: []
-argument-hint: "[loop em First Loop Live e a evidência de uso]"
 ---
 
 # Testar adoption

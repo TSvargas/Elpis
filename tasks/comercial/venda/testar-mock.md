@@ -1,12 +1,13 @@
 ---
 id: testar-mock
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [venda, design]
 effect: read
 integrations: []
-argument-hint: "[mock demo pronto para ir ao prospect: dados, nomes, lógica e rótulos]"
 ---
 
 # Testar mock

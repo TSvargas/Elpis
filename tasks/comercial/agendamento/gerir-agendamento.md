@@ -1,6 +1,7 @@
 ---
 id: gerir-agendamento
 version: v2
+executor: human
 agents:
 - operador-agenda
 requires_tasks:
@@ -15,7 +16,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: '[binding, alvo, fuso, autorização e workspace]'
 ---
 
 # Gerir agendamento

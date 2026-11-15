@@ -1,12 +1,13 @@
 ---
 id: testar-simplicidade
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-doutrina, arquiteto-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
 effect: read
 integrations: []
-argument-hint: "[mecanismo, camada, agente, integração externa ou complexidade proposta]"
 ---
 
 # Testar simplicidade

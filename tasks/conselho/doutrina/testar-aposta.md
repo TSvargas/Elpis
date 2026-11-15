@@ -1,12 +1,13 @@
 ---
 id: testar-aposta
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]
 effect: write
 integrations: []
-argument-hint: "[aposta que se quer sustentar e por que precisa de tempo]"
 ---
 
 # Testar aposta longa

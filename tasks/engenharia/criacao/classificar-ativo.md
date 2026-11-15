@@ -1,12 +1,14 @@
 ---
 id: classificar-ativo
 version: v5
+executor: chief
+perfil: padrao
+mecanismo: scripts/engenharia/validar-ativos.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: [constituicao]
 effect: read
 integrations: []
-argument-hint: "[necessidade a atender, ou fonte a promover]"
 ---
 
 # Classificar ativo
@@ -61,6 +63,10 @@ integração) antes de qualquer arquivo ser criado, e devolve a ficha que as tas
    promovido de outra filebase por
    `tasks/engenharia/ciclo-de-vida/testar-promocao.md`.
 6. Para cada task, o efeito (`read` ou `write`) e as integrações que chama.
+   Para cada task e passo de workflow, declare `executor`, `perfil` quando
+   worker/chief e `mecanismo` quando houver script da unidade ou do gate. Use
+   a diretriz e a seção global "Chain of command por ativo de codebase";
+   aprovação, gasto, publicação e envio reservados usam `human`, sem perfil.
    Integração que não está no registro vira unidade própria, com as sete peças
    da diretriz; permissões e hooks entram como proposta ao Nobel. Passo
    determinístico já feito à mão vira script; o que ainda não rodou fica na task

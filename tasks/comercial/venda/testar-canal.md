@@ -1,12 +1,13 @@
 ---
 id: testar-canal
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [venda]
 effect: read
 integrations: []
-argument-hint: "[método ou experimento de canal proposto: fonte, mecanismo, público e métrica]"
 ---
 
 # Testar canal

@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 
 RAIZ = Path(__file__).resolve().parents[2]
-NAMESPACE = {"agente": "agente", "task": "task", "workflow": "wf"}
+NAMESPACE = {"agente": "agente", "workflow": "wf"}
 MARCA = "<!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->"
 MARCA_ANTIGA = "<!-- gerado por scripts/sincronizar-commands.py; edite o ativo de origem -->"
 ID = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -96,8 +96,8 @@ class Inventario:
 
     @property
     def commands(self) -> list[Ativo]:
-        # Todo agente, task e workflow tem command.
-        return self.ativos
+        # Tasks são referenciadas por path pelos agentes e workflows.
+        return self.agentes + self.workflows
 
     def ler(self, caminho: Path) -> str:
         # Também evita que um symlink faça o leitor sair da raiz escolhida.
@@ -218,7 +218,9 @@ def carregar(raiz: Path = RAIZ) -> Inventario:
 
 
 def commands_existentes(raiz: Path) -> list[Path]:
-    return sorted(p for ns in NAMESPACE.values() for p in (raiz / ".claude/commands" / ns).glob("*.md"))
+    # Inclui o namespace legado para detectar e podar commands antigos de task.
+    return sorted(p for ns in (*NAMESPACE.values(), "task")
+                  for p in (raiz / ".claude/commands" / ns).glob("*.md"))
 
 
 def primeira_frase(texto: str, limite: int = 160) -> str:

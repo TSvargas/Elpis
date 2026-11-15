@@ -1,12 +1,14 @@
 ---
 id: encerrar-abstracao-cli
 version: v1
+executor: chief
+perfil: padrao
+mecanismo: scripts/engenharia/limpar-artefatos-temporarios.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: [ciclo-de-vida]
 effect: write
 integrations: []
-argument-hint: "[id do dossiê temporário, destinos aceitos e marca do registro]"
 ---
 
 # Encerrar abstração de CLI

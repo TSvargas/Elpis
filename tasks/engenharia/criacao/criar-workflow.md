@@ -1,12 +1,14 @@
 ---
 id: criar-workflow
 version: v3
+executor: worker
+perfil: padrao
+mecanismo: scripts/engenharia/validar-ativos.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: write
 integrations: []
-argument-hint: "[processo e o que entrega]"
 ---
 
 # Criar workflow
@@ -68,8 +70,10 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    `workflows/{topico}/{subtopico}/{id}.yaml`, na mesma pasta do DEFINE. Não
    repita no YAML nada que está no DEFINE.
 3. Todo step tem `agent`, `task` (ou `inline: true` com `does`), saídas, um
-   `gate` que se confere e `on_fail`. O gate se lê sozinho, como um item de
-   checklist.
+   `gate` que se confere, `on_fail` e `executor`. Worker/chief exigem `perfil`;
+   declare `mecanismo` com path existente quando houver script da unidade ou
+   do gate, pelos critérios da diretriz e da seção global "Chain of command
+   por ativo de codebase". O gate se lê sozinho, como um item de checklist.
 4. Step que escreve fora da Elpis tem autorização explícita antes da primeira
    mutação e nunca usa `retry`: reconcilia lendo o sistema antes.
 5. `mode: interactive` em workflow novo e em todo workflow que escreve fora da

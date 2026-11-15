@@ -1,12 +1,13 @@
 ---
 id: testar-outcome
 version: v5
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao, competencia-decisoria]
 effect: read
 integrations: []
-argument-hint: "[loop e o resultado que se quer declarar]"
 ---
 
 # Testar outcome

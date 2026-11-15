@@ -1,12 +1,13 @@
 ---
 id: testar-fechamento
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [venda]
 effect: read
 integrations: []
-argument-hint: "[proposta ou minuta de contrato, com preço, escopo e o que se sabe do recebimento]"
 ---
 
 # Testar fechamento

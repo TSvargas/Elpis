@@ -33,7 +33,7 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 | ---------- | --------------------------------------------------------------- |
 | MUST       | Toda unidade classificada pela diretriz antes de existir        |
 | MUST       | Criação de baixo para cima, pulando camadas que não se aplicam  |
-| MUST       | Validador com 0 erro no fechamento, com command para cada ativo |
+| MUST       | Validador com 0 erro no fechamento, com command para agentes e workflows |
 | MUST       | Toda unidade promovida com origem, escopo e teste registrados   |
 | SHOULD     | Atualização do existente em vez de duplicata                    |
 | COULD      | Revisão do Codex quando a capacidade escreve fora da Elpis      |
@@ -88,7 +88,7 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 | ID    | Premissa                                           | Se errada                    | Validada |
 | ----- | -------------------------------------------------- | ---------------------------- | -------- |
 | A-001 | O validador cobre referências cruzadas, gates e KB | Ativo quebrado passa         | [x]      |
-| A-002 | Commands com namespace aparecem como `/task:{id}`  | Commands não aparecem        | [x]      |
+| A-002 | Agentes e workflows têm command; tasks usam path  | Commands não aparecem        | [x]      |
 | A-003 | Validação só no fechamento basta para papel novo   | Ativo intermediário confunde | [ ]      |
 
 A-001 foi coberta pelos testes de `scripts/engenharia/testes/`; A-002, na

@@ -35,6 +35,7 @@ function mirrorClaudeCommands() {
   for (const file of walk(sourceDir).sort()) {
     if (!file.endsWith('.md')) continue;
     const rel = path.relative(sourceDir, file);
+    if (rel.split(path.sep)[0] === 'task') continue;
     const target = path.join(commandMirrorDir, rel);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     copyIfChanged(file, target);

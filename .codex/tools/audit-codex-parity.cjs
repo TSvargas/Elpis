@@ -41,6 +41,13 @@ function assertFile(source, target, reason) {
 }
 
 function auditCommands() {
+  for (const dir of [paths.claudeCommands, paths.codexCommands]) {
+    if (fs.existsSync(path.join(dir, 'task'))) {
+      missing.push({ source: path.relative(repoRoot, dir),
+        target: path.relative(repoRoot, path.join(dir, 'task')),
+        reason: 'Task command namespace is retired; use task paths' });
+    }
+  }
   for (const file of walk(paths.claudeCommands).filter((entry) => entry.endsWith('.md')).sort()) {
     const rel = path.relative(paths.claudeCommands, file);
 

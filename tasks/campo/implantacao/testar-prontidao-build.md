@@ -1,12 +1,13 @@
 ---
 id: testar-prontidao-build
 version: v2
+executor: worker
+perfil: rapido
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
 effect: read
 integrations: []
-argument-hint: "[loop que vai entrar em build]"
 ---
 
 # Testar prontidão para build

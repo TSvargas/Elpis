@@ -13,6 +13,8 @@ artifact-classification:
 mode: interactive
 steps:
 - id: validar
+  executor: worker
+  perfil: padrao
   agent: operador-inbound
   task: tasks/comercial/inbound/validar-conexao-inbound.md
   does: Comprova binding antes de consultar; sem BM, interrompe.
@@ -22,6 +24,8 @@ steps:
     comprovados; demais lacunas explícitas.
   on_fail: escalate
 - id: analisar
+  executor: chief
+  perfil: padrao
   agent: operador-inbound
   task: tasks/comercial/inbound/analisar-desempenho-inbound.md
   does: Analisa dados delimitados e decide se há proposta de alteração.
@@ -31,6 +35,9 @@ steps:
     sem escrita.
   on_fail: escalate
 - id: planejar
+  executor: chief
+  perfil: padrao
+  mecanismo: scripts/engenharia/calcular-valor-plano.py
   agent: operador-inbound
   task: tasks/comercial/inbound/planejar-operacao-inbound.md
   does: Se houver operação, prepara plano; somente análise registra NÃO SE APLICA.
@@ -39,6 +46,7 @@ steps:
   gate: Plano com antes/depois, teto e efeito, ou ramo somente análise registrado.
   on_fail: escalate
 - id: aprovar-preparo
+  executor: human
   agent: operador-inbound
   inline: true
   does: Nobel aprova preparação e delegação HIGH, quando houver nova estrutura; caso
@@ -49,6 +57,8 @@ steps:
     justificada.
   on_fail: escalate
 - id: preparar
+  executor: worker
+  perfil: padrao
   agent: operador-inbound
   task: tasks/comercial/inbound/preparar-campanha-inbound.md
   does: Somente para nova estrutura com aval, cria PAUSED; demais ramos pulam sem
@@ -59,6 +69,7 @@ steps:
     NÃO SE APLICA.
   on_fail: escalate
 - id: aprovar-aplicacao
+  executor: human
   agent: operador-inbound
   inline: true
   does: Nobel revisa ids, valores e efeitos e aprova aplicação/delegação; somente
@@ -69,6 +80,7 @@ steps:
     Ramo sem aplicação registra explicitamente ausência de ativação/alteração.
   on_fail: escalate
 - id: aplicar
+  executor: human
   agent: operador-inbound
   task: tasks/comercial/inbound/aplicar-operacao-inbound.md
   does: Aplica somente com aval específico; somente análise ou preparo sem ativação
@@ -79,6 +91,8 @@ steps:
     nunca retry.
   on_fail: escalate
 - id: fechar
+  executor: worker
+  perfil: padrao
   agent: operador-inbound
   inline: true
   does: Registra resultado e próxima revisão no workspace; não aguarda performance

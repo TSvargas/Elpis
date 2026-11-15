@@ -1,12 +1,13 @@
 ---
 id: testar-pre-venda
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-comercial]
 requires_tasks: []
 kb_domains: [venda, doutrina]
 effect: read
 integrations: []
-argument-hint: "[oportunidade: conta, problema, quem foi ouvido e o próximo passo proposto]"
 ---
 
 # Testar pré-venda

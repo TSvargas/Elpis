@@ -1,12 +1,13 @@
 ---
 id: testar-afirmacao
 version: v2
+executor: chief
+perfil: padrao
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [constituicao]
 effect: read
 integrations: []
-argument-hint: "[afirmação arquitetural e onde está a evidência]"
 ---
 
 # Testar afirmação estrutural

@@ -251,7 +251,7 @@ Elpis); o Operational Workflow é o processo do cliente, onde a adoção é julg
 ### Elo: **Command**
 
 **O que é:** Interface pública estável, gerada a partir do ativo
-(`/agente:{papel}`, `/wf:{processo}`, `/task:{id}`)
+(`/agente:{papel}`, `/wf:{processo}`; tasks são referenciadas por path)
 
 **Conexão com o próximo:** Gate de saída valida o output
 
@@ -383,7 +383,7 @@ scripts por tópico)
 
 ### Elemento: Commands Orison
 
-**Path:** `.claude/commands/{agente,wf,task}/{id}.md` (gerados por
+**Path:** `.claude/commands/{agente,wf}/{id}.md` (gerados por
 `scripts/engenharia/sincronizar-commands.py`, sem tópico) ·
 `.claude/commands/{verbo}.md` (avulsos)
 
@@ -510,7 +510,7 @@ Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 | Task       | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`        | `tasks/engenharia/criacao/criar-kb.md`                    |
 | Workflow   | `workflows/{topico}/[{subtopico}/]{processo}.yaml`      | `workflows/engenharia/criacao/criar-capacidade.yaml`      |
 | DEFINE     | `workflows/{topico}/[{subtopico}/]define/{processo}.md` | `workflows/engenharia/criacao/define/criar-capacidade.md` |
-| Command    | `.claude/commands/{agente,wf,task}/{id}.md`             | `/wf:criar-capacidade`                                    |
+| Command    | `.claude/commands/{agente,wf}/{id}.md`             | `/wf:criar-capacidade`                                    |
 | Script     | `scripts/{topico}/{verbo-objeto}.py`                    | `scripts/engenharia/validar-ativos.py`                    |
 
 ---

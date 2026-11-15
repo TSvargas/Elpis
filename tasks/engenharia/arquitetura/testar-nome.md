@@ -1,12 +1,13 @@
 ---
 id: testar-nome
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [arquitetura, ciclo-de-vida]
 effect: read
 integrations: []
-argument-hint: "[nome, onde ele já é usado e a função nova em que se quer usá-lo]"
 ---
 
 # Testar nome e fronteira

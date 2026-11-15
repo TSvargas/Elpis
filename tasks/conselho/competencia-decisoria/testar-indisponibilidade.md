@@ -1,12 +1,13 @@
 ---
 id: testar-indisponibilidade
 version: v1
+executor: chief
+perfil: profundo
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [competencia-decisoria, implantacao, ontologia]
 effect: read
 integrations: []
-argument-hint: "[loop antes do go-live e as Actions que ele executa]"
 ---
 
 # Testar indisponibilidade do Founder

@@ -9,24 +9,23 @@ import json
 import re
 from pathlib import Path
 
-from ativos import MARCA, NAMESPACE, RAIZ, Ativo, Inventario, carregar, caminho_local, command_gerado, commands_existentes, primeira_frase, resumo_task
+from ativos import MARCA, NAMESPACE, RAIZ, Ativo, Inventario, carregar, caminho_local, command_gerado, commands_existentes, primeira_frase
 
 CORPO = {
     "agente": (
         "Leia `{rel}` por inteiro e atue como esse agente nesta conversa, com o "
         "pedido: $ARGUMENTS\n\n"
         "Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as\n"
-        "capacidades abaixo com o command de cada uma e pergunte qual executar.\n\n"
+        "capacidades abaixo com o command do workflow ou o path da task e pergunte qual executar.\n\n"
         "{capacidades}\n"
     ),
-    "task": "Leia `{rel}` por inteiro e execute a task com a entrada: $ARGUMENTS\n",
     "workflow": (
         "Leia `{rel}` e o DEFINE apontado em `define_ref`, ambos por inteiro. "
         "Confirme que o Clarity Score é de pelo menos 12/15 e conduza os steps com a "
         "entrada: $ARGUMENTS\n"
     ),
 }
-DICA_PADRAO = {"agente": "[pedido]", "task": "[entrada]", "workflow": "[entrada]"}
+DICA_PADRAO = {"agente": "[pedido]", "workflow": "[entrada]"}
 INICIO = "<!-- ativos:inicio — gerado por scripts/engenharia/sincronizar-commands.py; não edite à mão -->"
 FIM = "<!-- ativos:fim -->"
 
@@ -49,7 +48,8 @@ def linha(ativo: Ativo, inv: Inventario) -> str:
                for i in inv.integracoes.get("integrations") or []}
     integracoes = "".join(f" · {rotulos.get(i, i)}"
                          for i in ativo.meta.get("integrations") or [])
-    return (f"- `/{NAMESPACE[ativo.tipo]}:{ativo.nome}` — {titulo(ativo)}"
+    referencia = ativo.relativo if ativo.tipo == "task" else f"/{NAMESPACE[ativo.tipo]}:{ativo.nome}"
+    return (f"- `{referencia}` — {titulo(ativo)}"
             f" · {lugar(ativo, inv)}{integracoes}")
 
 
@@ -149,7 +149,7 @@ def atualizar_readme(inv: Inventario) -> str | None:
 
 
 def conteudo(ativo: Ativo, inv: Inventario) -> str:
-    descricao = resumo_task(ativo) if ativo.tipo == "task" else primeira_frase(str(ativo.meta.get("description", ativo.nome)))
+    descricao = primeira_frase(str(ativo.meta.get("description", ativo.nome)))
     dica = str(ativo.meta.get("argument-hint") or DICA_PADRAO[ativo.tipo])
     itens = capacidades(ativo, inv) if ativo.tipo == "agente" else []
     # JSON strings são escalares YAML válidos, inclusive com aspas e quebras.
@@ -212,6 +212,9 @@ def sincronizar(raiz: Path = RAIZ, verificar: bool = False, podar: bool = False)
                 destino.write_text(novo, encoding="utf-8")
             for cmd in remover:
                 cmd.unlink()
+            legado = inv.raiz / ".claude/commands/task"
+            if podar and legado.is_dir() and not any(legado.iterdir()):
+                legado.rmdir()
     except (OSError, UnicodeError, ValueError, SyntaxError) as exc:
         print(f"erro: sincronização interrompida ({exc})")
         return 1

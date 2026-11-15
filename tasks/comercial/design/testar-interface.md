@@ -1,12 +1,14 @@
 ---
 id: testar-interface
 version: v2
+executor: chief
+perfil: padrao
+mecanismo: scripts/comercial/sincronizar-design-system.py
 agents: [revisor-design]
 requires_tasks: []
 kb_domains: [design, ontologia, implantacao]
 effect: read
 integrations: []
-argument-hint: "[componente ou tela de interface operacional, com a Action, o usuário e o registro de teste com operador, se houver]"
 ---
 
 # Testar interface

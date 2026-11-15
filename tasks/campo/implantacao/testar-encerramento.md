@@ -1,12 +1,14 @@
 ---
 id: testar-encerramento
 version: v3
+executor: chief
+perfil: padrao
+mecanismo: scripts/engenharia/conferir-classificacao.py
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [ciclo-de-vida, implantacao]
 effect: read
 integrations: []
-argument-hint: "[Project ou deployment que se quer encerrar, com os cartões do loop]"
 ---
 
 # Testar encerramento

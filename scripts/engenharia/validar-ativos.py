@@ -125,6 +125,20 @@ class Validador:
         if isinstance(valor, bool) or not isinstance(valor, (str, int, float)) or not str(valor).strip():
             self.erro(origem, "version ausente ou inválida")
 
+    def executor(self, meta: dict, origem: str) -> None:
+        papel = meta.get("executor")
+        if papel not in ("mecanismo", "worker", "chief", "human"):
+            self.erro(origem, "executor deve ser mecanismo, worker, chief ou human")
+        if papel in ("worker", "chief"):
+            if meta.get("perfil") not in ("rapido", "padrao", "profundo", "macro"):
+                self.erro(origem, "perfil deve ser rapido, padrao, profundo ou macro para worker/chief")
+        elif "perfil" in meta:
+            self.erro(origem, "perfil só se aplica a worker ou chief")
+        if papel == "mecanismo" and "mecanismo" not in meta:
+            self.erro(origem, "executor mecanismo exige mecanismo com caminho do arquivo")
+        if "mecanismo" in meta:
+            self.caminho(meta["mecanismo"], origem, "mecanismo")
+
     def classificacao(self, meta: dict, origem: str) -> None:
         """Valida a forma da classificação individual, sem inferir os eixos.
 
@@ -313,6 +327,7 @@ class Validador:
                 self.ficha(origem, efetivo(a.corpo), "Envelope de authority", ENVELOPE, ENVELOPE_VALORES)
                 continue
             self.subtopico(a)
+            self.executor(m, origem)
             nomes = self.strings(m.get("agents"), origem, "agents")
             if not nomes:
                 self.erro(origem, "agents exige pelo menos um agente existente")
@@ -399,6 +414,7 @@ class Validador:
                 if not isinstance(step, dict):
                     continue
                 campo = f"steps[{i}]"
+                self.executor(step, f"{origem}:{campo}")
                 agente(step.get("agent"), origem, f"{campo}.agent")
                 if "task" in step:
                     self.referencia(step["task"], origem, f"{campo}.task", "task")
@@ -448,7 +464,7 @@ def listar(inv: Inventario) -> None:
     for titulo, ativos in (("Agentes", inv.agentes), ("Workflows", inv.workflows), ("Tasks", inv.tasks)):
         print(f"\n{titulo} ({len(ativos)})")
         for a in ativos:
-            command = f"/{NAMESPACE[a.tipo]}:{a.nome}"
+            command = "task por referência" if a.tipo == "task" else f"/{NAMESPACE[a.tipo]}:{a.nome}"
             integracoes = a.meta.get("integrations", [])
             marcas = "".join(f" [integração:{i}]" for i in integracoes if texto(i)) if isinstance(integracoes, list) else ""
             marcas = (f" [subtópico:{a.subtopico}]" if a.subtopico else "") + marcas

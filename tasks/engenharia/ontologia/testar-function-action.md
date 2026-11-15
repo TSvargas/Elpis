@@ -1,12 +1,13 @@
 ---
 id: testar-function-action
 version: v2
+executor: chief
+perfil: padrao
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[operação, task, tool ou etapa a classificar]"
 ---
 
 # Testar Function ou Action

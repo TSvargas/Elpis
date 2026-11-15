@@ -1,12 +1,13 @@
 ---
 id: testar-state-contract
 version: v2
+executor: worker
+perfil: rapido
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[Property ou state material e o Object Type a que pertence]"
 ---
 
 # Testar State Contract

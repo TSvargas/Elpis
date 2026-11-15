@@ -1,12 +1,13 @@
 ---
 id: testar-promocao
 version: v4
+executor: chief
+perfil: padrao
 agents: [revisor-arquitetura]
 requires_tasks: []
 kb_domains: [ciclo-de-vida, arquitetura, funcoes, competencia-decisoria]
 effect: read
 integrations: []
-argument-hint: "[solução ou artifact local, origem (interna ou campo), onde mais se quer usar e o escopo pretendido]"
 ---
 
 # Testar promoção

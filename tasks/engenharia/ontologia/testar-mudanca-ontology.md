@@ -1,12 +1,13 @@
 ---
 id: testar-mudanca-ontology
 version: v2
+executor: chief
+perfil: profundo
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[mudança de schema, significado ou Action, e o que ela afeta]"
 ---
 
 # Testar mudança na Ontology

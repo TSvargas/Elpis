@@ -1,12 +1,13 @@
 ---
 id: testar-first-loop
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao]
 effect: read
 integrations: []
-argument-hint: "[loop candidato: decisão, operator e resultado esperado]"
 ---
 
 # Testar first loop

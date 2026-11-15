@@ -1,12 +1,14 @@
 ---
 id: testar-elemento-visual
 version: v2
+executor: chief
+perfil: padrao
+mecanismo: scripts/comercial/sincronizar-design-system.py
 agents: [revisor-design]
 requires_tasks: []
 kb_domains: [design, venda]
 effect: read
 integrations: []
-argument-hint: "[elemento visual proposto: componente, efeito, motion, ícone, template ou ativo, com o problema que resolve e as horas previstas]"
 ---
 
 # Testar elemento visual

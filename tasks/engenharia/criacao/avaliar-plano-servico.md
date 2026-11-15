@@ -1,12 +1,14 @@
 ---
 id: avaliar-plano-servico
 version: v1
+executor: chief
+perfil: padrao
+mecanismo: scripts/engenharia/calcular-valor-plano.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: []
 effect: read
 integrations: []
-argument-hint: "[serviço, plano vigente, uso e cenários]"
 ---
 
 # Avaliar plano de serviço

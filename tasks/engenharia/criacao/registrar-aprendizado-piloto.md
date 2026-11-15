@@ -1,12 +1,14 @@
 ---
 id: registrar-aprendizado-piloto
 version: v2
+executor: worker
+perfil: padrao
+mecanismo: scripts/engenharia/registrar-aprendizado-piloto.py
 agents: [arquiteto-ativos]
 requires_tasks: []
 kb_domains: [ciclo-de-vida, ontologia]
 effect: write
 integrations: []
-argument-hint: "[registro JSON revisado e evidências locais do piloto]"
 ---
 
 # Registrar aprendizado do piloto

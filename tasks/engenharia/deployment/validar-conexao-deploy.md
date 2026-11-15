@@ -1,6 +1,8 @@
 ---
 id: validar-conexao-deploy
 version: v2
+executor: worker
+perfil: padrao
 agents: [operador-deploy]
 requires_tasks: []
 kb_domains: [deployment]
@@ -10,7 +12,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: "[provedor, binding, conta/equipe, projeto/site e diretório]"
 ---
 
 # Validar conexão de deploy

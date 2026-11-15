@@ -1,6 +1,7 @@
 ---
 id: publicar-preview
 version: v2
+executor: human
 agents: [operador-deploy]
 requires_tasks: [tasks/engenharia/deployment/validar-conexao-deploy.md]
 kb_domains: [deployment]
@@ -10,7 +11,6 @@ artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
   lifecycle: Orison Shared Lifecycle
-argument-hint: "[aplicação, revisão, provedor, projeto e critério do preview]"
 ---
 
 # Publicar preview

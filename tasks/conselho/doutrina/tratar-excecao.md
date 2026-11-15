@@ -1,12 +1,13 @@
 ---
 id: tratar-excecao
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]
 effect: write
 integrations: []
-argument-hint: "[decisão material e o princípio que ela contraria]"
 ---
 
 # Tratar exceção doutrinária

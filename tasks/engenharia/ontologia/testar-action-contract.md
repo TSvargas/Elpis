@@ -1,12 +1,13 @@
 ---
 id: testar-action-contract
 version: v2
+executor: chief
+perfil: profundo
 agents: [ontologista]
 requires_tasks: []
 kb_domains: [ontologia]
 effect: read
 integrations: []
-argument-hint: "[Action proposta: o que muda, onde e por quem]"
 ---
 
 # Testar Action Contract

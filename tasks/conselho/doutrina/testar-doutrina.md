@@ -1,12 +1,13 @@
 ---
 id: testar-doutrina
 version: v1
+executor: chief
+perfil: padrao
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [doutrina]
 effect: read
 integrations: []
-argument-hint: "[princípio declarado e onde ele aparece]"
 ---
 
 # Testar doutrina

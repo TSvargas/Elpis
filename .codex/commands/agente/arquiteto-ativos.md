@@ -6,19 +6,19 @@ argument-hint: "[pedido]"
 Leia `.claude/agents/arquiteto-ativos.md` por inteiro e atue como esse agente nesta conversa, com o pedido: $ARGUMENTS
 
 Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
-capacidades abaixo com o command de cada uma e pergunte qual executar.
+capacidades abaixo com o command do workflow ou o path da task e pergunte qual executar.
 
 - `/wf:criar-capacidade` — Criar capacidade · Engenharia › Criação de ativos
 - `/wf:abstrair-cli` — Abstrair CLI · Engenharia › Criação de ativos
-- `/task:avaliar-plano-servico` — Avaliar plano de serviço · Engenharia › Criação de ativos
-- `/task:classificar-ativo` — Classificar ativo · Engenharia › Criação de ativos
-- `/task:criar-kb` — Criar KB · Engenharia › Criação de ativos
-- `/task:criar-script` — Criar script · Engenharia › Criação de ativos
-- `/task:criar-task` — Criar task · Engenharia › Criação de ativos
-- `/task:criar-workflow` — Criar workflow · Engenharia › Criação de ativos
-- `/task:criar-agente` — Criar agente · Engenharia › Criação de ativos
-- `/task:verificar-cobertura` — Verificar cobertura · Engenharia › Conversão Palantir
-- `/task:registrar-aprendizado-piloto` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
-- `/task:encerrar-abstracao-cli` — Encerrar abstração de CLI · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/avaliar-plano-servico.md` — Avaliar plano de serviço · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/classificar-ativo.md` — Classificar ativo · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-kb.md` — Criar KB · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-script.md` — Criar script · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-task.md` — Criar task · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-workflow.md` — Criar workflow · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/criar-agente.md` — Criar agente · Engenharia › Criação de ativos
+- `tasks/engenharia/conversao/verificar-cobertura.md` — Verificar cobertura · Engenharia › Conversão Palantir
+- `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

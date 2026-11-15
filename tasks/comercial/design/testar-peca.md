@@ -1,12 +1,14 @@
 ---
 id: testar-peca
 version: v2
+executor: chief
+perfil: padrao
+mecanismo: scripts/comercial/sincronizar-design-system.py
 agents: [revisor-design]
 requires_tasks: []
 kb_domains: [design, venda, implantacao]
 effect: read
 integrations: []
-argument-hint: "[peça antes de publicar: site, proposta, deck, demo, caso ou post, com a versão e a evidência de cada claim]"
 ---
 
 # Testar peça

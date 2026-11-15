@@ -1,12 +1,13 @@
 ---
 id: verificar-completude
 version: v1
+executor: worker
+perfil: rapido
 agents: [revisor-doutrina]
 requires_tasks: []
 kb_domains: [constituicao]
 effect: read
 integrations: []
-argument-hint: "[mecanismo, onde está descrito e escopo: desenho ou operação]"
 ---
 
 # Verificar completude

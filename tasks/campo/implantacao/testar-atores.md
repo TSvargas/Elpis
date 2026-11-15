@@ -1,12 +1,13 @@
 ---
 id: testar-atores
 version: v3
+executor: chief
+perfil: padrao
 agents: [revisor-implantacao]
 requires_tasks: []
 kb_domains: [implantacao, funcoes, competencia-decisoria]
 effect: read
 integrations: []
-argument-hint: "[loop e as pessoas do cliente envolvidas]"
 ---
 
 # Testar cobertura de atores
