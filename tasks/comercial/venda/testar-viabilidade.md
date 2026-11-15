@@ -43,7 +43,7 @@ mock demo é CANDIDATO.
   pós-caixa e as lacunas sem buscar acesso indevido: a falta de dados, acesso ou
   evidência bloqueia o VIÁVEL, não o parecer sobre pendência ou fallback (a
   fonte prevê o fallback justamente quando faltam dados).
-- Dados do cliente ficam onde estão e não vão a estagiário.
+- Dados do cliente ficam onde estão e não vão a Worker restrito (agy).
 
 ## Execução
 

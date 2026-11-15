@@ -38,7 +38,7 @@ admissibilidade é NÃO TRADUZIDO e aparece só como ADMISSIBILITY, termo da fon
 - `kb/comercial/venda/concepts/descoberta-consultiva.md` lido nesta sessão.
 - A seleção (`avaliar-problema-conta`) já rodou; sem ela, diga que o par não foi
   selecionado e rode a seleção antes.
-- Material do prospect fica onde está e não vai a estagiário.
+- Material do prospect fica onde está e não vai a Worker restrito (agy).
 
 ## Execução
 

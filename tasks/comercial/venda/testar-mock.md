@@ -93,7 +93,7 @@ Regras locais, não da fonte:
 
 - Qualquer condição NÃO bloqueia o envio; SEM EVIDÊNCIA na 1 também. No gate
   da demo, NÃO em 1, 2, 3 ou 6 também bloqueia.
-- Dado do prospect, mesmo autorizado, não vai a estagiário.
+- Dado do prospect, mesmo autorizado, não vai a Worker restrito (agy).
 
 ## Critérios de aceite
 

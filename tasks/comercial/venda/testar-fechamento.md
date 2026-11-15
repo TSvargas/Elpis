@@ -40,7 +40,7 @@ outcome é CANDIDATO.
 
 - `kb/comercial/venda/concepts/paid-first.md` lido nesta sessão.
 - Contrato e dados financeiros do cliente ficam onde estão e não vão a
-  estagiário. Valores de credencial nunca entram na resposta.
+  Worker restrito (agy). Valores de credencial nunca entram na resposta.
 
 ## Execução
 

@@ -40,7 +40,7 @@ Regras locais da Elpis, não da fonte:
    data, e nunca aparece como número da DR-12.
 6. Cartão preenchido pertence à conta, não à KB nem a esta pasta; o lugar físico
    das instâncias está adiado (DC-GA-145). Contrato, valores e dados de cliente
-   não vão a estagiário.
+   não vão a Worker restrito (agy).
 7. Preencher um cartão não prova viabilidade nem contribuição: separa o
    declarado do observado e o realizado do projetado.
 

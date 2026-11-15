@@ -44,7 +44,7 @@ eixo A da fonte vale para Operational e Execution Workflow.
 - `kb/engenharia/ciclo-de-vida/concepts/tres-eixos.md` e
   `especificidade.md` lidos nesta sessão; `binding-externo.md` antes do passo
   2 e `ownership-e-stewardship.md` antes do passo 3.
-- Material de cliente fica onde está e não vai a estagiário: cite o path.
+- Material de cliente fica onde está e não vai a Worker restrito (agy): cite o path.
 
 ## Execução
 

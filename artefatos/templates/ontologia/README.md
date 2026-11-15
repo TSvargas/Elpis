@@ -36,7 +36,7 @@ Regras locais da Elpis, não da fonte:
 3. Campo sem evidência fica `SEM EVIDÊNCIA`, nunca em branco nem presumido.
 4. Cartão preenchido pertence ao deployment, não à KB nem a esta pasta: o lugar
    físico das instâncias está adiado (DC-GA-145). Dado de cliente não vai a
-   estagiário.
+   Worker restrito (agy).
 5. Preencher um cartão não implementa nada: não cria Object, Action nem
    authority em sistema algum. Um cartão é design, não execução.
 

@@ -32,7 +32,7 @@ Orison de deployment (TRADUZIDO).
 
 - `kb/campo/implantacao/concepts/first-loop.md` e o cartão
   `artefatos/templates/implantacao/first-loop-contract.md` lidos nesta sessão.
-- Material de cliente fica onde está e não vai a estagiário.
+- Material de cliente fica onde está e não vai a Worker restrito (agy).
 - Em loop do percurso comercial privado da DR-07, o gate roda depois do
   checkpoint de viabilidade da DR-07
   (`tasks/comercial/venda/testar-viabilidade.md`) e reaproveita a evidência

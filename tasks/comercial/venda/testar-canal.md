@@ -32,7 +32,7 @@ Linguagem: outcome é CANDIDATO.
 ## Pré-condições
 
 - `kb/comercial/venda/concepts/demanda-e-prova-social.md` lido nesta sessão.
-- Listas de contatos e dados pessoais ficam onde estão e não vão a estagiário.
+- Listas de contatos e dados pessoais ficam onde estão e não vão a Worker restrito (agy).
 
 ## Execução
 

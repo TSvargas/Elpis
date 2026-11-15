@@ -37,7 +37,7 @@ CANDIDATO; deployment é TRADUZIDO (Operational Loop · First Loop).
 
 - `kb/engenharia/ciclo-de-vida/concepts/dois-ciclos.md` e
   `kb/campo/implantacao/patterns/conduzir-implantacao.md` lidos nesta sessão.
-- Material de cliente fica onde está e não vai a estagiário.
+- Material de cliente fica onde está e não vai a Worker restrito (agy).
 
 ## Execução
 

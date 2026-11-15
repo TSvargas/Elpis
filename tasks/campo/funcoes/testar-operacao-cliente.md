@@ -43,7 +43,7 @@ nome do estado `ORISON-PLATFORM-SUPPORTED`, citado da fonte.
   nesta sessão.
 - O veredito da `testar-adoption` para o loop foi lido; sem ADOTADO, vale o
   modo diagnóstico das regras locais.
-- Material de cliente fica onde está e não vai a estagiário.
+- Material de cliente fica onde está e não vai a Worker restrito (agy).
 
 ## Execução
 

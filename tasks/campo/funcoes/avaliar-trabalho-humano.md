@@ -34,7 +34,7 @@ Quality Gate; AI FDE é CANDIDATO e não prova redução de staffing.
 
 - `kb/conselho/doutrina/concepts/software-e-trabalho-humano.md` e
   `kb/campo/funcoes/concepts/codificabilidade.md` lidos nesta sessão.
-- Material de cliente fica onde está e não vai a estagiário.
+- Material de cliente fica onde está e não vai a Worker restrito (agy).
 
 ## Execução
 

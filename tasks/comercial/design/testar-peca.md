@@ -90,7 +90,7 @@ Regras:
   bloqueio editorial.
 - A task devolve o cartão preenchido na resposta; quem conduz o grava, se
   quiser, a partir de `artefatos/templates/design/peca.md`.
-- Dado de cliente não vai a estagiário.
+- Dado de cliente não vai a Worker restrito (agy).
 
 ## Critérios de aceite
 

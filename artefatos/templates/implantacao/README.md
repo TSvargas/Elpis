@@ -51,7 +51,7 @@ Regras locais da Elpis, não da fonte:
    medição ou ocorrência é inventada.
 6. Cartão preenchido pertence ao deployment, não à KB nem a esta pasta: o lugar
    físico das instâncias está adiado (DC-GA-145). Dado de cliente não vai a
-   estagiário.
+   Worker restrito (agy).
 7. Preencher um cartão não implementa nada nem prova operação: separa o que foi
    desenhado do que foi observado.
 

@@ -27,4 +27,4 @@ e recortes de caso ainda não existe; este cartão é o mínimo para uma peça.
    cartão preenchido.
 5. Cartão preenchido pertence à peça ou à conta, não à KB nem a esta pasta; o
    lugar físico das instâncias está adiado (DC-GA-145). Dado, tela e nome de
-   cliente não vão a estagiário.
+   cliente não vão a Worker restrito (agy).

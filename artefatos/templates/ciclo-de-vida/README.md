@@ -30,7 +30,7 @@ Regras locais da Elpis, não da fonte:
    nem presumido. Lugar não é evidência.
 2. Cartão preenchido de um cliente pertence ao deployment, não a esta pasta; o
    lugar físico das instâncias está adiado (DC-GA-145). Dado de cliente não vai
-   a estagiário.
+   a Worker restrito (agy).
 3. Stewardship técnico registrado não concede authority sobre o meaning do
    cliente (DC-GA-119).
 4. Dado fictício de ensaio vem marcado como fictício.

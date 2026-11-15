@@ -101,7 +101,7 @@ Regras:
 - Sem registro de teste, o item 6 da semântica e os itens 1 a 6 do operador saem
   FALTA EVIDÊNCIA, e o resultado correspondente não é PASSA.
 - Os três resultados não se compensam: passar num não supre o outro.
-- Tela com dado de cliente não vai a estagiário.
+- Tela com dado de cliente não vai a Worker restrito (agy).
 
 ## Critérios de aceite
 

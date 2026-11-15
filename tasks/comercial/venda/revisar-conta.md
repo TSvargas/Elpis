@@ -38,7 +38,7 @@ CANDIDATO.
 
 - `kb/comercial/venda/concepts/sustain-deepen-learn.md` e `economia-da-conta.md`
   lidos nesta sessão.
-- Dados financeiros e de cliente ficam onde estão e não vão a estagiário.
+- Dados financeiros e de cliente ficam onde estão e não vão a Worker restrito (agy).
 
 ## Execução
 

@@ -35,7 +35,7 @@ CANDIDATO e não é semantic authority final por si.
 - `kb/campo/funcoes/concepts/aprendizado-de-campo.md` e o cartão
   `artefatos/templates/implantacao/field-learning-record.md` lidos nesta
   sessão.
-- Material de cliente fica onde está e não vai a estagiário.
+- Material de cliente fica onde está e não vai a Worker restrito (agy).
 
 ## Execução
 

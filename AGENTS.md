@@ -26,7 +26,7 @@ Worker não delega. Subagentes nativos permanecem negados.
 Os gates e limites deste projeto prevalecem sobre defaults operacionais.
 O novo protocolo não amplia escrita externa, acesso a dados ou authority.
 No comando, PAPEL significa worker ou chief; Human não é executor automático.
-Workers em agy/vibe/kilo não recebem material confidencial ou estratégico nem
+Workers restritos (agy) não recebem material confidencial ou estratégico nem
 acesso ao diretório que o contém. Human não precisa reconfirmar ação já autorizada.
 
 ## Arc e pieces
