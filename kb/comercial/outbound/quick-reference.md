@@ -1,8 +1,9 @@
 # Outbound — referência rápida
 
-> **Atualizado**: 09-11-2026.
+> **Atualizado**: 19-11-2026.
 >
-> **Fonte**: decisão 1A do Nobel e [adaptador Apollo](references/apollo.md).
+> **Fonte**: decisão 1A do Nobel, [adaptador Apollo](references/apollo.md) e
+> [superfície e limites do LinkedIn](references/linkedin-superficie-e-limites.md).
 
 ## Sequência mínima
 
@@ -10,8 +11,12 @@
 2. Definir ICP, sinais de prioridade, exclusões, teto de páginas e workspace.
 3. Buscar pessoas com filtros de empresa quando o endpoint estiver habilitado.
 4. Deduplicar localmente por id e identificadores confiáveis; qualificar.
-5. Reservar créditos para o shortlist. Sem teto conhecido, não enriquecer lote.
-6. Enriquecer apenas o necessário; comparar crédito e resultado por chamada.
+5. Operar aquecimento relacional humano no LinkedIn PWA para o shortlist com
+   sinal ativo (comentário técnico substancial; zero bot ou scraping `li_at`).
+6. Reservar créditos para o shortlist. Sem teto conhecido, não enriquecer lote.
+7. Enriquecer apenas o necessário (`--linkedin <url>`); comparar crédito e
+   resultado por chamada e redigir abordagem curta (40–60 palavras) para envio
+   humano.
 
 ## Limites
 
@@ -21,6 +26,10 @@
 - Não repetir enriquecimento só porque a resposta anterior não chegou ao agente.
 - 403 interrompe; 429 respeita servidor; timeout exige reconciliação.
 - Nenhum envio de email, inclusão em sequence ou ativação nesta capacidade.
+- Proibido usar CLIs/MCPs não oficiais do LinkedIn baseados em cookie `li_at`,
+  Voyager API, automação CDP/Playwright ou nuvem de terceiros (Seção 8.2).
+- Conexões, comentários de aquecimento e DMs no LinkedIn são ações humanas do
+  Founder no Desktop PWA; o agente apenas pesquisa, filtra e redige rascunhos.
 - Sem login: Nobel autentica; nunca ler token ou credential store.
 - `usage credits` pode ser consumo histórico, não saldo disponível. Sem campo
   inequívoco de saldo/ciclo, solicitar evidência sanitizada ao responsável.

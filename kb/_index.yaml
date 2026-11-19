@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-10"
+last_updated: "2026-11-19"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -91,13 +91,13 @@ templates:
 domains:
   inbound:
     name: Inbound
-    description: Aquisição receptiva; recorte inicial de mídia paga, Meta Ads como adaptador.
+    description: Aquisição receptiva; mídia paga (Meta Ads) e sinais orgânicos founder-led no LinkedIn.
     path: comercial/inbound
-    version: v1
+    version: v2
     primary_agent: operador-inbound
-    validated: '2026-11-10'
-    source: Nobel, ficha e nomes aprovados em 10-11-2026; CLI 1.1.0 e inspiração Bluesmart
-      35e323a.
+    validated: '2026-11-19'
+    source: Nobel, ficha e nomes aprovados em 10-11-2026 e pesquisa LinkedIn CLI First em 19-11-2026;
+      CLI 1.1.0, inspiração Bluesmart 35e323a e documentação oficial Posts API LinkedIn.
     canon: Decisão operacional; não promove doutrina ampla ou padrão universal.
     artifact-classification:
       role: Tooling/Deployment
@@ -113,7 +113,13 @@ domains:
     - name: evidencia-e-economia
       path: concepts/evidencia-e-economia.md
       confidence: 0.8
-    patterns: []
+    - name: conteudo-e-sinais-de-atracao
+      path: concepts/conteudo-e-sinais-de-atracao.md
+      confidence: 0.8
+    patterns:
+    - name: publicacao-e-captura-organica-cli
+      path: patterns/publicacao-e-captura-organica-cli.md
+      confidence: 0.8
     references:
     - name: meta-ads
       path: references/meta-ads.md
@@ -600,12 +606,12 @@ domains:
 
   outbound:
     name: Outbound
-    description: Descoberta e enriquecimento seletivo com orçamento; Apollo como adaptador.
+    description: Descoberta orientada a sinais, aquecimento relacional no LinkedIn e enriquecimento seletivo com orçamento; Apollo como adaptador.
     path: comercial/outbound
-    version: v2
+    version: v3
     primary_agent: operador-outbound
-    validated: '2026-11-09'
-    source: Nobel, ficha 1A de 09-11-2026 e nome outbound em 10-11-2026; ajuda Apollo 2.1.0 e fontes oficiais no adaptador.
+    validated: '2026-11-19'
+    source: Nobel, ficha 1A de 09-11-2026, nome outbound em 10-11-2026 e pesquisa LinkedIn CLI First em 19-11-2026; ajuda Apollo 2.1.0 e fontes oficiais dos adaptadores.
     canon: Decisão operacional do Nobel; não altera doutrina comercial.
     artifact-classification:
       role: Tooling/Deployment
@@ -618,11 +624,20 @@ domains:
     - name: qualificacao-e-orcamento
       path: concepts/qualificacao-e-orcamento.md
       confidence: 0.8
-    patterns: []
+    - name: sinais-e-aquecimento-relacional
+      path: concepts/sinais-e-aquecimento-relacional.md
+      confidence: 0.8
+    patterns:
+    - name: prospeccao-combinada-linkedin-apollo
+      path: patterns/prospeccao-combinada-linkedin-apollo.md
+      confidence: 0.8
     references:
     - name: apollo
       path: references/apollo.md
       note: Sintaxe, fronteiras e limites; runtime não validado.
+    - name: linkedin-superficie-e-limites
+      path: references/linkedin-superficie-e-limites.md
+      note: Superfície Desktop PWA no Ubuntu/Wayland, API oficial rest/posts versus Voyager/CDP e limites contratuais.
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como

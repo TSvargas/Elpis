@@ -32,34 +32,34 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `scripts/testes/`.
 - Ativos atualizados: moldes de task (`effect`, `integrations`, `command`,
   `argument-hint`), agente (`dependencies.workflows`, seção Integrações),
-  workflow (estado em `workflows/.estado/`, gate e `on_fail` obrigatórios),
-  KB (linha Fonte, datas DD-MM-AAAA), DEFINE e command;
-  `WORKFLOW_CONTRACTS.yaml` (sem fallback para o AIOX, contrato de estado);
-  conversor `.codex/tools/convert-claude-agents.cjs` (descrição em `>-`).
+  workflow (estado em `workflows/.estado/`, gate e `on_fail` obrigatórios), KB
+  (linha Fonte, datas DD-MM-AAAA), DEFINE e command; `WORKFLOW_CONTRACTS.yaml`
+  (sem fallback para o AIOX, contrato de estado); conversor
+  `.codex/tools/convert-claude-agents.cjs` (descrição em `>-`).
 - Origem: `~/Bluesmart/artefatos/diretriz-de-criacao.md`, `tasks/criar-*.md`,
   `tasks/classificar-ativo.md`, `workflows/criar-capacidade.yaml`,
-  `.claude/agents/arquiteto-de-ativos.md` e `scripts/` (versões de 18-10-2026
-  e 19-10-2026). Retirados: Meta Ads, espelho Trello, `.venv` e commands para
-  todo ativo.
+  `.claude/agents/arquiteto-de-ativos.md` e `scripts/` (versões de 18-10-2026 e
+  19-10-2026). Retirados: Meta Ads, espelho Trello, `.venv` e commands para todo
+  ativo.
 - Escopo de validade: geral (camada de criação da Elpis).
 - Teste: na Bluesmart, bootstrap de 5 agentes, 37 tasks e 5 workflows com o
   validador em 0 erro (18-10-2026 e 19-10-2026). Na Elpis, casos sintéticos de
   `scripts/testes/` (ver Validador).
 - Revisão: Codex, parecer independente (despacho `261019-190531-codex`).
-  Acolhido: validação do conjunto no fechamento, gates e `agents`
-  obrigatórios, leitura de `pending_domains` com `domains: {}`, contrato de
-  integração, scripts com efeito externo, proveniência por unidade, Trello fora
-  do núcleo, estado fora de `.aiox/`, correção do conversor Codex. Decisão do
-  Claude, contestável: command sempre para agente e workflow; task só com
+  Acolhido: validação do conjunto no fechamento, gates e `agents` obrigatórios,
+  leitura de `pending_domains` com `domains: {}`, contrato de integração,
+  scripts com efeito externo, proveniência por unidade, Trello fora do núcleo,
+  estado fora de `.aiox/`, correção do conversor Codex. Decisão do Claude,
+  contestável: command sempre para agente e workflow; task só com
   `command: true`.
 - Fechamento: commands `/agente:arquiteto-de-ativos` e `/wf:criar-capacidade`
-  gerados e reconhecidos pelo Claude Code; projeção Codex do agente
-  (descrição completa) e superfícies de paridade geradas pelos conversores de
+  gerados e reconhecidos pelo Claude Code; projeção Codex do agente (descrição
+  completa) e superfícies de paridade geradas pelos conversores de
   `.codex/tools/`; regra acrescentada na integração: o dono de cada task e o
   condutor de cada workflow listam o ativo nas próprias `dependencies`.
-- Validador: `python3 scripts/validar-ativos.py` com 0 erro e 0 aviso (1
-  agente, 6 tasks, 1 workflow); `scripts/testes/validar-ativos-teste.py` com 35
-  testes aprovados; `audit-codex-parity.cjs` OK.
+- Validador: `python3 scripts/validar-ativos.py` com 0 erro e 0 aviso (1 agente,
+  6 tasks, 1 workflow); `scripts/testes/validar-ativos-teste.py` com 35 testes
+  aprovados; `audit-codex-parity.cjs` OK.
 
 — [Claude · 19-10-2026]
 
@@ -98,27 +98,26 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Ativos movidos para `engenharia`: `tasks/engenharia/classificar-ativo.md` e
   `criar-*`, `workflows/engenharia/criar-capacidade.yaml` e DEFINE,
   `scripts/engenharia/` (ativos, validador, gerador de commands e testes).
-- Ativos atualizados: inventário e validador (um nível de tópico registrado,
-  id único na Elpis recusado antes de gerar commands, DEFINE no mesmo tópico e
-  id, KB em `kb/{topico}/{dominio}/`, script fora de tópico recusado);
+- Ativos atualizados: inventário e validador (um nível de tópico registrado, id
+  único na Elpis recusado antes de gerar commands, DEFINE no mesmo tópico e id,
+  KB em `kb/{topico}/{dominio}/`, script fora de tópico recusado);
   `arquiteto-de-ativos` e `classificar-ativo` (escolha do tópico); diretriz,
   `AGENTS.md`, `ARCHITECTURE.md`, READMEs, moldes e `kb/_index.yaml` (campo
   `canon`); commands e projeções Codex regenerados; 7 shims legados de
   `.codex/prompts/` com paths antigos removidos.
-- Origem: decisão do Nobel de 19-10-2026; divisão tirada do loop mestre do
-  Gate A (`~/Palantir/conversao/closure-check.md`, MAP-GA-CC-A).
+- Origem: decisão do Nobel de 19-10-2026; divisão tirada do loop mestre do Gate
+  A (`~/Palantir/conversao/closure-check.md`, MAP-GA-CC-A).
 - Escopo de validade: geral (estrutura da Elpis).
 - Teste: inventário idêntico antes e depois da migração (1 agente, 6 tasks, 1
   workflow, 8 commands, mesmos ids e commands).
 - Revisão: Codex, revisão adversarial da proposta (despacho
   `261019-232614-codex`) e execução dos scripts (despacho
   `261019-234748-codex`). Acolhido: critérios de migração, estado de workflows
-  sem tópico, commands flat justificados só pela estabilidade diante da troca
-  de tópico.
+  sem tópico, commands flat justificados só pela estabilidade diante da troca de
+  tópico.
 - Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 0
   aviso; `scripts/engenharia/testes/validar-ativos-teste.py` com 56 testes
-  aprovados; `audit-codex-parity.cjs` OK.
-— [Claude Code · 19-10-2026]
+  aprovados; `audit-codex-parity.cjs` OK. — [Claude Code · 19-10-2026]
 
 ## 20-10-2026 · Constituição (DR-00.1, piloto da conversão Palantir)
 
@@ -138,28 +137,27 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   (problema, benefício e owner do registro, lacuna apontada no teste).
 - Origem: `~/Palantir/conversao/dr-00.1.md` (fechada em 19-09-2026, versão
   pós-Closure de 01-10-2026) e
-  `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md`; vocabulário do
-  Léxico capturado em `~/Palantir/fontes/lexico/` (19-10-2026).
-- Escopo de validade: geral (constituição da Orison). Canon na Ontology em código
-  pendente.
-- Teste: cobertura dos 31 IDs e 9 handoffs por grep (cada destino existe e
-  cita o ID). As três tasks executadas pelo Codex em casos reais da própria
-  Elpis: Simplicity Gate sobre `topicos.yaml` → ADIAR (sem problema pagador,
-  mínimo e owner documentados; corrigido no arquivo); Completeness Check sobre
-  a estrutura por tópico → incompleto (manutenção, custo, uso e feedback ainda
-  sem evidência); Structural Claim Gate sobre "tópico não é departamento" →
-  não apta como afirmação de funcionamento (norma do Nobel; falta execução e
-  resultado). As sete ambiguidades achadas viraram regra nas tasks (benefício
-  esperado, precedência do veredito, escopo desenho × operação, norma ×
-  afirmação empírica, evidência incompleta, autoverificação).
+  `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md`; vocabulário do Léxico
+  capturado em `~/Palantir/fontes/lexico/` (19-10-2026).
+- Escopo de validade: geral (constituição da Orison). Canon na Ontology em
+  código pendente.
+- Teste: cobertura dos 31 IDs e 9 handoffs por grep (cada destino existe e cita
+  o ID). As três tasks executadas pelo Codex em casos reais da própria Elpis:
+  Simplicity Gate sobre `topicos.yaml` → ADIAR (sem problema pagador, mínimo e
+  owner documentados; corrigido no arquivo); Completeness Check sobre a
+  estrutura por tópico → incompleto (manutenção, custo, uso e feedback ainda sem
+  evidência); Structural Claim Gate sobre "tópico não é departamento" → não apta
+  como afirmação de funcionamento (norma do Nobel; falta execução e resultado).
+  As sete ambiguidades achadas viraram regra nas tasks (benefício esperado,
+  precedência do veredito, escopo desenho × operação, norma × afirmação
+  empírica, evidência incompleta, autoverificação).
 - Revisão: Codex, mapa independente e revisão adversarial da proposta
   (`261019-232614-codex`) e revisão de fidelidade (`261020-000500-codex`,
-  redespacho do `261020-000029-codex`, interrompido). Acolhido tudo; detalhe
-  no mapa da unidade.
-- Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 0
-  aviso (2 agentes, 9 tasks, 1 workflow, 1 KB); 56 testes aprovados;
-  `audit-codex-parity.cjs` OK.
-— [Claude Code · 20-10-2026]
+  redespacho do `261020-000029-codex`, interrompido). Acolhido tudo; detalhe no
+  mapa da unidade.
+- Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 0 aviso
+  (2 agentes, 9 tasks, 1 workflow, 1 KB); 56 testes aprovados;
+  `audit-codex-parity.cjs` OK. — [Claude Code · 20-10-2026]
 
 ## 20-10-2026 · Índice de ativos, greeting dos agentes e cobertura da conversão
 
@@ -178,8 +176,8 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Origem: `~/Bluesmart/scripts/sincronizar-commands.py` (funções `indice`,
   `linha`, `titulo`, `atualizar_readme`) e `~/Bluesmart/README.md`, versão de
   19-10-2026; o script de cobertura reproduz a conferência manual da DR-00.1.
-- Escopo de validade: geral (camada de criação). O script e a task de
-  cobertura valem só durante a conversão Palantir.
+- Escopo de validade: geral (camada de criação). O script e a task de cobertura
+  valem só durante a conversão Palantir.
 - Teste: 66 testes aprovados; cobertura da DR-00.1 com 31 IDs, 9 handoffs e 0
   erro; contagem de IDs definidos por tipo idêntica à linha "Conteúdo" do
   `~/Palantir/README.md` nas oito unidades do Gate A, e 82 IDs na DR-07.
@@ -187,8 +185,8 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   por ele em diretório isolado só com exemplos fictícios, não entregou nada.
   Observação: a DR-03 tem cinco handoffs `DR-XX` e um sexto "Implementação
   pós-Gate", que o mapa da DR-03 terá de tratar.
-- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
-— [Claude Code · 20-10-2026]
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK. — [Claude Code ·
+  20-10-2026]
 
 ## 20-10-2026 · Doutrina (DR-01)
 
@@ -200,57 +198,57 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `tasks/comercial/avaliar-problema-conta.md`,
   `tasks/conselho/testar-doutrina.md`, `tratar-excecao-doutrina.md`,
   `testar-aposta-longa.md`, `tasks/campo/avaliar-trabalho-humano.md`; registro
-  provisório `artefatos/decisoes-doutrina.md` (decisão do Nobel em
-  20-10-2026); mapa `artefatos/conversao/dr-01.md`.
+  provisório `artefatos/decisoes-doutrina.md` (decisão do Nobel em 20-10-2026);
+  mapa `artefatos/conversao/dr-01.md`.
 - Ativos atualizados: `revisor-de-doutrina` v2 (constituição e doutrina, 8
   tasks); mapa da DR-00.1 (handoff DR-01 recebido; HP-GA-001 segue aberta, e
   destinos com path a partir da raiz).
 - Origem: `~/Palantir/conversao/dr-01.md` (fechada em 26-09-2026); Léxico em
   `~/Palantir/fontes/lexico/` (19-10-2026).
-- Escopo de validade: geral (doutrina da Orison). Canon na Ontology em código pendente.
-- Teste: cobertura de 61 IDs, 9 handoffs e 117 destinos, 0 erro. As cinco
-  tasks executadas pelo Codex: Selection Gate sobre Bluesmart × leads Meta Ads
-  → PENDENTE (cinco vetos sem evidência: economia do mercado, observabilidade
-  do resultado, acesso a dados, capacidade de mudança e capacidade econômica
-  da conta), com primeiro loop candidato; Doctrine Reality Test sobre a regra
-  de Simplicidade do Nobel → NARRATIVA (falta condição de falsificação ou
-  revisão e compromisso de custo; a instrução continua valendo); Long-Horizon
-  Bet Gate sobre a conversão integral do Programa Palantir → NÃO SUSTENTAR
-  (faltam orçamento, condição de encerramento e data de revisão); exceção
-  sintética de veto de sponsor → entrada incompleta sem rationale; aprovação
-  da ficha pelo Nobel → PERMANECE HUMANO (preparação candidata a avaliação
-  separada). As ambiguidades viraram regra nas tasks: NÃO AVALIADO depois de
-  um veto, critério de "suficiente" explícito, condição de revisão assumida
-  pelo responsável, nada criado como compromisso pelo executor, rationale
-  obrigatório, avaliação por parte da atividade.
-- Revisão: Codex, revisão adversarial de fidelidade
-  (`261020-003315-codex`), sem achado grave; acolhido tudo, detalhe no mapa.
+- Escopo de validade: geral (doutrina da Orison). Canon na Ontology em código
+  pendente.
+- Teste: cobertura de 61 IDs, 9 handoffs e 117 destinos, 0 erro. As cinco tasks
+  executadas pelo Codex: Selection Gate sobre Bluesmart × leads Meta Ads →
+  PENDENTE (cinco vetos sem evidência: economia do mercado, observabilidade do
+  resultado, acesso a dados, capacidade de mudança e capacidade econômica da
+  conta), com primeiro loop candidato; Doctrine Reality Test sobre a regra de
+  Simplicidade do Nobel → NARRATIVA (falta condição de falsificação ou revisão e
+  compromisso de custo; a instrução continua valendo); Long-Horizon Bet Gate
+  sobre a conversão integral do Programa Palantir → NÃO SUSTENTAR (faltam
+  orçamento, condição de encerramento e data de revisão); exceção sintética de
+  veto de sponsor → entrada incompleta sem rationale; aprovação da ficha pelo
+  Nobel → PERMANECE HUMANO (preparação candidata a avaliação separada). As
+  ambiguidades viraram regra nas tasks: NÃO AVALIADO depois de um veto, critério
+  de "suficiente" explícito, condição de revisão assumida pelo responsável, nada
+  criado como compromisso pelo executor, rationale obrigatório, avaliação por
+  parte da atividade.
+- Revisão: Codex, revisão adversarial de fidelidade (`261020-003315-codex`), sem
+  achado grave; acolhido tudo, detalhe no mapa.
 - Validador: 0 erro e 0 aviso (2 agentes, 15 tasks, 1 workflow, 2 KBs);
-  `audit-codex-parity.cjs` OK.
-— [Claude Code · 20-10-2026]
+  `audit-codex-parity.cjs` OK. — [Claude Code · 20-10-2026]
 
 ## 20-10-2026 · Subtópicos
 
 - Necessidade: separar os ativos por função dentro de cada tópico (pedido do
   Nobel, aprovado na ficha da DR-02).
-- Ativos atualizados: `artefatos/topicos.yaml` v1.1 com `subtopicos` em
-  Conselho (`constituicao`, `doutrina`) e Engenharia (`criacao`, `conversao`);
-  campo `subtopico` nas 13 tasks e no workflow desses tópicos; moldes de task e
+- Ativos atualizados: `artefatos/topicos.yaml` v1.1 com `subtopicos` em Conselho
+  (`constituicao`, `doutrina`) e Engenharia (`criacao`, `conversao`); campo
+  `subtopico` nas 13 tasks e no workflow desses tópicos; moldes de task e
   workflow; `classificar-ativo`, `criar-task`, `criar-workflow`, `criar-kb`;
   `validar-ativos.py`, `ativos.py`, `sincronizar-commands.py` e a suíte de
   testes; diretriz, `AGENTS.md`, `ARCHITECTURE.md` e os READMEs de `kb/`,
   `tasks/`, `workflows/` e `scripts/`.
 - Regras: a KB de um subtópico vive em `kb/{topico}/{subtopico}/`, com o id do
-  domínio igual ao do subtópico; o campo é opcional, e sem ele num tópico que
-  já registrou subtópicos o validador avisa. Subtópico nasce com a unidade que
-  fixa a fronteira (F-GA-02-18): Comercial e Campo ainda não têm.
+  domínio igual ao do subtópico; o campo é opcional, e sem ele num tópico que já
+  registrou subtópicos o validador avisa. Subtópico nasce com a unidade que fixa
+  a fronteira (F-GA-02-18): Comercial e Campo ainda não têm.
 - Origem: decisão do Nobel em 20-10-2026.
 - Escopo de validade: geral (organização da Elpis).
-- Teste: Simplicity Gate (`testar-simplicidade`) → PROSSEGUIR com o campo;
-  pasta por subtópico ADIAR, com gatilho de 12 ativos do mesmo tipo numa pasta
-  de tópico ou atrito relatado pelo Nobel. Suíte com 72 testes OK.
-- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
-— [Claude Code · 20-10-2026]
+- Teste: Simplicity Gate (`testar-simplicidade`) → PROSSEGUIR com o campo; pasta
+  por subtópico ADIAR, com gatilho de 12 ativos do mesmo tipo numa pasta de
+  tópico ou atrito relatado pelo Nobel. Suíte com 72 testes OK.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK. — [Claude Code ·
+  20-10-2026]
 
 ## 20-10-2026 · Arquitetura (DR-02)
 
@@ -266,12 +264,11 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `artefatos/conversao/dr-02.md`.
 - Ativos atualizados: subtópico `arquitetura` em `artefatos/topicos.yaml`;
   diretriz de criação e `classificar-ativo` chamam os gates da DR-02 (camada ou
-  módulo de topo, nome, promoção) e qualificam "plataforma" como sistema
-  externo de terceiro (decisão do Nobel em 20-10-2026); cabeçalho deste registro
-  com a evidência de promoção, inclusive recusa; `AGENTS.md`,
-  `ARCHITECTURE.md` e "Comece por aqui" do `README.md`; mapas da DR-00.1 e da
-  DR-01 com o handoff DR-02 recebido (HP-GA-001, HP-GA-003 e HP-GA-005 seguem
-  abertas).
+  módulo de topo, nome, promoção) e qualificam "plataforma" como sistema externo
+  de terceiro (decisão do Nobel em 20-10-2026); cabeçalho deste registro com a
+  evidência de promoção, inclusive recusa; `AGENTS.md`, `ARCHITECTURE.md` e
+  "Comece por aqui" do `README.md`; mapas da DR-00.1 e da DR-01 com o handoff
+  DR-02 recebido (HP-GA-001, HP-GA-003 e HP-GA-005 seguem abertas).
 - Origem: `~/Palantir/conversao/dr-02.md` (fechada em 28-09-2026, versão
   pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026).
 - Escopo de validade: geral (arquitetura da Orison e organização da Elpis).
@@ -287,14 +284,14 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   começar); `verificar-cobertura.py` → TOOLING INTERNO; diretriz de criação
   vinda da Bluesmart, em avaliação retrospectiva → evidência incompleta
   (lifecycle owner e custo de manutenção não registrados), pendência levada ao
-  Nobel; oferta sintética para clínicas odontológicas → composição proposta,
-  sem inventário do que já existe; subtópico "interfaces" → ADIAR O NOME;
+  Nobel; oferta sintética para clínicas odontológicas → composição proposta, sem
+  inventário do que já existe; subtópico "interfaces" → ADIAR O NOME;
   "capacidade" × capability → QUALIFICAR, sem renomear `criar-capacidade`.
-- Revisão: Codex, revisão adversarial de fidelidade
-  (`261020-223817-codex`), sem achado grave; acolhido tudo, detalhe no mapa.
+- Revisão: Codex, revisão adversarial de fidelidade (`261020-223817-codex`), sem
+  achado grave; acolhido tudo, detalhe no mapa.
 - Validador: 0 erro e 0 aviso (3 agentes, 19 tasks, 1 workflow, 3 KBs);
-  `audit-codex-parity.cjs` OK; suíte com 72 testes OK.
-— [Claude Code · 20-10-2026]
+  `audit-codex-parity.cjs` OK; suíte com 72 testes OK. — [Claude Code ·
+  20-10-2026]
 
 ## 20-10-2026 · Lifecycle owner da diretriz de criação
 
@@ -309,12 +306,11 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Evidência de promoção (retrospectiva; a promoção de 19-10-2026 continua):
   recurrence em dois contextos, a Bluesmart e a Elpis; invariant nas regras de
   classificação e criação, sem Meta Ads, espelho Trello nem paths do cliente;
-  segundo alvo na Elpis, por uso documentado (três unidades da conversão
-  criadas por ela); lifecycle owner `arquiteto-de-ativos`; custo de manutenção
-  por delta quando uma unidade da conversão ou decisão do Nobel muda regra de
-  criação, sem estimativa numérica.
-- Validador: 0 erro e 0 aviso.
-— [Claude Code · 20-10-2026]
+  segundo alvo na Elpis, por uso documentado (três unidades da conversão criadas
+  por ela); lifecycle owner `arquiteto-de-ativos`; custo de manutenção por delta
+  quando uma unidade da conversão ou decisão do Nobel muda regra de criação, sem
+  estimativa numérica.
+- Validador: 0 erro e 0 aviso. — [Claude Code · 20-10-2026]
 
 ## 21-10-2026 · Ontology (DR-03)
 
@@ -326,12 +322,11 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `estado-e-fonte`, `function-e-action`, `authority`, `reconciliacao`,
   `historico-e-ciclo-de-vida` e `engine-e-toolchain`); Template v0 em
   `artefatos/templates/ontologia/` (README e os cartões `object-type`,
-  `state-contract`, `action-contract`, `authority-contract` e `mudanca`);
-  tasks `tasks/engenharia/testar-admissao-object.md`,
-  `testar-state-contract.md`, `testar-function-action.md`,
-  `testar-action-contract.md`, `testar-authority.md`,
-  `testar-reconciliacao.md` e `testar-mudanca-ontology.md`; mapa
-  `artefatos/conversao/dr-03.md`.
+  `state-contract`, `action-contract`, `authority-contract` e `mudanca`); tasks
+  `tasks/engenharia/testar-admissao-object.md`, `testar-state-contract.md`,
+  `testar-function-action.md`, `testar-action-contract.md`,
+  `testar-authority.md`, `testar-reconciliacao.md` e
+  `testar-mudanca-ontology.md`; mapa `artefatos/conversao/dr-03.md`.
 - Ativos atualizados: `revisor-de-arquitetura` v2 (11 tasks, KB `ontologia`);
   mapas da DR-00.1, DR-01 e DR-02 com o handoff DR-03 recebido (HP-GA-003,
   HP-GA-010, HP-GA-011, HP-GA-014, GP-GA-012 e GP-GA-013 seguem abertos);
@@ -344,24 +339,24 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   pendente; cartões preenchidos pertencem ao deployment, nunca à KB.
 - Decisões do Nobel em 21-10-2026: costura só por leitura no sistema de
   arquivos, canal Local REST API with MCP fora até a DC-GA-145; moldes v3 numa
-  unidade depois da DR-03; a Elpis é a toolchain que vai construir e atualizar
-  a Ontology em código, testando bridge e credential ceiling na prática.
+  unidade depois da DR-03; a Elpis é a toolchain que vai construir e atualizar a
+  Ontology em código, testando bridge e credential ceiling na prática.
 - Teste: cobertura de 93 IDs, 5 handoffs e 238 destinos, 0 erro. As sete tasks
   executadas pelo Codex sobre o loop interno de cobranças da Orison no Asaas
   (documental, sem chamar o Asaas): Object Type "Cobrança" → NÃO MODELAR AINDA
   (chave estável sem evidência); "status de pagamento" → INCOMPLETO;
   `avaliar-problema-conta` → FUNCTION; `tratar-excecao-doutrina` → DIVIDIR;
-  "agente cria cobrança no Asaas" → INCOMPLETA, tier não definido; authority
-  com a chave da conta → posse da chave não é authority, ceiling sem
-  evidência; reconciliação → NÃO DECLARADA no desenho e PENDENTE depois da
-  execução sintética; renomear para "Recebível" → NÃO SEGUIR. As ambiguidades
-  viraram regra nas tasks (ver o mapa).
-- Revisão: Codex, revisão adversarial de fidelidade
-  (`261021-104912-codex`): três achados altos, quatro médios e um baixo, todos
-  acolhidos; parecer sobre a costura (`261020-225728-codex`) acolhido na ficha.
+  "agente cria cobrança no Asaas" → INCOMPLETA, tier não definido; authority com
+  a chave da conta → posse da chave não é authority, ceiling sem evidência;
+  reconciliação → NÃO DECLARADA no desenho e PENDENTE depois da execução
+  sintética; renomear para "Recebível" → NÃO SEGUIR. As ambiguidades viraram
+  regra nas tasks (ver o mapa).
+- Revisão: Codex, revisão adversarial de fidelidade (`261021-104912-codex`):
+  três achados altos, quatro médios e um baixo, todos acolhidos; parecer sobre a
+  costura (`261020-225728-codex`) acolhido na ficha.
 - Validador: 0 erro e 0 aviso (3 agentes, 26 tasks, 1 workflow, 4 KBs);
-  `audit-codex-parity.cjs` OK; suíte com 72 testes OK.
-— [Claude Code · 21-10-2026]
+  `audit-codex-parity.cjs` OK; suíte com 72 testes OK. — [Claude Code ·
+  21-10-2026]
 
 ## 21-10-2026 · Subtópicos como pasta
 
@@ -381,24 +376,24 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   reservado. Moldes de task, workflow, DEFINE, agente e command; `topicos.yaml`
   v1.2; `AGENTS.md`, `ARCHITECTURE.md`, READMEs de `tasks/`, `workflows/` e
   `scripts/`.
-- Recusado: pasta por handoff entre tópicos para workflows. Um workflow
-  pertence a um tópico; o handoff já é o campo `handoffs` com contrato em
+- Recusado: pasta por handoff entre tópicos para workflows. Um workflow pertence
+  a um tópico; o handoff já é o campo `handoffs` com contrato em
   `artefatos/contracts/WORKFLOW_CONTRACTS.yaml`.
 - Origem: decisão do Nobel em 21-10-2026.
 - Escopo de validade: geral (organização da Elpis).
 - Teste: inventário com as 26 tasks nas pastas certas; cobertura das DR-00.1 a
   03 com 0 erro depois da reescrita dos paths.
-- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
-— [Claude Code · 21-10-2026]
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK. — [Claude Code ·
+  21-10-2026]
 
 ## 21-10-2026 · Moldes v3, script primeiro e handoffs no índice
 
-- Necessidade: levar os contracts da DR-03 aos ativos da Elpis que mudam
-  estado (unidade aprovada pelo Nobel para depois da DR-03); registrar a regra
-  "script primeiro"; listar os handoffs entre workflows no `README.md`.
+- Necessidade: levar os contracts da DR-03 aos ativos da Elpis que mudam estado
+  (unidade aprovada pelo Nobel para depois da DR-03); registrar a regra "script
+  primeiro"; listar os handoffs entre workflows no `README.md`.
 - Ativos atualizados:
-  - moldes de task e de agente v3: seção `## Action Contract` nas tasks
-    `write` (onze campos: os dez itens do PG-GA-03-04 e a Natureza) e
+  - moldes de task e de agente v3: seção `## Action Contract` nas tasks `write`
+    (onze campos: os dez itens do PG-GA-03-04 e a Natureza) e
     `## Envelope de authority` em todo agente (legitimidade, principal, rights,
     scope, credencial e ceiling);
   - retrofit das tasks `criar-kb`, `criar-script`, `criar-task`,
@@ -423,21 +418,21 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   (DC-GA-057).
 - Evidência para a HP-GA-021, que segue aberta: os dez itens transferem para as
   escritas de engenharia; o credential ceiling não. Os três agentes declaram
-  ceiling VIOLADO (a credencial é a da sessão), compensado por barreiras fora
-  do agente; a Elpis pede ficha aprovada até em escrita LOW, acima do que a
+  ceiling VIOLADO (a credencial é a da sessão), compensado por barreiras fora do
+  agente; a Elpis pede ficha aprovada até em escrita LOW, acima do que a
   DC-GA-056 exige.
 - Origem: decisões do Nobel em 21-10-2026 (moldes v3, script primeiro, lista de
   handoffs); `~/Palantir/conversao/dr-03.md`; Léxico de 19-10-2026.
 - Escopo de validade: geral (moldes e validador da Elpis).
-- Teste: validador nos ativos reais com as seções novas; cobertura das DR-00.1
-  a 03 com 0 erro.
+- Teste: validador nos ativos reais com as seções novas; cobertura das DR-00.1 a
+  03 com 0 erro.
 - Revisão: Codex, revisão adversarial (`261021-132324-codex`): um achado alto
-  (`criar-script` mandava rodar wrapper de escrita na conferência), seis
-  médios e dois baixos, todos acolhidos. No baixo do índice, o gerador mostra o
-  handoff malformado como inválido em vez de bloquear, porque roda durante a
-  construção; o validador bloqueia o fechamento.
-- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK.
-— [Claude Code · 21-10-2026]
+  (`criar-script` mandava rodar wrapper de escrita na conferência), seis médios
+  e dois baixos, todos acolhidos. No baixo do índice, o gerador mostra o handoff
+  malformado como inválido em vez de bloquear, porque roda durante a construção;
+  o validador bloqueia o fechamento.
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK. — [Claude Code ·
+  21-10-2026]
 
 ## 21-10-2026 · Ontologista e nomes curtos
 
@@ -452,14 +447,14 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
     `arquiteto-ativos`, `revisor-de-doutrina` → `revisor-doutrina`,
     `revisor-de-arquitetura` → `revisor-arquitetura`,
     `testar-afirmacao-estrutural` → `testar-afirmacao`,
-    `testar-composicao-vertical` → `testar-vertical`, `testar-nome-fronteira`
-    → `testar-nome`, `testar-nova-camada` → `testar-camada`,
+    `testar-composicao-vertical` → `testar-vertical`, `testar-nome-fronteira` →
+    `testar-nome`, `testar-nova-camada` → `testar-camada`,
     `tratar-excecao-doutrina` → `tratar-excecao`, `testar-aposta-longa` →
     `testar-aposta`; versão sobe nos ativos renomeados e nas sete tasks de
     Ontology;
-  - referências reescritas em agentes, tasks, KBs, mapas de conversão,
-    diretriz, `AGENTS.md`, `ARCHITECTURE.md`, `README.md` e `topicos.yaml`; as
-    entradas antigas deste registro guardam os nomes da época;
+  - referências reescritas em agentes, tasks, KBs, mapas de conversão, diretriz,
+    `AGENTS.md`, `ARCHITECTURE.md`, `README.md` e `topicos.yaml`; as entradas
+    antigas deste registro guardam os nomes da época;
   - `.codex/` regenerado do zero: os conversores não apagam saída antiga, e
     saíram também shims órfãos da mudança para subtópicos.
 - Nomes (PG-GA-02-04):
@@ -471,30 +466,28 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Simplicity Gate do `ontologista`, aplicado em linha: PROSSEGUIR.
   - Função: os gates da DR-03 com contexto próprio (KB e cartões).
   - Mínimo: agente só de leitura que herda as tasks existentes.
-  - Problema pagador: um revisor com onze tasks de dois domínios, e a decisão
-    do Nobel.
+  - Problema pagador: um revisor com onze tasks de dois domínios, e a decisão do
+    Nobel.
   - Owner do custo: `arquiteto-ativos`.
   - Benefício: menos contexto por chamada e fronteira de papel clara.
 - Origem: decisão do Nobel em 21-10-2026.
 - Escopo de validade: geral (organização da Elpis).
 - Teste: inventário com 4 agentes e 26 tasks; nenhum nome antigo fora deste
   registro; cobertura das DR-00.1 a 03 com 0 erro.
-- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK; suíte com 77
-  testes OK.
-— [Claude Code · 21-10-2026]
+- Validador: 0 erro e 0 aviso; `audit-codex-parity.cjs` OK; suíte com 77 testes
+  OK. — [Claude Code · 21-10-2026]
 
 ## 21-10-2026 · Implantação (DR-04)
 
 - Necessidade: converter a DR-04 do Gate A (Anatomia de uma Implantação), o
-  deployment lifecycle do first loop ao feedback, misturando Campo e
-  Engenharia.
+  deployment lifecycle do first loop ao feedback, misturando Campo e Engenharia.
 - Ativos criados:
   - subtópico `campo/implantacao` (`topicos.yaml` v1.3);
   - KB `implantacao` em `kb/campo/implantacao/`: index, quick-reference,
     `abertos-na-origem.md`, os concepts `loop-operacional`, `first-loop`,
     `cobertura-institucional`, `representacao-e-logica`, `acao-operacional`,
-    `production`, `adoption`, `outcome`, `tempo-e-bootstrap`, `tres-sistemas`
-    e `macro-e-implantacao`, e o pattern `conduzir-implantacao`;
+    `production`, `adoption`, `outcome`, `tempo-e-bootstrap`, `tres-sistemas` e
+    `macro-e-implantacao`, e o pattern `conduzir-implantacao`;
   - cartões em `artefatos/templates/implantacao/`: README,
     `first-loop-contract`, `actor-coverage`, `adoption-evidence` e
     `outcome-evidence`;
@@ -508,8 +501,8 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   - `testar-admissao-object` v3 e o concept `linguagem-primitiva`, com a regra
     Ontology grows by loop (DC-GA-073, F-GA-04-04);
   - quick-reference da KB `ontologia`;
-  - mapas da DR-00.1 a 03 com o handoff DR-04 recebido; `abertos-na-origem`
-    das KBs `constituicao` e `ontologia` com a observação sobre HP-GA-002,
+  - mapas da DR-00.1 a 03 com o handoff DR-04 recebido; `abertos-na-origem` das
+    KBs `constituicao` e `ontologia` com a observação sobre HP-GA-002,
     HP-GA-004, CT-GA-001 e GP-GA-018, que seguem abertos;
   - `kb/_index.yaml`, `ARCHITECTURE.md` (§3 e §5) e o "Comece por aqui" do
     `README.md`.
@@ -526,25 +519,23 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   - condução manual pelo pattern; Execution Workflow depois do primeiro loop
     real, interno ou de cliente;
   - mudança no molde de workflow (DC-GA-080) adiada até o primeiro Execution
-    Workflow que tocar um Operational Workflow; a obrigação de mapping já
-    vale;
-  - `avaliar-trabalho-humano` fica no `revisor-doutrina` até a DR-05; o aviso
-    do validador sobre a raiz de `campo` é esperado;
+    Workflow que tocar um Operational Workflow; a obrigação de mapping já vale;
+  - `avaliar-trabalho-humano` fica no `revisor-doutrina` até a DR-05; o aviso do
+    validador sobre a raiz de `campo` é esperado;
   - ensaio documental no loop interno de cobranças da Orison.
 - Simplicity Gate do `revisor-implantacao`, em autoverificação: PROSSEGUIR.
-  Função: os sete gates do lifecycle com contexto de Campo. Mínimo: agente só
-  de leitura. Problema pagador: sem dono de Campo, os gates iriam para revisor
-  de outro domínio. Owner do custo: `arquiteto-ativos`. Benefício: contexto
-  isolado e fronteira clara com o `ontologista`.
-- Teste: cobertura de 90 IDs, 6 handoffs e 196 destinos, 0 erro; DR-00.1 a
-  03 seguem com 0 erro.
+  Função: os sete gates do lifecycle com contexto de Campo. Mínimo: agente só de
+  leitura. Problema pagador: sem dono de Campo, os gates iriam para revisor de
+  outro domínio. Owner do custo: `arquiteto-ativos`. Benefício: contexto isolado
+  e fronteira clara com o `ontologista`.
+- Teste: cobertura de 90 IDs, 6 handoffs e 196 destinos, 0 erro; DR-00.1 a 03
+  seguem com 0 erro.
   - Ensaio documental do Codex (`261021-142859-codex`) com dados FICTÍCIOS:
     "Triagem matinal de cobranças vencidas", caminho humano por processo
     institucional, o Nobel em quatro funções declaradas.
-  - Os bloqueios centrais funcionaram nas sete variações: função órfã,
-    threshold tardio, baseline ausente, planilha que neutraliza, recomendação
-    sem caminho, gatilho de revalidação e operator da Orison em cliente
-    externo.
+  - Os bloqueios centrais funcionaram nas sete variações: função órfã, threshold
+    tardio, baseline ausente, planilha que neutraliza, recomendação sem caminho,
+    gatilho de revalidação e operator da Orison em cliente externo.
   - As ambiguidades viraram regra: veredito SEM CAMINHO; alcance de RECUSAR;
     pendências depois de REVALIDAR; início do build como referência no First
     Loop Contract; threshold operacional × success threshold.
@@ -560,16 +551,16 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   - dois achados parciais da primeira tentativa, que foi cortada por erro no
     `--limite`, também acolhidos: exceção do loop interno em todas as tasks e
     regras explícitas de veredito.
-- Validador: 0 erro e 1 aviso esperado (5 agentes, 34 tasks, 1 workflow, 5
-  KBs); `audit-codex-parity.cjs` OK; suíte com 77 testes OK.
-— [Claude Code · 21-10-2026]
+- Validador: 0 erro e 1 aviso esperado (5 agentes, 34 tasks, 1 workflow, 5 KBs);
+  `audit-codex-parity.cjs` OK; suíte com 77 testes OK. — [Claude Code ·
+  21-10-2026]
 
 ## 21-10-2026 · Funções de campo (DR-05)
 
-- Necessidade: converter a DR-05 do Gate A (FDE e Aprendizado Campo → Core):
-  o Field System que substitui `Elpis = FDE`, a fronteira cliente × humano
-  Orison × sistema Orison, codificabilidade, aprendizado de campo, promoção
-  seletiva, operação pelo cliente e credential ceiling.
+- Necessidade: converter a DR-05 do Gate A (FDE e Aprendizado Campo → Core): o
+  Field System que substitui `Elpis = FDE`, a fronteira cliente × humano Orison
+  × sistema Orison, codificabilidade, aprendizado de campo, promoção seletiva,
+  operação pelo cliente e credential ceiling.
 - Ativos criados:
   - subtópico `campo/funcoes` (`topicos.yaml` v1.4);
   - KB `funcoes` em `kb/campo/funcoes/`: index, quick-reference,
@@ -581,90 +572,87 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   - cartão `artefatos/templates/implantacao/field-learning-record.md`;
   - mapa `artefatos/conversao/dr-05.md`.
 - Ativos atualizados:
-  - `testar-atores` v2 (PG-GA-05-01) e o cartão `actor-coverage` v2, com a
-    seção "Funções de campo";
+  - `testar-atores` v2 (PG-GA-05-01) e o cartão `actor-coverage` v2, com a seção
+    "Funções de campo";
   - `avaliar-trabalho-humano` v2, movida para `tasks/campo/funcoes/` e para o
     `revisor-implantacao`, com o Codifiability Gate (PG-GA-05-02);
   - `testar-promocao` v2: origem de campo pelo PG-GA-05-04 e trace do
     PG-GA-05-06; candidatura de campo sem exigir lifecycle owner;
-  - `testar-authority` v4, o cartão `authority-contract` e o concept
-    `authority` com a DC-GA-098;
+  - `testar-authority` v4, o cartão `authority-contract` e o concept `authority`
+    com a DC-GA-098;
   - `revisor-implantacao` v2 (10 tasks; KBs `implantacao`, `funcoes`,
     `doutrina`) e `revisor-doutrina` v5;
   - `INTEGRATION_CONTRACTS.yaml` v2 e `validar-ativos.py`: `ceiling` e
     `ceiling_evidence` por integração; erro para task que declare ou use
     integração com ceiling VIOLADO e para uso detectado sem declaração; aviso
     com PENDENTE;
-  - diretriz (DC-GA-110 no critério de agente; Codifiability Frontier em
-    "Script primeiro"; ceiling na integração), `AGENTS.md`, `ARCHITECTURE.md`,
-    pattern `conduzir-implantacao`, README dos cartões, First Loop Contract e
-    o "Comece por aqui" do `README.md`;
-  - mapas da DR-00.1 a 04 com o handoff DR-05 recebido; `abertos-na-origem`
-    das KBs `doutrina`, `arquitetura`, `ontologia` e `implantacao` com a
-    observação sobre CT-GA-004, CT-GA-005, CT-GA-009, CT-GA-021, HP-GA-017 e
-    GP-GA-018, que seguem abertos; `kb/_index.yaml`.
+  - diretriz (DC-GA-110 no critério de agente; Codifiability Frontier em "Script
+    primeiro"; ceiling na integração), `AGENTS.md`, `ARCHITECTURE.md`, pattern
+    `conduzir-implantacao`, README dos cartões, First Loop Contract e o "Comece
+    por aqui" do `README.md`;
+  - mapas da DR-00.1 a 04 com o handoff DR-05 recebido; `abertos-na-origem` das
+    KBs `doutrina`, `arquitetura`, `ontologia` e `implantacao` com a observação
+    sobre CT-GA-004, CT-GA-005, CT-GA-009, CT-GA-021, HP-GA-017 e GP-GA-018, que
+    seguem abertos; `kb/_index.yaml`.
 - Origem: `~/Palantir/conversao/dr-05.md` (fechada em 30-09-2026, edição de
   01-10-2026); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
   Check entra só como observação de compatibilidade (teoremas 4, 5, 11 e 12 e
   "Technical Stewardship never implies Semantic or Operational Authority").
-- Escopo de validade: geral (Field System). Canon na Ontology em código pendente;
-  cartões preenchidos pertencem ao deployment.
+- Escopo de validade: geral (Field System). Canon na Ontology em código
+  pendente; cartões preenchidos pertencem ao deployment.
 - Decisões do Nobel em 21-10-2026:
   - subtópico `campo/funcoes`;
   - `revisor-implantacao` estendido, sem agente novo (DC-GA-110);
   - três fusões com resultados separados por gate e duas tasks novas;
-  - credential ceiling no registro de integrações, com a regra no validador;
-    o campo de credencial no Action Contract fica para a primeira escrita
-    externa.
+  - credential ceiling no registro de integrações, com a regra no validador; o
+    campo de credencial no Action Contract fica para a primeira escrita externa.
 - Naming/Boundary Gate de `funcoes`, em autoverificação: nome novo, sem uso
-  anterior como id; boundary, contract e owner estáveis. Risco de homonímia
-  com Function (DR-03) tratado no escopo do registro de tópicos: funções de
-  campo, não Functions, que seguem em inglês.
-- Teste: cobertura de 88 IDs, 5 handoffs e 214 destinos, 0 erro; DR-00.1 a
-  04 seguem com 0 erro.
-  - Ensaio documental do Codex (`261021-160543-codex`) com dados FICTÍCIOS:
-    loop interno de triagem de cobranças e a "Clínica Exemplo". As seis tasks
-    se preencheram e barraram access órfão, meaning legitimado pela Orison,
-    interpretação virando regra, classe A como aprovação, parte D sem
-    delegação, promoção por repetição, CLIENT-OPERATED como transferência de
-    manutenção, estado sem ADOTADO e ceiling VIOLADO numa leitura com
-    credencial administrativa.
+  anterior como id; boundary, contract e owner estáveis. Risco de homonímia com
+  Function (DR-03) tratado no escopo do registro de tópicos: funções de campo,
+  não Functions, que seguem em inglês.
+- Teste: cobertura de 88 IDs, 5 handoffs e 214 destinos, 0 erro; DR-00.1 a 04
+  seguem com 0 erro.
+  - Ensaio documental do Codex (`261021-160543-codex`) com dados FICTÍCIOS: loop
+    interno de triagem de cobranças e a "Clínica Exemplo". As seis tasks se
+    preencheram e barraram access órfão, meaning legitimado pela Orison,
+    interpretação virando regra, classe A como aprovação, parte D sem delegação,
+    promoção por repetição, CLIENT-OPERATED como transferência de manutenção,
+    estado sem ADOTADO e ceiling VIOLADO numa leitura com credencial
+    administrativa.
   - Ambiguidades que viraram regra: segundo contexto plausível × testado por
-    origem; pendência da Orison nas perguntas 5–7 como BLOCKER; custo e
-    classe NÃO DETERMINADA no Codifiability Gate; discriminante de
-    ORISON-PLATFORM-SUPPORTED; modo diagnóstico sem ADOTADO; entrada
-    preparada × incorporada no aprendizado; precedência no
-    `testar-authority`.
-  - O ensaio prova preenchibilidade e detecção de faltas, não operação real
-    nem o handoff da DR-03.
+    origem; pendência da Orison nas perguntas 5–7 como BLOCKER; custo e classe
+    NÃO DETERMINADA no Codifiability Gate; discriminante de
+    ORISON-PLATFORM-SUPPORTED; modo diagnóstico sem ADOTADO; entrada preparada ×
+    incorporada no aprendizado; precedência no `testar-authority`.
+  - O ensaio prova preenchibilidade e detecção de faltas, não operação real nem
+    o handoff da DR-03.
 - Revisão:
-  - parecer adversarial sobre a ficha (`261021-154353-codex`): um alto
-    (ceiling vale para todo uso, inclusive leitura), dois médios e um baixo,
-    acolhidos;
-  - revisão de fidelidade (`261021-160542-codex`): um alto (uso de
-    integração sem declarar contornava o ceiling) e quatro médios (evidência
-    do ceiling; segundo contexto de campo; "pode absorver"; marcas do Léxico),
-    todos acolhidos.
+  - parecer adversarial sobre a ficha (`261021-154353-codex`): um alto (ceiling
+    vale para todo uso, inclusive leitura), dois médios e um baixo, acolhidos;
+  - revisão de fidelidade (`261021-160542-codex`): um alto (uso de integração
+    sem declarar contornava o ceiling) e quatro médios (evidência do ceiling;
+    segundo contexto de campo; "pode absorver"; marcas do Léxico), todos
+    acolhidos.
 - Pendente para o Nobel: se segundo contexto plausível sem teste basta para
   PROMOTION CANDIDATE (ambiguidade da fonte entre DC-GA-102 e MAP-GA-05-F).
 - Validador: 0 erro e 0 aviso (5 agentes, 36 tasks, 1 workflow, 6 KBs);
-  `audit-codex-parity.cjs` OK; suíte com 81 testes OK.
-— [Claude Code · 21-10-2026]
+  `audit-codex-parity.cjs` OK; suíte com 81 testes OK. — [Claude Code ·
+  21-10-2026]
 
 ## 24-10-2026 · Ciclo de vida dos artifacts (DR-06)
 
 - Necessidade: converter a DR-06 do Gate A (Fronteira Product → Integration →
   Project) em ativos: classificar todo artifact material em papel × escopo ×
   lifecycle, separar os rights de ownership, manter o stewardship técnico
-  customer-specific da Orison sem tomar authority do cliente, decidir a
-  promoção pelo gate final de lifecycle contra N cópias e fechar o Project
-  sem artifact órfão.
+  customer-specific da Orison sem tomar authority do cliente, decidir a promoção
+  pelo gate final de lifecycle contra N cópias e fechar o Project sem artifact
+  órfão.
 - Ativos:
-  - criados: subtópico `engenharia/ciclo-de-vida` (registro de tópicos v1.5);
-    KB `kb/engenharia/ciclo-de-vida/` (index, quick-reference,
+  - criados: subtópico `engenharia/ciclo-de-vida` (registro de tópicos v1.5); KB
+    `kb/engenharia/ciclo-de-vida/` (index, quick-reference,
     `abertos-na-origem.md` e os concepts `tres-eixos`,
-    `ownership-e-stewardship`, `especificidade`, `escopos`,
-    `binding-externo`, `produtizacao` e `dois-ciclos`); tasks
+    `ownership-e-stewardship`, `especificidade`, `escopos`, `binding-externo`,
+    `produtizacao` e `dois-ciclos`); tasks
     `tasks/engenharia/ciclo-de-vida/classificar-artifact.md` e
     `tasks/campo/implantacao/testar-encerramento.md`; cartões
     `artefatos/templates/ciclo-de-vida/` (`artifact-classification`,
@@ -672,29 +660,28 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
     `artefatos/ativos/classificacao-tres-eixos.md`; mapa
     `artefatos/conversao/dr-06.md`;
   - atualizados: `testar-promocao` v3, movida para
-    `tasks/engenharia/ciclo-de-vida/` (id mantido), em três fases
-    (candidatura, Domain Pattern Gate, gate final de lifecycle);
-    `testar-vertical` v3 (MAP-GA-06-C); `testar-nome` v3 (core e product);
-    `testar-operacao-cliente` v2 (DC-GA-119, PG-GA-06-03, DC-GA-136);
-    `classificar-ativo` v3 (grupo nos três eixos na ficha);
-    `revisor-arquitetura` v5 (DR-02 e DR-06), `revisor-implantacao` v3 e
-    contexto do `ontologista`;
+    `tasks/engenharia/ciclo-de-vida/` (id mantido), em três fases (candidatura,
+    Domain Pattern Gate, gate final de lifecycle); `testar-vertical` v3
+    (MAP-GA-06-C); `testar-nome` v3 (core e product); `testar-operacao-cliente`
+    v2 (DC-GA-119, PG-GA-06-03, DC-GA-136); `classificar-ativo` v3 (grupo nos
+    três eixos na ficha); `revisor-arquitetura` v5 (DR-02 e DR-06),
+    `revisor-implantacao` v3 e contexto do `ontologista`;
   - `INTEGRATION_CONTRACTS.yaml` v3 e `validar-ativos.py`: `system_owner`,
     `binding_steward` e `ownership_evidence` exigidos em toda entrada, sem
     default; teste novo na suíte;
   - diretriz (três eixos na Elpis, gatilho do campo por ativo, promoção em
     fases, binding na integração), `AGENTS.md`, `ARCHITECTURE.md`, pattern
-    `conduzir-implantacao` (classificação e encerramento), "Comece por aqui"
-    do `README.md`, template deste registro (path da `testar-promocao`);
+    `conduzir-implantacao` (classificação e encerramento), "Comece por aqui" do
+    `README.md`, template deste registro (path da `testar-promocao`);
   - recepções: mapas da DR-00.1 a 05 com o handoff DR-06 recebido e os paths
     novos; `abertos-na-origem` e concepts das KBs `constituicao`, `doutrina`,
-    `arquitetura`, `ontologia`, `implantacao` e `funcoes` com a observação
-    sobre DC-GA-007, CT-GA-005, HP-GA-005, MAP-GA-02-C/D, DC-GA-034,
-    GP-GA-009, HP-GA-014, HP-GA-015, CT-GA-008, CT-GA-011, GP-GA-021,
-    DC-GA-090, HP-GA-022, HP-GA-023, HP-GA-027, GP-GA-037 e HP-GA-033, que
-    seguem como a origem os declarou;
-  - removidos: dois shims legados de `.codex/prompts/` que apontavam para
-    paths que não existem mais.
+    `arquitetura`, `ontologia`, `implantacao` e `funcoes` com a observação sobre
+    DC-GA-007, CT-GA-005, HP-GA-005, MAP-GA-02-C/D, DC-GA-034, GP-GA-009,
+    HP-GA-014, HP-GA-015, CT-GA-008, CT-GA-011, GP-GA-021, DC-GA-090, HP-GA-022,
+    HP-GA-023, HP-GA-027, GP-GA-037 e HP-GA-033, que seguem como a origem os
+    declarou;
+  - removidos: dois shims legados de `.codex/prompts/` que apontavam para paths
+    que não existem mais.
 - Origem: `~/Palantir/conversao/dr-06.md` (fechada em 01-10-2026, versão
   pós-Closure); Léxico em `~/Palantir/fontes/lexico/` (19-10-2026). O Closure
   Check entra só como observação (CT-GA-039, DC-GA-142, DC-GA-143, WI-GA-01).
@@ -705,56 +692,53 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   - duas tasks novas e `testar-promocao` v3 única em fases;
     `revisor-arquitetura` e `revisor-implantacao` estendidos, sem agente novo
     (DC-GA-110);
-  - classificar agora os ativos da Elpis por grupo, com evidência; o campo
-    por ativo no frontmatter fica adiado até o primeiro ativo fora do grupo;
+  - classificar agora os ativos da Elpis por grupo, com evidência; o campo por
+    ativo no frontmatter fica adiado até o primeiro ativo fora do grupo;
   - campos de ownership do binding no registro de integrações, sem default;
   - segundo contexto plausível sem teste: o Nobel decide caso a caso;
-  - a skill `asaas` e o MCP do Asaas serão adaptados à separação de
-    credenciais, fora desta unidade.
+  - a skill `asaas` e o MCP do Asaas serão adaptados à separação de credenciais,
+    fora desta unidade.
 - Naming/Boundary Gate de `ciclo-de-vida` e `classificar-artifact`, em
   autoverificação: nomes novos, sem uso anterior como id. Homonímia com o
   Deployment Lifecycle tratada no escopo do registro de tópicos (Artifact
   Lifecycle); com `classificar-ativo`, na descrição (peça existente × forma de
   ativo a construir).
-- Teste: cobertura de 103 IDs, 7 handoffs e 261 destinos, 0 erro; DR-00.1 a
-  05 seguem com 0 erro; os dez diagramas da fonte idênticos na KB.
-  - Ensaio documental do Codex (`261024-172705-codex`) com dados FICTÍCIOS
-    (a "Clínica Exemplo", uma segunda clínica e a vertical "Saúde
-    Ambulatorial"): a classificação corrigiu um rótulo errado de binding pelo
-    PG-GA-06-04, e connector compartilhado não deu escopo shared ao binding;
-    a promoção percorreu as três fases e barrou falta de owner, de comparação
-    com N obrigações e de Domain Pattern Gate; segundo contexto só plausível
-    ficou local; o encerramento ficou BLOQUEADO por binding órfão e outcome
-    não medido; a clínica que pediu a própria Ontology não demonstrou exceção
-    nem capability.
-  - Ambiguidades que viraram regra: espelhos sem consumo separados dos
-    bindings de runtime; semantic authority da cópia local de terceiro;
-    LEVANTAR USO no `testar-nome` e "core" renomeado, não qualificado; NÃO
-    AVALIADA para fase não alcançada; dependências da operação pelo cliente
-    nas entradas; eixo C por aspecto em artifact composto e steward ≠ gate
-    satisfeito; alcance de DEMONSTRADA; item 4 do encerramento com proposta
-    sem APPROVE.
-  - O ensaio prova preenchimento e detecção, não operação real; a
-    comparação de custo do ensaio é ilustrativa, não threshold da DR-12.
+- Teste: cobertura de 103 IDs, 7 handoffs e 261 destinos, 0 erro; DR-00.1 a 05
+  seguem com 0 erro; os dez diagramas da fonte idênticos na KB.
+  - Ensaio documental do Codex (`261024-172705-codex`) com dados FICTÍCIOS (a
+    "Clínica Exemplo", uma segunda clínica e a vertical "Saúde Ambulatorial"): a
+    classificação corrigiu um rótulo errado de binding pelo PG-GA-06-04, e
+    connector compartilhado não deu escopo shared ao binding; a promoção
+    percorreu as três fases e barrou falta de owner, de comparação com N
+    obrigações e de Domain Pattern Gate; segundo contexto só plausível ficou
+    local; o encerramento ficou BLOQUEADO por binding órfão e outcome não
+    medido; a clínica que pediu a própria Ontology não demonstrou exceção nem
+    capability.
+  - Ambiguidades que viraram regra: espelhos sem consumo separados dos bindings
+    de runtime; semantic authority da cópia local de terceiro; LEVANTAR USO no
+    `testar-nome` e "core" renomeado, não qualificado; NÃO AVALIADA para fase
+    não alcançada; dependências da operação pelo cliente nas entradas; eixo C
+    por aspecto em artifact composto e steward ≠ gate satisfeito; alcance de
+    DEMONSTRADA; item 4 do encerramento com proposta sem APPROVE.
+  - O ensaio prova preenchimento e detecção, não operação real; a comparação de
+    custo do ensaio é ilustrativa, não threshold da DR-12.
 - Revisão:
   - parecer adversarial sobre a ficha (`261024-165431-codex`): dois altos (a
-    classificação uniforme dos ativos era presumida; o Domain Pattern Gate
-    podia ser contornado), seis médios e um baixo, todos acolhidos, o que
-    mudou a promoção para uma task em fases e a classificação para cartão com
-    evidência;
-  - revisão de fidelidade (`261024-172702-codex`): quatro médios
-    (classificação além da evidência nas skills e no husky; registro e tasks
-    no mesmo grupo; uniformidade ainda afirmada no concept; specificity
-    dispensada por falta de cliente) e um baixo (`workflow` sem
-    qualificador), todos acolhidos; 30 casos adversariais do validador sem
-    brecha nos campos novos.
+    classificação uniforme dos ativos era presumida; o Domain Pattern Gate podia
+    ser contornado), seis médios e um baixo, todos acolhidos, o que mudou a
+    promoção para uma task em fases e a classificação para cartão com evidência;
+  - revisão de fidelidade (`261024-172702-codex`): quatro médios (classificação
+    além da evidência nas skills e no husky; registro e tasks no mesmo grupo;
+    uniformidade ainda afirmada no concept; specificity dispensada por falta de
+    cliente) e um baixo (`workflow` sem qualificador), todos acolhidos; 30 casos
+    adversariais do validador sem brecha nos campos novos.
 - Observações para o Nobel, da classificação dos ativos: a cópia anterior da
   camada de criação em `~/Bluesmart` divergiu da Elpis (duas obrigações
-  paralelas); as skills `mcp-builder` e `skill-creator` não têm quem atualize
-  a cópia; o husky não tem função observada.
+  paralelas); as skills `mcp-builder` e `skill-creator` não têm quem atualize a
+  cópia; o husky não tem função observada.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
-  `audit-codex-parity.cjs` OK; suíte com 82 testes OK.
-— [Claude Code · 24-10-2026]
+  `audit-codex-parity.cjs` OK; suíte com 82 testes OK. — [Claude Code ·
+  24-10-2026]
 
 ## 25-10-2026 · Decisões sobre a classificação dos ativos
 
@@ -765,9 +749,9 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
     comando comentado); fora do versionamento, o `node_modules` local, que só
     continha o husky, e o `core.hooksPath` do Git; a seção de dependências do
     `.gitignore`;
-  - atualizados: `artefatos/ativos/classificacao-tres-eixos.md` (grupo do
-    husky retirado; decisões registradas), `testar-promocao` (regra de
-    roteamento confirmada) e o mapa `artefatos/conversao/dr-06.md`.
+  - atualizados: `artefatos/ativos/classificacao-tres-eixos.md` (grupo do husky
+    retirado; decisões registradas), `testar-promocao` (regra de roteamento
+    confirmada) e o mapa `artefatos/conversao/dr-06.md`.
 - Origem: decisões do Nobel em 25-10-2026: a cópia da camada de criação em
   `~/Bluesmart` segue em paralelo, porque o contexto é outro; as skills
   `mcp-builder` e `skill-creator` ficam como estão; o husky sai, com tudo o que
@@ -778,15 +762,15 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `package.json`; validador e suíte abaixo.
 - Revisão: sem revisão própria; decisão direta do Nobel.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
-  `audit-codex-parity.cjs` OK; suíte com 82 testes OK.
-— [Claude Code · 25-10-2026]
+  `audit-codex-parity.cjs` OK; suíte com 82 testes OK. — [Claude Code ·
+  25-10-2026]
 
 ## 25-10-2026 · Closure Check do Gate A
 
-- Necessidade: converter o Closure Check Transversal, última unidade do Gate
-  A, e aplicar a função dele à própria conversão: validar e amarrar as DR-00.1
-  a 06 na Elpis como uma arquitetura só (direção do Nobel em 25-10-2026: nada
-  novo, salvo item confirmado com o Codex).
+- Necessidade: converter o Closure Check Transversal, última unidade do Gate A,
+  e aplicar a função dele à própria conversão: validar e amarrar as DR-00.1 a 06
+  na Elpis como uma arquitetura só (direção do Nobel em 25-10-2026: nada novo,
+  salvo item confirmado com o Codex).
 - Ativos:
   - criados: concepts `arquitetura-transversal` (MAP-GA-CC-A e B, etapa por
     etapa com a task que a cobre) e `invariantes-transversais` (veredito, oito
@@ -804,46 +788,46 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
     correção (loop-causal, produtizacao, ownership-e-stewardship, dois-ciclos,
     reconciliacao, authority, engine-e-toolchain, macro-e-implantacao,
     nomes-e-fronteiras) e os `abertos` de arquitetura e ontologia; README dos
-    cartões do ciclo de vida; `AGENTS.md`, `ARCHITECTURE.md`; mapas da DR-00.1
-    a 06 com o Closure recebido;
-  - corrigidos: linhas longas deixadas por substituições das unidades
-    anteriores e qualificações lexicais pendentes.
+    cartões do ciclo de vida; `AGENTS.md`, `ARCHITECTURE.md`; mapas da DR-00.1 a
+    06 com o Closure recebido;
+  - corrigidos: linhas longas deixadas por substituições das unidades anteriores
+    e qualificações lexicais pendentes.
 - Origem: `~/Palantir/conversao/closure-check.md` (aprovado em 01-10-2026);
   Léxico em `~/Palantir/fontes/lexico/` (19-10-2026).
 - Escopo de validade: geral.
 - Decisões locais pelo Simplicity Gate, com o Codex:
   - PROSSEGUIR: concept transversal; script de conferência do cartão de
-    classificação (gatilho registrado na DR-06 ocorrido com o cartão dos
-    ativos da Elpis);
-  - ADIAR: task de Closure reutilizável (gatilho: preparação do próximo
-    Closure; dono provável `revisor-doutrina`); gate ou cartão de SUSTAIN
-    (gatilho: um loop real mostrar que os registros atuais não comportam
-    owner, observação e reação depois do Project); script de integridade
-    lexical (gatilhos: a próxima auditoria repetir custo manual material,
-    regressões lexicais, ou canonização que exija substituir termos em massa).
-    O Codex recomendara uma verificação assistiva pequena; aceitou o ADIAR
-    nesta entrega, pelo custo de triagem ainda não demonstrado: o protótipo deu
-    379 ocorrências brutas, em amostra quase todas legítimas.
+    classificação (gatilho registrado na DR-06 ocorrido com o cartão dos ativos
+    da Elpis);
+  - ADIAR: task de Closure reutilizável (gatilho: preparação do próximo Closure;
+    dono provável `revisor-doutrina`); gate ou cartão de SUSTAIN (gatilho: um
+    loop real mostrar que os registros atuais não comportam owner, observação e
+    reação depois do Project); script de integridade lexical (gatilhos: a
+    próxima auditoria repetir custo manual material, regressões lexicais, ou
+    canonização que exija substituir termos em massa). O Codex recomendara uma
+    verificação assistiva pequena; aceitou o ADIAR nesta entrega, pelo custo de
+    triagem ainda não demonstrado: o protótipo deu 379 ocorrências brutas, em
+    amostra quase todas legítimas.
 - Para o Nobel: tensão da própria DR-04 entre a exceção de baseline do
-  PG-GA-04-05, que abre o live, e o PG-GA-04-07, que só valida ou falsifica
-  com a cadeia completa; como julgar o outcome nesse caso.
-- Teste: cobertura das oito unidades com 0 erro (Closure: 18 IDs, 75
-  destinos); os oito diagramas do Closure idênticos na KB; o cartão da Elpis
-  passa no `conferir-classificacao.py` (10 entradas, 0 problema).
+  PG-GA-04-05, que abre o live, e o PG-GA-04-07, que só valida ou falsifica com
+  a cadeia completa; como julgar o outcome nesse caso.
+- Teste: cobertura das oito unidades com 0 erro (Closure: 18 IDs, 75 destinos);
+  os oito diagramas do Closure idênticos na KB; o cartão da Elpis passa no
+  `conferir-classificacao.py` (10 entradas, 0 problema).
 - Revisão:
   - parecer e auditoria transversal (`261025-015941-codex`): um achado alto
     (tensão de baseline da própria DR-04, registrada e levada ao Nobel), seis
-    médios (cobertura antes do build, DEEPEN sem Selection re-entry, SUSTAIN
-    sem condução, WI-GA-01 condicional, ownership atual com ressalvas,
-    conhecimento estável separado da auditoria datada) e um baixo (léxico e
-    referências temporais), todos acolhidos;
-  - revisão de fidelidade (`261025-021955-codex`): dois médios no script
-    (gate condicional sem resposta material; marcador do molde entre crases)
-    e dois baixos (resumo do pattern; atribuição lexical), todos acolhidos,
-    com as fixtures dele na suíte.
+    médios (cobertura antes do build, DEEPEN sem Selection re-entry, SUSTAIN sem
+    condução, WI-GA-01 condicional, ownership atual com ressalvas, conhecimento
+    estável separado da auditoria datada) e um baixo (léxico e referências
+    temporais), todos acolhidos;
+  - revisão de fidelidade (`261025-021955-codex`): dois médios no script (gate
+    condicional sem resposta material; marcador do molde entre crases) e dois
+    baixos (resumo do pattern; atribuição lexical), todos acolhidos, com as
+    fixtures dele na suíte.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
-  `audit-codex-parity.cjs` OK; suíte com 86 testes OK.
-— [Claude Code · 25-10-2026]
+  `audit-codex-parity.cjs` OK; suíte com 86 testes OK. — [Claude Code ·
+  25-10-2026]
 
 ## 27-10-2026 · Aprendizado contínuo do piloto
 
@@ -876,12 +860,12 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   foram presumidas N obrigações de cliente ou custo consolidado.
 - Teste: oito casos sintéticos do registrador aprovados; fonte alterada, path
   fora de escopo, symlink, promoção indevida e ID conflitante são recusados.
-  Retry idêntico preserva bytes e timestamp; correção guarda o predecessor.
-  O primeiro registro manual foi relido pelo script, sem nova escrita.
+  Retry idêntico preserva bytes e timestamp; correção guarda o predecessor. O
+  primeiro registro manual foi relido pelo script, sem nova escrita.
 - Revisão: Codex; diff limitado aos ativos e seus índices, documentação nova
   formatada e renderizada a 80 colunas. QA em `artefatos/piloto/qa/`.
-- Validador: `validar-ativos.py` com 0 erro e 0 aviso; commands e projeção
-  Codex gerados. Sem commit nesta sessão; revisão final pelo Senior condutor.
+- Validador: `validar-ativos.py` com 0 erro e 0 aviso; commands e projeção Codex
+  gerados. Sem commit nesta sessão; revisão final pelo Senior condutor.
 
 — [Codex · 27-10-2026]
 
@@ -894,91 +878,92 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Criado: concept `validacao-runtime-modelo`, confiança 0.70, no domínio
   `ciclo-de-vida`. Separa testes do motor, qualidade de inferência e binding
   operacional. Estado e contagens datadas ficam na biblioteca, não na KB.
-- Atualizados: `registrar-aprendizado-piloto` v2, `arquiteto-ativos` v6,
-  domínio `ciclo-de-vida` v3, biblioteca e navegação. Commands, espelhos e
-  shims de compatibilidade Codex gerados pelas ferramentas existentes. Nenhum
-  novo agente, workflow, domínio, MCP, permissão ou integração foi criado.
+- Atualizados: `registrar-aprendizado-piloto` v2, `arquiteto-ativos` v6, domínio
+  `ciclo-de-vida` v3, biblioteca e navegação. Commands, espelhos e shims de
+  compatibilidade Codex gerados pelas ferramentas existentes. Nenhum novo
+  agente, workflow, domínio, MCP, permissão ou integração foi criado.
 - Origem: implementação independente em `~/Palantir/piloto/`, matriz R01–R16 e
   QA datado. O ensaio de rota automática `real-evaluation-02` aprovou dois de
   quatro casos; respostas inválidas e timeout foram recusados. A rodada
   `qa/fechamento-2026-10-29/real-evaluation-03` aprovou quatro de quatro casos
-  com modelo fixado e o ciclo causal posterior. Ambas permanecem como
-  evidência; o segundo resultado não apaga o primeiro nem constitui benchmark.
-- Revisão de fronteiras: propostas vinculadas ao contexto e revisão,
-  revalidação durante inferência e contenção da fila. QA final registra 89
-  testes backend e 32 subtestes aprovados, com manifest de código e um aviso de
-  depreciação do TestClient. O destino continua simulado; não há autenticação,
-  conectores, PostgreSQL/Supabase ou hospedagem empresarial validados.
-- Escopo: conhecimento e tooling internos. Kilo é um adaptador de inferência
-  do laboratório; a CLI/API da aplicação não é binding Elpis registrado.
-  Vibe, API de provedor e MCP permanecem fora da capacidade. Frontend pausado;
-  nova DR anunciada não equivale a DR lida, e nenhum MCP Figma foi instalado.
+  com modelo fixado e o ciclo causal posterior. Ambas permanecem como evidência;
+  o segundo resultado não apaga o primeiro nem constitui benchmark.
+- Revisão de fronteiras: propostas vinculadas ao contexto e revisão, revalidação
+  durante inferência e contenção da fila. QA final registra 89 testes backend e
+  32 subtestes aprovados, com manifest de código e um aviso de depreciação do
+  TestClient. O destino continua simulado; não há autenticação, conectores,
+  PostgreSQL/Supabase ou hospedagem empresarial validados.
+- Escopo: conhecimento e tooling internos. Kilo é um adaptador de inferência do
+  laboratório; a CLI/API da aplicação não é binding Elpis registrado. Vibe, API
+  de provedor e MCP permanecem fora da capacidade. Frontend pausado; nova DR
+  anunciada não equivale a DR lida, e nenhum MCP Figma foi instalado.
 - Promoção: orientação interna no grupo da ficha inicial. Segundo domínio,
   binding empresarial, outcome e lifecycle compartilhado não avaliados. As
   decisões, o registry canônico e as DRs do Gate A não mudam.
-- Testes dos ativos: oito regressões do registrador aprovadas; validador com
-  0 erro e 0 aviso; commands sem pendências; auditoria de paridade Codex OK;
+- Testes dos ativos: oito regressões do registrador aprovadas; validador com 0
+  erro e 0 aviso; commands sem pendências; auditoria de paridade Codex OK;
   `git diff --check` limpo. QA documental em
   `artefatos/piloto/qa/fechamento-2026-10-29/`. Registro JSON com hashes do
   fechamento é incorporado pelo Senior condutor antes do commit.
 
 — [Codex · 29-10-2026]
 
-Registro final incorporado em 29-10-2026: `artefatos/piloto/aprendizados/2026-10-29-piloto-runtime-modelo.json`,
-com onze fontes e hashes conferidos, leitura de volta idêntica e preservação
-dos dois registros anteriores. O commit desta inserção reúne os ativos
-iniciados em 27-10-2026 e o fechamento de 29-10-2026.
+Registro final incorporado em 29-10-2026:
+`artefatos/piloto/aprendizados/2026-10-29-piloto-runtime-modelo.json`, com onze
+fontes e hashes conferidos, leitura de volta idêntica e preservação dos dois
+registros anteriores. O commit desta inserção reúne os ativos iniciados em
+27-10-2026 e o fechamento de 29-10-2026.
 
 Conferência final antes do commit: fontes dos três aprendizados e hashes do
 código do piloto permanecem íntegros; oito testes do registrador aprovados,
-validador sem erros ou avisos, commands sem pendências e paridade Codex OK.
-O diff dos ativos mantidos passa na checagem de whitespace. Capturas brutas de
+validador sem erros ou avisos, commands sem pendências e paridade Codex OK. O
+diff dos ativos mantidos passa na checagem de whitespace. Capturas brutas de
 renderização e patches de formatação em `artefatos/piloto/qa/` preservam seus
 espaços e linhas finais; os avisos desses arquivos não foram tratados como
 mudanças do código ou reformatados. Evidência complementar em
-`artefatos/piloto/qa/fechamento-2026-10-29/precommit-validation.json`.
-Na retomada final, o servidor local não respondeu em loopback. Não foi reiniciado
+`artefatos/piloto/qa/fechamento-2026-10-29/precommit-validation.json`. Na
+retomada final, o servidor local não respondeu em loopback. Não foi reiniciado
 para este fechamento documental; isso não constitui nova avaliação de runtime.
 
 ## 29-10-2026 · Gate de Conversão Comercial (DR-07)
 
 - Necessidade: converter a DR-07, primeira unidade do Bloco II, e deixar uma
-  porta aberta para as pesquisas de inbound e outbound convencionais (Full
-  Sales System, Predictable Revenue e outras), que vão alimentar agentes e
-  ativos de demanda (direção do Nobel em 29-10-2026).
+  porta aberta para as pesquisas de inbound e outbound convencionais (Full Sales
+  System, Predictable Revenue e outras), que vão alimentar agentes e ativos de
+  demanda (direção do Nobel em 29-10-2026).
 - Ativos:
   - criados: subtópico `comercial/venda` (`artefatos/topicos.yaml` v1.6, com
     demanda e contratação pública anotadas como irmãos futuros); KB
     `kb/comercial/venda/` (index, quick-reference, abertos, concepts
-    `percurso-comercial`, `descoberta-consultiva`, `mock-neutro`,
-    `paid-first`, `economia-da-conta`, `sustain-deepen-learn`,
-    `demanda-e-prova-social`, com a porta das pesquisas, e
-    `financiamento-de-campo`; pattern `conduzir-venda`); agente
-    `revisor-comercial`; tasks `testar-pre-venda` (PG-GC-07-01, com o
-    PG-GC-07-06 condicional), `testar-mock` (PG-GC-07-02),
-    `testar-fechamento` (PG-GC-07-04 e a parte antes de assinar do
-    PG-GC-07-03), `testar-viabilidade` (a parte depois do caixa),
-    `revisar-conta` (PG-GC-07-05) e `testar-canal` (PG-GC-07-07); cartões
+    `percurso-comercial`, `descoberta-consultiva`, `mock-neutro`, `paid-first`,
+    `economia-da-conta`, `sustain-deepen-learn`, `demanda-e-prova-social`, com a
+    porta das pesquisas, e `financiamento-de-campo`; pattern `conduzir-venda`);
+    agente `revisor-comercial`; tasks `testar-pre-venda` (PG-GC-07-01, com o
+    PG-GC-07-06 condicional), `testar-mock` (PG-GC-07-02), `testar-fechamento`
+    (PG-GC-07-04 e a parte antes de assinar do PG-GC-07-03),
+    `testar-viabilidade` (a parte depois do caixa), `revisar-conta`
+    (PG-GC-07-05) e `testar-canal` (PG-GC-07-07); cartões
     `artefatos/templates/venda/` (`paid-handoff`, `account-economics`);
-    `scripts/comercial/calcular-contribuicao.py` (MAP-GC-07-D), com testes;
-    mapa `artefatos/conversao/dr-07.md`;
+    `scripts/comercial/calcular-contribuicao.py` (MAP-GC-07-D), com testes; mapa
+    `artefatos/conversao/dr-07.md`;
   - transferida: `avaliar-problema-conta` v3, do `revisor-doutrina` para o
     `revisor-comercial`, movida para `tasks/comercial/venda/` com o id mantido
     (critérios na KB `doutrina`);
-  - atualizados: `testar-prontidao-build` (VIÁVEL exigido no percurso
-    comercial privado), `testar-first-loop`, `testar-prontidao-live`,
-    `testar-atores`, cartão `first-loop-contract` e pattern
-    `conduzir-implantacao` (ligação com o checkpoint; o Start fica sem posição
-    fixada); `testar-promocao` (mock não é segundo contexto); `testar-vertical`;
-    concepts `selection-function`, `expansao-em-dois-eixos`, `first-loop`,
-    `composicao-vertical`, `arquitetura-transversal` e
-    `invariantes-transversais`; `abertos` de doutrina, constituição e
-    arquitetura (recepções sem encerramento); `revisor-doutrina` v6;
-    classificação dos ativos (grupos 1 e 2); `kb/_index.yaml`;
-    `scripts/README.md`; `AGENTS.md`; `ARCHITECTURE.md`; mapas da DR-00.1,
-    01, 02, 04, 06 e do Closure com o handoff DR-07 e o WI-GA-03 recebidos;
-  - removido: shim legado `.codex/prompts/comercial-avaliar-problema-conta-task.md`,
-    substituído pelo gerado no path novo.
+  - atualizados: `testar-prontidao-build` (VIÁVEL exigido no percurso comercial
+    privado), `testar-first-loop`, `testar-prontidao-live`, `testar-atores`,
+    cartão `first-loop-contract` e pattern `conduzir-implantacao` (ligação com o
+    checkpoint; o Start fica sem posição fixada); `testar-promocao` (mock não é
+    segundo contexto); `testar-vertical`; concepts `selection-function`,
+    `expansao-em-dois-eixos`, `first-loop`, `composicao-vertical`,
+    `arquitetura-transversal` e `invariantes-transversais`; `abertos` de
+    doutrina, constituição e arquitetura (recepções sem encerramento);
+    `revisor-doutrina` v6; classificação dos ativos (grupos 1 e 2);
+    `kb/_index.yaml`; `scripts/README.md`; `AGENTS.md`; `ARCHITECTURE.md`; mapas
+    da DR-00.1, 01, 02, 04, 06 e do Closure com o handoff DR-07 e o WI-GA-03
+    recebidos;
+  - removido: shim legado
+    `.codex/prompts/comercial-avaliar-problema-conta-task.md`, substituído pelo
+    gerado no path novo.
 - Origem: `~/Palantir/conversao/dr-07.md` (Bloco II, fechada após revisão
   Founder + Opus, captura de 18-10-2026); Léxico em `~/Palantir/fontes/lexico/`
   (19-10-2026).
@@ -988,8 +973,8 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
   `revisor-comercial`; script criado depois de ensaio manual com números
   fictícios (30000 − 6000 = 24000; 40 h × 300 = 12000; contribuição 12000;
   600/h; 5000 − 800 = 4200; 20 h × 300 = 6000; −1800; 210/h; zero horas, por
-  hora não se aplica), reproduzido nos testes; nenhum mock com prospect antes
-  do Gate B.
+  hora não se aplica), reproduzido nos testes; nenhum mock com prospect antes do
+  Gate B.
 - Decisões locais pelo Simplicity Gate, com o Codex: PROSSEGUIR com o agente
   (sete tasks, contexto e limite comuns) e com o script; ADIAR o Execution
   Workflow do percurso (gatilho: primeiro ciclo comercial real conduzido pelo
@@ -1008,61 +993,60 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
     handoff que pulava o First Loop Gate, gatilhos das DC-GC-07-009 e 010,
     cobertura por alternativa, threshold confundido com parâmetros da DR-12,
     falta de dados bloqueando o parecer, mock antes do Gate B, horizonte do
-    cartão e limite de linhas), todos acolhidos; recomendou `venda`, o agente
-    e o script depois do ensaio;
+    cartão e limite de linhas), todos acolhidos; recomendou `venda`, o agente e
+    o script depois do ensaio;
   - revisão de fidelidade (`261029-225259-codex`): cinco médios (execução do
-    script por papel só de leitura, regra privada aplicada a qualquer loop
-    pago, Start posicionado indiretamente, marcas do Léxico, período das
-    horas no cartão) e dois baixos (sínteses mais permissivas que as tasks,
-    magnitudes fora da precisão), todos acolhidos.
+    script por papel só de leitura, regra privada aplicada a qualquer loop pago,
+    Start posicionado indiretamente, marcas do Léxico, período das horas no
+    cartão) e dois baixos (sínteses mais permissivas que as tasks, magnitudes
+    fora da precisão), todos acolhidos.
 - Validador: 0 erro e 0 aviso (6 agentes, 45 tasks, 1 workflow, 8 KBs);
-  `audit-codex-parity.cjs` OK; suíte do validador com 86 testes OK.
-— [Claude Code · 29-10-2026]
+  `audit-codex-parity.cjs` OK; suíte do validador com 86 testes OK. — [Claude
+  Code · 29-10-2026]
 
 ## 30-10-2026 · Gate de Conversão de Marca, Semântica e Prova (DR-09)
 
-- Necessidade: converter a DR-09, segunda unidade do Bloco II, reunindo todas
-  as fontes de design, apresentação e narrativa (DR-09 com o Design System
-  Atlas e os 114 EV, KIT-09, pesquisas de frontend por REA em
-  `~/Palantir/pesquisas/`, `design-palantir.md` e `palantir-overview/` no
-  Tatico, DS Orison) e deixando na Elpis o terreno da revisão de marca, sem
-  executar decisões de design e sem regra rígida (direção do Nobel em
-  30-10-2026, com esforço acima do habitual). Na mesma rodada: porta para The
-  Behaviour Ops Manual como base comercial mais importante, à frente de Full
-  Sales System e Predictable Revenue; DR-08 adiada para um momento propício,
-  com gate explícito do Nobel.
+- Necessidade: converter a DR-09, segunda unidade do Bloco II, reunindo todas as
+  fontes de design, apresentação e narrativa (DR-09 com o Design System Atlas e
+  os 114 EV, KIT-09, pesquisas de frontend por REA em `~/Palantir/pesquisas/`,
+  `design-palantir.md` e `palantir-overview/` no Tatico, DS Orison) e deixando
+  na Elpis o terreno da revisão de marca, sem executar decisões de design e sem
+  regra rígida (direção do Nobel em 30-10-2026, com esforço acima do habitual).
+  Na mesma rodada: porta para The Behaviour Ops Manual como base comercial mais
+  importante, à frente de Full Sales System e Predictable Revenue; DR-08 adiada
+  para um momento propício, com gate explícito do Nobel.
 - Ativos:
-  - criados: subtópico `comercial/design` (`artefatos/topicos.yaml` v1.7, com
-    a DR-09 movida de Conselho); KB `kb/comercial/design/` (index,
+  - criados: subtópico `comercial/design` (`artefatos/topicos.yaml` v1.7, com a
+    DR-09 movida de Conselho); KB `kb/comercial/design/` (index,
     quick-reference, abertos, concepts `tres-camadas`, `estagio-de-evidencia`,
     `narrativa`, `marca-revisavel`, `command-center`, `operador-movel` e
-    `custo-de-design`; pattern `conduzir-revisao-de-marca`; references
-    `fontes`, `atlas-palantir`, `baseline-orison`, `correspondencia` e
-    `evidencias`); agente `revisor-design`; tasks `testar-peca`
-    (PG-GC-09-02), `testar-interface` (PG-GC-09-01 e 03, resultados
-    independentes) e `testar-elemento-visual` (PG-GC-09-05); cartão
+    `custo-de-design`; pattern `conduzir-revisao-de-marca`; references `fontes`,
+    `atlas-palantir`, `baseline-orison`, `correspondencia` e `evidencias`);
+    agente `revisor-design`; tasks `testar-peca` (PG-GC-09-02),
+    `testar-interface` (PG-GC-09-01 e 03, resultados independentes) e
+    `testar-elemento-visual` (PG-GC-09-05); cartão
     `artefatos/templates/design/peca.md`; caderno `artefatos/decisoes-design.md`
     (vazio, não canon); mapa `artefatos/conversao/dr-09.md`;
   - atualizados: `testar-mock` v2 (itens 1 a 3 e 6 do PG-GC-09-04, resultado
-    próprio), `testar-fechamento` v2 (item 4), `testar-viabilidade` v2 (item
-    5), `testar-outcome` v3 (outcome externo passa pela `testar-peca`);
+    próprio), `testar-fechamento` v2 (item 4), `testar-viabilidade` v2 (item 5),
+    `testar-outcome` v3 (outcome externo passa pela `testar-peca`);
     `kb/comercial/venda/index.md` (seção "Bases comerciais externas") e
-    `demanda-e-prova-social` (handoff DR-09 recebido, restrições da DR-09,
-    ordem das bases); `abertos` de doutrina, constituição, arquitetura e
-    venda (recepções sem encerramento); mapas da DR-00.1, 01, 06 e 07
-    (handoffs DR-09 recebidos, nota da DR-08); classificação dos ativos
-    (grupos 1, 2 e 4, com o caderno de design ao lado do registro da
-    doutrina); `kb/_index.yaml`; `scripts/engenharia/verificar-cobertura.py`
-    (ID seguido de dois-pontos e handoff sem negrito, forma da DR-09), com
-    teste e `scripts/README.md`; `AGENTS.md`; `ARCHITECTURE.md`.
+    `demanda-e-prova-social` (handoff DR-09 recebido, restrições da DR-09, ordem
+    das bases); `abertos` de doutrina, constituição, arquitetura e venda
+    (recepções sem encerramento); mapas da DR-00.1, 01, 06 e 07 (handoffs DR-09
+    recebidos, nota da DR-08); classificação dos ativos (grupos 1, 2 e 4, com o
+    caderno de design ao lado do registro da doutrina); `kb/_index.yaml`;
+    `scripts/engenharia/verificar-cobertura.py` (ID seguido de dois-pontos e
+    handoff sem negrito, forma da DR-09), com teste e `scripts/README.md`;
+    `AGENTS.md`; `ARCHITECTURE.md`.
 - Origem: `~/Palantir/conversao/dr-09.md` (Bloco II, FECHADA em 29-10-2026,
   captura de 29-10-2026); insumos preservados pela adjudicação final em
   `~/Palantir/fontes/drs/dr-09.md` e `~/Palantir/fontes/kits/dr-09.md`;
   pesquisas e estudos citados com hash em `references/fontes.md`; baseline em
   `~/Orison/Tatico/designSystem/` (`330e75e`); Léxico de 19-10-2026. Nenhum
   binário, imagem, fonte ou componente copiado: o bruto fica onde está.
-- Escopo de validade: comunicação, apresentação e representação da decisão e
-  da evidência; nenhuma norma visual nova antes do Gate B; DS, Motion e Brand
+- Escopo de validade: comunicação, apresentação e representação da decisão e da
+  evidência; nenhuma norma visual nova antes do Gate B; DS, Motion e Brand
   Prompts intactos (DC-GC-09-020).
 - Decisões do Nobel em 30-10-2026: subtópico `comercial/design`; agente novo
   `revisor-design`; PG-GC-09-04 repartido entre três tasks da venda; baseline
@@ -1073,18 +1057,18 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
   v2.0; a v3.0 de 10-08-2026 tem piso de 12 px e raio 0 ou full. O texto da DR
   não muda, e o gate de operador móvel vale inteiro.
 - Teste: cobertura com 0 erro (DR-09: 46 IDs, 5 handoffs para DRs e 118
-  destinos; Gate B e Léxico conferidos à mão; as nove unidades anteriores
-  seguem com 0 erro e os mesmos conjuntos depois da mudança do parser);
-  MAP-GC-09-B e MAP-GC-09-C idênticos à fonte; hashes do manifesto conferidos.
+  destinos; Gate B e Léxico conferidos à mão; as nove unidades anteriores seguem
+  com 0 erro e os mesmos conjuntos depois da mudança do parser); MAP-GC-09-B e
+  MAP-GC-09-C idênticos à fonte; hashes do manifesto conferidos.
 - Revisão:
-  - parecer sobre a ficha (`261030-130539-codex`): AJUSTAR; acolhidos os
-    onze pontos (escopo funcional do subtópico, dois resultados na
+  - parecer sobre a ficha (`261030-130539-codex`): AJUSTAR; acolhidos os onze
+    pontos (escopo funcional do subtópico, dois resultados na
     `testar-interface`, PG-GC-09-04 repartido, cartão proposto e não gravado
     pela task, 4º experimento da bruta como hipótese histórica incompatível,
-    classe de origem por entrada nas references, baseline separada de grafite
-    e aplicações, caderno exploratório sem inventário pré-preenchido, porta
-    BOM sem fronteira fixada, F-GC-09-10 e HP-GA-012 com destinos a mais,
-    README como pendência explícita);
+    classe de origem por entrada nas references, baseline separada de grafite e
+    aplicações, caderno exploratório sem inventário pré-preenchido, porta BOM
+    sem fronteira fixada, F-GC-09-10 e HP-GA-012 com destinos a mais, README
+    como pendência explícita);
   - references `atlas-palantir` e `evidencias` escritas pelo Codex em execução
     delimitada (`261030-131346-codex`), revisadas e com links externos
     convertidos em paths `~/`;
@@ -1094,14 +1078,14 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
     bloqueante) e dois baixos (`workflow` sem qualificador e Provenance sem
     marca, paths quebrados pela formatação), todos corrigidos.
 - Validador: 0 erro e 0 aviso (7 agentes, 48 tasks, 1 workflow, 9 KBs);
-  `audit-codex-parity.cjs` OK; suíte do validador com 87 testes OK.
-— [Claude Code · 30-10-2026]
+  `audit-codex-parity.cjs` OK; suíte do validador com 87 testes OK. — [Claude
+  Code · 30-10-2026]
 
 ## 02-11-2026 · Gate de Conversão Organizacional e Decision Rights (DR-10)
 
 - Necessidade: converter a DR-10, terceira unidade convertida do Bloco II
-  (decisão do Nobel em 02-11-2026: DR-10 agora, DR-08 no momento certo),
-  depois de analisar como DR-07 e DR-09 foram feitas.
+  (decisão do Nobel em 02-11-2026: DR-10 agora, DR-08 no momento certo), depois
+  de analisar como DR-07 e DR-09 foram feitas.
 - Ativos:
   - criados: subtópico `conselho/competencia-decisoria`
     (`artefatos/topicos.yaml` v1.8; nome escolhido pela conversão a pedido do
@@ -1117,32 +1101,31 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
     `artefatos/templates/competencia-decisoria/decisao-material.md`; mapa
     `artefatos/conversao/dr-10.md`;
   - atualizados: PG-GC-10-04 repartido com resultado próprio por item em
-    `testar-atores` v3 (item 1), `testar-outcome` v4 (itens 2 e 3, com o
-    parecer técnico separado da validação do cliente, DC-GC-10-007),
-    `testar-adoption` v2 (item 4) e `testar-promocao` v4 (itens 5 e 6);
-    agentes `revisor-doutrina` v7, `ontologista` v3, `revisor-implantacao` v4
-    e `revisor-arquitetura` v6 (task nova, `kb_domains`), `revisor-comercial`
-    v2 e `revisor-design` v2 (handoff DR-10 recebido tematicamente);
-    recepções em `outcome`, `selection-function`, `doutrina-como-decisao`,
-    `ownership-e-stewardship`, nos index de ontologia, venda e ciclo de vida e
-    nos `abertos` de funções, ciclo de vida e design; mapas da DR-05, 06, 07
-    e 09 (handoffs DR-10 recebidos sem adjudicação); classificação dos ativos
-    (grupos 1 e 2); `kb/_index.yaml`; `AGENTS.md`; `ARCHITECTURE.md`.
+    `testar-atores` v3 (item 1), `testar-outcome` v4 (itens 2 e 3, com o parecer
+    técnico separado da validação do cliente, DC-GC-10-007), `testar-adoption`
+    v2 (item 4) e `testar-promocao` v4 (itens 5 e 6); agentes `revisor-doutrina`
+    v7, `ontologista` v3, `revisor-implantacao` v4 e `revisor-arquitetura` v6
+    (task nova, `kb_domains`), `revisor-comercial` v2 e `revisor-design` v2
+    (handoff DR-10 recebido tematicamente); recepções em `outcome`,
+    `selection-function`, `doutrina-como-decisao`, `ownership-e-stewardship`,
+    nos index de ontologia, venda e ciclo de vida e nos `abertos` de funções,
+    ciclo de vida e design; mapas da DR-05, 06, 07 e 09 (handoffs DR-10
+    recebidos sem adjudicação); classificação dos ativos (grupos 1 e 2);
+    `kb/_index.yaml`; `AGENTS.md`; `ARCHITECTURE.md`.
 - Origem: `~/Palantir/conversao/dr-10.md` (Bloco II, FECHADA em 29-10-2026,
   captura de 29-10-2026); GP-10-001 do KIT-10 e da DR-10 bruta em
   `~/Palantir/fontes/`; Léxico de 19-10-2026. Inventário factual dos insumos
   pelo Codex (`261102-034458-codex`, Worker, aceito).
-- Escopo de validade: analítico até o Gate B (DC-GC-10-020). As tasks e o
-  cartão avaliam desenhos, evidências e lacunas e separam regra vigente,
-  critério candidato e pendência futura; não implantam política, contrato,
-  campo obrigatório nem registro oficial. O Action Contract do Template v0
-  não muda: `unavailability_mode` e herança de tier ficam como candidatos da
-  DR-13.
+- Escopo de validade: analítico até o Gate B (DC-GC-10-020). As tasks e o cartão
+  avaliam desenhos, evidências e lacunas e separam regra vigente, critério
+  candidato e pendência futura; não implantam política, contrato, campo
+  obrigatório nem registro oficial. O Action Contract do Template v0 não muda:
+  `unavailability_mode` e herança de tier ficam como candidatos da DR-13.
 - Decisões do Nobel em 02-11-2026: DR-10 agora, DR-08 no momento certo;
-  subtópico próprio no Conselho, com nome mais preciso que "decisao"; sem
-  agente novo (gates nos donos existentes, PG-GC-10-04 repartido); só o
-  cartão, sem caderno de decisões; script lexical aprovado (em construção por
-  Worker Codex, fora deste registro até o aceite).
+  subtópico próprio no Conselho, com nome mais preciso que "decisao"; sem agente
+  novo (gates nos donos existentes, PG-GC-10-04 repartido); só o cartão, sem
+  caderno de decisões; script lexical aprovado (em construção por Worker Codex,
+  fora deste registro até o aceite).
 - Observações sobre a origem, sem correção: DC-GA-142 ausente da DR-06 mas
   presente no Closure Check; "Promotion Log" sem ativo homônimo; MAP-B ×
   DC-GC-10-004 na janela do cliente; `workflow` sem qualificador; dependências
@@ -1151,65 +1134,64 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
   destinos; DR-14/Gate B conferido à mão; as dez unidades anteriores seguem com
   0 erro).
 - Revisão:
-  - parecer sobre a ficha (`261102-034844-codex`, Chief Astra): ficha viável
-    com ajustes; acolhidos a delimitação da DC-GC-10-020, a opção sem agente
-    novo, o PG-GC-10-04 repartido, os nomes das tasks, as recepções com base
-    comum, a observação da DC-GA-142 como escopo de consulta, a DR-08 por
-    referência, o cartão sem caderno e o script lexical assistivo;
-  - revisão de fidelidade (`261102-041527-codex`, Chief Astra): NÃO PRONTO;
-    um alto (validação do cliente sem propagação ao cartão Outcome Evidence, à
-    `testar-encerramento` v3 e ao pattern `conduzir-implantacao`) e cinco
-    médios (reuso sem base contratual fora do PRODUCTIZE/PROMOTE, falha do
-    PG-GC-10-05 mais ampla que a fonte, cartão sem natureza vigente ×
-    candidato × pendência, omissões lexicais, eixos ausentes em destinos
-    substantivos), todos corrigidos;
+  - parecer sobre a ficha (`261102-034844-codex`, Chief Astra): ficha viável com
+    ajustes; acolhidos a delimitação da DC-GC-10-020, a opção sem agente novo, o
+    PG-GC-10-04 repartido, os nomes das tasks, as recepções com base comum, a
+    observação da DC-GA-142 como escopo de consulta, a DR-08 por referência, o
+    cartão sem caderno e o script lexical assistivo;
+  - revisão de fidelidade (`261102-041527-codex`, Chief Astra): NÃO PRONTO; um
+    alto (validação do cliente sem propagação ao cartão Outcome Evidence, à
+    `testar-encerramento` v3 e ao pattern `conduzir-implantacao`) e cinco médios
+    (reuso sem base contratual fora do PRODUCTIZE/PROMOTE, falha do PG-GC-10-05
+    mais ampla que a fonte, cartão sem natureza vigente × candidato × pendência,
+    omissões lexicais, eixos ausentes em destinos substantivos), todos
+    corrigidos;
   - conferência das correções (`261102-043650-codex`, Chief Sol): PRONTO COM
-    AJUSTES (eixos em três recepções e na DC-GC-10-020 de três tasks, uma
-    linha de tabela), corrigidos.
+    AJUSTES (eixos em três recepções e na DC-GC-10-020 de três tasks, uma linha
+    de tabela), corrigidos.
 - Validador: 0 erro e 0 aviso (7 agentes, 52 tasks, 1 workflow, 10 KBs);
-  `audit-codex-parity.cjs` OK; suíte do validador OK.
-— [Claude Code · 02-11-2026]
+  `audit-codex-parity.cjs` OK; suíte do validador OK. — [Claude Code ·
+  02-11-2026]
 
 ## 02-11-2026 · Conferidor do Léxico
 
 - Necessidade: as revisões de fidelidade da DR-07 e da DR-09 acusaram marcação
-  lexical incompleta em arquivos carregáveis, o gatilho "regressões lexicais"
-  do ADIAR do Closure (`artefatos/conversao/closure-check.md`). Aprovado pelo
-  Nobel em 02-11-2026 como ferramenta mínima e assistiva.
+  lexical incompleta em arquivos carregáveis, o gatilho "regressões lexicais" do
+  ADIAR do Closure (`artefatos/conversao/closure-check.md`). Aprovado pelo Nobel
+  em 02-11-2026 como ferramenta mínima e assistiva.
 - Ativos: criados `scripts/engenharia/conferir-lexico.py`,
   `scripts/engenharia/lexico-aliases.yaml` e
   `scripts/engenharia/testes/conferir-lexico-teste.py`; atualizados
   `tasks/engenharia/conversao/verificar-cobertura.md` v2 (resultado lexical
   separado da cobertura estrutural, para triagem do Chief) e
   `scripts/README.md`.
-- Convenção que o script segue (decisão do Chief, conferida nos achados
-  reais): cada arquivo carregável declara os seus termos CANDIDATO e NÃO
-  TRADUZIDO numa linha `Linguagem:` ou tabela `Linguagem`; a tabela do index
-  não cobre os outros arquivos. Suspeita por arquivo × termo; `workflow` sem
-  qualificador e REJEITADO, por ocorrência. Somente leitura; não corrige nem
-  aprova sentido.
+- Convenção que o script segue (decisão do Chief, conferida nos achados reais):
+  cada arquivo carregável declara os seus termos CANDIDATO e NÃO TRADUZIDO numa
+  linha `Linguagem:` ou tabela `Linguagem`; a tabela do index não cobre os
+  outros arquivos. Suspeita por arquivo × termo; `workflow` sem qualificador e
+  REJEITADO, por ocorrência. Somente leitura; não corrige nem aprova sentido.
 - Origem: Léxico de 19-10-2026 (`~/Palantir/fontes/lexico/`).
-- Teste: suíte com 5 testes OK, com casos reconstituídos dos pareceres da
-  DR-07 e da DR-09 (os estados anteriores às correções não estão em commit).
-  Prova viva: antes das correções da DR-10, acusou as seis omissões lexicais
-  que a revisão independente `261102-041527-codex` achou.
+- Teste: suíte com 5 testes OK, com casos reconstituídos dos pareceres da DR-07
+  e da DR-09 (os estados anteriores às correções não estão em commit). Prova
+  viva: antes das correções da DR-10, acusou as seis omissões lexicais que a
+  revisão independente `261102-041527-codex` achou.
 - Escrito pelo Codex em execução delimitada (`261102-040212-codex`, devolvido
-  com dúvida de convenção; `261102-041410-codex`, aceito).
-— [Claude Code · 02-11-2026]
+  com dúvida de convenção; `261102-041410-codex`, aceito). — [Claude Code ·
+  02-11-2026]
 
 ## 07-11-2026 · Design passa a ter o Orison Design System como fonte
 
 - Necessidade: o Nobel estipulou o DS v4.7 (06-11-2026) e pediu que os frutos
-  dele estivessem nos itens de inteligência, com o `DESIGN.md` dentro de uma
-  KB, e que os registros da DR-09 e da Palantir saíssem do domínio de design.
-  Escopo escolhido por ele em 07-11-2026: só o domínio de design; as outras
-  DRs, os mapas anteriores e os `abertos` de outras unidades ficam como estão.
+  dele estivessem nos itens de inteligência, com o `DESIGN.md` dentro de uma KB,
+  e que os registros da DR-09 e da Palantir saíssem do domínio de design. Escopo
+  escolhido por ele em 07-11-2026: só o domínio de design; as outras DRs, os
+  mapas anteriores e os `abertos` de outras unidades ficam como estão.
 - Ativos:
   - removidos: `kb/comercial/design/references/` `atlas-palantir`,
     `correspondencia`, `evidencias`, `fontes` e `baseline-orison`;
     `abertos-na-origem.md`; concepts `marca-revisavel` e `command-center`;
-    pattern `conduzir-revisao-de-marca`; `artefatos/decisoes-design.md`;
-    mapa `artefatos/conversao/dr-09.md`;
+    pattern `conduzir-revisao-de-marca`; `artefatos/decisoes-design.md`; mapa
+    `artefatos/conversao/dr-09.md`;
   - criados: `references/design-system.md` (cópia literal do `DESIGN.md`
     v4.7.0); concepts `identidade` e `loop-visivel`; pattern
     `mudar-o-design-system`; script
@@ -1217,59 +1199,56 @@ para este fechamento documental; isso não constitui nova avaliação de runtime
     `scripts/comercial/testes/sincronizar-design-system-teste.py`;
   - reescritos em torno do DS, sem IDs da DR-09: index, quick-reference e
     concepts `tres-camadas`, `estagio-de-evidencia`, `operador-movel`,
-    `custo-de-design` e `narrativa`; tasks `testar-interface` v2 (resultado
-    novo de conformidade com a norma do DS), `testar-peca` v2 (norma de peça)
-    e `testar-elemento-visual` v2 (catálogo do DS; PROSSEGUIR leva à rodada no
+    `custo-de-design` e `narrativa`; tasks `testar-interface` v2 (resultado novo
+    de conformidade com a norma do DS), `testar-peca` v2 (norma de peça) e
+    `testar-elemento-visual` v2 (catálogo do DS; PROSSEGUIR leva à rodada no
     DS); agente `revisor-design` v3; cartão `artefatos/templates/design/`;
   - atualizados: o gate da demo no lugar do PG-GC-09-04 em `testar-mock` v3,
     `testar-fechamento` v3 e `testar-viabilidade` v3; `testar-outcome` v5;
-    `demanda-e-prova-social` e o index da venda; `kb/_index.yaml` (domínio
-    v2); `artefatos/topicos.yaml` v1.9; `AGENTS.md` (exceção na conversão
-    Palantir); `ARCHITECTURE.md`; `scripts/README.md`; commands e projeção
-    Codex gerados.
+    `demanda-e-prova-social` e o index da venda; `kb/_index.yaml` (domínio v2);
+    `artefatos/topicos.yaml` v1.9; `AGENTS.md` (exceção na conversão Palantir);
+    `ARCHITECTURE.md`; `scripts/README.md`; commands e projeção Codex gerados.
 - Origem: `~/Orison/Tatico/designSystem/DESIGN.md` v4.7.0 (commit `2ec11c4`,
   `main` do DS). As regras de evidência, narrativa e teste com operador, que o
   DS não cobre, ficam como regras próprias da Orison, mantidas pelo Nobel.
-- Escopo de validade: a cópia vale enquanto o script a confere igual à origem;
-  o código do DS vence o documento. O teste com operador no celular, a Prova
-  Real e o canon na Ontology em código seguem pendentes.
-- Observação: a cópia literal carregava as citações da DR-09 e da Palantir que
-  o próprio `DESIGN.md` tinha (14 linhas); o Nobel pediu a limpeza, feita no
+- Escopo de validade: a cópia vale enquanto o script a confere igual à origem; o
+  código do DS vence o documento. O teste com operador no celular, a Prova Real
+  e o canon na Ontology em código seguem pendentes.
+- Observação: a cópia literal carregava as citações da DR-09 e da Palantir que o
+  próprio `DESIGN.md` tinha (14 linhas); o Nobel pediu a limpeza, feita no
   repositório do DS em 07-11-2026 e refletida na cópia.
 - Teste: validador com 0 erro e 0 aviso; suítes do validador (87), da
   contribuição e do script novo (3) OK; `audit-codex-parity.cjs` OK; cobertura
-  dos mapas restantes (DR-00.1 a 07, DR-10 e Closure) com 0 erro, igual a
-  antes.
-— [Claude Code · 07-11-2026]
-
+  dos mapas restantes (DR-00.1 a 07, DR-10 e Closure) com 0 erro, igual a antes.
+  — [Claude Code · 07-11-2026]
 
 ## 09-11-2026 · Deployment técnico e abstração funcional de CLIs
 
-Fechamento: DEPLOYMENT-CLI-2026-11-09. Ficha aprovada pelo Nobel em
-08-11-2026, com correção para deploy/deployment, ferramentas como adaptadores
-funcionais e descarte de intermediários após uso. Continuação autorizada em
-09-11-2026. Alterações compartilhadas e papel novo tratados como MEDIUM na
-construção; não houve autorização nem execução de operação de conta.
+Fechamento: DEPLOYMENT-CLI-2026-11-09. Ficha aprovada pelo Nobel em 08-11-2026,
+com correção para deploy/deployment, ferramentas como adaptadores funcionais e
+descarte de intermediários após uso. Continuação autorizada em 09-11-2026.
+Alterações compartilhadas e papel novo tratados como MEDIUM na construção; não
+houve autorização nem execução de operação de conta.
 
-Criados domínio e subtópico `engenharia/deployment`, agente
-`operador-deploy`, tasks `validar-conexao-deploy`, `publicar-preview` e
-`diagnosticar-deployment`. Vercel e Netlify são referências da capacidade,
-sem agente ou domínio por fornecedor. Registro declarativo dos bindings
-`vercel-deployment` e `netlify-deployment`: ownership, principal, scope e
-credential ceiling PENDENTES; nenhuma conexão operacional atestada.
+Criados domínio e subtópico `engenharia/deployment`, agente `operador-deploy`,
+tasks `validar-conexao-deploy`, `publicar-preview` e `diagnosticar-deployment`.
+Vercel e Netlify são referências da capacidade, sem agente ou domínio por
+fornecedor. Registro declarativo dos bindings `vercel-deployment` e
+`netlify-deployment`: ownership, principal, scope e credential ceiling
+PENDENTES; nenhuma conexão operacional atestada.
 
-Simplicity Gate: PROSSEGUIR com a menor capacidade comum para conexão,
-preview e diagnóstico. Problema pagador: erro de alvo e descoberta repetida;
-benefício esperado, ainda não medido, é reduzir esses erros na produção.
-O arquiteto mantém os ativos; o operador executa o contrato autorizado. Papel
-separado porque os revisores e o arquiteto não operam essas escritas. Scripts
-de deployment, MCPs, produção, dados e administração de contas foram adiados.
+Simplicity Gate: PROSSEGUIR com a menor capacidade comum para conexão, preview e
+diagnóstico. Problema pagador: erro de alvo e descoberta repetida; benefício
+esperado, ainda não medido, é reduzir esses erros na produção. O arquiteto
+mantém os ativos; o operador executa o contrato autorizado. Papel separado
+porque os revisores e o arquiteto não operam essas escritas. Scripts de
+deployment, MCPs, produção, dados e administração de contas foram adiados.
 
 Naming/Boundary Gate: QUALIFICAR como deployment técnico. Comparado a
-`campo/implantacao`, função, contract, authority envelope e owner/lifecycle
-não são os mesmos; o qualificador reduz ambiguidade. A decisão do Nobel usa
-o termo técnico de software, sem reclassificar o deployment operacional da
-fonte Palantir. NOVO nos grupos 10/11 de
+`campo/implantacao`, função, contract, authority envelope e owner/lifecycle não
+são os mesmos; o qualificador reduz ambiguidade. A decisão do Nobel usa o termo
+técnico de software, sem reclassificar o deployment operacional da fonte
+Palantir. NOVO nos grupos 10/11 de
 `artefatos/ativos/classificacao-tres-eixos.md` aciona o campo individual
 `artifact-classification`; legacy permanece classificado por grupo. Validador
 confere a forma dos três eixos, não sua verdade semântica.
@@ -1279,17 +1258,17 @@ task `encerrar-abstracao-cli` e script
 `scripts/engenharia/limpar-artefatos-temporarios.py`. Reutilizam
 `classificar-ativo`, `criar-capacidade` e suas tasks pelo contrato
 HC-ABSTRAIR-CRIAR. O checkpoint de aprovação e a sequência com fechamento
-justificam Execution Workflow, não uma task única. Simplicity Gate:
-PROSSEGUIR; owner do custo futuro é `arquiteto-ativos`. Script de limpeza
-reproduz descarte manual conferido em fixture isolada, sem efeito externo.
+justificam Execution Workflow, não uma task única. Simplicity Gate: PROSSEGUIR;
+owner do custo futuro é `arquiteto-ativos`. Script de limpeza reproduz descarte
+manual conferido em fixture isolada, sem efeito externo.
 
-Fonte: ajudas locais Vercel 65.12.1 e Netlify 27.16.2, coletadas em
-08-11-2026; 585 entradas Vercel, 67 Netlify e duas ajudas raiz. As 654 capturas
-foram reconciliadas com o manifesto, invocações e hashes. SHA-256 agregado do
-manifesto: d3be232ccc7f1aa04bb7833dccc92e5b67ef1ea86218544f9e7f70e4b640a1f6.
-A destilação fica em `kb/engenharia/deployment/`, com links oficiais e versões;
-recursos fora do recorte ficam registrados nas referências como candidatos,
-não capacidades habilitadas. API Netlify 2.63.1 consultada para leitura de
+Fonte: ajudas locais Vercel 65.12.1 e Netlify 27.16.2, coletadas em 08-11-2026;
+585 entradas Vercel, 67 Netlify e duas ajudas raiz. As 654 capturas foram
+reconciliadas com o manifesto, invocações e hashes. SHA-256 agregado do
+manifesto: d3be232ccc7f1aa04bb7833dccc92e5b67ef1ea86218544f9e7f70e4b640a1f6. A
+destilação fica em `kb/engenharia/deployment/`, com links oficiais e versões;
+recursos fora do recorte ficam registrados nas referências como candidatos, não
+capacidades habilitadas. API Netlify 2.63.1 consultada para leitura de
 deployment por id; não houve chamada autenticada ao endpoint.
 
 Escopo de validade: documentação, ajuda instalada e consistência local.
@@ -1299,24 +1278,22 @@ nenhuma instalada; a candidata Vercel aguarda necessidade, e a skill Netlify
 apresentou divergência sobre build e convenções próprias de recuperação.
 
 Gates: 87 testes existentes, 10 testes de limpeza e 3 testes da classificação
-individual aprovados; cartão dos três eixos com 0 problema; validador com
-0 erro e 6 avisos de ceiling PENDENTE, todos esperados. Commands, README e
-projeções gerados pelos mecanismos nativos; paridade Codex conferida. Não
-houve deploy, build de aplicação, leitura de segredo ou ativação de binding.
+individual aprovados; cartão dos três eixos com 0 problema; validador com 0 erro
+e 6 avisos de ceiling PENDENTE, todos esperados. Commands, README e projeções
+gerados pelos mecanismos nativos; paridade Codex conferida. Não houve deploy,
+build de aplicação, leitura de segredo ou ativação de binding.
 
 Aceite da incorporação pelo condutor: conteúdo útil, decisões e limites
 preservados nos destinos duráveis; dossiê liberado para limpeza pelo manifesto
 nativo, conforme decisão do Nobel. O resultado efetivo da remoção é registrado
-abaixo após leitura de volta. Contratos, moldes, registro e trabalho alheio
-não integram o descarte.
-— [Codex · 09-11-2026]
+abaixo após leitura de volta. Contratos, moldes, registro e trabalho alheio não
+integram o descarte. — [Codex · 09-11-2026]
 
-Limpeza efetiva de DEPLOYMENT-CLI-2026-11-09 concluída em 09-11-2026 pelo
-script nativo: 662 arquivos temporários e o manifesto de encerramento
-removidos. Leitura de volta confirmou ausência do dossiê e preservação dos
-59 destinos duráveis pelos hashes anteriores à remoção. Gates de ativos e
-commands passaram antes da exclusão. Nenhuma cópia do dossiê foi retida.
-— [Codex · 09-11-2026]
+Limpeza efetiva de DEPLOYMENT-CLI-2026-11-09 concluída em 09-11-2026 pelo script
+nativo: 662 arquivos temporários e o manifesto de encerramento removidos.
+Leitura de volta confirmou ausência do dossiê e preservação dos 59 destinos
+duráveis pelos hashes anteriores à remoção. Gates de ativos e commands passaram
+antes da exclusão. Nenhuma cópia do dossiê foi retida. — [Codex · 09-11-2026]
 
 ## 09-11-2026 · Prospecção operacional e limites de serviços
 
@@ -1330,17 +1307,18 @@ operação incorporada; nenhum envio ou ativação de sequence autorizado.
 
 Execution Workflow abstrair-cli v2 executado até criação: inventário, planos,
 classificação aprovada e handoff HC-ABSTRAIR-CRIAR. Construção nativa por
-criar-kb, criar-script, criar-task, criar-workflow e criar-agente; retorno aceito
-pelo condutor após gates. Workflow declarativo conduzido na sessão, sem alegar
-runner automático. Dossiê fica liberado para limpeza por manifesto ao fechar.
+criar-kb, criar-script, criar-task, criar-workflow e criar-agente; retorno
+aceito pelo condutor após gates. Workflow declarativo conduzido na sessão, sem
+alegar runner automático. Dossiê fica liberado para limpeza por manifesto ao
+fechar.
 
 Fonte: Apollo CLI 2.1.0 instalada, 101 ajudas (raiz + 20 famílias + 80 folhas),
 exit 0 e hashes reconciliados, mapa 101/101. SHA-256 do inventário:
-c08ef04faaac674a1ffbcd196de3c9553d378c9c077a18c8c0481bb9663a6fa5.
-Fontes oficiais de planos, API, créditos e rate limits consultadas em
-09-11-2026; links no adaptador e PLANOS_SERVICOS.yaml. Skill apollo-cli existente
-v4.0.0 consultada, sem nova instalação. Registro local services.md de 06-10-2026
-relata 403 Free; documentação atual condiciona acessos ao email corporativo.
+c08ef04faaac674a1ffbcd196de3c9553d378c9c077a18c8c0481bb9663a6fa5. Fontes
+oficiais de planos, API, créditos e rate limits consultadas em 09-11-2026; links
+no adaptador e PLANOS_SERVICOS.yaml. Skill apollo-cli existente v4.0.0
+consultada, sem nova instalação. Registro local services.md de 06-10-2026 relata
+403 Free; documentação atual condiciona acessos ao email corporativo.
 Divergência preservada: não houve revalidação autenticada nem conclusão de que
 pagar resolveria. Origem externa informa, não concede authority.
 
@@ -1359,8 +1337,8 @@ quota, acesso e custo incremental. Caso manual sintético: custo 300, benefício
 Reserva 15 em saldo hipotético 75 permite 60 unidades a custo 1, ou 6 a custo 9.
 Preços anuais não viram mensalidade contratável. Mudança de plano comunicada
 reabre verificação e delta pela criação nativa; não existe sincronização viva
-com billing. Catálogo separa oferta, declaração e desconhecido; preços dinâmicos,
-legado, saldo e reset continuam pendentes onde não houve prova.
+com billing. Catálogo separa oferta, declaração e desconhecido; preços
+dinâmicos, legado, saldo e reset continuam pendentes onde não houve prova.
 
 Retroativo deployment: Hobby Vercel não elegível para operação comercial;
 Netlify distingue crédito/legado, custo de deploy e consumo de preview. Bindings
@@ -1369,15 +1347,14 @@ invocação CLI, evitando falso positivo sem conceder integração ao revisor.
 
 Validação: 87 testes existentes + 6 testes de cálculo aprovados; classificação
 13 entradas, 0 problemas; comandos sincronizados e paridade Codex conferida.
-Validador: 0 erros, 9 avisos esperados de ceiling PENDENTE. Sintaxe, consistência
-e cálculo locais não comprovam runtime, saldo ou acesso. Nenhuma consulta de
-conta, consumo de crédito, compra, deploy, envio ou leitura de segredo.
-— [Codex · 09-11-2026]
+Validador: 0 erros, 9 avisos esperados de ceiling PENDENTE. Sintaxe,
+consistência e cálculo locais não comprovam runtime, saldo ou acesso. Nenhuma
+consulta de conta, consumo de crédito, compra, deploy, envio ou leitura de
+segredo. — [Codex · 09-11-2026]
 
-Limpeza efetiva APOLLO-PLANOS-2026-11-09: 107 temporários e manifesto
-removidos pelo script nativo. Dossiê ausente e 94 destinos duráveis íntegros
-por SHA-256 na leitura de volta; nenhuma cópia bruta retida.
-— [Codex · 09-11-2026]
+Limpeza efetiva APOLLO-PLANOS-2026-11-09: 107 temporários e manifesto removidos
+pelo script nativo. Dossiê ausente e 94 destinos duráveis íntegros por SHA-256
+na leitura de volta; nenhuma cópia bruta retida. — [Codex · 09-11-2026]
 
 ## 09-11-2026 · Agendamento comercial com Cal.com
 
@@ -1388,8 +1365,8 @@ terceira pela oficial fixada, preservando credenciais e sem login. Plano Free
 individual declarado; CRM adiado. Commit anterior a2c06bb preserva o trabalho
 anterior desta série; push reservado ao Nobel.
 
-Execution Workflow abstrair-cli v2 conduzido na sessão: inventário, avaliação
-de planos, classificação aprovada e handoff HC-ABSTRAIR-CRIAR a criar-capacidade.
+Execution Workflow abstrair-cli v2 conduzido na sessão: inventário, avaliação de
+planos, classificação aprovada e handoff HC-ABSTRAIR-CRIAR a criar-capacidade.
 Tasks criar-kb, criar-task e criar-agente executadas; criar-script e
 criar-workflow dispensadas, pois CLI oficial e mecanismos existentes bastam.
 Retorno aceito com cobertura semântica, registro e gates. Não há runner novo.
@@ -1397,16 +1374,16 @@ Retorno aceito com cobertura semântica, registro e gates. Não há runner novo.
 Origem: calcom-cli 0.1.0 (bcharleson/calcom-cli), 79 ajudas; substituída por
 @calcom/cli 0.0.1 (calcom/companion), 282 ajudas incluindo raiz e 46 entradas de
 topo, alias whoami/me reconciliado. Todos os filhos anunciados cobertos, exceto
-help genérico. Fontes oficiais e hash do pacote no adaptador da KB.
-SHA-256 dos inventários de captura, respectivamente:
+help genérico. Fontes oficiais e hash do pacote no adaptador da KB. SHA-256 dos
+inventários de captura, respectivamente:
 faea277930426b80b73029df56c66667f3671996b90f44a92f9d690fba93d93b
-3014500b1a1eceffc4631dfba114070ecab7928e8e20ee6717e3a063b0c421ac.
-Mapa funcional cobre 282/282 entradas oficiais; nenhuma família concede acesso
-por proximidade. Administração, equipes, organizações, identidade, pagamento,
-webhooks, CRM e gravações não viraram capacidades nesta rodada.
+3014500b1a1eceffc4631dfba114070ecab7928e8e20ee6717e3a063b0c421ac. Mapa funcional
+cobre 282/282 entradas oficiais; nenhuma família concede acesso por proximidade.
+Administração, equipes, organizações, identidade, pagamento, webhooks, CRM e
+gravações não viraram capacidades nesta rodada.
 
-Instalação oficial com versão fixa e scripts de lifecycle desativados; binário
-e versão conferidos. Os 191 arquivos JS instalados coincidem com o pacote
+Instalação oficial com versão fixa e scripts de lifecycle desativados; binário e
+versão conferidos. Os 191 arquivos JS instalados coincidem com o pacote
 inspecionado. Fixture sintética sem rede/conta: anterior repete três POST após
 dois 500; oficial termina com erro após um POST diante de 500. Isso comprova o
 caminho testado, não todos os erros nem idempotência remota. Não houve acesso a
@@ -1428,18 +1405,17 @@ Equivalentes de contrato anual, não oferta de mensalidade avulsa. Sem benefíci
 medido, ambos os cenários têm ROI -1; não justificam upgrade. Mudança de plano
 reabre avaliar-plano-servico e delta de catálogo, binding e referência.
 
-Validação: 0 erros e 12 avisos de ceiling PENDENTE; classificação com 14 entradas
-e 0 problemas; commands sem delta, paridade Codex OK, diff sem erros de espaço.
-Bindings permanecem não operacionais até evidência de principal, ownership,
-steward e ceiling. Instalação e documentação não provam acesso à conta.
-Dossiê liberado para limpeza por manifesto; nenhum destino depende dele.
+Validação: 0 erros e 12 avisos de ceiling PENDENTE; classificação com 14
+entradas e 0 problemas; commands sem delta, paridade Codex OK, diff sem erros de
+espaço. Bindings permanecem não operacionais até evidência de principal,
+ownership, steward e ceiling. Instalação e documentação não provam acesso à
+conta. Dossiê liberado para limpeza por manifesto; nenhum destino depende dele.
 — [Codex · 09-11-2026]
 
 Limpeza efetiva CALCOM-AGENDAMENTO-2026-11-09: 372 temporários e manifesto
-removidos pelo mecanismo nativo. Dossiê ausente e 32 destinos duráveis
-íntegros por SHA-256 na leitura de volta. Cartão decidido removido após
-incorporação das decisões. Nenhuma captura bruta foi arquivada.
-— [Codex · 09-11-2026]
+removidos pelo mecanismo nativo. Dossiê ausente e 32 destinos duráveis íntegros
+por SHA-256 na leitura de volta. Cartão decidido removido após incorporação das
+decisões. Nenhuma captura bruta foi arquivada. — [Codex · 09-11-2026]
 
 ## 09-11-2026 · Validação autenticada parcial de agendamento
 
@@ -1457,8 +1433,8 @@ por DNS do sandbox, sem resposta HTTP; execução de rede escalada em seguida.
 Saídas projetadas em memória, sem persistência de payload bruto ou segredos.
 
 Guard temporário restringiu host api.cal.com, método GET, quatro endpoints,
-redirects desativados e timeout; nenhum POST, refresh ou convite executado.
-Sem tipo de evento, disponibilidade não foi testada. Não criar configuração de
+redirects desativados e timeout; nenhum POST, refresh ou convite executado. Sem
+tipo de evento, disponibilidade não foi testada. Não criar configuração de
 agenda por inferência. Escritas, sincronização, billing e alcance completo da
 credencial não foram validados. Binding registra conexão parcial e mantém
 ceiling PENDENTE, ownership contratual e steward não comprovados.
@@ -1466,14 +1442,14 @@ ceiling PENDENTE, ownership contratual e steward não comprovados.
 Correção baseada na execução: calendars list --json retorna lista, não envelope;
 alguns comandos descartam erro do SDK. A task exige HTTP e schema além de exit
 code, e aceita login nativo feito pelo Nobel sob autorização expressa sem ler
-segredos. Agente e tasks v2; atualização de referência e projeções no fechamento.
-— [Codex · 09-11-2026]
+segredos. Agente e tasks v2; atualização de referência e projeções no
+fechamento. — [Codex · 09-11-2026]
 
 Fechamento da validação parcial: validador com 0 erros e 12 avisos esperados de
-ceiling pendente; classificação 14 entradas e 0 problemas; commands sincronizados,
-paridade Codex OK e diff sem erro de espaço. Scripts e resultados temporários
-de teste removidos após incorporação; nenhuma criação ou alteração remota.
-— [Codex · 09-11-2026]
+ceiling pendente; classificação 14 entradas e 0 problemas; commands
+sincronizados, paridade Codex OK e diff sem erro de espaço. Scripts e resultados
+temporários de teste removidos após incorporação; nenhuma criação ou alteração
+remota. — [Codex · 09-11-2026]
 
 ## 10-11-2026 · Inbound Meta Ads e nomenclatura outbound
 
@@ -1484,10 +1460,10 @@ operador-inbound, cinco tasks e operacao-inbound com DEFINE. comercial/outbound
 substitui comercial/prospeccao; operador-outbound e apollo-outbound substituem
 os ids anteriores. Tasks: validar-conexao-outbound, pesquisar-prospects-outbound
 e enriquecer-prospects-outbound. Commands, projeções e referências atualizados;
-nomes antigos removidos das superfícies ativas. Histórico append-only preservado.
-Renomear não autoriza emails, sequences ou CRM. Agendamento continua comum às
-origens; venda e design mantêm seus gates. Inbound cobre mídia paga no recorte
-aprovado, sem generalizar toda publicidade ou implementar conteúdo/SEO.
+nomes antigos removidos das superfícies ativas. Histórico append-only
+preservado. Renomear não autoriza emails, sequences ou CRM. Agendamento continua
+comum às origens; venda e design mantêm seus gates. Inbound cobre mídia paga no
+recorte aprovado, sem generalizar toda publicidade ou implementar conteúdo/SEO.
 
 Execution Workflow abstrair-cli v2: inventário, planos e ficha aprovados;
 HC-ABSTRAIR-CRIAR entregue ao criar-capacidade, conduzido na sessão pelo
@@ -1498,14 +1474,14 @@ Nenhuma skill instalada. Retorno aceito após gates e revisão semântica local.
 
 Origem: meta-ads 1.1.0 instalada via uv/Python 3.13; 72 ajudas offline, exit 0,
 hashes e filhos anunciados reconciliados; mapa 72/72 com destino ou adiamento.
-Wrapper meta-ads inspecionado, não executado: injeta token genérico por secret-run.
-Captura com ambiente mínimo, dotenv desativado e audit hook restritivo de
-arquivos/rede/processos. Nenhum auth status, credencial, MCP ou conta acessado.
-SHA-256 do inventário de captura:
-a354a109c70e7d76593cde328567b2b68d52c6760b91790bc47b30031e3e36d0.
-SHA-256 do mapa funcional original (nomes corrigidos pela decisão acima):
-f12e52c5cc1700cdb8fa7e8c5482f55fddc37e7903a56cdf976ecd485566b105.
-SHA-256 do manifesto de origem Bluesmart:
+Wrapper meta-ads inspecionado, não executado: injeta token genérico por
+secret-run. Captura com ambiente mínimo, dotenv desativado e audit hook
+restritivo de arquivos/rede/processos. Nenhum auth status, credencial, MCP ou
+conta acessado. SHA-256 do inventário de captura:
+a354a109c70e7d76593cde328567b2b68d52c6760b91790bc47b30031e3e36d0. SHA-256 do
+mapa funcional original (nomes corrigidos pela decisão acima):
+f12e52c5cc1700cdb8fa7e8c5482f55fddc37e7903a56cdf976ecd485566b105. SHA-256 do
+manifesto de origem Bluesmart:
 2f40514a5ad7568164a0b314825eb8c901016c69a66a80ef33d57d1de3d4a85e.
 
 Bluesmart, revisão 35e323a: agentes trafego/performance, workflow sessao-meta,
@@ -1513,8 +1489,8 @@ tasks planejar-sessao-meta/exportar-insights-meta, KBs de efeitos e performance,
 guia de integração, classificador de tools e hook lidos como inspiração. Sem
 cópia direta de código/conteúdo, dados, IDs de conta, thresholds, público,
 marca, regras CTWA ou Trello. Nenhum arquivo Bluesmart alterado. Invariantes:
-plano antes da escrita, gates por efeito, fonte junto da conclusão e reconciliação
-antes de retry. Não transportar DRAFT do MCP para PAUSED da CLI.
+plano antes da escrita, gates por efeito, fonte junto da conclusão e
+reconciliação antes de retry. Não transportar DRAFT do MCP para PAUSED da CLI.
 
 Trace testar-promocao: origem local de campo, recorrência no segundo contexto
 não demonstrada; invariant separável proposto, Orison plausível ainda sem BM.
@@ -1523,8 +1499,8 @@ aprovação explícita do Nobel, sem Domain Pattern ou promoção universal vali
 Fases finais de lifecycle não satisfeitas; nenhum novo dever com o cliente.
 Manutenção dos ativos internos: arquiteto-ativos. Simplicity PROSSEGUIR: cinco
 operações distintas e workflow por checkpoints humanos; Naming QUALIFICAR:
-inbound/outbound por função, não marca. Grupo 14 para agente/tasks/workflow,
-KB grupo 1, binding grupo 11, projeções grupo 8; outbound continua grupo 12.
+inbound/outbound por função, não marca. Grupo 14 para agente/tasks/workflow, KB
+grupo 1, binding grupo 11, projeções grupo 8; outbound continua grupo 12.
 
 Plano econômico: distinguir acesso API, tarifa do conector e mídia, sem inventar
 Free/Pro. Documentação Meta devolveu 429/login; quota, custo, permissões e saldo
@@ -1536,21 +1512,49 @@ Calcular-valor-plano reproduziu resultados; não são orçamento ou retorno real
 Binding meta-inbound-orison permanece PENDENTE, validated null. Nome candidato
 META_ADS_ORISON_TOKEN não prova existência. MCP/token da Bluesmart não são
 fallback. Nenhuma configuração MCP, permissão, hook, campanha ou gasto alterado.
-HIGH exige delegação específica, leitura de volta e comparação disponíveis;
-sem mecanismo determinístico, execução delegada de escrita retorna ao humano.
+HIGH exige delegação específica, leitura de volta e comparação disponíveis; sem
+mecanismo determinístico, execução delegada de escrita retorna ao humano.
 
 Revisão local dos cenários do DEFINE: BM/ceiling ausentes bloqueiam chamadas;
 conta de cliente não substitui Orison; aprovação de preparo não ativa; PAUSED é
-escrita; timeout não repete; análise e preparo sem aplicação terminam sem ativar;
-modificação existente mantém aval próprio; sem comparação, escrita não delega.
-Conferência documental, não teste de enforcement ou execução remota. Gates:
-validar-ativos 0 erros, 17 avisos de ceiling PENDENTE; classificação 15 entradas,
-0 problemas; commands sem delta; paridade Codex OK; diff sem erro de espaço.
-Material pronto para encerramento por manifesto; síntese e limites preservados.
-— [Codex · 10-11-2026]
+escrita; timeout não repete; análise e preparo sem aplicação terminam sem
+ativar; modificação existente mantém aval próprio; sem comparação, escrita não
+delega. Conferência documental, não teste de enforcement ou execução remota.
+Gates: validar-ativos 0 erros, 17 avisos de ceiling PENDENTE; classificação 15
+entradas, 0 problemas; commands sem delta; paridade Codex OK; diff sem erro de
+espaço. Material pronto para encerramento por manifesto; síntese e limites
+preservados. — [Codex · 10-11-2026]
 
-Limpeza efetiva META-INBOUND-OUTBOUND-2026-11-10: 82 arquivos temporários
-e manifesto removidos pelo script nativo. Dossiê ausente; 51 destinos duráveis
+Limpeza efetiva META-INBOUND-OUTBOUND-2026-11-10: 82 arquivos temporários e
+manifesto removidos pelo script nativo. Dossiê ausente; 51 destinos duráveis
 íntegros por SHA-256 na leitura de volta. Nenhum dado da Bluesmart ou fonte
-ainda em uso removido; sem cópia bruta arquivada.
-— [Codex · 10-11-2026]
+ainda em uso removido; sem cópia bruta arquivada. — [Codex · 10-11-2026]
+
+## 19-11-2026 · Inteligência LinkedIn CLI First em outbound e inbound
+
+- Necessidade: incorporar a pesquisa sobre a melhor versão Desktop do LinkedIn
+  para a estação Linux da Orison, alternativas de CLI/MCP e fluxos agênticos CLI
+  First de Heavy Users (aquecimento relacional, postagens e prospecção outbound)
+  nos domínios `comercial/outbound` e `comercial/inbound`.
+- Ativos criados:
+  `kb/comercial/outbound/concepts/sinais-e-aquecimento-relacional.md`,
+  `kb/comercial/outbound/patterns/prospeccao-combinada-linkedin-apollo.md`,
+  `kb/comercial/outbound/references/linkedin-superficie-e-limites.md`,
+  `kb/comercial/inbound/concepts/conteudo-e-sinais-de-atracao.md`,
+  `kb/comercial/inbound/patterns/publicacao-e-captura-organica-cli.md`.
+- Ativos atualizados: `kb/comercial/outbound/index.md`,
+  `kb/comercial/outbound/quick-reference.md`, `kb/comercial/inbound/index.md`,
+  `kb/comercial/inbound/quick-reference.md`, `kb/_index.yaml` (`outbound` v3,
+  `inbound` v2) e `README.md` (via sincronizador).
+- Origem: pedido direto do Nobel em 19-11-2026; pesquisa armazenada fora do
+  repositório em `~/.local/state/deep-research/linkedin-cli-first-elpis/`;
+  documentação oficial Microsoft Learn (`Posts API`, `Share on LinkedIn`,
+  `Rate Limits`), `LinkedIn User Agreement` (Seção 8.2), `Apollo CLI 2.1.0` e
+  inspeção local do ambiente Ubuntu 26.04.1 LTS (Wayland, i5-4590, 15 GiB RAM).
+- Escopo de validade: geral para a operação comercial da Orison (`outbound` e
+  `inbound`); não altera os gates da `DR-07` em `comercial/venda` nem cria
+  subtópico novo sem decisão do Nobel.
+- Teste: verificação HTTP das fontes primárias, inspeção local dos pacotes e
+  atalhos PWA do ambiente, formatação com `md-format` e validação estrutural.
+- Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 17
+  avisos pré-existentes de ceiling PENDENTE. — [AGY · 19-11-2026]
