@@ -49,12 +49,12 @@ owner: arquiteto-ativos
 # 20-11-2026 o Nobel aprovou as fichas de bws e Notion: bws Free com um projeto
 # por área, partida assistida pelo secret-run, subtópicos engenharia/seguranca
 # e comercial/crm (campo/gestao-de-projetos na segunda volta do Notion) e bases
-# novas no CRM.
+# novas no CRM. bws e o CRM do Notion ficaram operacionais em 20-11-2026. No
+# mesmo dia o Nobel adiou o google-maps, construído mas sem credenciar: a
+# localização não é necessária de início e, se for, o Apify substitui o Google
+# nessa função.
 fila:
-- bitwarden
-- notion # comercial/crm abstraído, ativação pendente
-- receita-cnpj # abstraído, carga integral pendente
-- google-maps # abstraído, credenciamento pendente
+- receita-cnpj # abstraído, carga integral em andamento
 - asaas
 - autentique
 - fathom
@@ -147,6 +147,7 @@ softwares:
     areas: [comercial/market-prior, comercial/outbound]
     interface:
       api: Places API (New) via scripts/comercial/locais.py e X-Goog-FieldMask fixo
+    elpis:
       capacidade: comercial/outbound
       agente: operador-outbound
       binding: google-maps-places
@@ -157,8 +158,24 @@ softwares:
     dados: >-
       Só o place_id confirmado segue ao CRM. Outros atributos são transitórios.
     nota: >-
-      Aguarda projeto GCP dedicado da Orison, faturamento, quotas e chave
-      restrita à Places API (New). Nominatim adiado em 20-11-2026.
+      Adiado pelo Nobel em 20-11-2026, sem projeto GCP nem chave: a
+      localização não é necessária de início. Se for, o Apify substitui o
+      Google nessa função. Nominatim também adiado.
+
+  apify:
+    papel: >-
+      Extração de dados públicos da web por actors, inclusive locais do Google
+      Maps, como substituto do google-maps se a localização virar necessidade.
+    areas: [comercial/market-prior, comercial/outbound]
+    interface:
+      cli: apify-cli oficial
+      api: api.apify.com/v2
+      mcp: oficial remoto
+    plano: Free com crédito mensal de plataforma; valor e custo por actor a confirmar na rodada.
+    estado: candidato
+    nota: >-
+      Indicado pelo Nobel em 20-11-2026, que já o usou. A rodada avalia os
+      termos de cada actor, o custo por resultado e a LGPD antes de adotar.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.
