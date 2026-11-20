@@ -378,7 +378,7 @@ softwares:
       capacidade: comercial/reunioes
       agente: operador-crm
       binding: fireflies-reunioes
-    estado: abstraido
+    estado: operacional
     dados: >-
       EUA. Em reunião de cliente, o Fireflies é suboperador com transferência
       internacional, e o contrato precisa prever os dois; consentimento de
@@ -386,9 +386,10 @@ softwares:
       resumo de reunião com cliente só chegam a agente em nuvem com cláusula
       de IA com suboperadores no contrato (decisão 2A, 20-11-2026).
     nota: >-
-      Decisão 1A do Nobel em 20-11-2026: substitui o Fathom. A capacidade
-      comercial/reunioes usa o Fireflies com binding PENDENTE de ativação.
-      Com o limite de 400 minutos, a Elpis tira o que importa depois de cada
+      Decisão 1A do Nobel em 20-11-2026: substitui o Fathom. Ativado em
+      20-11-2026 (leitura ao vivo com o titular conferido); transcrição e
+      resumo se provam na primeira reunião gravada. Com o limite de 400
+      minutos, a Elpis tira o que importa depois de cada
       reunião e o Nobel apaga as antigas. O modelo híbrido, com captura local
       nas reuniões de cliente, volta com o crescimento da Orison. As reuniões
       com equipe ficam no campo (decisão 3A).

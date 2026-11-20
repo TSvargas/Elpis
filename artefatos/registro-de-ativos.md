@@ -1877,3 +1877,16 @@ Fornecedor sem conta da Orison só tem a ficha aprovada depois que o Nobel
 cria a conta e chega à página da chave na estação. Origem: o adaptador do
 Fathom foi construído antes do cadastro, que exigia app desktop sem versão
 para Linux; a capacidade passou ao Fireflies. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Ativação do Fireflies
+
+Aplicação de `ativar-binding` ao binding `fireflies-reunioes`, depois que o
+Nobel criou a conta Fireflies com a Gmail da Orison, gravou
+`FIREFLIES_API_KEY` no bws `comercial-campo` e destravou o cofre. O Chief
+criou `~/.config/orison/reunioes/conta.toml`, fora de git, com o titular. A
+primeira validação falhou com `resposta_invalida`: conta nova devolve
+`num_transcripts` nulo antes da primeira transcrição. O adaptador passou a
+tratar nulo como zero, com teste novo (14 no total). `reunioes.py validar`
+conferiu o titular e devolveu zero reuniões e zero minutos; `listar`
+respondeu sem reuniões. Ceiling DENTRO pela 2A; transcrição e resumo se
+provam na primeira reunião gravada. — [Claude · 20-11-2026]

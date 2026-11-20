@@ -383,16 +383,20 @@ integrations:
     A API usa documentos GraphQL fixos de leitura, com variáveis separadas e
     sem redirecionamento. O detalhe exige ID, titular, período e classificação
     conferidos na listagem.
-  ceiling: PENDENTE
+  ceiling: DENTRO
   ceiling_evidence: >-
-    Guarda e regra contratual cobertos offline. Titularidade, alcance efetivo,
-    compartilhamentos e delegação aguardam validação.
-  validated: null
+    Guarda [fireflies-reunioes] registrado e testado (23 casos no dotfiles) e
+    regra contratual coberta offline (14 testes do adaptador). Em 20-11-2026 a
+    leitura ao vivo conferiu o titular da chave igual ao da conta própria,
+    sem reuniões nem minutos consumidos e sem cadastro de clientes. Conta
+    própria pela decisão 2A; o adaptador só lê.
+  validated: '2026-11-20'
   system_owner: Fireflies, fornecedor. Conta própria da Orison.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: >-
-    Decisão 1A de 20-11-2026 selecionou o Fireflies para a conta própria.
-    Titularidade efetiva e grants aguardam conferência pelo Chief.
+    Decisão 1A de 20-11-2026 selecionou o Fireflies para a conta própria. O
+    Nobel criou a conta com a Gmail da Orison e gravou a chave no bws
+    comercial-campo; a consulta de uso devolveu o mesmo titular.
   validation: tasks/comercial/reunioes/validar-conexao-reunioes.md
   kb_domain: reunioes
   api-version: GraphQL em /graphql
@@ -402,12 +406,13 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
+    result: VALIDADA
+    date: '2026-11-20'
     method: >-
-      python3 scripts/comercial/reunioes.py validar. O adaptador chama
-      secret-run FIREFLIES_API_KEY depois do guarda. Confere o titular da
-      chave e devolve contagens e estado do registro local. O Chief compara
-      os minutos consumidos com o armazenamento efetivo no painel.
+      python3 scripts/comercial/reunioes.py validar e listar. O adaptador chama
+      secret-run FIREFLIES_API_KEY depois do guarda, confere o titular da chave
+      e devolve só contagens e o estado do registro local. Transcrição e resumo
+      ficam para a primeira reunião gravada.
 
 - id: notion-crm
   name: Notion — CRM comercial

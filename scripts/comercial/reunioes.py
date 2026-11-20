@@ -275,9 +275,15 @@ class Fireflies:
     def uso(self, titular):
         usuario = objeto(self.requisitar(QUERY_USO, {}).get("user"))
         conferir_titular(usuario.get("email"), titular)
-        contagens = {campo: usuario.get(campo) for campo in ("minutes_consumed", "num_transcripts")}
-        if any(type(valor) is not int or valor < 0 for valor in contagens.values()):
-            raise Falha("resposta_invalida")
+        contagens = {}
+        for campo in ("minutes_consumed", "num_transcripts"):
+            valor = usuario.get(campo)
+            # Conta nova devolve null antes da primeira transcrição (20-11-2026).
+            if valor is None:
+                valor = 0
+            if type(valor) not in (int, float) or valor < 0:
+                raise Falha("resposta_invalida")
+            contagens[campo] = int(valor)
         return {**contagens, "armazenamento_free_minutos": ARMAZENAMENTO_FREE_MINUTOS}
 
 

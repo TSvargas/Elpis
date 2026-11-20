@@ -324,6 +324,14 @@ class ReunioesTeste(unittest.TestCase):
                 codigo, saida, _ = self.consumir(["validar"], (200, pagina()), (200, uso))
                 self.assertEqual((codigo, saida["erro"]), (2, erro))
 
+    def test_validar_aceita_conta_nova_sem_transcricoes(self):
+        # A conta real devolveu num_transcripts null antes da primeira reunião.
+        uso = {"data": {"user": {**USO["data"]["user"], "minutes_consumed": 0,
+                                 "num_transcripts": None}}}
+        codigo, saida, _ = self.consumir(["validar"], (200, pagina()), (200, uso))
+        self.assertEqual((codigo, saida["resultado"]), (0, "LEITURA_VALIDADA"))
+        self.assertEqual((saida["minutes_consumed"], saida["num_transcripts"]), (0, 0))
+
     def test_erros_graphql_com_http_200_descartam_dados_parciais(self):
         envelope = {**pagina(reuniao()), "errors": [{"message": f"{CHAVE} {CONVIDADO}"}]}
         codigo, saida, http = self.consumir(["listar", *PERIODO], (200, envelope))
