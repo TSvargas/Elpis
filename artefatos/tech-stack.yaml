@@ -68,9 +68,10 @@ owner: arquiteto-ativos
 # descoberta levou às decisões 1A (base local primeiro, com CNPJ e Overture
 # Maps, e Apify onde nota e avaliações importarem) e 2A (só e-mails
 # institucionais); overture-maps e apify saem numa rodada só. A receita-cnpj
-# ficou operacional em 20-11-2026.
+# ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
+# Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 fila:
-- fathom # abstraído; o onboarding exige o app desktop, sem Linux
+- fireflies # troca do cliente da API do adaptador de reuniões em andamento
 - google
 - overture-maps # com apify, numa rodada só
 - apify
@@ -358,39 +359,47 @@ softwares:
 
   # Campo --------------------------------------------------------------------
 
-  fathom:
+  fireflies:
     papel: Gravar, transcrever e resumir reuniões de venda e de consultoria.
     areas: [comercial/reunioes, campo/discovery, campo/relacoes]
     interface:
-      mcp: oficial (api.fathom.ai/mcp), relatado em todos os planos
-      api: REST external/v1 com leitura, webhooks e downloads; chave de API no Free
+      api: >-
+        GraphQL (api.fireflies.ai/graphql) com token Bearer; no Free, 30
+        chamadas por minuto e 500 por dia, com os 14 primeiros dias no limite
+        do Pro
+      mcp: oficial (api.fireflies.ai/mcp), com o mesmo limite da API
       app: >-
-        Bot na chamada (Meet, Zoom, Teams), que entra pela agenda; extensão do
-        Chrome para chamada avulsa. Sem app nem suporte oficial para Linux.
+        Web e robô que entra pela agenda; a extensão do Chrome grava o Meet sem
+        robô; addToLiveMeeting põe o robô em chamada avulsa (3 por 20 min).
     plano: >-
-      Free com gravação e transcrição ilimitadas; resumo avançado só nas 5
-      primeiras chamadas do mês. Plano efetivo pendente de provisionamento.
-    estado: abstraido
-    elpis:
-      capacidade: comercial/reunioes
-      agente: operador-crm
-      binding: fathom-reunioes
+      Free com transcrição pelo robô sem limite e 400 minutos guardados no
+      total; Pro com 8.000 minutos. Chave FIREFLIES_API_KEY gravada pelo Nobel
+      no bws comercial-campo em 20-11-2026.
+    estado: planejado
     dados: >-
-      EUA. Em reunião de cliente, o Fathom é suboperador com transferência
+      EUA. Em reunião de cliente, o Fireflies é suboperador com transferência
       internacional, e o contrato precisa prever os dois; consentimento de
       gravação no início (decisão 4C do Nobel, 19-11-2026). Transcrição e
       resumo de reunião com cliente só chegam a agente em nuvem com cláusula
       de IA com suboperadores no contrato (decisão 2A, 20-11-2026).
     nota: >-
-      Decisão 1B do Nobel em 20-11-2026: só Fathom de início. O modelo híbrido,
-      com captura local por PipeWire e faster-whisper (cerca de 28 min por hora
-      de reunião na estação) nas reuniões de cliente, volta com o crescimento
-      da Orison. Destino na Elpis: comercial/reunioes, com as reuniões com
-      equipe no campo (decisão 3A). Cadastro com Gmail exige uma reunião com
-      Meet nos 7 dias seguintes; o treino com dados vem ligado e se desliga em
-      My Settings. Retenção manual na conta Fathom. O adaptador da Elpis
-      expõe só listagem e detalhe síncrono, com classificação contratual.
-      Granola, Krisp e Jamie não têm app para Linux.
+      Decisão 1A do Nobel em 20-11-2026: substitui o Fathom. A capacidade
+      comercial/reunioes, construída para o Fathom, troca o cliente da API.
+      Com o limite de 400 minutos, a Elpis tira o que importa depois de cada
+      reunião e o Nobel apaga as antigas. O modelo híbrido, com captura local
+      nas reuniões de cliente, volta com o crescimento da Orison. As reuniões
+      com equipe ficam no campo (decisão 3A).
+
+  fathom:
+    papel: Gravar, transcrever e resumir reuniões; substituído pelo Fireflies.
+    areas: [comercial/reunioes]
+    interface:
+      api: REST external/v1 e MCP oficial, no Free
+    estado: candidato
+    nota: >-
+      Fora desde 20-11-2026: o cadastro prende na tela de baixar o app desktop
+      (Mac ou Windows), mesmo pela página de configurações e com a extensão do
+      Chrome. Volta só se houver caminho web completo.
 
   # Engenharia ---------------------------------------------------------------
 
