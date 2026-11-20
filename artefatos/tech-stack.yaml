@@ -87,12 +87,13 @@ softwares:
       Free com o Nobel como único membro (declarado em 20-11-2026): blocos
       ilimitados e 10 convidados. O segundo membro limita o workspace a 1.000
       blocos. Plus a US$ 10 por membro/mês no anual.
-    estado: abstraido
+    estado: operacional
     dados: >-
       EUA, com DPA e cláusulas padrão. Decisão, ficha por loop e ontologia
       continuam no git (decisão do Nobel em 13-11-2026).
     nota: >-
-      Workspace zerado em 20-11-2026. O CRM nasce em comercial/crm com bases
+      CRM ativado em 20-11-2026 (notion-crm DENTRO; projetos ainda sem
+      binding). Workspace zerado em 20-11-2026. O CRM nasce em comercial/crm com bases
       novas de Contas (chave CNPJ), Oportunidades e Contatos (chave email); os
       projetos entram em campo/gestao-de-projetos na segunda volta. Uma
       integração interna por função, compartilhada só com as páginas dela.

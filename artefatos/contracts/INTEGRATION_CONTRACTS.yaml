@@ -249,36 +249,43 @@ integrations:
     result: PENDENTE
 
 - id: notion-crm
-  name: Notion — CRM comercial (pendente)
+  name: Notion — CRM comercial
   transport: api
   tool_prefix: api.notion.com/v1
   runtime: [claude, codex]
   identity: >-
-    Elpis CRM, conexão interna declarada. NOTION_CRM_API_TOKEN no projeto
-    comercial-campo, via secret-run. Identidade de bot pendente de consulta.
+    Bot Elpis CRM (conexão interna do workspace Orison, dono workspace),
+    autenticado em 20-11-2026. NOTION_CRM_API_TOKEN no projeto
+    comercial-campo, via secret-run.
   capabilities: >-
-    Declaradas Read, Insert e Update content. Comentários e dados de
-    usuários fora da concessão. Grant efetivo pendente de conferência no painel.
+    Read, Insert e Update content, declaradas pelo Nobel ao criar a conexão.
+    Comentários e dados de usuários fora da concessão.
   scope: >-
-    Página CRM do workspace Orison e data sources Contas, Contatos e
-    Oportunidades com os parents fixos da KB crm. Alcance autenticado pendente.
+    Página CRM (hoje sob a página Orison) e data sources Contas, Contatos e
+    Oportunidades. A conexão está compartilhada só com a página CRM; a busca
+    autenticada não traz nada fora dessa árvore.
   authority: >-
     Decisão 2A de 19-11-2026 para a conta própria e ficha de CRM aprovada em
     20-11-2026. Uso operacional após ativação, sem authority sobre gate de venda.
   barrier: >-
     Adaptador scripts/comercial/crm.py com lista positiva de operações e
     propriedades e verificação dos parents. Shim ntn e seção [ntn] em
-    escrita.toml limitam a CLI pessoal em sessões de agente. Teste da rota em
-    uso e evidência de grants pendentes de conferência pelo Chief.
-  ceiling: PENDENTE
+    escrita.toml limitam a CLI pessoal em sessões de agente. Testes offline
+    do adaptador aprovados; validação autenticada pela rota em uso.
+  ceiling: DENTRO
   ceiling_evidence: >-
-    PENDENTE: grant da conta de máquina, capabilities e compartilhamento,
-    identidade autenticada e leitura das três fontes.
+    crm.py validar em 20-11-2026: identidade Elpis CRM, busca restrita à
+    árvore do CRM e esquema conferido nos três data sources. Ler, inserir e
+    atualizar conteúdo na conta própria é escrita delegada pela 2A; exclusão,
+    esquema, comentário e compartilhamento não têm rota no adaptador. A
+    primeira validação recusou a conexão compartilhada na página Orison, e o
+    Nobel a restringiu à página CRM.
+  validated: '2026-11-20'
   system_owner: Notion, fornecedor. Workspace próprio da Orison operado pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: >-
-    Workspace Orison Free de um membro declarado pelo Nobel em 20-11-2026.
-    Conferência de titularidade e grants na ativação.
+    Workspace Orison Free de um membro declarado pelo Nobel em 20-11-2026;
+    conexão interna criada e compartilhada pelo Nobel no mesmo dia.
   validation: tasks/comercial/crm/validar-conexao-crm.md
   kb_domain: crm
   api-version: '2026-03-11'
@@ -288,7 +295,13 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
+    result: VALIDADA
+    date: '2026-11-20'
+    rows: Contas 0, Contatos 1 e Oportunidades 1 na consulta de uma linha.
+    writes: 'NÃO TESTADAS ao vivo: a primeira escrita real usa dados reais;
+      upsert, leitura de volta e reconciliação cobertos pelos testes offline.'
+    method: secret-run NOTION_CRM_API_TOKEN -- python3 scripts/comercial/crm.py
+      validar; saída só com ids, contagens e resultado.
 
 - id: calcom-agendamento
   name: Cal.com — agendamento (operacional)

@@ -1750,3 +1750,26 @@ PENDENTE, dois do Places. Revisão e aceite pelo Chief, seguidos de carga
 integral da Receita e ativação da integração Google.
 
 — [Codex Worker · 20-11-2026]
+
+## 20-11-2026 · Ativação do cofre de máquina e do CRM
+
+Aplicação de `ativar-binding` (abstrair-cli v3) aos bindings
+`bitwarden-cofre-maquina` e `notion-crm`, depois do credenciamento do Nobel
+(organização Orison no Secrets Manager Free, três projetos e contas de máquina
+por área, tokens no cofre e conexão interna Elpis CRM).
+
+Cofre de máquina: a primeira auditoria acusou os três tokens sem a chave de
+decriptação. O `secret-run` passou a classificar as falhas do bws em
+vocabulário fixo, sem texto bruto (dotfiles d8a78a9), e o Nobel refez os
+tokens. `secret-run --auditar` mostrou cada conta de máquina lendo só o
+próprio projeto, e a leitura do consumidor com o token injetado autenticou o
+bot Elpis CRM. Ceiling DENTRO.
+
+CRM: a primeira validação recusou a conexão compartilhada na página Orison,
+acima do CRM; o Nobel a restringiu à página CRM. O adaptador deixou de exigir
+o CRM na raiz do workspace, porque o alcance é provado pela busca. `crm.py
+validar` confirmou identidade, alcance e esquema dos três data sources.
+Ceiling DENTRO; escritas ao vivo ficam para o primeiro uso real.
+
+Gates: validador com zero erro; testes do CRM, do `secret-run` e do guarda
+aprovados. — [Claude · 20-11-2026]
