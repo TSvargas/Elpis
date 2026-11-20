@@ -75,9 +75,9 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Operador de agenda — `/agente:operador-agenda`
 
-- `tasks/comercial/agendamento/validar-conexao-agenda.md` — Validar conexão de agenda · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
-- `tasks/comercial/agendamento/consultar-disponibilidade.md` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
-- `tasks/comercial/agendamento/gerir-agendamento.md` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (conexão confirmada; ceiling pendente)
+- `tasks/comercial/agendamento/validar-conexao-agenda.md` — Validar conexão de agenda · Comercial › Agendamento · Cal.com — agendamento (operacional)
+- `tasks/comercial/agendamento/consultar-disponibilidade.md` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (operacional)
+- `tasks/comercial/agendamento/gerir-agendamento.md` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (operacional)
 
 ### Operador de deploy — `/agente:operador-deploy`
 
@@ -96,9 +96,9 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Operador de outbound — `/agente:operador-outbound`
 
-- `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
-- `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
-- `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (pendente)
+- `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
+- `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
+- `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 

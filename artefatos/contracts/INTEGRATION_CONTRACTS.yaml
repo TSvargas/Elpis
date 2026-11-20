@@ -128,62 +128,79 @@ integrations:
     lifecycle: SEM RESPOSTA
 
 - id: apollo-outbound
-  name: Apollo — adaptador de outbound (pendente)
+  name: Apollo — adaptador de outbound (operacional)
   transport: cli
   tool_prefix: apollo
   runtime:
   - claude
   - codex
-  identity: 'PENDENTE: principal e conta a conferir; OAuth gerenciado pela CLI, sem
-    inspeção de token.'
-  scope: 'Prospecção delimitada: identidade/uso, busca de pessoas e enriquecimento
-    autorizado; sem CRM ou envio.'
-  authority: Nobel aprova critérios e orçamento; ficha 1A de 09-11-2026 não ativa
-    conexão.
-  barrier: Tasks bloqueiam chamadas sem ceiling DENTRO; sandbox e permissões do runtime.
-    Nenhum hook novo instalado.
-  ceiling: PENDENTE
-  ceiling_evidence: Ajuda local e Free declarado não comprovam alcance OAuth ou delegação.
-  system_owner: Apollo como fornecedor; titularidade contratual da conta PENDENTE.
-  binding_steward: PENDENTE; arquiteto mantém ativos, não presume stewardship do binding.
-  ownership_evidence: Sem evidência de titularidade e steward nesta rodada.
+  identity: Conta Orison no plano Free; OAuth feito e reconfirmado pelo Nobel em
+    19-11-2026, gerenciado pela CLI sem inspeção de token.
+  scope: 'Prospecção da conta própria Orison: identidade e uso, busca de pessoas
+    sem crédito; enriquecimento, busca paga, envio e sequência só com concessão.'
+  authority: Decisão 2A do Nobel (19-11-2026) delega a conta própria no nível da
+    conta; gasto de crédito, envio e exclusão exigem concessão por uso no guarda.
+  barrier: 'Shim ~/bin/escrita-externa-cli/apollo e seção [apollo] de escrita.toml
+    (dotfiles 076b71b): consulta sem crédito passa; cadastro reversível e rascunho
+    registram; busca paga, enriquecimento, envio e alteração de sequência exigem
+    concessão. Suite escrita-externa aprovada; rota resolvida pelo shim em sessão
+    de agente.'
+  ceiling: DENTRO
+  ceiling_evidence: 'O OAuth alcança a conta inteira e a delegação 2A é a conta inteira,
+    com o reservado barrado pelo guarda; pela comparação de testar-authority, alcance
+    igual à delegação.'
+  system_owner: Apollo fornecedor; conta própria da Orison operada pelo Nobel.
+  binding_steward: Orison; arquiteto-ativos mantém o binding e absorve mudança externa.
+  ownership_evidence: Nobel declarou titularidade e sessão ativa em 19-11-2026; whoami
+    confirmou a conta Orison.
   validation: tasks/comercial/outbound/validar-conexao-outbound.md
   kb_domain: outbound
-  validated: null
+  validated: '2026-11-19'
   observed-cli-version: 2.1.0
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#apollo
   artifact-classification:
     role: Access/Integration
     scope: External Binding
     lifecycle: SEM RESPOSTA
+  connection-check:
+    result: VALIDADA
+    date: '2026-11-19'
+    identity: conta Orison (auth whoami)
+    credits: 75 créditos de lead restantes e 0 usados; ciclo de 14-11-2026 a 14-12-2026
+    people-search-rate-limit: 50/min, 200/h e 600/dia, coerente com o Free
+    people-search: 'NÃO TESTADA: o 403 de 06-10-2026 segue sem reprodução; o teste
+      pertence a pesquisar-prospects-outbound.'
+    method: CLI pelo shim em sessão de agente; saída projetada, sem payload bruto.
 
 - id: calcom-agendamento
-  name: Cal.com — agendamento (conexão confirmada; ceiling pendente)
+  name: Cal.com — agendamento (operacional)
   transport: cli
   tool_prefix: calcom
   runtime:
   - claude
   - codex
-  identity: Perfil Orison / username orison, fuso America/Sao_Paulo; login realizado
-    pelo Nobel, consumido nativamente pela CLI sem inspeção de credenciais.
-  scope: 'Agenda individual comercial: identidade, disponibilidade, criação/reagendamento/cancelamento
-    delimitados; sem administração.'
-  authority: Nobel autorizou testes de leitura em 09-11-2026 após login, prevalecendo
-    sobre o gate pendente apenas nessa rodada. Escrita e futuras operações seguem
-    seus gates.
-  barrier: Tasks bloqueiam chamadas sem ceiling DENTRO; sandbox e permissões do runtime,
-    sem hook específico novo.
-  ceiling: PENDENTE
-  ceiling_evidence: GET autenticado confirmou conexão, não alcance completo da credencial.
-    Autorização pontual de leitura não comprova ceiling geral; permanece PENDENTE.
-  system_owner: Cal.com fornecedor; Nobel declara operar a conta Orison. Titularidade
-    contratual não verificada.
-  binding_steward: PENDENTE; arquiteto mantém ativos, não presume stewardship do binding.
-  ownership_evidence: Nobel informou login e autorizou validação; perfil Orison/orison
-    observado. Contrato e steward ainda não comprovados.
+  identity: Perfil Orison / username orison, fuso America/Sao_Paulo; login nativo
+    feito e reconfirmado pelo Nobel em 19-11-2026, consumido pela CLI sem inspeção
+    de credenciais.
+  scope: 'Agenda individual comercial da conta própria Orison: identidade, disponibilidade,
+    tipos de evento, criação, reagendamento e cancelamento delimitados; sem administração.'
+  authority: Decisão 2A do Nobel (19-11-2026) delega a conta própria no nível da
+    conta; operações reservadas exigem concessão por uso no guarda escrita-externa.
+  barrier: 'Shim ~/bin/escrita-externa-cli/calcom e seção [calcom] de escrita.toml
+    (dotfiles 076b71b): consulta passa; tipos de evento e agendas registram; booking,
+    cancelamento, reagendamento, exclusão, login, API e Stripe exigem concessão. Suite
+    escrita-externa aprovada; rota resolvida pelo shim em sessão de agente.'
+  ceiling: DENTRO
+  ceiling_evidence: 'A sessão nativa alcança a conta inteira e a delegação 2A é a
+    conta inteira, com o reservado barrado pelo guarda; pela comparação de testar-authority,
+    alcance igual à delegação.'
+  system_owner: Cal.com fornecedor; conta própria da Orison operada pelo Nobel.
+  binding_steward: Orison; arquiteto-ativos mantém o binding e absorve mudança externa.
+  ownership_evidence: Nobel declarou titularidade e sessão ativa em 19-11-2026; perfil
+    Orison/orison observado na validação.
   validation: tasks/comercial/agendamento/validar-conexao-agenda.md
   kb_domain: agendamento
-  validated: '2026-11-09'
+  validated: '2026-11-19'
   observed-cli-version: 0.0.1
   observed-cli-package: '@calcom/cli'
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#calcom
@@ -192,18 +209,15 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PARCIAL
-    identity-http: 200
-    calendars-http: 200
+    result: VALIDADA
+    date: '2026-11-19'
+    identity: username orison, nome Orison, fuso America/Sao_Paulo
     connected-calendars: 1
-    event-types-http: 200
     event-types-count: 0
-    availability: 'NÃO TESTADA: nenhum tipo de evento, tanto por username quanto consulta
-      própria sem filtro.'
+    availability: 'NÃO TESTADA: nenhum tipo de evento configurado.'
     writes: 'NÃO TESTADAS: sem booking ou convite real.'
-    guard: Processo de teste restringiu fetch a GET api.cal.com e quatro endpoints;
-      temporário, não enforcement persistente.
-    plan: Free individual declarado; resposta consultada não prova billing.
+    method: CLI pelo shim em sessão de agente; exit 0 e schema esperado; a CLI não
+      expõe status HTTP; saída projetada, sem payload bruto.
 
 - id: meta-inbound-orison
   name: Meta Ads — inbound Orison (pendente)

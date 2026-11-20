@@ -1637,3 +1637,25 @@ rodada. Guarda escrita-externa para vercel, netlify, apollo e calcom e seção d
 plugin do Notion integrados nos dotfiles (handoff codex 261119-205118; suites
 escrita-externa e handoff aprovadas; `dotfiles-check` limpo). Bindings seguem
 PENDENTE até a ativação de cada um. — [Claude · 19-11-2026]
+
+## 19-11-2026 · Ativação de Cal.com e Apollo
+
+Primeira aplicação de `ativar-binding` (abstrair-cli v3), retroativa para os
+bindings `calcom-agendamento` e `apollo-outbound`. O Nobel autorizou a ativação
+(fila 3A) e reconfirmou em 19-11-2026 as sessões nativas e a titularidade das
+contas próprias da Orison (passo `credenciar`).
+
+Barreira: shims e seções `[calcom]` e `[apollo]` do guarda escrita-externa
+(dotfiles 076b71b), com suite aprovada e rota resolvida pelo shim em sessão de
+agente; os comandos das tasks de validação classificam como leitura. Ceiling
+DENTRO pela decisão 2A: sessão de conta inteira, delegação de conta inteira,
+reservado barrado por concessão.
+
+Validação somente leitura pelas tasks do operador, com saída projetada e sem
+payload bruto. Cal.com: perfil orison, fuso America/Sao_Paulo, um calendário
+conectado e nenhum tipo de evento, então disponibilidade e booking seguem sem
+teste. Apollo: conta Orison, 75 créditos de lead restantes, ciclo até
+14-12-2026 e limites de busca de pessoas do Free; o 403 de 06-10-2026 segue sem
+reprodução. `PLANOS_SERVICOS.yaml` recebe saldo observado e reset do Apollo;
+tech-stack marca os dois como operacionais e os tira da fila. Nenhuma escrita
+externa. — [Claude · 19-11-2026]

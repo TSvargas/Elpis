@@ -44,11 +44,9 @@ owner: arquiteto-ativos
 # Decisões do Nobel em 19-11-2026: 1A (cada software termina operacional), 2A
 # (authority no nível da conta própria, com o guarda barrando o reservado), 3A
 # (esta ordem), 4C (Fathom para reuniões) e 5B (Autentique, Email Routing com
-# Resend, Tunnel com Access, gws e bws). Cal.com e Apollo já abstraídos entram
-# só para ativação; bws vem antes da primeira credencial por token.
+# Resend, Tunnel com Access, gws e bws). Cal.com e Apollo ficaram operacionais
+# em 19-11-2026; bws vem antes da primeira credencial por token.
 fila:
-- calcom
-- apollo
 - bitwarden
 - notion
 - receita-cnpj
@@ -100,11 +98,11 @@ softwares:
       capacidade: comercial/outbound
       agente: operador-outbound
       binding: apollo-outbound
-    plano: Free declarado (PLANOS_SERVICOS#apollo).
-    estado: abstraido
+    plano: Free; 75 créditos no ciclo até 14-12-2026 (PLANOS_SERVICOS#apollo).
+    estado: operacional
     nota: >-
-      A busca de pessoas devolveu 403 no Free em 06-10-2026 (services.md); a
-      divergência não foi reproduzida.
+      Ativado em 19-11-2026. A busca de pessoas devolveu 403 no Free em
+      06-10-2026 (services.md); a divergência segue sem reprodução.
 
   receita-cnpj:
     papel: >-
@@ -159,8 +157,8 @@ softwares:
       agente: operador-agenda
       binding: calcom-agendamento
     plano: Free individual declarado (PLANOS_SERVICOS#calcom).
-    estado: abstraido
-    nota: Leituras autenticadas em 09-11-2026; nenhum tipo de evento configurado.
+    estado: operacional
+    nota: Ativado em 19-11-2026; agendar exige ao menos um tipo de evento, ainda inexistente.
 
   meta-ads:
     papel: Mídia paga.

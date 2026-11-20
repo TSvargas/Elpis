@@ -15,8 +15,8 @@ services:
     function: comercial/outbound; CRM relacionado a venda, sem operação incorporada
     current-plan: Free
     plan-evidence: declarado pelo Nobel
-    observed-balance: null
-    reset-at: null
+    observed-balance: 75 créditos de lead restantes e 0 usados em 19-11-2026 (users profile --credits)
+    reset-at: '2026-12-14'
     billing-generation: PENDENTE
     sources:
     - https://www.apollo.io/pricing
