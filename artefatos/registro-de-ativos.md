@@ -1788,3 +1788,18 @@ compartilhado e testes offline com servidor falso. Os bindings
 credenciamento e aceite da rota real. As entradas de plano e mapa registram
 Básico PJ a conferir e Autentique Free com teto de 10 por mês. Os dossiês
 temporários permanecem disponíveis ao Chief para aceite e ativação.
+
+## 20-11-2026 · Ativação do Asaas
+
+Aplicação de `ativar-binding` ao binding `asaas-controladoria`. O Nobel criou
+três chaves segregadas na conta própria (leitura, cobrança sem estorno e
+fiscal) e gravou-as no bws `controladoria`, com o token do Autentique. Os
+nomes provisionados (`ASAAS_LEITURA_API_KEY`, `AUTENTIQUE_API_KEY`) passaram a
+valer nos adaptadores, no mapa de segredos e no guarda; a chave de leitura com
+nome próprio dispensou a virada de mapeamento do nome legado.
+
+Validação: `asaas.py validar` retornou LEITURA_VALIDADA nas cinco rotas de
+leitura; as chaves de cobrança e fiscal autenticaram só com GET. O wrapper
+humano passou a ler em produção com a chave de leitura e a recusar escrita.
+Ceiling DENTRO. O Autentique segue PENDENTE até existir a pasta própria dos
+contratos, que `controladoria.toml` exige. — [Claude · 20-11-2026]

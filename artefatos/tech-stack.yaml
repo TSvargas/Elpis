@@ -259,16 +259,17 @@ softwares:
     areas: [controladoria/financeiro]
     interface:
       api: Asaas REST v3 via scripts/controladoria/asaas.py
-      cli: Wrapper legado para uso humano durante a transição da chave.
+      cli: Wrapper asaas para consulta humana, só leitura em produção.
     elpis:
       capacidade: controladoria/financeiro
       agente: operador-controladoria
       binding: asaas-controladoria
     plano: Básico PJ a confirmar (PLANOS_SERVICOS#asaas).
-    estado: abstraido
+    estado: operacional
     nota: >-
-      Credenciamento e ativação pendentes. Três chaves segregadas no bws
-      controladoria. Cadastro, estorno e transferência no painel.
+      Ativado em 20-11-2026 com três chaves segregadas no bws controladoria
+      (leitura, cobrança e fiscal). Cadastro, estorno e transferência no
+      painel. A chave ampla legada sai do cofre e do Asaas pelo Nobel.
 
   autentique:
     papel: Assinatura eletrônica do contrato antes do acesso ao cliente.

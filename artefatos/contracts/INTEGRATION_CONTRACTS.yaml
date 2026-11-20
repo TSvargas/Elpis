@@ -249,7 +249,7 @@ integrations:
     result: PENDENTE
 
 - id: asaas-controladoria
-  name: Asaas — financeiro e NFS-e (pendente)
+  name: Asaas — financeiro e NFS-e
   transport: api
   tool_prefix: api.asaas.com/v3
   runtime: [claude, codex]
@@ -259,8 +259,9 @@ integrations:
     legada (ASAAS_API_KEY no Password Manager) sai depois da ativação.
   capabilities: >-
     PAYMENT, SUBSCRIPTION, INVOICE e FINANCIAL_TRANSACTION em READ na chave de
-    leitura; PAYMENT e SUBSCRIPTION em READ_WRITE na de cobrança e INVOICE em
-    READ_WRITE na fiscal. Conferir dependências e grants efetivos no painel.
+    leitura; PAYMENT e SUBSCRIPTION em READ_WRITE na de cobrança, sem estorno, e
+    INVOICE em READ_WRITE na fiscal. Chaves criadas pelo Nobel no painel com
+    essas permissões em 20-11-2026.
   scope: >-
     Conta própria da Orison. Consultas de cobrança, assinatura, saldo, extrato e
     NFS-e. Cobrança, recorrência e NFS-e sob concessão. Cliente já cadastrado.
@@ -272,14 +273,18 @@ integrations:
     scripts/controladoria/asaas.py fixa produção, operação e chaves. Seção
     [asaas-controladoria] do guarda consome a concessão vinculada ao manifesto
     antes de injetar credenciais. Diário local, leitura de volta e reconciliação.
-  ceiling: PENDENTE
+  ceiling: DENTRO
   ceiling_evidence: >-
-    Conferir titularidade, grants por chave, rotas autorizadas de leitura,
-    instalação do guarda e transição da chave e dos consumidores legados.
-  validated: null
+    asaas.py validar em 20-11-2026: LEITURA_VALIDADA nas 5 rotas de leitura com
+    ASAAS_LEITURA_API_KEY. As chaves de cobrança e fiscal autenticaram só com
+    GET (/payments e /invoices, HTTP 200). Cada chave cobre uma família, igual
+    à delegação 2A da conta própria; mutações só com concessão por uso. O
+    wrapper humano lê em produção e recusa escrita.
+  validated: '2026-11-20'
   system_owner: Asaas, fornecedor. Conta própria da Orison operada pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos.
-  ownership_evidence: A confirmar pelo Nobel no painel.
+  ownership_evidence: Nobel criou as três chaves na conta própria e gravou-as
+    no bws controladoria em 20-11-2026.
   validation: tasks/controladoria/financeiro/validar-conexao-financeiro.md
   kb_domain: financeiro
   api-version: 'v3'
@@ -289,7 +294,12 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
+    result: VALIDADA
+    date: '2026-11-20'
+    writes: 'NÃO TESTADAS ao vivo: a primeira cobrança ou nota real usa concessão;
+      manifesto, leitura de volta e reconciliação cobertos pelos testes offline.'
+    method: python3 scripts/controladoria/asaas.py validar, com a chave injetada
+      pelo próprio adaptador; saída só com resultado e número de rotas.
 
 - id: autentique-contratos
   name: Autentique — assinatura eletrônica (pendente)
