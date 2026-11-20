@@ -135,8 +135,10 @@ softwares:
       (2.500 créditos, busca por nome e exportação).
     estado: planejado
     dados: >-
-      Local. Nome de sócio é dado pessoal mesmo em fonte pública: prospecção
-      registra origem, finalidade e oposição.
+      Local. Os dados cadastrais nutrem os itens de inteligência por conta e a
+      consulta de sócios monta o quadro proprietário (decisão do Nobel em
+      20-11-2026: dados públicos). Nome de sócio continua dado pessoal: a
+      consulta é por CNPJ, com finalidade registrada e sem exportação em lote.
     nota: Pedido do Nobel em 19-11-2026 para comercial/market-prior; complementa o Apollo sem gastar crédito.
 
   google-maps:
@@ -157,7 +159,10 @@ softwares:
       Os termos só permitem guardar o place_id; coordenadas ficam até 30 dias e
       os demais atributos não entram no CRM. Coordenada permanente vem do
       OpenStreetMap (Nominatim, 1 consulta/s, atribuição ODbL).
-    nota: MCP de terceiros roda por npx, runner proibido na Elpis.
+    nota: >-
+      Projeto GCP dedicado da Orison, com faturamento e teto de quota dentro
+      das franquias; Nominatim adiado (decisões do Nobel em 20-11-2026). MCP de
+      terceiros roda por npx, runner proibido na Elpis.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.
