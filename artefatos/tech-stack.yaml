@@ -1,0 +1,398 @@
+# Tech Stack Orison
+#
+# Mapa dos softwares que a Orison usa, por área, com a interface pela qual a
+# Elpis os alcança e o estado de cada um. Aponta e não duplica: planos e
+# limites em contracts/PLANOS_SERVICOS.yaml; bindings, identidade e credential
+# ceiling em contracts/INTEGRATION_CONTRACTS.yaml; instalação e autenticação da
+# estação em ~/dotfiles/docs/services.md. Toda rodada de abstrair-cli atualiza
+# a entrada do software e a fila.
+#
+# Regras que o mapa aplica:
+# - CLI primeiro; MCP ou API quando não houver CLI boa (services.md).
+# - Plano gratuito primeiro; upgrade só por valor incremental
+#   (tasks/engenharia/criacao/avaliar-plano-servico.md; decisão do Nobel em
+#   09-11-2026).
+# - Local por padrão, online por exceção declarada (decisão do Nobel em
+#   14-11-2026). Dado de cliente não vai a serviço online sem previsão no
+#   contrato.
+# - Ferramenta é adaptador de uma função, nunca domínio nem agente próprio
+#   (decisão do Nobel em 08-11-2026).
+#
+# Áreas: departamento/subdepartamento da Nova Orison (~/Palantir/orison;
+# decisões do Nobel em 13 e 14-11-2026). Na Elpis, a função vive em
+# kb/<tópico>/<subtópico>; Controladoria ainda não é tópico.
+#
+# Estado:
+#   operacional  binding com ceiling DENTRO e conexão validada
+#   abstraido    capacidade criada na Elpis; binding pendente
+#   instalado    interface presente na estação; sem capacidade na Elpis
+#   planejado    adoção decidida pelo Nobel; nada instalado ainda
+#   candidato    sugestão sem decisão de adoção
+#   manual       uso humano por app, sem interface agêntica
+#   infra        ferramenta da estação, fora do registro de bindings
+#
+# Plano: declaração do Nobel quando houver, mais o essencial do gratuito. Os
+# números vêm da pesquisa de 19-11-2026 em fontes oficiais e são preliminares
+# até avaliar-plano-servico rodar na abstração; não comprovam saldo nem
+# entitlement.
+
+version: v2
+updated: '2026-11-19'
+owner: arquiteto-ativos
+
+# Ordem das próximas rodadas de abstrair-cli v3, venda e caixa primeiro.
+# Decisões do Nobel em 19-11-2026: 1A (cada software termina operacional), 2A
+# (authority no nível da conta própria, com o guarda barrando o reservado), 3A
+# (esta ordem), 4C (Fathom para reuniões) e 5B (Autentique, Email Routing com
+# Resend, Tunnel com Access, gws e bws). Cal.com e Apollo já abstraídos entram
+# só para ativação; bws vem antes da primeira credencial por token.
+fila:
+- calcom
+- apollo
+- bitwarden
+- notion
+- receita-cnpj
+- google-maps
+- asaas
+- autentique
+- fathom
+- google
+- github
+- cloudflare
+- resend
+- hostinger
+- aws
+- supabase
+
+softwares:
+
+  # Comercial ----------------------------------------------------------------
+
+  notion:
+    papel: >-
+      CRM comercial (contas, oportunidades, Problem × Account) e gestão de
+      projetos dos deployments.
+    areas: [comercial/selecao, comercial/vendas, comercial/parcerias, campo/discovery, campo/implantacao, campo/relacoes]
+    interface:
+      cli: 'ntn 0.23.10, oficial em beta: pages, datasources, api, files, workers'
+      mcp: oficial; plugin no Claude Code e conector no Codex
+      api: api.notion.com/v1, média de 3 requisições/s por integração
+    plano: >-
+      PENDENTE declarar. O Free comporta um membro com blocos ilimitados e 10
+      convidados; o segundo membro limita o workspace a 1.000 blocos. Plus a
+      US$ 10 por membro/mês no anual.
+    estado: instalado
+    dados: >-
+      EUA, com DPA e cláusulas padrão. Decisão, ficha por loop e ontologia
+      continuam no git (decisão do Nobel em 13-11-2026).
+    nota: >-
+      Integração interna compartilhada só com as páginas do CRM e dos projetos
+      estreita a credencial. O guarda escrita-externa cobre o servidor antigo
+      (mcp.claude_ai_Notion), não o plugin ativo.
+
+  apollo:
+    papel: Descoberta e enriquecimento seletivo de prospects.
+    areas: [comercial/outbound, comercial/market-prior]
+    interface:
+      cli: apollo 2.1.0, oficial
+      mcp: oficial (mcp.apollo.io), como fallback
+    elpis:
+      capacidade: comercial/outbound
+      agente: operador-outbound
+      binding: apollo-outbound
+    plano: Free declarado (PLANOS_SERVICOS#apollo).
+    estado: abstraido
+    nota: >-
+      A busca de pessoas devolveu 403 no Free em 06-10-2026 (services.md); a
+      divergência não foi reproduzida.
+
+  receita-cnpj:
+    papel: >-
+      Base local das empresas brasileiras (CNPJ, razão social, nome fantasia,
+      CNAE, porte, situação, endereço, capital e sócios) para busca por nome,
+      CNAE e município.
+    areas: [comercial/market-prior, comercial/selecao, comercial/outbound]
+    interface:
+      cli: >-
+        download mensal dos dados abertos do CNPJ da Receita Federal (cerca de
+        8 GB compactados) carregado em duckdb, a instalar; só estabelecimentos
+        ativos cabem em poucos GB
+      api: >-
+        BrasilAPI por CNPJ, sem chave; Minha Receita por CNAE, UF e município;
+        CNPJá aberta a 5 consultas/min
+    plano: >-
+      Gratuito. Se a base local não bastar, CNPJá comercial a R$ 39,99/mês
+      (2.500 créditos, busca por nome e exportação).
+    estado: planejado
+    dados: >-
+      Local. Nome de sócio é dado pessoal mesmo em fonte pública: prospecção
+      registra origem, finalidade e oposição.
+    nota: Pedido do Nobel em 19-11-2026 para comercial/market-prior; complementa o Apollo sem gastar crédito.
+
+  google-maps:
+    papel: >-
+      Localização e conferência comercial da empresa: place_id, endereço,
+      coordenadas, status, telefone e site.
+    areas: [comercial/market-prior, comercial/outbound]
+    interface:
+      api: >-
+        Places API (New) por curl ou script, com X-Goog-FieldMask; sem CLI
+        oficial, e o MCP oficial só cobre documentação
+    plano: >-
+      Franquia mensal por SKU: 10 mil chamadas Essentials, 5 mil Pro e 1 mil
+      Enterprise (telefone e site). Exige projeto e conta de faturamento no
+      Google Cloud, os mesmos que o gws usa.
+    estado: planejado
+    dados: >-
+      Os termos só permitem guardar o place_id; coordenadas ficam até 30 dias e
+      os demais atributos não entram no CRM. Coordenada permanente vem do
+      OpenStreetMap (Nominatim, 1 consulta/s, atribuição ODbL).
+    nota: MCP de terceiros roda por npx, runner proibido na Elpis.
+
+  calcom:
+    papel: Disponibilidade e compromissos comerciais.
+    areas: [comercial/agendamento]
+    interface:
+      cli: calcom 0.0.1, oficial (@calcom/cli)
+    elpis:
+      capacidade: comercial/agendamento
+      agente: operador-agenda
+      binding: calcom-agendamento
+    plano: Free individual declarado (PLANOS_SERVICOS#calcom).
+    estado: abstraido
+    nota: Leituras autenticadas em 09-11-2026; nenhum tipo de evento configurado.
+
+  meta-ads:
+    papel: Mídia paga.
+    areas: [comercial/inbound]
+    interface:
+      cli: meta 1.1.0, oficial (pacote meta-ads)
+    elpis:
+      capacidade: comercial/inbound
+      agente: operador-inbound
+      binding: meta-inbound-orison
+    plano: Não se aplica; BM Orison a criar (PLANOS_SERVICOS#meta-ads).
+    estado: abstraido
+
+  google-ads:
+    papel: Mídia paga de busca.
+    areas: [comercial/inbound]
+    interface:
+      mcp: oficial (googleads/google-ads-mcp)
+    estado: candidato
+    nota: Developer token a pedir ao Google (services.md).
+
+  linkedin:
+    papel: Relacionamento, publicações do Founder e sinais de prospecção.
+    areas: [comercial/outbound, comercial/inbound, comercial/parcerias]
+    interface:
+      app: Desktop PWA
+      api: Posts API oficial
+    elpis:
+      capacidade: comercial/outbound e comercial/inbound, só KB
+    estado: manual
+
+  google:
+    papel: E-mail (Gmail), calendário ligado ao Cal.com e reuniões (Meet).
+    areas: [comercial/outbound, comercial/agendamento, comercial/vendas, campo/discovery, campo/implantacao, campo/relacoes]
+    interface:
+      app: web
+      cli: >-
+        gws (googleworkspace/cli), adotada na decisão 5B: feita pelo Google sem
+        suporte oficial, anterior à v1, e o setup exige gcloud
+    plano: Gmail gratuito; o Meet gratuito não grava nem transcreve.
+    estado: manual
+    nota: Com WhatsApp e Notion, é o canal com prospect e cliente; Slack e Trello saíram (Nobel, 19-11-2026).
+
+  resend:
+    papel: Envio de e-mail do domínio da Orison por CLI.
+    areas: [comercial/outbound, comercial/vendas]
+    interface:
+      cli: resend, oficial
+      mcp: oficial
+    plano: Free com 3.000 e-mails/mês e até 100 por dia; Pro US$ 20/mês.
+    estado: planejado
+    nota: A entrada no domínio vem do Email Routing da Cloudflare, gratuito.
+
+  whatsapp:
+    papel: Conversa com prospect após interação e com cliente.
+    areas: [comercial/outbound, campo/discovery, campo/implantacao, campo/relacoes]
+    interface:
+      app: desktop
+    estado: manual
+    nota: >-
+      Sem CLI oficial; biblioteca não oficial arrisca banimento do número. A
+      Cloud API oficial cobra por mensagem e só se paga com volume.
+
+  # Controladoria ------------------------------------------------------------
+
+  asaas:
+    papel: Cobrança (boleto, Pix, cartão), assinaturas, NFS-e, extrato e saldo.
+    areas: [controladoria/financeiro, comercial/vendas, campo/relacoes]
+    interface:
+      cli: wrapper local asaas sobre a API v3, sem CLI oficial, com guarda escrita-externa
+      mcp: oficial só de documentação (docs.asaas.com/mcp)
+      api: api.asaas.com/v3; sandbox em api-sandbox.asaas.com/v3
+    plano: Sem mensalidade; tarifa por recebimento (boleto e Pix a R$ 1,99).
+    estado: instalado
+    nota: >-
+      Validado em produção em 06-10-2026 com chave única, fora do registro da
+      Elpis. Separar chaves por escopo antes do binding (decisão do Nobel em
+      24-10-2026).
+
+  autentique:
+    papel: Assinatura eletrônica do contrato antes do acesso ao cliente.
+    areas: [controladoria/juridico, comercial/vendas]
+    interface:
+      api: GraphQL, liberada no plano gratuito
+    plano: >-
+      Free com 10 documentos/mês pela documentação da API (a central de ajuda
+      cita 20); Profissional a R$ 99/mês.
+    estado: planejado
+
+  # Campo --------------------------------------------------------------------
+
+  fathom:
+    papel: Gravar, transcrever e resumir reuniões de venda e de consultoria.
+    areas: [comercial/vendas, campo/discovery, campo/relacoes]
+    interface:
+      mcp: oficial (api.fathom.ai/mcp), relatado em todos os planos
+      api: REST somente leitura e webhooks
+      app: bot na chamada (Meet, Zoom, Teams)
+    plano: >-
+      Free com gravação e transcrição ilimitadas; resumo avançado só nas 5
+      primeiras chamadas do mês. A rodada confirma na página do fornecedor.
+    estado: planejado
+    dados: >-
+      EUA. Em reunião de cliente, o Fathom é suboperador com transferência
+      internacional, e o contrato precisa prever os dois; consentimento de
+      gravação no início (decisão 4C do Nobel, 19-11-2026).
+    nota: Granola, Krisp e Jamie não têm app para Linux; captura local com whisper fica como alternativa.
+
+  # Engenharia ---------------------------------------------------------------
+
+  github:
+    papel: >-
+      Código, revisão, issues e Actions dos repositórios da Elpis, do piloto e
+      dos clientes; registro de decisões em git.
+    areas: [engenharia/criacao, engenharia/ciclo-de-vida, engenharia/deployment, conselho/decisoes]
+    interface:
+      cli: gh 2.103.3, oficial; autenticado na conta orisoncorp
+      mcp: oficial, remoto, com modo somente leitura
+    plano: Free inferido. Sem proteção de branch em repositório privado; o Pro a US$ 4/mês libera.
+    estado: instalado
+
+  vercel:
+    papel: Deploy técnico e previews de aplicações e mocks.
+    areas: [engenharia/deployment, comercial/demos]
+    interface:
+      cli: vercel 65.12.1, oficial
+    elpis:
+      capacidade: engenharia/deployment
+      agente: operador-deploy
+      binding: vercel-deployment
+    plano: Hobby, sem uso comercial (PLANOS_SERVICOS#vercel).
+    estado: abstraido
+
+  netlify:
+    papel: Deploy técnico e previews de aplicações e mocks.
+    areas: [engenharia/deployment, comercial/demos]
+    interface:
+      cli: netlify 27.16.2, oficial
+    elpis:
+      capacidade: engenharia/deployment
+      agente: operador-deploy
+      binding: netlify-deployment
+    plano: Free com 300 créditos; ao esgotar, todos os projetos pausam (PLANOS_SERVICOS#netlify).
+    estado: abstraido
+
+  cloudflare:
+    papel: >-
+      DNS, Pages e Workers, Tunnel e Access para expor instância local, R2 para
+      backup e Email Routing.
+    areas: [engenharia/deployment, engenharia/seguranca, comercial/demos, comercial/inbound]
+    interface:
+      cli: >-
+        cf 1.0.0-beta.26, oficial em beta, gerada da OpenAPI; descoberta por
+        cf cli search; a ajuda grava ~/.config/cloudflare/state.json. Wrangler
+        e cloudflared ausentes.
+      mcp: oficial, remoto (mcp.cloudflare.com)
+    plano: >-
+      PENDENTE declarar conta. O Free admite uso comercial: Pages, Workers com
+      100 mil requisições/dia, R2 com 10 GB e Zero Trust até 50 usuários.
+      Workers Paid a US$ 5/mês.
+    estado: instalado
+    nota: >-
+      Email Routing e Tunnel com Access entram nesta rodada (decisão 5B). O
+      Registrar não aceita .br; domínio .br fica no Registro.br com o DNS
+      apontado.
+
+  hostinger:
+    papel: 'O que estiver contratado: domínio, DNS, hospedagem, e-mail ou VPS.'
+    areas: [engenharia/deployment, comercial/inbound]
+    interface:
+      cli: >-
+        hostinger, oficial (api-cli), com --format json, --no-input e --dry-run,
+        que imprime a requisição sem enviar
+      mcp: oficial
+    plano: Sem plano gratuito. PENDENTE declarar os produtos contratados.
+    estado: instalado
+    nota: >-
+      Sobrepõe-se à Cloudflare em DNS e a Netlify e Vercel em hospedagem; a
+      rodada decide o papel de cada um.
+
+  aws:
+    papel: 'Exceções online com dado no Brasil (sa-east-1): S3, SES e Transcribe pt-BR.'
+    areas: [engenharia/deployment, engenharia/seguranca, campo/discovery]
+    interface:
+      cli: aws 2.37.4, oficial; SSO pelo IAM Identity Center a configurar
+      mcp: oficial (servidor gerenciado e awslabs)
+    plano: >-
+      PENDENTE declarar conta. Conta criada desde 15-07-2025 tem até US$ 200 de
+      créditos por 6 meses; depois, pagamento por uso.
+    estado: instalado
+    nota: Claude no Bedrock em sa-east-1 só por inferência entre regiões, com processamento fora do Brasil.
+
+  supabase:
+    papel: Banco, autenticação e armazenamento hospedados para aplicações da Orison.
+    areas: [engenharia/deployment]
+    interface:
+      cli: supabase 2.107.0, oficial; a stack local exige Docker, ausente
+      mcp: oficial, remoto, com read_only e project_ref
+    plano: >-
+      Free; projeto Orison pausado (services.md, 06-10-2026). O Free pausa após
+      7 dias sem consulta ao banco; Pro a US$ 25/mês.
+    estado: instalado
+    dados: sa-east-1 disponível. Dado de cliente fica local por padrão; hospedado só por exceção declarada.
+
+  bitwarden:
+    papel: Cofre e injeção de segredos por nome de variável.
+    areas: [engenharia/seguranca]
+    interface:
+      cli: bw 2026.11.0 com secret-run; bws (Secrets Manager) adotado na decisão 5B
+    plano: bws Free com 2 usuários, 3 projetos e 3 contas de máquina; Teams a US$ 6 por usuário/mês.
+    estado: infra
+    nota: bws dá credencial de máquina por binding sem desbloqueio interativo do cofre.
+
+  motores:
+    papel: Chiefs e Workers da Elpis (Claude Code, Codex e AGY) sob o roteador handoff.
+    areas: [engenharia/criacao]
+    interface:
+      cli: claude, codex e agy; registro em ~/.config/orison/motores.json
+    estado: infra
+    nota: O AGY não recebe material estratégico nem dado de cliente.
+
+  testsprite:
+    papel: >-
+      Testes automatizados com IA das aplicações entregues, inclusive o reteste
+      das proibições afetadas depois de mudança.
+    areas: [engenharia/seguranca]
+    interface:
+      cli: testsprite 0.16.0, oficial
+    plano: PENDENTE declarar.
+    estado: instalado
+    nota: Papel e área definidos pelo Nobel em 19-11-2026; ainda sem rodada na fila.
+
+# Adiados até haver aplicação entregue a cliente: Sentry (erros), Grafana Cloud
+# (observabilidade com região em São Paulo), Langfuse (rastreio de LLM) e
+# Trigger.dev (jobs longos). Pesquisa de 19-11-2026.

@@ -1558,3 +1558,82 @@ ainda em uso removido; sem cópia bruta arquivada. — [Codex · 10-11-2026]
   atalhos PWA do ambiente, formatação com `md-format` e validação estrutural.
 - Validador: `python3 scripts/engenharia/validar-ativos.py` com 0 erro e 17
   avisos pré-existentes de ceiling PENDENTE. — [AGY · 19-11-2026]
+
+## 19-11-2026 · Tech Stack Orison
+
+Pedido do Nobel em 19-11-2026: mapa dos softwares usados em cada área, dentro do
+programa que torna a Elpis um harness de acesso aos sistemas externos (CLI
+primeiro, MCP ou API em segundo caso, plano gratuito primeiro).
+
+Criado `artefatos/tech-stack.yaml` v1: 25 softwares com papel, áreas da Nova
+Orison (`~/Palantir/orison`), interface, plano, estado e a fila proposta das
+próximas abstrações. Aponta para `PLANOS_SERVICOS.yaml`,
+`INTEGRATION_CONTRACTS.yaml` e `~/dotfiles/docs/services.md`, sem duplicá-los.
+Substitui as linhas "Integrações previstas" do `ARCHITECTURE.md`; ponteiros em
+`README.md`, `artefatos/README.md` e `AGENTS.md`.
+
+Origem: estado local (validador, registro, contratos, CLIs instaladas e ajuda de
+nível superior de `ntn`, `cf` e `hostinger` em HOME isolado; a ajuda do `cf`
+gravou `~/.config/cloudflare/state.json` no HOME temporário) e três pesquisas
+web de 19-11-2026 em fontes oficiais (handoffs agy 261119-201918, 261119-201929
+e 261119-201940; relatórios fora do repositório). Números de plano são
+preliminares até `avaliar-plano-servico` rodar em cada abstração; afirmações
+conferidas por amostragem: Autentique, `gws` e Bitwarden Secrets Manager.
+
+Escopo de validade: retrato de 19-11-2026; estado e fila mudam a cada rodada.
+Não ativa binding, não altera plano nem concede authority. A auditoria das
+quatro rodadas anteriores (deployment, outbound, agendamento e inbound) achou
+gates locais limpos e nenhum binding operacional: os cinco seguem com ceiling
+PENDENTE. Ajustes do método aguardam decisão do Nobel (cartão em `founder/`).
+
+Gates: YAML lido por `yaml.safe_load`; cada binding do registro aparece no mapa
+e cada área existe em `~/Palantir/orison`; validador com 0 erro e 17 avisos
+pré-existentes de ceiling PENDENTE; commands sem delta. — [Claude · 19-11-2026]
+
+## 19-11-2026 · Abstração de software até o binding operacional
+
+Origem: decisões 1A e 2A do Nobel de 19-11-2026, briefing do Chief,
+`abstrair-cli` v2 e política `escrita-externa` em
+`~/dotfiles/docs/services.md`.
+
+O Execution Workflow `abstrair-cli` v3 recorta a necessidade antes da captura,
+prioriza CLI adequada e retorna de `criar-capacidade` para o credenciamento
+humano. A nova task `ativar-binding` v1 instala e testa o guarda e coordena a
+validação de leitura pelo operador. A entrada candidata só passa ao contrato
+canônico com conexão validada. `encerrar-abstracao-cli` v2 registra o estado
+`operacional` e confere o hash do mapa pelo recibo do fechamento, pois o
+limpador não aceita o mapa como destino do manifesto.
+
+Escopo de validade: futuras rodadas de abstração. A decisão 2A se aplica
+somente a contas próprias da Orison. Conta de cliente segue a delegação
+comprovada do cliente. A task nova integra o grupo 3 da classificação de
+artifacts (Tooling/Deployment, Shared Orison Mechanism, Orison Shared
+Lifecycle). Os cinco bindings registrados seguem PENDENTE.
+
+Gates locais: validador com 0 erro e 17 avisos preexistentes de ceiling
+PENDENTE, seis suítes de engenharia com 123 testes aprovados, paridade Codex
+aprovada e commands sincronizados sem pendências. Conferidos a ordem dos
+sete passos, o retorno de `HC-ABSTRAIR-CRIAR` e a integridade das entradas
+do contrato de integrações. Validação de conta e teste do guarda em runtime
+ficam para a rodada de cada binding.
+
+## 19-11-2026 · Tech Stack Orison v2
+
+Decisões do Nobel em 19-11-2026: 1A, 2A, 3A, 4C e 5B (registradas na fila de
+`artefatos/tech-stack.yaml`; 1A e 2A também na diretriz, no DEFINE de
+`abstrair-cli` v3 e no cabeçalho de `INTEGRATION_CONTRACTS.yaml`). Cartão de
+decisão removido depois do registro.
+
+Delta da v1: saem Slack, Trello e DigitalOcean; comunicação e discovery com
+cliente ficam em Notion, WhatsApp, e-mail e reuniões. Fathom substitui a
+transcrição local (4C). Bitwarden (com bws) e TestSprite vão para
+engenharia/seguranca. Entram como planejados Autentique, Resend, gws e bws (5B)
+e, a pedido do Nobel para comercial/market-prior, a base local de CNPJ dos dados
+abertos da Receita Federal e a Places API do Google. Novo estado `planejado`.
+
+Origem: pesquisa web de 19-11-2026 (handoff agy 261119-205009, relatório fora
+do repositório); números preliminares até `avaliar-plano-servico` rodar em cada
+rodada. Guarda escrita-externa para vercel, netlify, apollo e calcom e seção do
+plugin do Notion integrados nos dotfiles (handoff codex 261119-205118; suites
+escrita-externa e handoff aprovadas; `dotfiles-check` limpo). Bindings seguem
+PENDENTE até a ativação de cada um. — [Claude · 19-11-2026]

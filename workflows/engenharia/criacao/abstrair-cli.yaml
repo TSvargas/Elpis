@@ -1,10 +1,10 @@
 id: abstrair-cli
 name: Abstrair CLI
-version: v2
+version: v3
 description: >-
-  Incorpora uma CLI à capacidade funcional da Orison pela camada nativa de
-  criação e remove o dossiê temporário depois da destilação aceita.
-argument-hint: "[CLI instalada e necessidade operacional]"
+  Incorpora um software à capacidade funcional da Orison e entrega seu binding
+  com guarda de escrita testado e conexão validada.
+argument-hint: "[software e necessidade operacional]"
 conductor: arquiteto-ativos
 define_ref: workflows/engenharia/criacao/define/abstrair-cli.md
 mode: interactive
@@ -15,13 +15,17 @@ steps:
     agent: arquiteto-ativos
     inline: true
     does: >-
-      Confere executável, versão e efeito da ajuda; captura a superfície local
-      em artefatos/temporarios/<id>/bruta, sem operar conta nem ler segredos.
-      Só executa ajuda após verificar autorização para qualquer escrita local
-      incidental. Registra invocações, hashes, aliases, formas de subcomando,
-      fontes oficiais, divergências e limites. Não presume completude oculta.
-    outputs: [dossie, inventario, manifesto-de-captura]
-    gate: "Superfície descoberta reconciliada com capturas; versão, erros e gaps explícitos; nenhum comando operacional executado"
+      Antes de capturar, declara a função e o recorte de famílias, endpoints ou
+      tools. Prioriza CLI que cubra a função: confere executável, versão e
+      efeitos, captura ajuda com HOME e diretórios XDG temporários, respeitando
+      a autorização para escrita local, e usa descoberta própria quando existir
+      (cf cli search). A ajuda do cf grava estado. Considera MCP só se a CLI
+      não cobrir a função ou não servir ao uso; para API, consulta os endpoints
+      do recorte via OpenAPI ou llms.txt. Captura no dossiê em bruta/ e registra
+      invocações, fontes, hashes, aliases, divergências e limites. Sem chamadas
+      operacionais nem acesso a credenciais.
+    outputs: [recorte, dossie, inventario, manifesto-de-captura]
+    gate: "Recorte declarado antes da captura; cobertura reconciliada com fontes e artefatos, com versão ou revisão, erros e lacunas explícitos"
     on_fail: escalate
   - id: planos
     executor: chief
@@ -42,11 +46,14 @@ steps:
     agent: arquiteto-ativos
     task: tasks/engenharia/criacao/classificar-ativo.md
     does: >-
-      Mapeia comandos a resultados e funções naturais, reutiliza ativos,
+      Mapeia operações a resultados e funções naturais, reutiliza ativos,
       separa transporte de papel e avalia skills apenas se houver lacuna.
       Inclui retenção, destinos, matriz de planos e parecer econômico na ficha.
+      Registra transporte e motivo, tipo e escopo da credencial mínima, nome do
+      item no Bitwarden quando aplicável, rascunho da seção do guarda e base de
+      authority (decisão 2A para conta própria ou delegação do cliente).
     outputs: [ficha-aprovada, mapa-funcional]
-    gate: "Nobel aprova a ficha; cada unidade tem destino funcional ou decisão de não incorporar; não há agente criado só pelo nome da CLI"
+    gate: "Nobel aprova a ficha com destinos, transporte justificado, plano de credencial sem valor, rascunho do guarda e base de authority explícita"
     on_fail: return_to:classificar
   - id: construir
     executor: chief
@@ -57,11 +64,32 @@ steps:
     does: >-
       Entrega a ficha aprovada ao Execution Workflow criar-capacidade pelo
       contrato HC-ABSTRAIR-CRIAR. Conduz suas tasks nativas e aguarda retorno;
-      a aprovação já registrada não se repete. Retoma aqui somente depois
-      de ativos, projeções, gates e registro concluídos. Não ativa bindings
-      com identidade, ownership ou ceiling pendentes.
-    outputs: [ativos-duraveis, registro, evidencias-de-validacao]
-    gate: "Retorno de criar-capacidade com 0 erro, commands atualizados, projeções conferidas e registro; cobertura semântica aceita pelo condutor"
+      a aprovação já registrada não se repete. Antes de avançar para credenciar,
+      o condutor incorpora o retorno e atualiza a entrada do software e a fila
+      em artefatos/tech-stack.yaml, com estado abstraido para binding pendente.
+    outputs: [ativos-duraveis, registro, evidencias-de-validacao, entrada-tech-stack]
+    gate: "Retorno de criar-capacidade com 0 erro, commands, projeções e registro conferidos; cobertura aceita pelo condutor e entrada do software atualizada"
+    on_fail: escalate
+  - id: credenciar
+    executor: human
+    agent: arquiteto-ativos
+    inline: true
+    does: >-
+      O Nobel cria ou confirma a credencial mínima aprovada ou faz o login
+      nativo, e declara a titularidade da conta. O condutor registra apenas a
+      referência e a evidência de escopo, sem fazer login ou ler valores ou o
+      cofre.
+    outputs: [credencial-confirmada, titularidade-declarada]
+    gate: "Nobel confirma credencial ou login, escopo compatível com a ficha e titularidade; se faltar algo, a rodada fica em credenciar"
+    on_fail: escalate
+  - id: ativar
+    executor: chief
+    perfil: padrao
+    mecanismo: scripts/engenharia/validar-ativos.py
+    agent: arquiteto-ativos
+    task: tasks/engenharia/criacao/ativar-binding.md
+    outputs: [binding-ativado, guarda-testado, conexao-validada]
+    gate: "Guarda por binding instalado e testado, DENTRO comprovado, conexão validada pela task do operador com data em validated e validador com 0 erro"
     on_fail: escalate
   - id: encerrar
     executor: chief
@@ -69,15 +97,15 @@ steps:
     mecanismo: scripts/engenharia/limpar-artefatos-temporarios.py
     agent: arquiteto-ativos
     task: tasks/engenharia/criacao/encerrar-abstracao-cli.md
-    outputs: [registro-compacto, dossie-removido]
-    gate: "Dossiê ausente; destinos íntegros e proveniência compacta preservada; nenhum dado em uso removido"
+    outputs: [registro-compacto, dossie-removido, estado-operacional]
+    gate: "Software operacional em artefatos/tech-stack.yaml; dossiê ausente, destinos íntegros e proveniência compacta preservada"
     on_fail: escalate
 handoffs:
   - to: criar-capacidade
     contract: HC-ABSTRAIR-CRIAR
 completion:
-  condition: "Ativos incorporados e validados, registro compacto preservado e dossiê temporário removido"
-  artifacts: [ativos-duraveis, artefatos/registro-de-ativos.md]
+  condition: "Software operacional, binding DENTRO com guarda testado e conexão validada; registro compacto preservado e dossiê removido"
+  artifacts: [ativos-duraveis, binding-ativado, artefatos/tech-stack.yaml, artefatos/registro-de-ativos.md]
   next_steps: ["Primeiro uso operacional autorizado; ajustar somente pela falha observada"]
 resume:
   state_file: workflows/.estado/abstrair-cli.md

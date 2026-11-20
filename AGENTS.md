@@ -81,11 +81,12 @@ Organize capacidades pela função natural da Orison, sem agente por marca.
 Deployment técnico em `engenharia/deployment` usa Vercel e Netlify como
 adaptadores; não substitui `campo/implantacao`. Use `/wf:abstrair-cli`, do
 `arquiteto-ativos`: inventário, ficha aprovada, criação nativa e encerramento.
-Dossiês ficam em `artefatos/temporarios/<id>/`; após incorporação e validação, a
-limpeza por manifesto é automática e autorizada. Não apague contratos, moldes,
-registros duráveis, dados de cliente ou material ainda em uso. Consulte a seção
-"Retenção de abstrações de CLI" de `artefatos/diretriz-de-criacao.md` ao
-encerrar.
+Cada rodada atualiza a entrada do software e a fila em
+`artefatos/tech-stack.yaml`, o mapa de softwares por área. Dossiês ficam em
+`artefatos/temporarios/<id>/`; após incorporação e validação, a limpeza por
+manifesto é automática e autorizada. Não apague contratos, moldes, registros
+duráveis, dados de cliente ou material ainda em uso. Consulte a seção "Retenção
+de abstrações de CLI" de `artefatos/diretriz-de-criacao.md` ao encerrar.
 
 ## Tópicos e convenções
 

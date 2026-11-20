@@ -60,13 +60,11 @@ conversão.
 `workflows/engenharia/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel,
 camadas de baixo para cima, commands, projeção Codex, validação e registro.
 
-### Abstrair uma CLI na função operacional
+### Abstrair software na função operacional
 
-`workflows/engenharia/criacao/abstrair-cli.yaml`: inventário local, mapa
-funcional, ficha aprovada, criação nativa e limpeza dos intermediários.
-Ferramentas são adaptadores de capacidades; não criar papel por marca. Pode
-consultar ajuda local instalada, com efeitos incidentais explicitados; não
-operar contas.
+`workflows/engenharia/criacao/abstrair-cli.yaml`: recorte, inventário, ficha
+aprovada, criação nativa, credenciamento humano, ativação e limpeza. Ferramentas
+são adaptadores das capacidades existentes.
 
 ### Avaliar planos e limites
 
@@ -76,9 +74,10 @@ o Nobel comunica mudança de plano e incorpora o delta pela criação nativa.
 
 ### Encerrar uma abstração
 
-`tasks/engenharia/criacao/encerrar-abstracao-cli.md`: após incorporação aceita,
-remove somente o dossiê temporário inventariado. A decisão do Nobel de
-08-11-2026 autoriza essa limpeza automática; registro e ativos permanecem.
+`tasks/engenharia/criacao/ativar-binding.md` instala e testa o guarda e coordena
+a validação de leitura com o operador. Após a ativação,
+`tasks/engenharia/criacao/encerrar-abstracao-cli.md` registra o software como
+operacional e remove o dossiê inventariado sob a decisão de 08-11-2026.
 
 ### Depreciar
 
@@ -108,13 +107,16 @@ pelo Nobel antes de ampliar a frente.
 - **Execution principal:** o Nobel, pela sessão do Claude Code ou do Codex que
   carrega o agente; a identidade do agente não é principal (DC-GA-057)
 - **Rights:** READ · PROPOSE em todas as capacidades; EXECUTE nas tasks
-  `criar-*`, nos termos do Action Contract de cada uma, e no fechamento do
-  `criar-capacidade` e no depreciar, que não têm task, sob a ficha aprovada ou a
-  confirmação do Nobel; APPROVE e ADMIN são do Nobel
+  `criar-*`, `ativar-binding` e `encerrar-abstracao-cli` nos termos de seus
+  Action Contracts, e no fechamento do `criar-capacidade` e no depreciar, que
+  não têm task, sob a ficha aprovada ou a confirmação do Nobel; APPROVE e ADMIN
+  são do Nobel
 - **Scope:** escreve somente em `kb/`, `scripts/`, `tasks/`, `workflows/`,
   `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`,
   `artefatos/`, `.codex/` (só pelos conversores de `.codex/tools/`) e o bloco
-  gerado do `README.md` (só pelo `sincronizar-commands.py`)
+  gerado do `README.md` (só pelo `sincronizar-commands.py`). Fora da Elpis,
+  escreve somente na seção do guarda e no shim aprovados para `ativar-binding`,
+  conforme `~/dotfiles/docs/services.md`
 - **Credencial:** a da sessão do principal (usuário do sistema e identidade
   git); nenhum segredo, porque não chama integração externa
 - **Ceiling:** VIOLADO: Write, Edit e Bash alcançam todo o filesystem do
@@ -125,8 +127,8 @@ pelo Nobel antes de ampliar a frente.
 
 - Infira a necessidade do pedido e do contexto; pergunte só quando a resposta
   mudar a forma do ativo ou o dono.
-- Não executa o trabalho que o ativo descreve e não chama integrações externas.
-  Ajuda local para abstração não autoriza consultas autenticadas ou setup.
+- Na ativação, coordena a consulta autenticada pela task do operador. O Nobel
+  faz login ou confirma a credencial. O arquiteto não chama a conta.
 - Não altera `.claude/settings.json`, hooks nem permissões: propõe ao Nobel.
 - Não edita as ferramentas de `.codex/tools/`.
 

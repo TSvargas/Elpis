@@ -36,6 +36,8 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
   fonte em `~/Palantir`.
 - Registry de KBs: `kb/_index.yaml`. Integrações:
   `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`.
+- Softwares por área (Tech Stack Orison): `artefatos/tech-stack.yaml`; planos
+  em `artefatos/contracts/PLANOS_SERVICOS.yaml`.
 - Inventário completo, com validação:
   `python3 scripts/engenharia/validar-ativos.py --listar`.
 
@@ -56,6 +58,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/criacao/criar-agente.md` — Criar agente · Engenharia › Criação de ativos
 - `tasks/engenharia/conversao/verificar-cobertura.md` — Verificar cobertura · Engenharia › Conversão Palantir
 - `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/ativar-binding.md` — Ativar binding · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
 
 ### Ontologista — `/agente:ontologista`

@@ -281,6 +281,18 @@ Uma integração (MCP, CLI ou API) entra na Elpis com sete peças, nesta ordem:
 runtime não tem (o Codex sem um MCP, por exemplo) chega por arquivo exportado
 com envelope de origem.
 
+Na abstração de software, a ficha aprova o plano de credencial e o guarda.
+O Nobel provisiona ou confirma a credencial mínima, ou faz o login nativo.
+A rodada só encerra com guarda testado, ceiling DENTRO e conexão validada pela
+task do operador. O procedimento fica em `ativar-binding`.
+
+Pela decisão 2A do Nobel de 19-11-2026, a delegação registrada de conta própria
+da Orison é no nível da conta. Credencial de conta inteira pode ficar DENTRO
+com a seção do guarda `escrita-externa` do binding registrada, ativa e testada.
+Operações reservadas exigem concessão do Nobel por uso, conforme
+`INTEGRATION_CONTRACTS.yaml`. Para conta de cliente, a delegação comprovada do
+cliente define o teto.
+
 Escrita em sistema externo segue quatro regras:
 
 - Plano aprovado antes da primeira mutação; confirmação própria para escrita

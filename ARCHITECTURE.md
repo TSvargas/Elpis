@@ -125,6 +125,9 @@ CAMPO        o loop com o cliente · deployment, adoption, outcome, sustain
 ENGENHARIA   a máquina · representação, engine, toolchain, Productization
 ```
 
+Os softwares de cada área, com interface, plano e estado, ficam na Tech Stack
+Orison (`artefatos/tech-stack.yaml`).
+
 #### Tópico: Conselho
 
 **Fontes Palantir:** DR-00.1 (constituição), DR-01 (doutrina e Selection
@@ -136,8 +139,6 @@ doutrina
 **Subtópicos:** `constituicao`, `doutrina`, `competencia-decisoria` (DR-10,
 sem agente próprio: os gates rodam com `revisor-doutrina`, `ontologista`,
 `revisor-implantacao` e `revisor-arquitetura`)
-
-**Integrações previstas:** Asaas (financeiro)
 
 #### Tópico: Comercial
 
@@ -155,17 +156,12 @@ for fixada. As bases comerciais externas, com The Behaviour Ops Manual à
 frente de Full Sales System e Predictable Revenue, têm a porta em
 `kb/comercial/venda/index.md`
 
-**Integrações previstas:** Apollo; Meta Ads no padrão validado na Bluesmart;
-Asaas para conferir o caixa recebido, depois da separação de credenciais
-
 #### Tópico: Campo
 
 **Fontes Palantir:** DR-04 (deployment lifecycle), DR-05 (Field System e
 aprendizado de campo)
 
 **Subtópicos:** `implantacao` (DR-04), `funcoes` (DR-05)
-
-**Integrações previstas:** Trello e canais com a equipe do cliente
 
 #### Tópico: Engenharia
 
@@ -174,8 +170,6 @@ Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 
 **Subtópicos:** `criacao`, `arquitetura` (DR-02), `ontologia` (DR-03),
 `ciclo-de-vida` (DR-06), `conversao` (intermediário)
-
-**Integrações previstas:** GitHub, Supabase
 
 **Regras:**
 

@@ -20,6 +20,14 @@
 # segue `tasks/engenharia/ontologia/testar-authority.md`; enforcement além do
 # contract lógico é handoff da DR-13.
 #
+# Decisão 2A do Nobel (19-11-2026): em conta própria da Orison, a delegação
+# registrada é no nível da conta. Credencial de conta inteira pode ficar
+# DENTRO com essa delegação e a seção do guarda escrita-externa do binding
+# registrada, ativa e testada. O guarda exige concessão do Nobel por uso para
+# gasto, envio a terceiros, publicação, exclusão, produção, efeito
+# irreversível, identidade e billing. Conta de cliente segue sua delegação
+# comprovada e o alcance mínimo da credencial.
+#
 # External Binding (DC-GA-120, DR-06; decisão do Nobel em 24-10-2026): cada
 # entrada é um binding. Endpoint, credencial, mapping e external contract são
 # dele, mesmo quando o servidor MCP ou o wrapper de CLI é compartilhado. O
@@ -29,7 +37,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v7
+version: v8
 
 # Formato por integração:
 #

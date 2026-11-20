@@ -12,6 +12,12 @@ skill, command, integração), a ordem de criação, proveniência e ciclo de vi
 **Conteúdo:** Log append-only das capacidades criadas, atualizadas e
 depreciadas, com origem, escopo e teste de cada unidade promovida
 
+## Documento: [tech-stack.yaml](tech-stack.yaml)
+
+**Conteúdo:** Tech Stack Orison: softwares por área da Nova Orison, com papel,
+interface (CLI, MCP, API ou app), plano, estado na Elpis e a fila das próximas
+abstrações. Aponta para os planos e os bindings; não os duplica
+
 ## Pasta: `templates/`
 
 **Conteúdo:** Moldes de agente e de command. Os demais moldes vivem perto do que

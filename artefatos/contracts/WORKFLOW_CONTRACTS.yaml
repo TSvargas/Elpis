@@ -99,7 +99,7 @@ handoffs:
       gate:
         condition: "aprovação registrada e todas as unidades com destino ou decisão explícita"
         on_fail: "return_to:classificar"
-      return_to: "abstrair-cli:encerrar"
+      return_to: "abstrair-cli:credenciar"
       returns: [ativos-duraveis, registro, evidencias-de-validacao]
       retention: "origem preservada até retorno aceito; encerrar-abstracao-cli limpa depois"
 
