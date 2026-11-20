@@ -37,7 +37,7 @@
 # entitlement.
 
 version: v2
-updated: '2026-11-19'
+updated: '2026-11-20'
 owner: arquiteto-ativos
 
 # Ordem das próximas rodadas de abstrair-cli v3, venda e caixa primeiro.
@@ -45,7 +45,11 @@ owner: arquiteto-ativos
 # (authority no nível da conta própria, com o guarda barrando o reservado), 3A
 # (esta ordem), 4C (Fathom para reuniões) e 5B (Autentique, Email Routing com
 # Resend, Tunnel com Access, gws e bws). Cal.com e Apollo ficaram operacionais
-# em 19-11-2026; bws vem antes da primeira credencial por token.
+# em 19-11-2026; bws vem antes da primeira credencial por token. No cartão de
+# 20-11-2026 o Nobel aprovou as fichas de bws e Notion: bws Free com um projeto
+# por área, partida assistida pelo secret-run, subtópicos engenharia/seguranca
+# e comercial/crm (campo/gestao-de-projetos na segunda volta do Notion) e bases
+# novas no CRM.
 fila:
 - bitwarden
 - notion
@@ -76,17 +80,19 @@ softwares:
       mcp: oficial; plugin no Claude Code e conector no Codex
       api: api.notion.com/v1, média de 3 requisições/s por integração
     plano: >-
-      PENDENTE declarar. O Free comporta um membro com blocos ilimitados e 10
-      convidados; o segundo membro limita o workspace a 1.000 blocos. Plus a
-      US$ 10 por membro/mês no anual.
+      Free com o Nobel como único membro (declarado em 20-11-2026): blocos
+      ilimitados e 10 convidados. O segundo membro limita o workspace a 1.000
+      blocos. Plus a US$ 10 por membro/mês no anual.
     estado: instalado
     dados: >-
       EUA, com DPA e cláusulas padrão. Decisão, ficha por loop e ontologia
       continuam no git (decisão do Nobel em 13-11-2026).
     nota: >-
-      Integração interna compartilhada só com as páginas do CRM e dos projetos
-      estreita a credencial. O guarda escrita-externa cobre o servidor antigo
-      (mcp.claude_ai_Notion), não o plugin ativo.
+      Workspace zerado em 20-11-2026. O CRM nasce em comercial/crm com bases
+      novas de Contas (chave CNPJ), Oportunidades e Contatos (chave email); os
+      projetos entram em campo/gestao-de-projetos na segunda volta. Uma
+      integração interna por função, compartilhada só com as páginas dela. O
+      guarda escrita-externa cobre o plugin ativo (mcp.plugin_Notion_notion).
 
   apollo:
     papel: Descoberta e enriquecimento seletivo de prospects.
@@ -159,8 +165,8 @@ softwares:
     plano: Free individual declarado (PLANOS_SERVICOS#calcom).
     estado: operacional
     nota: Ativado em 19-11-2026, com o tipo Reunião consultiva (60 min, id 7997028) em
-      cal.com/orison/reuniao-consultiva. O local é Cal Video; o Fathom só grava Meet, Zoom
-      ou Teams.
+      cal.com/orison/reuniao-consultiva. O local é Google Meet desde 20-11-2026, onde o
+      bot do Fathom entra.
 
   meta-ads:
     papel: Mídia paga.
@@ -369,10 +375,16 @@ softwares:
     papel: Cofre e injeção de segredos por nome de variável.
     areas: [engenharia/seguranca]
     interface:
-      cli: bw 2026.11.0 com secret-run; bws (Secrets Manager) adotado na decisão 5B
-    plano: bws Free com 2 usuários, 3 projetos e 3 contas de máquina; Teams a US$ 6 por usuário/mês.
+      cli: bw 2026.11.0 com secret-run; bws 2.1.0 (Secrets Manager), adotado na decisão 5B
+    plano: >-
+      bws Free com 2 usuários, 3 projetos e 3 contas de máquina. Teams, a US$ 6
+      por usuário/mês, só no primeiro segredo de cliente ou por auditoria.
     estado: infra
-    nota: bws dá credencial de máquina por binding sem desbloqueio interativo do cofre.
+    nota: >-
+      Um projeto por área (comercial e campo, controladoria, engenharia), cada
+      um com uma conta de máquina só de leitura. O token inicial da área entra
+      pelo secret-run com o cofre desbloqueado; partida autônoma só quando
+      houver job sem o Nobel. A capacidade nasce em engenharia/seguranca.
 
   motores:
     papel: Chiefs e Workers da Elpis (Claude Code, Codex e AGY) sob o roteador handoff.
