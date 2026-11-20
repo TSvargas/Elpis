@@ -37,7 +37,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v8
+version: v9
 
 # Formato por integração:
 #
@@ -221,6 +221,57 @@ integrations:
       Nobel); booking e convite real NÃO TESTADOS.'
     method: CLI pelo shim em sessão de agente; exit 0 e schema esperado; a CLI não
       expõe status HTTP; saída projetada, sem payload bruto.
+
+- id: bitwarden-cofre-maquina
+  name: Bitwarden Secrets Manager — injeção por conta de máquina (pendente)
+  transport: cli
+  tool_prefix: bws
+  runtime:
+  - claude
+  - codex
+  identity: Três contas de máquina na organização Orison, com token por área
+    no Password Manager e partida assistida pelo Nobel.
+  principals:
+  - account: elpis-comercial-campo
+    project: comercial-campo
+    credential: BWS_COMERCIAL_CAMPO_ACCESS_TOKEN
+    grant: Can read
+  - account: elpis-controladoria
+    project: controladoria
+    credential: BWS_CONTROLADORIA_ACCESS_TOKEN
+    grant: Can read
+  - account: elpis-engenharia
+    project: engenharia
+    credential: BWS_ENGENHARIA_ACCESS_TOKEN
+    grant: Can read
+  scope: Injeção por nome no processo consumidor. Cada principal lê somente
+    o projeto correspondente. Primeiro mapeamento NOTION_CRM_API_TOKEN no
+    projeto comercial-campo.
+  authority: Nobel aprovou o desenho em 20-11-2026 e credencia as contas.
+    A decisão 2A se aplica após confirmação de titularidade e delegação.
+    Operações reservadas exigem concessão por uso no guarda escrita-externa.
+  barrier: 'Shim ~/bin/escrita-externa-cli/bws e seção [bws] de escrita.toml
+    reservam secret, run, config e mutação de projetos. secret-run chama
+    o binário por caminho absoluto com token da área no ambiente do bws,
+    cache de sessão desativado e filtro exato da chave em memória. Suíte
+    offline aprovada. A rota instalada bloqueou secret list em sessão
+    sintética de agente com código 3.'
+  ceiling: PENDENTE
+  ceiling_evidence: Pendentes a confirmação da titularidade, dos grants de cada
+    conta de máquina e da leitura autenticada autorizada pelo consumidor.
+  system_owner: Bitwarden é o fornecedor. Organização Orison, titularidade
+    a confirmar pelo Nobel no credenciamento.
+  binding_steward: Orison via arquiteto-ativos, responsável pela manutenção técnica.
+  ownership_evidence: Aprovação do desenho pelo Nobel em 20-11-2026.
+    Evidência de titularidade efetiva pendente do credenciamento.
+  validation: tasks/engenharia/seguranca/validar-injecao-de-binding.md
+  kb_domain: seguranca
+  observed-cli-version: 2.1.0
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#bitwarden-sm
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
 
 - id: meta-inbound-orison
   name: Meta Ads — inbound Orison (pendente)

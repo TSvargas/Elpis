@@ -1,4 +1,4 @@
-version: v3
+version: v4
 researched-at: '2026-11-09'
 purpose: Catálogo documental de planos e declaração da Orison; não é saldo ao vivo nem autorização.
 owner: arquiteto-ativos
@@ -292,3 +292,44 @@ services:
       mechanism: scripts/engenharia/calcular-valor-plano.py
     decision: MEDIR e manter binding pendente. Antes de gastar, definir resultado útil,
       margem e teto; mudança de acesso/custo reabre avaliar-plano-servico.
+  bitwarden-sm:
+    function: engenharia/seguranca; injeção por nome e conta de máquina
+    researched-at: '2026-11-19'
+    current-plan: Free
+    plan-evidence: Aprovado pelo Nobel em 20-11-2026. Habilitação na organização
+      Orison pendente de confirmação no credenciamento.
+    observed-balance: null
+    sources:
+    - https://bitwarden.com/help/secrets-manager-plans/
+    - https://bitwarden.com/products/secrets-manager/
+    - https://bitwarden.com/help/secrets-manager-quick-start/
+    - https://bitwarden.com/help/secrets-manager-cli/
+    plans:
+      Free:
+        usd-month: 0
+        users: 2
+        projects: 3
+        machine-accounts: 3
+        secrets: ilimitados conforme anúncio
+      Teams:
+        usd-seat-month-annual-equivalent: 6
+        projects: ilimitados conforme anúncio
+        machine-accounts: 20
+        features: logs de eventos e grupos
+      Enterprise:
+        usd-seat-month-annual-equivalent: 12
+        projects: ilimitados conforme anúncio
+        machine-accounts: 50
+        features: controles granulares, SSO/SCIM e self-hosting
+    rate-limits: Sem teto numérico ou custo por chamada nas fontes consultadas.
+      Registrar limite observado em caso de 429.
+    unknown:
+    - disponibilidade de slots, habilitação e acesso efetivo da organização
+    - condições de checkout, impostos, periodicidade de adicionais e preço avulso
+    - custo do Password Manager aplicável à Orison
+    free-first: Um projeto e uma conta de máquina com leitura por área.
+    value-scenario: 'SINTÉTICO com um assento e USD 20/h, sem adicionais ou
+      benefícios. Teams exige 18 min/mês de economia para equilíbrio.
+      Enterprise exige 36 min/mês.'
+    decision: Adotar Free. Reavaliar Teams no primeiro segredo de cliente ou
+      com necessidade de auditoria, conforme tech-stack.

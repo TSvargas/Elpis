@@ -9,7 +9,7 @@ description: >-
   workflow, agente, KB ou script.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v9
+version: v10
 kb_domains: [constituicao, ciclo-de-vida]
 dependencies:
   tasks:
@@ -24,6 +24,7 @@ dependencies:
     - tasks/engenharia/criacao/registrar-aprendizado-piloto.md
     - tasks/engenharia/criacao/ativar-binding.md
     - tasks/engenharia/criacao/encerrar-abstracao-cli.md
+    - tasks/engenharia/seguranca/validar-injecao-de-binding.md
   workflows:
     - workflows/engenharia/criacao/criar-capacidade.yaml
     - workflows/engenharia/criacao/abstrair-cli.yaml
@@ -96,7 +97,9 @@ o Nobel comunica mudança de plano e incorpora o delta pela criação nativa.
 ### Encerrar uma abstração
 
 `tasks/engenharia/criacao/ativar-binding.md` instala e testa o guarda e coordena
-a validação de leitura com o operador. Após a ativação,
+a validação de leitura com o operador. Para injeção de segredo, a task
+`tasks/engenharia/seguranca/validar-injecao-de-binding.md` define a prova pelo
+serviço consumidor autorizado. Após a ativação,
 `tasks/engenharia/criacao/encerrar-abstracao-cli.md` registra o software como
 operacional e remove o dossiê inventariado sob a decisão de 08-11-2026.
 

@@ -60,6 +60,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/ativar-binding.md` — Ativar binding · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
+- `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina (pendente)
 
 ### Ontologista — `/agente:ontologista`
 
@@ -181,6 +182,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/engenharia/ontologia/` — Ontology
 - `kb/engenharia/ciclo-de-vida/` — Ciclo de vida
 - `kb/engenharia/deployment/` — Deployment técnico
+- `kb/engenharia/seguranca/` — Segurança
 
 ## Scripts
 

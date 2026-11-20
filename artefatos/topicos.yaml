@@ -148,3 +148,7 @@ topicos:
         nome: Deployment técnico
         escopo: "Deploy, alvo, preview e diagnóstico técnico de aplicações Orison; Vercel e Netlify são adaptadores, não domínios. Não substitui o deployment operacional de campo/implantacao. Decisão do Nobel em 08-11-2026."
         fontes: ["Nobel, 08-11-2026", "Vercel CLI 65.12.1", "Netlify CLI 27.16.2"]
+      seguranca:
+        nome: Segurança
+        escopo: Injeção de segredos, guarda da CLI e validação da credencial no processo consumidor.
+        fontes: ["Nobel, 20-11-2026"]

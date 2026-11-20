@@ -1659,3 +1659,31 @@ teste. Apollo: conta Orison, 75 créditos de lead restantes, ciclo até
 reprodução. `PLANOS_SERVICOS.yaml` recebe saldo observado e reset do Apollo;
 tech-stack marca os dois como operacionais e os tira da fila. Nenhuma escrita
 externa. — [Claude · 19-11-2026]
+
+## 20-11-2026 · Injeção de segredos por conta de máquina
+
+- Necessidade: injetar uma variável por nome com leitura restrita ao projeto
+  da área. Primeiro mapeamento: `NOTION_CRM_API_TOKEN` em `comercial-campo`.
+- Ativos: subtópico `engenharia/seguranca`, KB funcional, task
+  `validar-injecao-de-binding`, agente dono `arquiteto-ativos` e projeções.
+  Contrato `bitwarden-cofre-maquina` com teto PENDENTE, plano `bitwarden-sm`
+  e mapa com Bitwarden em `abstraido`. Dotfiles mantém `secret-run`, o perfil
+  de cache, o mapeamento, o guarda e o procedimento de credenciamento.
+- Origem: decisão do Nobel em 20-11-2026, dossiê Bitwarden de 19-11-2026
+  (SHA-256 agregado
+  `9bd8e927bc51871cab0d9faa05107c79170fee8472074d5dc20c62aa708b885b`)
+  e release oficial `bitwarden/sdk-sm` tag `bws-v2.1.0` (commit `0520690`).
+  ZIP Linux x86_64 GNU conferido contra a API de releases do GitHub,
+  SHA-256 `ba8233c3a4aee5d43e3c73bbd04d99e9bc5aba13bbbfd06d89b073abe732b860`.
+  Binário instalado em `~/.local/bin/bws`, SHA-256
+  `e6982cfac1094d9bbcc981101a277739b116da14cba9afb0bf556d1c2bf4153c`.
+- Escopo de validade: Linux x86_64, conta própria da Orison, partida assistida
+  pelo Password Manager desbloqueado. O grant comprovado e a leitura do
+  consumidor pertencem à ativação.
+- Teste: `verificar suite tests/secret-run.py tests/escrita-externa.sh` com
+  ambas as suítes aprovadas. A rota instalada confirmou `bws 2.1.0` e
+  bloqueou `bws secret list` com código 3 em ambiente isolado de agente.
+- Validador: 0 erros e 12 avisos de teto PENDENTE, um da unidade nova.
+  Índice, command e projeção Codex regenerados. Aceite pelo Chief pendente.
+
+— [Codex · 20-11-2026]

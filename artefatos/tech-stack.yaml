@@ -375,16 +375,21 @@ softwares:
     papel: Cofre e injeção de segredos por nome de variável.
     areas: [engenharia/seguranca]
     interface:
-      cli: bw 2026.11.0 com secret-run; bws 2.1.0 (Secrets Manager), adotado na decisão 5B
+      cli: secret-run com bw 2026.11.0 e bws 2.1.0 oficial no Linux x86_64
+    elpis:
+      capacidade: engenharia/seguranca
+      agente: arquiteto-ativos
+      binding: bitwarden-cofre-maquina
     plano: >-
       bws Free com 2 usuários, 3 projetos e 3 contas de máquina. Teams, a US$ 6
       por usuário/mês, só no primeiro segredo de cliente ou por auditoria.
-    estado: infra
+    estado: abstraido
     nota: >-
       Um projeto por área (comercial e campo, controladoria, engenharia), cada
       um com uma conta de máquina só de leitura. O token inicial da área entra
       pelo secret-run com o cofre desbloqueado; partida autônoma só quando
-      houver job sem o Nobel. A capacidade nasce em engenharia/seguranca.
+      houver job sem o Nobel. Credenciamento, ceiling e validação do binding
+      seguem pendentes. O catálogo é PLANOS_SERVICOS#bitwarden-sm.
 
   motores:
     papel: Chiefs e Workers da Elpis (Claude Code, Codex e AGY) sob o roteador handoff.
