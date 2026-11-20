@@ -19,6 +19,8 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/engenharia/criacao/criar-agente.md` — Criar agente · Engenharia › Criação de ativos
 - `tasks/engenharia/conversao/verificar-cobertura.md` — Verificar cobertura · Engenharia › Conversão Palantir
 - `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/ativar-binding.md` — Ativar binding · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
+- `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina (pendente)
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -150,6 +150,28 @@ domains:
     - name: calcom
       path: references/calcom.md
       note: Ajuda, teste sintético e consultas autenticadas parciais; escrita não validada.
+  crm:
+    name: CRM comercial
+    description: Contas, contatos, oportunidades e próximas ações no CRM da Orison.
+    path: comercial/crm
+    version: v1
+    primary_agent: operador-crm
+    validated: '2026-11-20'
+    source: Decisão do Nobel e estrutura do CRM no Notion, 20-11-2026.
+    canon: Decisão operacional do Nobel. Os gates comerciais seguem em comercial/venda.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts: []
+    patterns: []
+    references:
+    - name: notion-crm
+      path: references/notion-crm.md
+      note: Documentação e teste offline. Validação autenticada pendente.
   constituicao:
     name: Constituição
     description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A) e a arquitetura transversal do Closure Check: loop causal, quatro lentes, três unidades, gates, método do Gate, mapa mestre e invariantes transversais"

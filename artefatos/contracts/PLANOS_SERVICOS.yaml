@@ -211,6 +211,57 @@ services:
     - limites legacy e contrato Enterprise
     decision: 'Otimizar Free: previews, reduzir tráfego/compute e agrupar releases; confirmar
       geração antes de aplicar os 300 créditos.'
+  notion:
+    function: comercial/crm
+    researched-at: '2026-11-19'
+    current-plan: Free
+    plan-evidence: Nobel em 20-11-2026, workspace Orison com um membro.
+    observed-balance: null
+    sources:
+    - https://www.notion.com/pricing
+    - https://www.notion.com/help/billing
+    - https://developers.notion.com/reference/workspace-block-limits
+    - https://developers.notion.com/reference/request-limits
+    - https://developers.notion.com/reference/query-a-data-source
+    plans:
+      Free:
+        usd-month: 0
+        max-upload-per-file-mb: 5
+        history-days: 7
+        max-guests: 10
+        blocks: Ilimitados com um membro, 1.000 vitalícios no workspace com mais membros.
+      Plus:
+        usd-seat-month-annual-equivalent: 10
+        max-upload-per-file-gb: 5
+        history-days: 30
+        max-guests-same-domain: 100
+      Business:
+        usd-seat-month-annual-equivalent: 20
+        max-upload-per-file-gb: 5
+        history-days: 90
+        max-guests-same-domain: 250
+      Enterprise:
+        price: null
+        max-upload-per-file-gb: 5
+        limits: Contrato, com recurso de auditoria e controles avançados.
+    rate-limits:
+      advertised-requests-minute-per-connection:
+        Free: 180
+        Plus: 180
+        Business: 600
+        Enterprise: 600
+      query-requests-second-per-connection: 3
+      max-query-results: 10000
+      workspace-shared-limit: PENDENTE
+    unknown:
+    - entitlement e consumo efetivos no workspace
+    - preço mensal avulso, moeda de checkout, tributos, adicionais e condições Enterprise
+    free-first: Reusar fontes, paginar e projetar campos. Rever o custo ao incluir
+      outro membro ou ao medir bloqueios recorrentes de criação e consulta.
+    value-scenario: 'SINTÉTICO a USD 20/h e zero adicionais, um ou dois assentos.
+      Equilíbrio Plus 30/60 min por mês, Business 60/120 min por mês. Custos
+      mensais equivalentes no anual, a USD 10 ou 20 por assento.'
+    decision: Manter Free com a configuração declarada e reavaliar pelo volume observado.
   calcom:
     function: comercial/agendamento
     current-plan: Individuals Free

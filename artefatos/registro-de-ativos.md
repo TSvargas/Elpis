@@ -1687,3 +1687,35 @@ externa. — [Claude · 19-11-2026]
   Índice, command e projeção Codex regenerados. Aceite pelo Chief pendente.
 
 — [Codex · 20-11-2026]
+
+## 20-11-2026 · Binding Notion CRM
+
+Construção de `abstrair-cli` v3 pela camada de criação. O Nobel aprovou
+`comercial/crm`, bases novas e chaves CNPJ e email em 20-11-2026.
+A função acompanha contas, contatos e oportunidades. A seleção e os gates
+permanecem em `comercial/venda`. A API em versão fixa e o adaptador tipado
+delimitam propriedades e relações. O `ntn` pessoal passa pelo shim em sessão
+de agente.
+
+Ativos: KB em `kb/comercial/crm/`, três tasks em `tasks/comercial/crm/`,
+`operador-crm` e seus commands e projeções, `scripts/comercial/crm.py` e
+`scripts/comercial/testes/crm-teste.py`. Contratos `notion-crm` e plano
+`notion`, registro do subtópico e mapa do software atualizado para
+`abstraido`. Nos dotfiles, seção `[ntn]`, shim, auditoria de conta de máquina
+em `secret-run`, testes e documentação em `docs/services.md`.
+
+Origem: ficha e estrutura do CRM de 20-11-2026, pesquisa de planos de
+19-11-2026, documentação oficial Notion Public API e manual de DV de CNPJ da
+Receita Federal. Os dados do CRM próprio e os respectivos pais delimitam
+este binding. O script reconcilia criação de oportunidade pela combinação
+conta × problema. Titularidade e grants serão conferidos na ativação.
+
+Testes: 13 casos com servidor HTTP sintético, 12 em `secret-run`, e suite
+`escrita-externa` com 21 testes do guarda e regressão Asaas, todos aprovados.
+`sincronizar-commands.py --verificar` retornou zero deltas, paridade Codex OK
+e `validar-ativos.py` retornou 0 erros e 15 avisos de ceiling pendente, três
+deste binding. Revisão e aceite da construção ficam com o Chief.
+O binding segue `PENDENTE`, sem validação autenticada. O dossiê permanece
+disponível para a ativação.
+
+— [Codex Worker · 20-11-2026]

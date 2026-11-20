@@ -80,6 +80,12 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/comercial/agendamento/consultar-disponibilidade.md` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (operacional)
 - `tasks/comercial/agendamento/gerir-agendamento.md` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (operacional)
 
+### Operador de CRM — `/agente:operador-crm`
+
+- `tasks/comercial/crm/validar-conexao-crm.md` — Validar conexão do CRM · Comercial › CRM · Notion — CRM comercial (pendente)
+- `tasks/comercial/crm/consultar-crm.md` — Consultar CRM · Comercial › CRM · Notion — CRM comercial (pendente)
+- `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial (pendente)
+
 ### Operador de deploy — `/agente:operador-deploy`
 
 - `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
@@ -167,6 +173,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 - `kb/comercial/inbound/` — Inbound
 - `kb/comercial/agendamento/` — Agendamento
+- `kb/comercial/crm/` — CRM comercial
 - `kb/comercial/venda/` — Venda
 - `kb/comercial/design/` — Design, apresentação e narrativa
 - `kb/comercial/outbound/` — Outbound
@@ -189,6 +196,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Comercial
 
 - `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
+- `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 
 ### Engenharia

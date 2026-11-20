@@ -52,7 +52,7 @@ owner: arquiteto-ativos
 # novas no CRM.
 fila:
 - bitwarden
-- notion
+- notion # comercial/crm abstraído, ativação pendente
 - receita-cnpj
 - google-maps
 - asaas
@@ -74,16 +74,20 @@ softwares:
     papel: >-
       CRM comercial (contas, oportunidades, Problem × Account) e gestão de
       projetos dos deployments.
-    areas: [comercial/selecao, comercial/vendas, comercial/parcerias, campo/discovery, campo/implantacao, campo/relacoes]
+    areas: [comercial/crm, comercial/selecao, comercial/vendas, comercial/parcerias, campo/discovery, campo/implantacao, campo/relacoes]
     interface:
       cli: 'ntn 0.23.10, oficial em beta: pages, datasources, api, files, workers'
       mcp: oficial; plugin no Claude Code e conector no Codex
-      api: api.notion.com/v1, média de 3 requisições/s por integração
+      api: api.notion.com/v1, versão 2026-03-11 no CRM
+    elpis:
+      capacidade: comercial/crm
+      agente: operador-crm
+      binding: notion-crm
     plano: >-
       Free com o Nobel como único membro (declarado em 20-11-2026): blocos
       ilimitados e 10 convidados. O segundo membro limita o workspace a 1.000
       blocos. Plus a US$ 10 por membro/mês no anual.
-    estado: instalado
+    estado: abstraido
     dados: >-
       EUA, com DPA e cláusulas padrão. Decisão, ficha por loop e ontologia
       continuam no git (decisão do Nobel em 13-11-2026).
@@ -91,8 +95,10 @@ softwares:
       Workspace zerado em 20-11-2026. O CRM nasce em comercial/crm com bases
       novas de Contas (chave CNPJ), Oportunidades e Contatos (chave email); os
       projetos entram em campo/gestao-de-projetos na segunda volta. Uma
-      integração interna por função, compartilhada só com as páginas dela. O
-      guarda escrita-externa cobre o plugin ativo (mcp.plugin_Notion_notion).
+      integração interna por função, compartilhada só com as páginas dela.
+      O CRM usa adaptador tipado e o guarda escrita-externa cobre a rota
+      pessoal do ntn em sessões de agente. O plugin no Claude Code tem a seção
+      mcp.plugin_Notion_notion no mesmo guarda.
 
   apollo:
     papel: Descoberta e enriquecimento seletivo de prospects.

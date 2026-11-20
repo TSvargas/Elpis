@@ -172,6 +172,48 @@ integrations:
       pertence a pesquisar-prospects-outbound.'
     method: CLI pelo shim em sessão de agente; saída projetada, sem payload bruto.
 
+- id: notion-crm
+  name: Notion — CRM comercial (pendente)
+  transport: api
+  tool_prefix: api.notion.com/v1
+  runtime: [claude, codex]
+  identity: >-
+    Elpis CRM, conexão interna declarada. NOTION_CRM_API_TOKEN no projeto
+    comercial-campo, via secret-run. Identidade de bot pendente de consulta.
+  capabilities: >-
+    Declaradas Read, Insert e Update content. Comentários e dados de
+    usuários fora da concessão. Grant efetivo pendente de conferência no painel.
+  scope: >-
+    Página CRM do workspace Orison e data sources Contas, Contatos e
+    Oportunidades com os parents fixos da KB crm. Alcance autenticado pendente.
+  authority: >-
+    Decisão 2A de 19-11-2026 para a conta própria e ficha de CRM aprovada em
+    20-11-2026. Uso operacional após ativação, sem authority sobre gate de venda.
+  barrier: >-
+    Adaptador scripts/comercial/crm.py com lista positiva de operações e
+    propriedades e verificação dos parents. Shim ntn e seção [ntn] em
+    escrita.toml limitam a CLI pessoal em sessões de agente. Teste da rota em
+    uso e evidência de grants pendentes de conferência pelo Chief.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    PENDENTE: grant da conta de máquina, capabilities e compartilhamento,
+    identidade autenticada e leitura das três fontes.
+  system_owner: Notion, fornecedor. Workspace próprio da Orison operado pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Workspace Orison Free de um membro declarado pelo Nobel em 20-11-2026.
+    Conferência de titularidade e grants na ativação.
+  validation: tasks/comercial/crm/validar-conexao-crm.md
+  kb_domain: crm
+  api-version: '2026-03-11'
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#notion
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+
 - id: calcom-agendamento
   name: Cal.com — agendamento (operacional)
   transport: cli
