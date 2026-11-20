@@ -193,7 +193,11 @@ integrations:
   ceiling_evidence: >-
     Leitura pública sem credencial. Captura de 20-11-2026 obteve índice WebDAV
     HTTP 207, dois ZIPs de domínio e BrasilAPI HTTP 200 por CNPJ. Alcance
-    público usado apenas para o recorte da decisão. Carga integral pendente.
+    público usado apenas para o recorte da decisão. Carga integral da
+    competência 2026-11 publicada em 20-11-2026: 14.722.110 estabelecimentos,
+    13.384.176 empresas, 14.798.170 sócios, nenhum estabelecimento sem
+    empresa, SQLite de 8,6 GB.
+  validated: '2026-11-20'
   system_owner: Receita Federal mantém a publicação; BrasilAPI mantém a API pública.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: >-
@@ -207,8 +211,13 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
-    method: Carga integral e consulta de amostra na ativação.
+    result: VALIDADA
+    date: '2026-11-20'
+    method: >-
+      Carga integral por cnpj.py atualizar (resultado ATUALIZADA) e consultas
+      de amostra na base local: buscar por CNAE, município e UF, buscar por
+      nome e consultar um CNPJ com quadro de sócios, cada uma em menos de 1 s.
+      A via fresca da BrasilAPI ficou validada na captura.
 
 - id: google-maps-places
   name: Google Places API (New) — localização comercial (pendente)

@@ -64,12 +64,16 @@ owner: arquiteto-ativos
 # Gmail básica serve aos conectores, ao Fathom e ao Cal.com. No mesmo dia ele
 # pediu para definir já o Apify, ou equivalente, para descobrir e enriquecer
 # empresas no lugar do Places. Por isso apify e hostinger sobem para antes do
-# github: descoberta de contas e e-mail são canais de venda.
+# github: descoberta de contas e e-mail são canais de venda. A pesquisa de
+# descoberta levou às decisões 1A (base local primeiro, com CNPJ e Overture
+# Maps, e Apify onde nota e avaliações importarem) e 2A (só e-mails
+# institucionais); overture-maps e apify saem numa rodada só. A receita-cnpj
+# ficou operacional em 20-11-2026.
 fila:
-- receita-cnpj # abstraído, carga integral em andamento
-- fathom # abstraído, credenciamento e ativação pendentes
+- fathom # abstraído; o onboarding exige o app desktop, sem Linux
 - google
-- apify # pesquisa comparativa com alternativas em andamento
+- overture-maps # com apify, numa rodada só
+- apify
 - hostinger
 - github
 - cloudflare
@@ -141,15 +145,18 @@ softwares:
       agente: operador-outbound
       binding: receita-cnpj-publico
     plano: Gratuito (PLANOS_SERVICOS#receita-cnpj).
-    estado: abstraido
+    estado: operacional
     dados: >-
       Local. Os dados cadastrais nutrem os itens de inteligência por conta e a
       consulta de sócios monta o quadro proprietário (decisão do Nobel em
       20-11-2026: dados públicos). Nome de sócio continua dado pessoal: a
       consulta é por CNPJ, com finalidade registrada e sem exportação em lote.
     nota: >-
-      Carga integral e medição de disco/duração na ativação. A competência
-      2026-11 somava 7,87 GB compactados. Uso precede o consumo de crédito Apollo.
+      Ativado em 20-11-2026 com a competência 2026-11 (7,87 GB compactados,
+      SQLite de 8,6 GB, 14,7 milhões de estabelecimentos). A carga roda como
+      serviço de usuário (systemd-run) para sobreviver ao fim da sessão e
+      reaproveita o cache mensal em ~/.cache/orison/cnpj. Uso precede o
+      consumo de crédito Apollo.
 
   google-maps:
     papel: >-
@@ -173,23 +180,54 @@ softwares:
       localização não é necessária de início. Se for, o Apify substitui o
       Google nessa função. Nominatim também adiado.
 
-  apify:
+  overture-maps:
     papel: >-
-      Extração de dados públicos da web por actors, inclusive locais do Google
-      Maps, como substituto do google-maps se a localização virar necessidade.
+      Base aberta de lugares (nome, endereço, site, telefone, e-mail e redes)
+      para casar com o CNPJ local e descobrir contas por categoria e região.
     areas: [comercial/market-prior, comercial/outbound]
     interface:
-      cli: apify-cli oficial
-      api: api.apify.com/v2
-      mcp: oficial remoto
-    plano: Free com crédito mensal de plataforma; valor e custo por actor a confirmar na rodada.
-    estado: candidato
+      cli: >-
+        GeoParquet público do release mensal, recortado para o Brasil e
+        consultado localmente com DuckDB (versão a inventariar)
+    plano: Gratuito, sem conta nem chave.
+    estado: planejado
+    dados: >-
+      Local. Licença CDLA Permissive 2.0 ou Apache 2.0 conforme a fonte, com
+      atribuição; guardar e usar comercialmente é permitido. Sem nota nem
+      avaliações. Cobertura no Brasil a medir na rodada.
     nota: >-
-      Indicado pelo Nobel em 20-11-2026, que já o usou, e pedido no mesmo dia
-      para descoberta e enriquecimento de empresas no outbound. A pesquisa
-      compara alternativas (APIs de raspagem, dados abertos de lugares,
-      extração de sites); a rodada avalia os termos de cada actor, o custo por
-      resultado e a LGPD antes de adotar.
+      Decisão 1A do Nobel em 20-11-2026 (cartão de descoberta): a base local
+      vem primeiro, e o Apify só entra onde nota, avaliações ou cobertura do
+      Google fizerem diferença. Em 09-2026 o campo categories virou taxonomy e
+      basic_category.
+
+  apify:
+    papel: >-
+      Extração de dados públicos da web por actors, em especial locais do
+      Google Maps com nota e avaliações, onde a base local não basta.
+    areas: [comercial/market-prior, comercial/outbound]
+    interface:
+      cli: apify-cli 1.13.0 oficial, sem flag de teto de custo por chamada
+      api: >-
+        api.apify.com/v2, com maxItems e maxTotalChargeUsd por execução e token
+        com escopo restrito a actors
+      mcp: oficial, remoto (mcp.apify.com) ou local, restringível a actors
+    plano: >-
+      Free com US$ 5 de crédito por mês, sem cartão. O Google Maps Scraper sai
+      a partir de US$ 1,50 por mil lugares nos planos maiores; o preço no Free
+      (relatado em US$ 4 por mil) a confirmar na rodada.
+    estado: planejado
+    dados: >-
+      Raspagem sem login de dado público do Google Maps, em conflito com os
+      termos do Google (risco contratual aceito na decisão 1A). Projeção só com
+      dados da pessoa jurídica; avaliações e nomes de avaliadores descartados.
+      Na leitura de sites, só e-mails institucionais (contato@, comercial@ e
+      afins); e-mail de decisor vem do Apollo (decisão 2A de 20-11-2026).
+    nota: >-
+      Decisões 1A e 2A do Nobel em 20-11-2026, depois da pesquisa comparativa
+      (dossiê apify). Transporte: adaptador tipado sobre a API v2, com teto por
+      execução e mensal, livro-razão e cache locais; e-mails e redes saem da
+      leitura local dos sites, sem custo. Outscraper fica como reserva.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.

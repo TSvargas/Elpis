@@ -1835,3 +1835,17 @@ zero erro no validador de ativos. Indexação em `kb/_index.yaml` ficou fora
 do escopo do Worker. O binding mantém ceiling PENDENTE e validação vazia.
 O Chief confere a entrega, a conta, a chave e a leitura sanitizada antes de
 aceitar e ativar.
+
+## 20-11-2026 · Ativação da base de CNPJ da Receita
+
+Aplicação de `ativar-binding` ao binding `receita-cnpj-publico`, depois da
+carga integral da competência 2026-11. As duas primeiras tentativas falharam
+(download cortado pelo servidor e empresa repetida) e a terceira morreu com o
+fim da sessão do Chief; a carga final rodou como serviço de usuário e
+reaproveitou o cache mensal. Resultado ATUALIZADA: 14.722.110
+estabelecimentos, 13.384.176 empresas, 14.798.170 sócios, nenhum
+estabelecimento sem empresa, SQLite de 8,6 GB. Consultas de amostra (busca
+por CNAE, município e UF, busca por nome e consulta de um CNPJ com quadro)
+responderam em menos de 1 s. Ceiling DENTRO por leitura pública sem
+credencial. No mesmo dia o Chief aceitou a construção de reuniões comerciais,
+com a KB indexada por ele; aquele binding segue PENDENTE. — [Claude · 20-11-2026]
