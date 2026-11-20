@@ -70,8 +70,8 @@ origem de um avanço comercial, consulte `kb/comercial/venda/quick-reference.md`
 Use o binding `notion-crm` em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`
 pela API do adaptador `scripts/comercial/crm.py`.
 
-O binding `fathom-reunioes` usa `scripts/comercial/reunioes.py` e
-`FATHOM_API_KEY` via `secret-run`, com o titular da conta própria como
+O binding `fireflies-reunioes` usa `scripts/comercial/reunioes.py` e
+`FIREFLIES_API_KEY` via `secret-run`, com o titular da conta própria como
 execution principal. O scope de READ cobre gravações comerciais próprias.
 O ceiling permanece PENDENTE até o Chief validar o binding. A regra
 contratual de IA com suboperadores governa a entrega de conteúdo de cliente.

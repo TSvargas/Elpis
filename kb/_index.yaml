@@ -174,12 +174,12 @@ domains:
       note: Documentação e teste offline. Validação autenticada pendente.
   reunioes:
     name: Reuniões comerciais
-    description: Registros de reuniões próprias no Fathom para follow-up comercial, com a regra contratual de IA.
+    description: Registros de reuniões próprias no Fireflies para follow-up comercial, com a regra contratual de IA.
     path: comercial/reunioes
     version: v1
     primary_agent: operador-crm
     validated: '2026-11-20'
-    source: Decisões do Nobel de 19 e 20-11-2026 e documentação REST do Fathom.
+    source: Decisões do Nobel de 19 e 20-11-2026 e documentação GraphQL do Fireflies.
     canon: Decisão operacional do Nobel. Reuniões com equipe ficam no Campo.
     artifact-classification:
       role: Tooling/Deployment
@@ -191,9 +191,9 @@ domains:
     concepts: []
     patterns: []
     references:
-    - name: fathom
-      path: references/fathom.md
-      note: Documentação e teste offline. Conta, chave e validação autenticada pendentes.
+    - name: fireflies
+      path: references/fireflies.md
+      note: Documentação e teste offline. Titularidade, alcance da chave e validação autenticada pendentes.
   financeiro:
     name: Asaas na Controladoria
     description: Cobranças, assinaturas, conciliação e NFS-e da conta própria.

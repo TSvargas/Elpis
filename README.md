@@ -94,8 +94,8 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/comercial/crm/validar-conexao-crm.md` — Validar conexão do CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/crm/consultar-crm.md` — Consultar CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial
-- `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fathom — reuniões comerciais
-- `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fathom — reuniões comerciais
+- `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fireflies — reuniões comerciais
+- `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fireflies — reuniões comerciais
 
 ### Operador de deploy — `/agente:operador-deploy`
 
@@ -190,6 +190,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/comercial/inbound/` — Inbound
 - `kb/comercial/agendamento/` — Agendamento
 - `kb/comercial/crm/` — CRM comercial
+- `kb/comercial/reunioes/` — Reuniões comerciais
 - `kb/comercial/venda/` — Venda
 - `kb/comercial/design/` — Design, apresentação e narrativa
 - `kb/comercial/outbound/` — Outbound
@@ -220,7 +221,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/comercial/cnpj.py` — Inteligência comercial B2B e quadro proprietário de contas-alvo.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
-- `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fathom por três GETs fixos, sem persistir conteúdo.
+- `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fireflies por queries fixas, sem persistir conteúdo.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 
 ### Controladoria

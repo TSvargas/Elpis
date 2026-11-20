@@ -12,7 +12,6 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlsplit
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -21,34 +20,39 @@ import reunioes as r
 
 TITULAR = "titular@orison.example"
 CONVIDADO = "compras@cliente.example"
-CHAVE = "valor-sintetico-fathom"
+CHAVE = "valor-sintetico-fireflies"
+ID = "01TRANSCRICAO42"
+OUTRO_ID = "01TRANSCRICAO43"
 PERIODO = ["--desde", "2026-11-19", "--ate", "2026-11-20"]
 
 
-def reuniao(id_reuniao=42, *, convidados=(TITULAR, CONVIDADO)):
+def reuniao(id_reuniao=ID, *, convidados=(TITULAR, CONVIDADO)):
     return {
-        "recording_id": id_reuniao,
+        "id": id_reuniao,
         "title": f"Reunião com {CONVIDADO}",
-        "created_at": "2026-11-19T00:00:00Z",
-        "recording_start_time": "2026-11-19T00:01:00Z",
-        "recording_end_time": "2026-11-19T00:11:00Z",
-        "recorded_by": {"email": TITULAR},
-        "calendar_invitees": [{"email": email} for email in convidados],
-        "share_url": "https://fathom.example/privado",
-        "default_summary": {"markdown_formatted": "fora-da-projecao"},
+        "dateString": "2026-11-19T00:00:00.000Z",
+        "organizer_email": TITULAR,
+        "user": {"email": TITULAR},
+        "participants": list(convidados),
+        "transcript_url": "https://app.fireflies.example/privado",
     }
 
 
-def pagina(*itens, cursor=None):
-    return {"items": list(itens), "next_cursor": cursor}
+def pagina(*itens):
+    return {"data": {"transcripts": list(itens)}}
 
 
-RESUMO = {"summary": {"template_name": "general",
-                     "markdown_formatted": f"Ação aprovada por {CONVIDADO}."}}
-TRANSCRICAO = {"transcript": [{
-    "speaker": {"display_name": "Participante", "matched_calendar_invitee_email": CONVIDADO},
-    "text": f"Confirmado para {CONVIDADO}.", "timestamp": "00:02:00",
-}]}
+def detalhe(id_reuniao, **campos):
+    return {"data": {"transcript": {"id": id_reuniao, **campos}}}
+
+
+RESUMO = detalhe(ID, summary={"overview": f"Ação aprovada por {CONVIDADO}."})
+TRANSCRICAO = detalhe(ID, sentences=[{
+    "speaker_name": f"Participante ({CONVIDADO})",
+    "text": f"Confirmado para {CONVIDADO}.", "start_time": "120",
+}])
+USO = {"data": {"user": {"email": TITULAR.upper(), "minutes_consumed": 365,
+                        "num_transcripts": 8}}}
 
 
 class Resposta(io.BytesIO):
@@ -70,15 +74,22 @@ class HTTPFalso:
         self.esperas = []
 
     def conectar(self, host, *, timeout):
-        assert host == "api.fathom.ai" and timeout == 20
+        assert host == "api.fireflies.ai" and timeout == 20
         return self
 
-    def request(self, metodo, caminho, *, headers):
-        assert metodo == "GET" and headers["X-Api-Key"] == CHAVE
-        url = urlsplit(caminho)
-        filtros = parse_qs(url.query)
-        assert "destination_url" not in filtros
-        self.chamadas.append((url.path, filtros))
+    def request(self, metodo, caminho, *, body, headers):
+        assert metodo == "POST" and caminho == "/graphql"
+        assert headers["Authorization"] == f"Bearer {CHAVE}"
+        assert headers["Content-Type"] == "application/json"
+        documento = json.loads(body)
+        assert set(documento) == {"query", "variables"}
+        query = documento["query"]
+        assert query in (r.QUERY_LISTA, r.QUERY_USO, *r.DETALHES.values())
+        assert query.startswith("query ") and "mutation" not in query.lower()
+        assert all(palavra not in query for palavra in
+                   ("deleteTranscript", "addToLiveMeeting", "uploadAudio", "shareMeeting"))
+        assert CHAVE.encode() not in body
+        self.chamadas.append((query, documento["variables"]))
 
     def getresponse(self):
         return Resposta(*next(self.passos))
@@ -96,7 +107,7 @@ class ReunioesTeste(unittest.TestCase):
         self.registro.parent.mkdir(parents=True)
         self.registro.with_name("conta.toml").write_text(f'titular = "{TITULAR}"\n')
         self.registro.parents[1].joinpath("segredos.toml").write_text(
-            '[bindings]\nFATHOM_API_KEY = "comercial-campo"\n'
+            '[bindings]\nFIREFLIES_API_KEY = "comercial-campo"\n'
         )
         self.env = {"XDG_DATA_HOME": pasta.name, "XDG_CONFIG_HOME": pasta.name}
 
@@ -137,9 +148,9 @@ class ReunioesTeste(unittest.TestCase):
             (["baixar-gravacao", "42"], "entrada_invalida"),
             (["resumo", "42", "--destination_url=https://example.com"], "entrada_invalida"),
             (["transcricao", "42?destination_url=x"], "recording_id_invalido"),
-            (["transcricao", "0"], "recording_id_invalido"),
             (["resumo", "1.0"], "recording_id_invalido"),
-            (["resumo", "9223372036854775808"], "recording_id_invalido"),
+            (["resumo", "x" * 129], "recording_id_invalido"),
+            (["resumo", 'ID"){mutation{deleteTranscript}}'], "recording_id_invalido"),
             (["listar", "--paginas", "11"], "paginas_invalidas"),
             (["listar", "--desde", "2026-10-01", "--ate", "2026-11-20"], "periodo_invalido"),
         ]
@@ -160,15 +171,15 @@ class ReunioesTeste(unittest.TestCase):
             comandos.append(argv)
             if argv[0] == "secret-run":
                 self.assertEqual(argv[1:3], [r.CHAVE, "--"])
-                self.assertEqual(json.loads(kwargs["input"])["id"], 42)
+                self.assertEqual(json.loads(kwargs["input"])["id"], ID)
                 self.assertNotIn(CONVIDADO, str(argv))
                 self.assertNotIn(CHAVE, str(argv))
             return subprocess.CompletedProcess(argv, 0, stdout=b"leitura\n", stderr="")
 
-        self.assertEqual(self.chamar(["resumo", "42", *PERIODO], executar), (0, ""))
+        self.assertEqual(self.chamar(["resumo", ID, *PERIODO], executar), (0, ""))
         self.assertEqual(comandos[:2], [
-            ["escrita-externa", "nivel", "fathom-reunioes", "resumo"],
-            ["escrita-externa", "guarda", "fathom-reunioes", "resumo"],
+            ["escrita-externa", "nivel", "fireflies-reunioes", "resumo"],
+            ["escrita-externa", "guarda", "fireflies-reunioes", "resumo"],
         ])
         self.assertEqual(len(comandos), 3)
 
@@ -182,35 +193,48 @@ class ReunioesTeste(unittest.TestCase):
                 self.assertEqual(codigo, 2)
                 self.assertEqual(json.loads(stderr)["erro"], "guarda_recusou")
 
-    def test_listagem_minima_com_flags_desligados_e_orcamento(self):
-        dados = (200, pagina(reuniao(), cursor="cursor+opaco"))
+    def test_listagem_minima_e_orcamento(self):
+        dados = (200, pagina(reuniao(), *(reuniao(f"ID-{i}") for i in range(49))))
         codigo, saida, http = self.consumir(["listar", *PERIODO, "--paginas", "1"], dados)
         self.assertEqual(codigo, 0)
         self.assertTrue(saida["truncado"])
         self.assertEqual(saida["paginas"], 1)
         item = saida["reunioes"][0]
-        self.assertEqual(set(item), {"recording_id", "titulo", "classificacao", *r.HORARIOS})
+        self.assertEqual(set(item), {"recording_id", "titulo", "classificacao", "created_at",
+                                     "scheduled_start_time", "scheduled_end_time",
+                                     "recording_start_time", "recording_end_time"})
         self.assertEqual(item["classificacao"], "venda")
-        rota, filtros = http.chamadas[0]
-        self.assertEqual(rota, "/external/v1/meetings")
-        self.assertEqual(filtros["recorded_by[]"], [TITULAR])
-        self.assertEqual(filtros["created_before"], ["2026-11-21T00:00:00+00:00"])
-        for flag in r.FLAGS:
-            self.assertEqual(filtros[f"include_{flag}"], ["false"])
+        self.assertEqual(item["created_at"], "2026-11-19T00:00:00+00:00")
+        self.assertIsNone(item["recording_start_time"])
+        query, filtros = http.chamadas[0]
+        self.assertEqual(query, r.QUERY_LISTA)
+        self.assertNotRegex(query, r"\b(sentences|summary|transcript_url)\b")
+        self.assertEqual(filtros, {
+            "organizadores": [TITULAR], "desde": "2026-11-18T23:59:59.999Z",
+            "ate": "2026-11-21T00:00:00.000Z", "limite": 50, "pular": 0,
+        })
         self.assertEqual(len(http.chamadas), 1)
 
         codigo, saida, http = self.consumir(
-            ["resumo", "43", *PERIODO, "--paginas", "1"], dados,
+            ["resumo", OUTRO_ID, *PERIODO, "--paginas", "1"], dados,
         )
         self.assertEqual((codigo, saida["erro"]), (2, "orcamento_de_paginas_esgotado"))
         self.assertEqual(len(http.chamadas), 1)
 
         codigo, saida, http = self.consumir(
-            ["resumo", "43", *PERIODO], dados, (200, pagina(reuniao(43))), (200, RESUMO),
+            ["resumo", OUTRO_ID, *PERIODO], dados, (200, pagina(reuniao(OUTRO_ID))),
+            (200, detalhe(OUTRO_ID, summary={"overview": "Decisão registrada"})),
         )
-        self.assertEqual((codigo, saida["recording_id"]), (0, 43))
-        self.assertEqual(http.chamadas[1][1]["cursor"], ["cursor+opaco"])
-        self.assertEqual(http.chamadas[-1], ("/external/v1/recordings/43/summary", {}))
+        self.assertEqual((codigo, saida["recording_id"]), (0, OUTRO_ID))
+        self.assertEqual(http.chamadas[1][1]["pular"], 50)
+        self.assertEqual(http.chamadas[-1], (r.DETALHES["resumo"], {"id": OUTRO_ID}))
+
+        for passos, erro in [
+            ((dados, dados), "recording_id_duplicado"),
+            (((200, pagina(*[reuniao()] * 51)),), "paginacao_invalida"),
+        ]:
+            codigo, saida, _ = self.consumir(["listar", *PERIODO], *passos)
+            self.assertEqual((codigo, saida["erro"]), (2, erro))
 
     def test_regra_2a_para_listagem_e_detalhes(self):
         casos = [
@@ -225,7 +249,7 @@ class ReunioesTeste(unittest.TestCase):
                 codigo, saida, _ = self.consumir(["listar", *PERIODO], dados)
                 self.assertEqual((codigo, saida["reunioes"][0]["classificacao"]), (0, classe))
                 for operacao, detalhe in (("transcricao", TRANSCRICAO), ("resumo", RESUMO)):
-                    argv = [operacao, "42", *PERIODO]
+                    argv = [operacao, ID, *PERIODO]
                     if classe == "cliente-sem-clausula":
                         codigo, saida, http = self.consumir(argv, dados)
                         self.assertEqual((codigo, saida["erro"]), (2, "cliente_sem_clausula_ia"))
@@ -234,15 +258,25 @@ class ReunioesTeste(unittest.TestCase):
                         codigo, saida, http = self.consumir(argv, dados, (200, detalhe))
                         self.assertEqual((codigo, saida["classificacao"]), (0, classe))
                         self.assertIn(operacao, saida)
-                        self.assertEqual(http.chamadas[-1][1], {})
+                        self.assertEqual(http.chamadas[-1], (r.DETALHES[operacao], {"id": ID}))
+                        if operacao == "transcricao":
+                            self.assertEqual(saida["transcricao"], [{
+                                "falante": "Participante ([e-mail omitido])",
+                                "texto": "Confirmado para [e-mail omitido].", "timestamp": "120",
+                            }])
+                        else:
+                            self.assertEqual(saida["resumo"], "Ação aprovada por [e-mail omitido].")
 
     def test_cadastro_ausente_na_validacao_e_no_detalhe(self):
-        codigo, saida, _ = self.consumir(["validar"], (200, pagina()))
+        codigo, saida, http = self.consumir(["validar"], (200, pagina()), (200, USO))
         self.assertEqual((codigo, saida), (0, {"resultado": "LEITURA_VALIDADA",
                                              "registro_clientes": "AUSENTE",
                                              "clientes_registrados": 0,
-                                             "reunioes_observadas": 0}))
-        codigo, saida, _ = self.consumir(["resumo", "42", *PERIODO],
+                                             "reunioes_observadas": 0,
+                                             "minutes_consumed": 365, "num_transcripts": 8,
+                                             "armazenamento_free_minutos": 400}))
+        self.assertEqual(http.chamadas[-1], (r.QUERY_USO, {}))
+        codigo, saida, _ = self.consumir(["resumo", ID, *PERIODO],
                                          (200, pagina(reuniao())), (200, RESUMO))
         self.assertEqual((codigo, saida["classificacao"]), (0, "venda"))
 
@@ -258,18 +292,44 @@ class ReunioesTeste(unittest.TestCase):
 
     def test_gravador_periodo_convidados_e_id_devem_ser_comprovados(self):
         casos = [
-            ({"recorded_by": {"email": "outro@example.com"}}, "gravador_fora_do_escopo"),
-            ({"created_at": "2026-11-18T23:59:59.999999Z"}, "reuniao_fora_do_periodo"),
-            ({"calendar_invitees": [{"email": None}]}, "convidados_indisponiveis"),
-            ({"recording_id": 43}, "recording_id_fora_do_recorte"),
+            ({"user": {"email": "outro@example.com"}}, "gravador_fora_do_escopo"),
+            ({"organizer_email": "outro@example.com"}, "gravador_fora_do_escopo"),
+            ({"dateString": "2026-11-18T23:59:59.999Z"}, "reuniao_fora_do_periodo"),
+            ({"dateString": "2026-11-21T00:00:00.000Z"}, "reuniao_fora_do_periodo"),
+            ({"participants": [None]}, "convidados_indisponiveis"),
+            ({"participants": None}, "convidados_indisponiveis"),
+            ({"id": OUTRO_ID}, "recording_id_fora_do_recorte"),
         ]
         for delta, erro in casos:
             with self.subTest(erro=erro):
                 codigo, saida, http = self.consumir(
-                    ["resumo", "42", *PERIODO], (200, pagina({**reuniao(), **delta})),
+                    ["resumo", ID, *PERIODO], (200, pagina({**reuniao(), **delta})),
                 )
                 self.assertEqual((codigo, saida["erro"]), (2, erro))
                 self.assertEqual(len(http.chamadas), 1)
+        codigo, saida, _ = self.consumir(
+            ["resumo", ID, *PERIODO], (200, pagina(reuniao())),
+            (200, detalhe(OUTRO_ID, summary={"overview": "Outro conteúdo"})),
+        )
+        self.assertEqual((codigo, saida["erro"]), (2, "resposta_invalida"))
+
+    def test_validar_confere_titular_e_contagens(self):
+        for delta, erro in [
+            ({"email": CONVIDADO}, "gravador_fora_do_escopo"),
+            ({"minutes_consumed": -1}, "resposta_invalida"),
+            ({"num_transcripts": True}, "resposta_invalida"),
+        ]:
+            with self.subTest(delta=delta):
+                uso = {"data": {"user": {**USO["data"]["user"], **delta}}}
+                codigo, saida, _ = self.consumir(["validar"], (200, pagina()), (200, uso))
+                self.assertEqual((codigo, saida["erro"]), (2, erro))
+
+    def test_erros_graphql_com_http_200_descartam_dados_parciais(self):
+        envelope = {**pagina(reuniao()), "errors": [{"message": f"{CHAVE} {CONVIDADO}"}]}
+        codigo, saida, http = self.consumir(["listar", *PERIODO], (200, envelope))
+        self.assertEqual((codigo, saida), (2, {"resultado": "FALHOU", "erro": "graphql_falhou"}))
+        self.assertEqual(len(http.chamadas), 1)
+        self.assertEqual(http.esperas, [])
 
     def test_401_403_e_redirecionamento_encerram_sem_copiar_resposta(self):
         for status, erro in [(401, "nao_autenticado"), (403, "acesso_negado"), (302, "http_falhou")]:
@@ -291,11 +351,11 @@ class ReunioesTeste(unittest.TestCase):
         codigo, saida, http = self.consumir(
             ["listar", *PERIODO], (429, {}, "5"), (429, {}, "7"),
         )
-        self.assertEqual((codigo, saida["erro"], http.esperas), (2, "limite_fathom", [5]))
+        self.assertEqual((codigo, saida["erro"], http.esperas), (2, "limite_fireflies", [5]))
         for retry in (None, "61", "inválido"):
             with self.subTest(retry=retry):
                 codigo, saida, http = self.consumir(["listar", *PERIODO], (429, {}, retry))
-                self.assertEqual((codigo, saida["erro"], http.esperas), (2, "limite_fathom", []))
+                self.assertEqual((codigo, saida["erro"], http.esperas), (2, "limite_fireflies", []))
         futuro = datetime.now(UTC).replace(microsecond=0)
         with patch.object(r, "datetime") as relogio:
             relogio.now.return_value = futuro
@@ -308,6 +368,16 @@ class ReunioesTeste(unittest.TestCase):
         codigo, saida, http = self.consumir(["validar"], injetar=False)
         self.assertEqual((codigo, saida["erro"]), (2, "credencial_ausente_ou_invalida"))
         self.assertEqual(http.chamadas, [])
+
+    def test_credencial_preinjetada_interrompe_antes_do_guarda(self):
+        self.env[r.CHAVE] = CHAVE
+
+        def inesperado(*args, **kwargs):
+            self.fail("credencial preinjetada chegou ao guarda ou ao cofre")
+
+        codigo, stderr = self.chamar(["validar"], inesperado)
+        self.assertEqual((codigo, json.loads(stderr)["erro"]), (2, "credencial_preinjetada"))
+        self.assertNotIn(CHAVE, stderr)
 
 
 if __name__ == "__main__":

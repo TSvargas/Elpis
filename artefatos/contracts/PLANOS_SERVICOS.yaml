@@ -293,45 +293,41 @@ services:
     - limites legacy e contrato Enterprise
     decision: 'Otimizar Free: previews, reduzir tráfego/compute e agrupar releases; confirmar
       geração antes de aplicar os 300 créditos.'
-  fathom:
+  fireflies:
     function: comercial/reunioes
     researched-at: '2026-11-20'
-    current-plan: PENDENTE; Free individual recomendado para esta rodada.
-    plan-evidence: Oferta pública do fornecedor; conta e consumo ainda não observados.
+    current-plan: Free individual decidido pelo Nobel em 20-11-2026.
+    plan-evidence: Oferta pública e decisão 1A. Plano e uso da conta aguardam conferência no painel.
     observed-balance: null
     plans:
       Free:
         usd-month: 0
-        advanced-summaries-month: 5
-        coverage: API e chave pessoal, gravação, transcrição, armazenamento e resumo geral.
-      Premium:
-        usd-seat-month-annual-equivalent: 16
-        usd-seat-month-monthly: 20
-      Team:
-        usd-seat-month-annual-equivalent: 15
-        usd-seat-month-monthly: 19
-        minimum-seats: 2
+        storage-minutes: 400
+        coverage: API GraphQL, transcrição no auto-join e resumos de IA limitados.
+      Pro:
+        usd-seat-month-annual-equivalent: 10
+        usd-seat-month-monthly: 18
+        storage-minutes-per-seat: 8000
       Business:
-        usd-seat-month-annual-equivalent: 25
-        usd-seat-month-monthly: 34
-        minimum-seats: 2
+        usd-seat-month-annual-equivalent: 19
+        usd-seat-month-monthly: 29
+        coverage: Armazenamento ilimitado.
       Enterprise:
-        usd-seat-month-annual-equivalent: 35
-        coverage: Retenção automática por política, a confirmar na contratação.
+        usd-seat-month-annual-equivalent: 39
+        coverage: Armazenamento ilimitado.
     rate-limits:
-      window-seconds: 60
-      requests-per-user: 60
-      heavy-requests: 30
-      heavy-requests-under-load: 5
+      free-requests-per-minute: 30
+      free-requests-per-day: 500
+      free-trial-days-at-pro-limits: 14
+      pro-requests-per-minute: 60
+      pro-requests-per-day: 5000
     decision: >-
-      Free recomendado. O Nobel confirma o plano no provisionamento.
-      Retenção manual na conta Fathom.
+      Free por decisão 1A. Teto de armazenamento total, sem reset mensal.
+      O Nobel gerencia retenção e exclusão no painel da conta.
     sources:
-    - https://www.fathom.ai/pricing
-    - https://help.fathom.video/en/articles/5290881
-    - https://developers.fathom.ai/api-overview
-    - https://help.fathom.video/en/articles/8368641
-    - https://help.fathom.video/en/articles/6057089
+    - https://fireflies.ai/pricing
+    - https://guide.fireflies.ai/articles/4777633252-learn-about-meeting-storage-limits
+    - https://docs.fireflies.ai/fundamentals/limits
 
   notion:
     function: comercial/crm

@@ -11,7 +11,7 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/comercial/crm/validar-conexao-crm.md` — Validar conexão do CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/crm/consultar-crm.md` — Consultar CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial
-- `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fathom — reuniões comerciais
-- `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fathom — reuniões comerciais
+- `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fireflies — reuniões comerciais
+- `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fireflies — reuniões comerciais
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

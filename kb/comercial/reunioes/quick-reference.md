@@ -1,16 +1,16 @@
 # Referência rápida de reuniões comerciais
 
-> **Fonte**: decisões 2A e 4C de 19-11-2026 e 1B, 2A e 3A de 20-11-2026,
+> **Fonte**: decisões 2A e 4C de 19-11-2026 e 1A, 2A e 3A de 20-11-2026,
 > registradas na [tech stack](../../../artefatos/tech-stack.yaml).
 
 ## Leitura e follow-up
 
 Consulte gravações comerciais do titular da conta própria. Use o `recording_id`
-da listagem e preserve o mesmo período no detalhe. O binding Fathom exige
-ativação pelo Chief. A retenção das gravações segue manual na conta.
+da listagem e preserve o mesmo período no detalhe. O binding Fireflies exige
+ativação pelo Chief. O Nobel gerencia a retenção no painel da conta.
 
 Em reunião de cliente, a decisão 4C exige que o contrato preveja suboperação e
-transferência internacional para o Fathom e que haja consentimento dos
+transferência internacional para o Fireflies e que haja consentimento dos
 participantes no início. Para transcrição e resumo chegarem a agente em nuvem, o
 contrato precisa prever IA com suboperadores. A conferência local usa os
 endereços dos convites e o cadastro mantido após a assinatura.

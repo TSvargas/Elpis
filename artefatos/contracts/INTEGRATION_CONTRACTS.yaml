@@ -359,42 +359,44 @@ integrations:
     method: python3 scripts/controladoria/autentique.py listar-documentos e uso;
       saída só com ids, resultado e contagem.
 
-- id: fathom-reunioes
-  name: Fathom — reuniões comerciais
+- id: fireflies-reunioes
+  name: Fireflies — reuniões comerciais
   transport: api
-  tool_prefix: api.fathom.ai/external/v1
+  tool_prefix: api.fireflies.ai/graphql
   runtime: [claude, codex]
   identity: >-
-    Chave pessoal FATHOM_API_KEY da conta própria da Orison, via secret-run no
-    projeto bws comercial-campo. O adaptador fixa o gravador pelo titular
-    configurado localmente.
+    Chave pessoal FIREFLIES_API_KEY da conta própria da Orison, via secret-run
+    no projeto bws comercial-campo. O adaptador fixa o organizador pelo titular
+    local e confere a conta em nome da qual o Fireflies gravou.
   capabilities: >-
-    Listagem de reuniões, transcrição e resumo por recording_id. A chave
-    pessoal alcança gravações próprias e compartilhadas visíveis ao titular.
+    Listagem de reuniões, transcrição e resumo por recording_id, contagem de
+    transcrições e minutos consumidos. O alcance efetivo da chave fica
+    pendente de validação.
   scope: >-
     Gravações comerciais do titular na conta própria da Orison. Detalhe de
     cliente exige cláusula de IA com suboperadores no contrato firmado.
   authority: >-
-    Decisões 2A e 4C de 19-11-2026 e 1B, 2A e 3A de 20-11-2026. Uso ordinário
+    Decisões 2A e 4C de 19-11-2026 e 1A, 2A e 3A de 20-11-2026. Uso ordinário
     após ativação. Escritas ficam reservadas ao Nobel e fora do adaptador.
   barrier: >-
     scripts/comercial/reunioes.py consulta escrita-externa antes de secret-run.
-    A API usa três GETs fixos sem callback e sem redirecionamento. O detalhe
-    exige ID, gravador, período e classificação conferidos na listagem.
+    A API usa documentos GraphQL fixos de leitura, com variáveis separadas e
+    sem redirecionamento. O detalhe exige ID, titular, período e classificação
+    conferidos na listagem.
   ceiling: PENDENTE
   ceiling_evidence: >-
     Guarda e regra contratual cobertos offline. Titularidade, alcance efetivo,
-    compartilhamentos e delegação aguardam conta e validação.
+    compartilhamentos e delegação aguardam validação.
   validated: null
-  system_owner: Fathom, fornecedor. Conta própria da Orison a provisionar pelo Nobel.
+  system_owner: Fireflies, fornecedor. Conta própria da Orison.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: >-
-    Decisão 4C selecionou o fornecedor para a conta própria. Titularidade
-    efetiva e grants aguardam provisionamento pelo Nobel.
+    Decisão 1A de 20-11-2026 selecionou o Fireflies para a conta própria.
+    Titularidade efetiva e grants aguardam conferência pelo Chief.
   validation: tasks/comercial/reunioes/validar-conexao-reunioes.md
   kb_domain: reunioes
-  api-version: external/v1
-  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#fathom
+  api-version: GraphQL em /graphql
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#fireflies
   artifact-classification:
     role: Access/Integration
     scope: External Binding
@@ -403,8 +405,9 @@ integrations:
     result: PENDENTE
     method: >-
       python3 scripts/comercial/reunioes.py validar. O adaptador chama
-      secret-run FATHOM_API_KEY depois do guarda e devolve só contagens e
-      estado do registro local. O Chief reconcilia com o painel da conta.
+      secret-run FIREFLIES_API_KEY depois do guarda. Confere o titular da
+      chave e devolve contagens e estado do registro local. O Chief compara
+      os minutos consumidos com o armazenamento efetivo no painel.
 
 - id: notion-crm
   name: Notion — CRM comercial

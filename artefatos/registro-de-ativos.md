@@ -1849,3 +1849,22 @@ por CNAE, município e UF, busca por nome e consulta de um CNPJ com quadro)
 responderam em menos de 1 s. Ceiling DENTRO por leitura pública sem
 credencial. No mesmo dia o Chief aceitou a construção de reuniões comerciais,
 com a KB indexada por ele; aquele binding segue PENDENTE. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Migração de reuniões comerciais para Fireflies
+
+A decisão 1A troca o fornecedor de `comercial/reunioes` pelo Fireflies Free.
+O adaptador usa documentos GraphQL fixos para listar metadados, ler
+transcrição ou resumo após a regra 2A e consultar o uso da conta em
+`validar`. O ID na saída `recording_id` passa a ser texto. As quotas do Free
+e a retenção manual ficam no catálogo de planos. Fontes do fornecedor
+em [Transcripts](https://docs.fireflies.ai/graphql-api/query/transcripts),
+[Transcript](https://docs.fireflies.ai/graphql-api/query/transcript),
+[User](https://docs.fireflies.ai/schema/user) e
+[Limits](https://docs.fireflies.ai/fundamentals/limits).
+
+O binding `fireflies-reunioes` fica com ceiling PENDENTE e `validated` nulo.
+O guarda preserva as quatro operações de leitura e o segredo tem referência
+`FIREFLIES_API_KEY` no projeto `comercial-campo`. Passaram offline 13 testes
+do adaptador, 23 do guarda e o validador de ativos com zero erros. O Chief
+mantém a ativação após conferir titularidade, plano, compartilhamentos,
+delegação e leitura sanitizada na conta própria.

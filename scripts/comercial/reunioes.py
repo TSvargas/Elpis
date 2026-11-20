@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lê reuniões próprias no Fathom por três GETs fixos, sem persistir conteúdo.
+"""Lê reuniões próprias no Fireflies por queries fixas, sem persistir conteúdo.
 
 Para retomar, repita a leitura no mesmo período. O detalhe sempre reconfirma
 o gravador, o ID e a cobertura contratual na listagem antes de buscar conteúdo.
@@ -18,20 +18,38 @@ import subprocess
 import sys
 import time
 import tomllib
-from urllib.parse import urlencode
 
 
-HOST = "api.fathom.ai"
-BASE = "/external/v1"
-SERVICO = "fathom-reunioes"
-CHAVE = "FATHOM_API_KEY"
+HOST = "api.fireflies.ai"
+ROTA = "/graphql"
+SERVICO = "fireflies-reunioes"
+CHAVE = "FIREFLIES_API_KEY"
 MAX_PAGINAS = 10
+TAMANHO_PAGINA = 50
 MAX_DIAS = 31
 MAX_CORPO = 8 * 1024 * 1024
-FLAGS = ("action_items", "crm_matches", "highlights", "summary", "transcript")
-DETALHES = {"transcricao": "transcript", "resumo": "summary"}
-HORARIOS = ("created_at", "scheduled_start_time", "scheduled_end_time",
-            "recording_start_time", "recording_end_time")
+ARMAZENAMENTO_FREE_MINUTOS = 400
+QUERY_LISTA = """query Reunioes($desde: DateTime!, $ate: DateTime!,
+  $organizadores: [String!]!, $limite: Int!, $pular: Int!) {
+  transcripts(fromDate: $desde, toDate: $ate, organizers: $organizadores,
+    limit: $limite, skip: $pular) {
+    id title dateString organizer_email user { email } participants
+  }
+}"""
+QUERY_USO = """query Uso {
+  user { email minutes_consumed num_transcripts }
+}"""
+DETALHES = {
+    "transcricao": """query Transcricao($id: String!) {
+  transcript(id: $id) { id sentences { speaker_name text start_time } }
+}""",
+    "resumo": """query Resumo($id: String!) {
+  transcript(id: $id) { id summary { overview } }
+}""",
+}
+ID_TRANSCRICAO = re.compile(r"[A-Za-z0-9_-]{1,128}")
+HORARIOS_INDISPONIVEIS = ("scheduled_start_time", "scheduled_end_time",
+                         "recording_start_time", "recording_end_time")
 DOMINIO = r"[\w-]+(?:\.[\w-]+)+"
 EMAIL = re.compile(r"[\w.!#$%&'*+/=?^`{|}~-]+@" + DOMINIO, re.IGNORECASE)
 
@@ -85,8 +103,9 @@ def parametros(argv):
             raise ValueError
     except (ValueError, OverflowError):
         raise Falha("periodo_invalido") from None
-    id_reuniao = (inteiro(args.id, 1, 2**63 - 1, "recording_id_invalido")
-                  if args.operacao in DETALHES else None)
+    id_reuniao = getattr(args, "id", None)
+    if id_reuniao is not None and not ID_TRANSCRICAO.fullmatch(id_reuniao):
+        raise Falha("recording_id_invalido")
     return {"operacao": args.operacao, "id": id_reuniao,
             "desde": desde.isoformat(), "ate": ate.isoformat(),
             "paginas": inteiro(args.paginas, 1, MAX_PAGINAS, "paginas_invalidas")}
@@ -148,12 +167,11 @@ def conferir_binding():
 
 
 def classificar(reuniao, titular, clientes):
-    convidados = reuniao.get("calendar_invitees")
+    convidados = reuniao.get("participants")
     if not isinstance(convidados, list):
         raise Falha("convidados_indisponiveis")
     aplicaveis = set()
-    for convidado in convidados:
-        email = objeto(convidado).get("email")
+    for email in convidados:
         if not isinstance(email, str) or not EMAIL.fullmatch(email):
             raise Falha("convidados_indisponiveis")
         email = email.casefold()
@@ -203,18 +221,20 @@ def retry_after(valor):
         return None
 
 
-class Fathom:
+class Fireflies:
     def __init__(self, chave, *, conectar=http.client.HTTPSConnection, esperar=time.sleep):
         self.chave = chave
         self.conectar = conectar
         self.esperar = esperar
 
-    def requisitar(self, rota):
-        headers = {"X-Api-Key": self.chave, "Accept": "application/json"}
+    def requisitar(self, query, variaveis):
+        headers = {"Authorization": f"Bearer {self.chave}", "Accept": "application/json",
+                   "Content-Type": "application/json"}
+        corpo = json.dumps({"query": query, "variables": variaveis}).encode()
         for tentativa in range(2):
             try:
                 with closing(self.conectar(HOST, timeout=20)) as conexao:
-                    conexao.request("GET", BASE + rota, headers=headers)
+                    conexao.request("POST", ROTA, body=corpo, headers=headers)
                     with conexao.getresponse() as resposta:
                         status = resposta.status
                         if status == 200:
@@ -230,46 +250,65 @@ class Fathom:
             if status != 429:
                 raise Falha("http_falhou", http=status)
             if tentativa or espera is None or espera > 60:
-                raise Falha("limite_fathom", http=status)
+                raise Falha("limite_fireflies", http=status)
             self.esperar(espera)
         if len(dados) > MAX_CORPO:
             raise Falha("resposta_invalida")
         try:
-            return objeto(json.loads(dados))
+            envelope = objeto(json.loads(dados))
         except (ValueError, UnicodeError, RecursionError):
             raise Falha("resposta_invalida") from None
+        if envelope.get("errors", []) != []:
+            raise Falha("graphql_falhou")
+        return objeto(envelope.get("data"))
 
     def pagina(self, filtros):
-        return self.requisitar("/meetings?" + urlencode(filtros))
+        return self.requisitar(QUERY_LISTA, filtros).get("transcripts")
 
     def detalhe(self, operacao, id_reuniao):
-        rota = DETALHES[operacao]
-        return self.requisitar(f"/recordings/{id_reuniao:d}/{rota}")
+        resposta = self.requisitar(DETALHES[operacao], {"id": id_reuniao})
+        detalhe = objeto(resposta.get("transcript"))
+        if detalhe.get("id") != id_reuniao:
+            raise Falha("resposta_invalida")
+        return detalhe
+
+    def uso(self, titular):
+        usuario = objeto(self.requisitar(QUERY_USO, {}).get("user"))
+        conferir_titular(usuario.get("email"), titular)
+        contagens = {campo: usuario.get(campo) for campo in ("minutes_consumed", "num_transcripts")}
+        if any(type(valor) is not int or valor < 0 for valor in contagens.values()):
+            raise Falha("resposta_invalida")
+        return {**contagens, "armazenamento_free_minutos": ARMAZENAMENTO_FREE_MINUTOS}
 
 
-def projetar(reuniao, classe):
+def conferir_titular(email, titular):
+    if not isinstance(email, str) or email.casefold() != titular:
+        raise Falha("gravador_fora_do_escopo")
+
+
+def projetar(reuniao, classe, criado):
     return {
-        "recording_id": reuniao["recording_id"],
-        "titulo": texto(reuniao.get("title") or reuniao.get("meeting_title") or ""),
+        "recording_id": reuniao["id"],
+        "titulo": texto(reuniao.get("title") or ""),
         "classificacao": classe,
-        **{campo: instante(reuniao[campo]).isoformat() if reuniao.get(campo) is not None
-           else None for campo in HORARIOS},
+        "created_at": criado.isoformat(),
+        **dict.fromkeys(HORARIOS_INDISPONIVEIS),
     }
 
 
 def projetar_detalhe(operacao, resposta):
     if operacao == "resumo":
         resumo = objeto(resposta.get("summary"))
-        return {"resumo": texto(resumo.get("markdown_formatted"))}
-    transcricao = resposta.get("transcript")
+        return {"resumo": texto(resumo.get("overview"))}
+    transcricao = resposta.get("sentences")
     if not isinstance(transcricao, list):
         raise Falha("resposta_invalida")
     partes = []
     for item in transcricao:
         trecho = objeto(item)
-        partes.append({"falante": texto(objeto(trecho.get("speaker")).get("display_name")),
+        partes.append({"falante": texto(trecho.get("speaker_name")),
                        "texto": texto(trecho.get("text")),
-                       "timestamp": texto(trecho.get("timestamp"))})
+                       "timestamp": texto(trecho.get("start_time"))})
     return {"transcricao": partes}
 
 
@@ -277,26 +316,29 @@ def consultar(api, params, titular, clientes, estado_registro):
     operacao, procurado = params["operacao"], params["id"]
     inicio = instante(params["desde"] + "T00:00:00Z")
     fim = instante(params["ate"] + "T00:00:00Z") + timedelta(days=1)
-    anterior = inicio - timedelta(microseconds=1) if inicio.date() > date.min else inicio
-    filtros = {"recorded_by[]": titular, "created_after": anterior.isoformat(),
-               "created_before": fim.isoformat(), **{f"include_{flag}": "false" for flag in FLAGS}}
-    reunioes, ids, cursores = [], set(), set()
-    cursor = None
+    anterior = inicio - timedelta(milliseconds=1) if inicio.date() > date.min else inicio
+    filtros = {
+        "organizadores": [titular],
+        "desde": anterior.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "ate": fim.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "limite": TAMANHO_PAGINA,
+    }
+    reunioes, ids = [], set()
     for pagina in range(1, params["paginas"] + 1):
-        resposta = api.pagina(filtros)
-        itens = resposta.get("items")
-        cursor = resposta.get("next_cursor")
-        if not isinstance(itens, list) or "next_cursor" not in resposta:
+        itens = api.pagina({**filtros, "pular": (pagina - 1) * TAMANHO_PAGINA})
+        if not isinstance(itens, list):
             raise Falha("resposta_invalida")
+        if len(itens) > TAMANHO_PAGINA:
+            raise Falha("paginacao_invalida")
         for item in itens:
             reuniao = objeto(item)
-            id_reuniao = reuniao.get("recording_id")
-            if type(id_reuniao) is not int or not 0 < id_reuniao <= 2**63 - 1:
+            id_reuniao = reuniao.get("id")
+            if not isinstance(id_reuniao, str) or not ID_TRANSCRICAO.fullmatch(id_reuniao):
                 raise Falha("resposta_invalida")
-            gravador = objeto(reuniao.get("recorded_by")).get("email")
-            if not isinstance(gravador, str) or gravador.casefold() != titular:
-                raise Falha("gravador_fora_do_escopo")
-            if not inicio <= instante(reuniao.get("created_at")) < fim:
+            conferir_titular(reuniao.get("organizer_email"), titular)
+            conferir_titular(objeto(reuniao.get("user")).get("email"), titular)
+            criado = instante(reuniao.get("dateString"))
+            if not inicio <= criado < fim:
                 raise Falha("reuniao_fora_do_periodo")
             if id_reuniao in ids:
                 raise Falha("recording_id_duplicado")
@@ -310,19 +352,17 @@ def consultar(api, params, titular, clientes, estado_registro):
                 detalhe = projetar_detalhe(operacao, api.detalhe(operacao, id_reuniao))
                 return {"resultado": "OK", "recording_id": id_reuniao,
                         "classificacao": classe, **detalhe}
-            reunioes.append(projetar(reuniao, classe))
-        if cursor is None:
+            reunioes.append(projetar(reuniao, classe, criado))
+        truncado = len(itens) == TAMANHO_PAGINA
+        if not truncado:
             break
-        if not isinstance(cursor, str) or not cursor or len(cursor) > 2048 or cursor in cursores:
-            raise Falha("paginacao_invalida")
-        cursores.add(cursor)
-        filtros["cursor"] = cursor
     if procurado is not None:
-        raise Falha("orcamento_de_paginas_esgotado" if cursor else "recording_id_fora_do_recorte")
+        raise Falha("orcamento_de_paginas_esgotado" if truncado else "recording_id_fora_do_recorte")
     if operacao == "validar":
         return {"resultado": "LEITURA_VALIDADA", "registro_clientes": estado_registro,
-                "clientes_registrados": len(clientes), "reunioes_observadas": len(ids)}
-    return {"resultado": "OK", "paginas": pagina, "truncado": cursor is not None,
+                "clientes_registrados": len(clientes), "reunioes_observadas": len(ids),
+                **api.uso(titular)}
+    return {"resultado": "OK", "paginas": pagina, "truncado": truncado,
             "reunioes": reunioes}
 
 
@@ -338,7 +378,7 @@ def consumidor(*, conectar=http.client.HTTPSConnection, esperar=time.sleep):
             raise Falha("credencial_ausente_ou_invalida")
         registro = area_local("XDG_DATA_HOME", ".local/share", "clientes.toml")
         clientes, estado = carregar_clientes(registro)
-        api = Fathom(chave, conectar=conectar, esperar=esperar)
+        api = Fireflies(chave, conectar=conectar, esperar=esperar)
         resposta = consultar(api, params, carregar_titular(), clientes, estado)
         serializado = json.dumps(resposta, ensure_ascii=True)
         if chave in serializado or json.dumps(chave)[1:-1] in serializado:

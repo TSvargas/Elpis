@@ -71,7 +71,6 @@ owner: arquiteto-ativos
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 fila:
-- fireflies # troca do cliente da API do adaptador de reuniões em andamento
 - google
 - overture-maps # com apify, numa rodada só
 - apify
@@ -242,8 +241,8 @@ softwares:
     plano: Free individual declarado (PLANOS_SERVICOS#calcom).
     estado: operacional
     nota: Ativado em 19-11-2026, com o tipo Reunião consultiva (60 min, id 7997028) em
-      cal.com/orison/reuniao-consultiva. O local é Google Meet desde 20-11-2026, onde o
-      bot do Fathom entra.
+      cal.com/orison/reuniao-consultiva. O local é Google Meet desde 20-11-2026.
+      A captura prevista usa o bot do Fireflies.
 
   meta-ads:
     papel: Mídia paga.
@@ -375,7 +374,11 @@ softwares:
       Free com transcrição pelo robô sem limite e 400 minutos guardados no
       total; Pro com 8.000 minutos. Chave FIREFLIES_API_KEY gravada pelo Nobel
       no bws comercial-campo em 20-11-2026.
-    estado: planejado
+    elpis:
+      capacidade: comercial/reunioes
+      agente: operador-crm
+      binding: fireflies-reunioes
+    estado: abstraido
     dados: >-
       EUA. Em reunião de cliente, o Fireflies é suboperador com transferência
       internacional, e o contrato precisa prever os dois; consentimento de
@@ -384,7 +387,7 @@ softwares:
       de IA com suboperadores no contrato (decisão 2A, 20-11-2026).
     nota: >-
       Decisão 1A do Nobel em 20-11-2026: substitui o Fathom. A capacidade
-      comercial/reunioes, construída para o Fathom, troca o cliente da API.
+      comercial/reunioes usa o Fireflies com binding PENDENTE de ativação.
       Com o limite de 400 minutos, a Elpis tira o que importa depois de cada
       reunião e o Nobel apaga as antigas. O modelo híbrido, com captura local
       nas reuniões de cliente, volta com o crescimento da Orison. As reuniões

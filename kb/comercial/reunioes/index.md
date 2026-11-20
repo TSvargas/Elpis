@@ -3,13 +3,14 @@
 > **Propósito**: recuperar registros de reuniões próprias para follow-up
 > comercial.
 >
-> **Fonte**: decisões do Nobel de 19-11-2026 e 20-11-2026, documentação REST do
-> Fathom.
+> **Fonte**: decisões do Nobel de 19-11-2026 e 20-11-2026 e documentação GraphQL
+> do Fireflies.
 >
 > **Validação**: documental e offline. Conta e conexão aguardam ativação.
 
 - [Referência rápida](quick-reference.md) para escopo e regra contratual.
-- [Adaptador Fathom](references/fathom.md) para operações, cadastro e validação.
+- [Adaptador Fireflies](references/fireflies.md) para operações, cadastro e
+  validação.
 - [Consultar reuniões](../../../tasks/comercial/reunioes/consultar-reunioes.md)
   para recuperar o registro no fluxo comercial.
 
