@@ -87,6 +87,9 @@ Claude Code/Codex; respeitar cópia canônica compartilhada da Orison.
    roda.
 10. Conta de cliente. A regra 2A não se aplica. Sem delegação comprovada que
     cubra a credencial, não há consulta nem ativação.
+11. Fornecedor novo cujo cadastro não fecha na estação, como o Fathom em
+    20-11-2026, que exigia app desktop sem versão para Linux. A ficha volta
+    antes da construção.
 11. A validação retorna 401 ou 403. Registrar o impedimento. O binding pendente
     não passa a DENTRO e `validated` não recebe data.
 

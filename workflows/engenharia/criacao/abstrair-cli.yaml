@@ -52,8 +52,11 @@ steps:
       Registra transporte e motivo, tipo e escopo da credencial mínima, nome do
       item no Bitwarden quando aplicável, rascunho da seção do guarda e base de
       authority (decisão 2A para conta própria ou delegação do cliente).
+      Fornecedor sem conta da Orison só tem a ficha aprovada depois que o
+      Nobel cria a conta e chega à página da chave na estação; cadastro que
+      exige app sem versão para o sistema da estação devolve a ficha.
     outputs: [ficha-aprovada, mapa-funcional]
-    gate: "Nobel aprova a ficha com destinos, transporte justificado, plano de credencial sem valor, rascunho do guarda e base de authority explícita"
+    gate: "Nobel aprova a ficha com destinos, transporte justificado, plano de credencial sem valor, rascunho do guarda e base de authority explícita; fornecedor novo com conta criada e página da chave acessível na estação"
     on_fail: return_to:classificar
   - id: construir
     executor: chief
