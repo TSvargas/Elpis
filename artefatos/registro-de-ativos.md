@@ -1773,3 +1773,18 @@ Ceiling DENTRO; escritas ao vivo ficam para o primeiro uso real.
 
 Gates: validador com zero erro; testes do CRM, do `secret-run` e do guarda
 aprovados. — [Claude · 20-11-2026]
+
+## Controladoria — Asaas e Autentique, 20-11-2026
+
+Origem nas fichas aprovadas pelo Nobel em 20-11-2026, na API REST v3 do Asaas, na
+API GraphQL v2 do Autentique e no guarda `escrita-externa` dos dotfiles.
+`controladoria` e os subtópicos `financeiro` e `contratos` têm escopo de
+contas próprias e foram registrados em `topicos.yaml`.
+
+Entram `operador-controladoria`, duas KBs e seis tasks de validação, consulta
+e escrita reservada. `scripts/controladoria/` contém os adaptadores, o diário
+compartilhado e testes offline com servidor falso. Os bindings
+`asaas-controladoria` e `autentique-contratos` aguardam titularidade, grants,
+credenciamento e aceite da rota real. As entradas de plano e mapa registram
+Básico PJ a conferir e Autentique Free com teto de 10 por mês. Os dossiês
+temporários permanecem disponíveis ao Chief para aceite e ativação.

@@ -53,6 +53,46 @@ services:
     - https://developers.google.com/maps/documentation/places/web-service/usage-and-billing
     - https://docs.cloud.google.com/billing/docs/how-to/pricing-table
 
+  asaas:
+    function: controladoria/financeiro
+    researched-at: '2026-11-20'
+    current-plan: Básico PJ a confirmar no painel
+    plan-evidence: Preços publicados. Titularidade, enquadramento, tarifa negociada e saldo pendentes.
+    plans:
+      Basico-PJ:
+        brl-month: 0
+        boleto-pix-brl-per-receipt-advertised: 1.99
+        nfse-brl-per-issue-advertised: 0.49
+      Avancado-PJ:
+        brl-month: 99.90
+        coverage: ERP Base, notificações e Asaas Connect conforme oferta.
+    rate-limits:
+      provider: Conferir limites efetivos da conta e por rota. Reconciliar em 429.
+    sources:
+    - https://www.asaas.com/precos-e-taxas
+    - https://docs.asaas.com/docs/limites-da-api
+    decision: Manter modelo transacional se confirmado. Estorno e transferência pelo painel.
+
+  autentique:
+    function: controladoria/contratos
+    researched-at: '2026-11-20'
+    current-plan: Free aprovado, cota disponível e reset a conferir no painel
+    plan-evidence: Vitrine e captura direta da API indicam 10 no Free. Há páginas indexadas com 20.
+    plans:
+      Free:
+        brl-month: 0
+        documents-month: 10
+      Profissional:
+        brl-month: 99
+        coverage: Excedente e operações cobrados conforme tabela e franquia.
+    rate-limits:
+      free-requests-minute-advertised: 10
+      local: 10 tentativas de criação por competência, somadas ao limite de uso externo aprovado.
+    sources:
+    - https://www.autentique.com.br/planos
+    - https://docs.autentique.com.br/api/api-pricing
+    decision: Manter Free e medir a cota agregada. Sem upgrade automático.
+
   apollo:
     function: comercial/outbound; CRM relacionado a venda, sem operação incorporada
     current-plan: Free

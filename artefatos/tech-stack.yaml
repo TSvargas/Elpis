@@ -55,8 +55,6 @@ owner: arquiteto-ativos
 # nessa função.
 fila:
 - receita-cnpj # abstraído, carga integral em andamento
-- asaas
-- autentique
 - fathom
 - google
 - github
@@ -257,36 +255,35 @@ softwares:
   # Controladoria ------------------------------------------------------------
 
   asaas:
-    papel: Cobrança (boleto, Pix, cartão), assinaturas, NFS-e, extrato e saldo.
-    areas: [controladoria/financeiro, comercial/vendas, campo/relacoes]
+    papel: Cobranças, assinaturas, conciliação e NFS-e.
+    areas: [controladoria/financeiro]
     interface:
-      cli: wrapper local asaas sobre a API v3, sem CLI oficial, com guarda escrita-externa
-      mcp: oficial só de documentação (docs.asaas.com/mcp)
-      api: api.asaas.com/v3; sandbox em api-sandbox.asaas.com/v3
-    plano: Sem mensalidade; tarifa por recebimento (boleto e Pix a R$ 1,99).
-    estado: instalado
+      api: Asaas REST v3 via scripts/controladoria/asaas.py
+      cli: Wrapper legado para uso humano durante a transição da chave.
+    elpis:
+      capacidade: controladoria/financeiro
+      agente: operador-controladoria
+      binding: asaas-controladoria
+    plano: Básico PJ a confirmar (PLANOS_SERVICOS#asaas).
+    estado: abstraido
     nota: >-
-      Validado em produção em 06-10-2026 com chave única, fora do registro da
-      Elpis. Decisões do Nobel em 20-11-2026: capacidade em
-      controladoria/financeiro; chaves separadas por permissão (até 10 por
-      conta), com leitura ativa e cobrança, assinatura e NFS-e sob concessão
-      por uso; estorno e transferência só no painel. Chaves no bws
-      controladoria.
+      Credenciamento e ativação pendentes. Três chaves segregadas no bws
+      controladoria. Cadastro, estorno e transferência no painel.
 
   autentique:
     papel: Assinatura eletrônica do contrato antes do acesso ao cliente.
-    areas: [controladoria/juridico, comercial/vendas]
+    areas: [controladoria/contratos, comercial/vendas]
     interface:
-      api: GraphQL, liberada no plano gratuito
-    plano: >-
-      Free com 10 documentos/mês pela documentação da API (a central de ajuda
-      cita 20); Profissional a R$ 99/mês.
-    estado: planejado
+      api: Autentique GraphQL v2 via scripts/controladoria/autentique.py
+    elpis:
+      capacidade: controladoria/contratos
+      agente: operador-controladoria
+      binding: autentique-contratos
+    plano: Free, 10 documentos por mês (PLANOS_SERVICOS#autentique).
+    estado: abstraido
     nota: >-
-      Free confirmado com 10 documentos por mês em 20-11-2026. Decisões do
-      Nobel no mesmo dia: capacidade em controladoria/contratos; leitura ativa
-      e envio para assinatura sob concessão por uso, até a cota do Free; token
-      no bws controladoria.
+      Credenciamento e ativação pendentes. Leitura da pasta própria e
+      envio, reenvio e bloqueio de assinaturas com concessão por uso.
 
   # Campo --------------------------------------------------------------------
 

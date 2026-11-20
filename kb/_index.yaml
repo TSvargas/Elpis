@@ -172,6 +172,44 @@ domains:
     - name: notion-crm
       path: references/notion-crm.md
       note: Documentação e teste offline. Validação autenticada pendente.
+  financeiro:
+    name: Asaas na Controladoria
+    description: Cobranças, assinaturas, conciliação e NFS-e da conta própria.
+    path: controladoria/financeiro
+    version: v1
+    primary_agent: operador-controladoria
+    validated: '2026-11-20'
+    source: Decisão do Nobel de 20-11-2026 e documentação oficial do Asaas.
+    canon: Decisão operacional do Nobel para a conta própria.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts: []
+    patterns: []
+    references: []
+  contratos:
+    name: Autentique na Controladoria
+    description: Formalização de contratos da Orison por assinatura eletrônica.
+    path: controladoria/contratos
+    version: v1
+    primary_agent: operador-controladoria
+    validated: '2026-11-20'
+    source: Decisão do Nobel de 20-11-2026 e documentação oficial do Autentique.
+    canon: Decisão operacional do Nobel para a conta própria.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts: []
+    patterns: []
+    references: []
   constituicao:
     name: Constituição
     description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A) e a arquitetura transversal do Closure Check: loop causal, quatro lentes, três unidades, gates, método do Gate, mapa mestre e invariantes transversais"

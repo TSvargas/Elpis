@@ -248,6 +248,88 @@ integrations:
   connection-check:
     result: PENDENTE
 
+- id: asaas-controladoria
+  name: Asaas — financeiro e NFS-e (pendente)
+  transport: api
+  tool_prefix: api.asaas.com/v3
+  runtime: [claude, codex]
+  identity: >-
+    Chaves dedicadas ASAAS_LEITURA_API_KEY, ASAAS_COBRANCA_API_KEY e
+    ASAAS_FISCAL_API_KEY via secret-run no bws controladoria. A chave ampla
+    legada (ASAAS_API_KEY no Password Manager) sai depois da ativação.
+  capabilities: >-
+    PAYMENT, SUBSCRIPTION, INVOICE e FINANCIAL_TRANSACTION em READ na chave de
+    leitura; PAYMENT e SUBSCRIPTION em READ_WRITE na de cobrança e INVOICE em
+    READ_WRITE na fiscal. Conferir dependências e grants efetivos no painel.
+  scope: >-
+    Conta própria da Orison. Consultas de cobrança, assinatura, saldo, extrato e
+    NFS-e. Cobrança, recorrência e NFS-e sob concessão. Cliente já cadastrado.
+    Estorno, transferências e cadastro pelo Nobel no painel.
+  authority: >-
+    Decisão 2A de 19-11-2026 e ficha aprovada em 20-11-2026. Leitura após
+    ativação e concessão exata por mutação. Titularidade e administração com Nobel.
+  barrier: >-
+    scripts/controladoria/asaas.py fixa produção, operação e chaves. Seção
+    [asaas-controladoria] do guarda consome a concessão vinculada ao manifesto
+    antes de injetar credenciais. Diário local, leitura de volta e reconciliação.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Conferir titularidade, grants por chave, rotas autorizadas de leitura,
+    instalação do guarda e transição da chave e dos consumidores legados.
+  validated: null
+  system_owner: Asaas, fornecedor. Conta própria da Orison operada pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: A confirmar pelo Nobel no painel.
+  validation: tasks/controladoria/financeiro/validar-conexao-financeiro.md
+  kb_domain: financeiro
+  api-version: 'v3'
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#asaas
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+
+- id: autentique-contratos
+  name: Autentique — assinatura eletrônica (pendente)
+  transport: api
+  tool_prefix: api.autentique.com.br/v2/graphql
+  runtime: [claude, codex]
+  identity: >-
+    AUTENTIQUE_API_KEY via secret-run no bws controladoria. Principal dedicado
+    da organização própria, com acesso à pasta declarada no binding local.
+  capabilities: >-
+    Leitura, envio de PDF por e-mail, reenvio de uma assinatura e bloqueio de
+    novas assinaturas. Token pessoal segue os grants do membro, a comprovar.
+  scope: Documentos de contratação da Orison na organização e pasta aprovadas.
+  authority: >-
+    Decisão 2A de 19-11-2026 e ficha aprovada em 20-11-2026. Leitura após
+    ativação. Envio, reenvio e cancelamento exigem concessão por uso.
+  barrier: >-
+    scripts/controladoria/autentique.py usa queries fixas, comprova identidade
+    e pertença à pasta e exige concessão exata antes da injeção. Teto local de
+    10 criações mensais incluindo limite de uso externo informado pelo Nobel.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Confirmar titularidade, escopo de organização e pasta, alcance do token,
+    grants de escrita e ausência de autoridade de assinatura, exclusão e
+    gestão além da delegação. Confirmar cota e reset do Free e leitura real.
+  validated: null
+  system_owner: Autentique, fornecedor. Conta própria da Orison operada pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: A confirmar pelo Nobel no painel.
+  validation: tasks/controladoria/contratos/validar-conexao-contratos.md
+  kb_domain: contratos
+  api-version: 'v2'
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#autentique
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+
 - id: notion-crm
   name: Notion — CRM comercial
   transport: api

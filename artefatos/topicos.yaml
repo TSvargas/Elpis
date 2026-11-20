@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.13"
-last_updated: "2026-11-10"
+version: "1.14"
+last_updated: "2026-11-20"
 
 topicos:
   conselho:
@@ -123,6 +123,20 @@ topicos:
         nome: Funções de campo
         escopo: "Field System (DR-05): as três funções (Consultative/Field, Engineering, Productization), a fronteira cliente × humano Orison × sistema Orison, codificabilidade, aprendizado de campo, promoção seletiva e operação pelo cliente. Funções de campo, não as Functions da Ontology (DR-03). Access, meaning, authority e adoption pertencem ao cliente."
         fontes: [DR-05]
+
+  controladoria:
+    nome: Controladoria
+    escopo: Operação de recebíveis, conciliação, documentos fiscais e formalização contratual da Orison.
+    fontes: ["Nobel, 20-11-2026"]
+    subtopicos:
+      financeiro:
+        nome: Financeiro
+        escopo: Cobranças, assinaturas, conciliação e NFS-e na conta própria.
+        fontes: ["Nobel, 20-11-2026", "Asaas API v3"]
+      contratos:
+        nome: Contratos
+        escopo: Formalização de contratos próprios por assinatura eletrônica.
+        fontes: ["Nobel, 20-11-2026", "Autentique GraphQL v2"]
 
   engenharia:
     nome: Engenharia

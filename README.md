@@ -80,11 +80,20 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/comercial/agendamento/consultar-disponibilidade.md` — Consultar disponibilidade · Comercial › Agendamento · Cal.com — agendamento (operacional)
 - `tasks/comercial/agendamento/gerir-agendamento.md` — Gerir agendamento · Comercial › Agendamento · Cal.com — agendamento (operacional)
 
+### Operador de Controladoria — `/agente:operador-controladoria`
+
+- `tasks/controladoria/financeiro/validar-conexao-financeiro.md` — Validar conexão do Asaas · Controladoria › Financeiro · Asaas — financeiro e NFS-e (pendente)
+- `tasks/controladoria/financeiro/consultar-financeiro.md` — Consultar financeiro · Controladoria › Financeiro · Asaas — financeiro e NFS-e (pendente)
+- `tasks/controladoria/financeiro/operar-financeiro.md` — Operar financeiro sob concessão · Controladoria › Financeiro · Asaas — financeiro e NFS-e (pendente)
+- `tasks/controladoria/contratos/validar-conexao-contratos.md` — Validar conexão do Autentique · Controladoria › Contratos · Autentique — assinatura eletrônica (pendente)
+- `tasks/controladoria/contratos/consultar-contratos.md` — Consultar contratos · Controladoria › Contratos · Autentique — assinatura eletrônica (pendente)
+- `tasks/controladoria/contratos/operar-contratos.md` — Operar contratos sob concessão · Controladoria › Contratos · Autentique — assinatura eletrônica (pendente)
+
 ### Operador de CRM — `/agente:operador-crm`
 
-- `tasks/comercial/crm/validar-conexao-crm.md` — Validar conexão do CRM · Comercial › CRM · Notion — CRM comercial (pendente)
-- `tasks/comercial/crm/consultar-crm.md` — Consultar CRM · Comercial › CRM · Notion — CRM comercial (pendente)
-- `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial (pendente)
+- `tasks/comercial/crm/validar-conexao-crm.md` — Validar conexão do CRM · Comercial › CRM · Notion — CRM comercial
+- `tasks/comercial/crm/consultar-crm.md` — Consultar CRM · Comercial › CRM · Notion — CRM comercial
+- `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial
 
 ### Operador de deploy — `/agente:operador-deploy`
 
@@ -188,6 +197,11 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/campo/implantacao/` — Implantação
 - `kb/campo/funcoes/` — Funções de campo
 
+### Controladoria
+
+- `kb/controladoria/financeiro/` — Asaas na Controladoria
+- `kb/controladoria/contratos/` — Autentique na Controladoria
+
 ### Engenharia
 
 - `kb/engenharia/arquitetura/` — Arquitetura
@@ -205,6 +219,11 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
+
+### Controladoria
+
+- `scripts/controladoria/asaas.py` — Consulta a conta própria no Asaas e executa cobranças, recorrência e NFS-e.
+- `scripts/controladoria/autentique.py` — Consulta documentos e signatários e prepara envios por e-mail no Autentique.
 
 ### Engenharia
 
