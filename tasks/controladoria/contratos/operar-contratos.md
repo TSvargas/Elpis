@@ -47,6 +47,10 @@ limite agregado de documentos externos ao diário desta instalação.
   O diário contém só digests, IDs, estados, competência e contagens.
 - **Reconciliação:** releia pelo ID ou marcador da referência no título. Se
   continuar indeterminado, confira no painel e preserve o bloqueio.
+- **Registro pós-assinatura:** o Nobel registra a cobertura contratual no
+  cadastro local de reuniões. Confere o documento assinado, a chave do cliente
+  e o booleano após gravar. O recibo da formalização guarda o ID do documento
+  no workspace autorizado.
 
 Write-back e Audit são CANDIDATO no Léxico.
 
@@ -62,11 +66,20 @@ python3 scripts/controladoria/autentique.py reconciliar MANIFESTO.json --digest 
 O comando `autorizar` é do Nobel em terminal humano. Use `reconciliar` quando
 houver incerteza no envio. Consulte `uso` antes de preparar uma criação nova.
 
+Depois de confirmar a assinatura no Autentique, encaminhe ao Nobel o registro
+do cliente em `${XDG_DATA_HOME:-$HOME/.local/share}/orison/reunioes/clientes.toml`.
+O Nobel usa uma tabela TOML por domínio ou e-mail confirmado, com
+`contrato` igual ao ID do documento no Autentique e `clausula_ia` igual a
+`true` apenas quando o contrato prevê IA com suboperadores. Registre
+`false` quando a cláusula estiver ausente. Confira cada chave aplicável
+antes de consultar conteúdo da reunião. O cadastro fica fora de repositórios.
+
 ## Critérios de aceite
 
 - [ ] PDF, signatários e efeito conferidos pelo Nobel.
 - [ ] Tentativa cabe no teto conjunto de dez por mês.
 - [ ] Recibo comprova o efeito observado ou preserva a pendência.
+- [ ] Após assinatura, o Nobel conferiu a entrada no cadastro local.
 
 ## Saída
 

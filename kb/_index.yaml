@@ -172,6 +172,28 @@ domains:
     - name: notion-crm
       path: references/notion-crm.md
       note: Documentação e teste offline. Validação autenticada pendente.
+  reunioes:
+    name: Reuniões comerciais
+    description: Registros de reuniões próprias no Fathom para follow-up comercial, com a regra contratual de IA.
+    path: comercial/reunioes
+    version: v1
+    primary_agent: operador-crm
+    validated: '2026-11-20'
+    source: Decisões do Nobel de 19 e 20-11-2026 e documentação REST do Fathom.
+    canon: Decisão operacional do Nobel. Reuniões com equipe ficam no Campo.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts: []
+    patterns: []
+    references:
+    - name: fathom
+      path: references/fathom.md
+      note: Documentação e teste offline. Conta, chave e validação autenticada pendentes.
   financeiro:
     name: Asaas na Controladoria
     description: Cobranças, assinaturas, conciliação e NFS-e da conta própria.

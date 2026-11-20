@@ -293,6 +293,46 @@ services:
     - limites legacy e contrato Enterprise
     decision: 'Otimizar Free: previews, reduzir tráfego/compute e agrupar releases; confirmar
       geração antes de aplicar os 300 créditos.'
+  fathom:
+    function: comercial/reunioes
+    researched-at: '2026-11-20'
+    current-plan: PENDENTE; Free individual recomendado para esta rodada.
+    plan-evidence: Oferta pública do fornecedor; conta e consumo ainda não observados.
+    observed-balance: null
+    plans:
+      Free:
+        usd-month: 0
+        advanced-summaries-month: 5
+        coverage: API e chave pessoal, gravação, transcrição, armazenamento e resumo geral.
+      Premium:
+        usd-seat-month-annual-equivalent: 16
+        usd-seat-month-monthly: 20
+      Team:
+        usd-seat-month-annual-equivalent: 15
+        usd-seat-month-monthly: 19
+        minimum-seats: 2
+      Business:
+        usd-seat-month-annual-equivalent: 25
+        usd-seat-month-monthly: 34
+        minimum-seats: 2
+      Enterprise:
+        usd-seat-month-annual-equivalent: 35
+        coverage: Retenção automática por política, a confirmar na contratação.
+    rate-limits:
+      window-seconds: 60
+      requests-per-user: 60
+      heavy-requests: 30
+      heavy-requests-under-load: 5
+    decision: >-
+      Free recomendado. O Nobel confirma o plano no provisionamento.
+      Retenção manual na conta Fathom.
+    sources:
+    - https://www.fathom.ai/pricing
+    - https://help.fathom.video/en/articles/5290881
+    - https://developers.fathom.ai/api-overview
+    - https://help.fathom.video/en/articles/8368641
+    - https://help.fathom.video/en/articles/6057089
+
   notion:
     function: comercial/crm
     researched-at: '2026-11-19'

@@ -1,8 +1,9 @@
 ---
 name: operador-crm
 description: >-
-  Valida a conexão do CRM comercial, consulta pipeline e próximas ações, e
-  registra contas, contatos e oportunidades autorizados da Orison.
+  Valida as conexões do CRM comercial e de reuniões, consulta pipeline e
+  reuniões para follow-up e registra contas, contatos e oportunidades
+  autorizados da Orison.
 tools: Read, Grep, Glob, Bash
 model: inherit
 version: v1
@@ -16,6 +17,8 @@ dependencies:
   - tasks/comercial/crm/validar-conexao-crm.md
   - tasks/comercial/crm/consultar-crm.md
   - tasks/comercial/crm/registrar-crm.md
+  - tasks/comercial/reunioes/validar-conexao-reunioes.md
+  - tasks/comercial/reunioes/consultar-reunioes.md
   workflows: []
 ---
 
@@ -38,6 +41,11 @@ origem de um avanço comercial, consulte `kb/comercial/venda/quick-reference.md`
   conta por CNPJ ou contato por email.
 - `tasks/comercial/crm/registrar-crm.md`: registrar ou atualizar dados
   operacionais, conferir o efeito e reconciliar falhas pela chave.
+- `tasks/comercial/reunioes/validar-conexao-reunioes.md`: conferir a leitura
+  sanitizada de reuniões da conta própria durante a ativação conduzida pelo
+  Chief.
+- `tasks/comercial/reunioes/consultar-reunioes.md`: listar reuniões comerciais
+  e recuperar conteúdo permitido para preparar o follow-up.
 
 ## Envelope de authority
 
@@ -62,11 +70,22 @@ origem de um avanço comercial, consulte `kb/comercial/venda/quick-reference.md`
 Use o binding `notion-crm` em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`
 pela API do adaptador `scripts/comercial/crm.py`.
 
+O binding `fathom-reunioes` usa `scripts/comercial/reunioes.py` e
+`FATHOM_API_KEY` via `secret-run`, com o titular da conta própria como
+execution principal. O scope de READ cobre gravações comerciais próprias.
+O ceiling permanece PENDENTE até o Chief validar o binding. A regra
+contratual de IA com suboperadores governa a entrega de conteúdo de cliente.
+
 ## Limites
 
 Operações reservadas e reversão ficam com o Nobel. Mudança de fonte, plano ou
 credencial volta ao arquiteto-ativos. O CRM registra estágio e próxima ação. Uma
 decisão de gate exige o registro correspondente no Git.
+
+Para follow-up de reunião, determine a próxima ação com os dados permitidos
+e aplique a task de registro do CRM com a autorização dela. Transcrição e
+resumo ficam no fluxo de leitura do consumidor. Reuniões com equipe cabem
+ao Campo.
 
 ## Entrega
 

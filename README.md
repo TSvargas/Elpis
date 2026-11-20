@@ -82,18 +82,20 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Operador de Controladoria — `/agente:operador-controladoria`
 
-- `tasks/controladoria/financeiro/validar-conexao-financeiro.md` — Validar conexão do Asaas · Controladoria › Financeiro · Asaas — financeiro e NFS-e (pendente)
-- `tasks/controladoria/financeiro/consultar-financeiro.md` — Consultar financeiro · Controladoria › Financeiro · Asaas — financeiro e NFS-e (pendente)
-- `tasks/controladoria/financeiro/operar-financeiro.md` — Operar financeiro sob concessão · Controladoria › Financeiro · Asaas — financeiro e NFS-e (pendente)
-- `tasks/controladoria/contratos/validar-conexao-contratos.md` — Validar conexão do Autentique · Controladoria › Contratos · Autentique — assinatura eletrônica (pendente)
-- `tasks/controladoria/contratos/consultar-contratos.md` — Consultar contratos · Controladoria › Contratos · Autentique — assinatura eletrônica (pendente)
-- `tasks/controladoria/contratos/operar-contratos.md` — Operar contratos sob concessão · Controladoria › Contratos · Autentique — assinatura eletrônica (pendente)
+- `tasks/controladoria/financeiro/validar-conexao-financeiro.md` — Validar conexão do Asaas · Controladoria › Financeiro · Asaas — financeiro e NFS-e
+- `tasks/controladoria/financeiro/consultar-financeiro.md` — Consultar financeiro · Controladoria › Financeiro · Asaas — financeiro e NFS-e
+- `tasks/controladoria/financeiro/operar-financeiro.md` — Operar financeiro sob concessão · Controladoria › Financeiro · Asaas — financeiro e NFS-e
+- `tasks/controladoria/contratos/validar-conexao-contratos.md` — Validar conexão do Autentique · Controladoria › Contratos · Autentique — assinatura eletrônica
+- `tasks/controladoria/contratos/consultar-contratos.md` — Consultar contratos · Controladoria › Contratos · Autentique — assinatura eletrônica
+- `tasks/controladoria/contratos/operar-contratos.md` — Operar contratos sob concessão · Controladoria › Contratos · Autentique — assinatura eletrônica
 
 ### Operador de CRM — `/agente:operador-crm`
 
 - `tasks/comercial/crm/validar-conexao-crm.md` — Validar conexão do CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/crm/consultar-crm.md` — Consultar CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial
+- `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fathom — reuniões comerciais
+- `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fathom — reuniões comerciais
 
 ### Operador de deploy — `/agente:operador-deploy`
 
@@ -218,6 +220,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/comercial/cnpj.py` — Inteligência comercial B2B e quadro proprietário de contas-alvo.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
+- `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fathom por três GETs fixos, sem persistir conteúdo.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 
 ### Controladoria

@@ -61,7 +61,7 @@ owner: arquiteto-ativos
 # Codex, sem projeto Google Cloud nem gws.
 fila:
 - receita-cnpj # abstraído, carga integral em andamento
-- fathom
+- fathom # abstraído, credenciamento e ativação pendentes
 - google
 - github
 - cloudflare
@@ -311,17 +311,21 @@ softwares:
 
   fathom:
     papel: Gravar, transcrever e resumir reuniões de venda e de consultoria.
-    areas: [comercial/vendas, campo/discovery, campo/relacoes]
+    areas: [comercial/reunioes, campo/discovery, campo/relacoes]
     interface:
       mcp: oficial (api.fathom.ai/mcp), relatado em todos os planos
-      api: REST somente leitura e webhooks; chave de API no Free
+      api: REST external/v1 com leitura, webhooks e downloads; chave de API no Free
       app: >-
         Bot na chamada (Meet, Zoom, Teams), que entra pela agenda; extensão do
         Chrome para chamada avulsa. Sem app nem suporte oficial para Linux.
     plano: >-
       Free com gravação e transcrição ilimitadas; resumo avançado só nas 5
-      primeiras chamadas do mês. A rodada confirma na página do fornecedor.
-    estado: planejado
+      primeiras chamadas do mês. Plano efetivo pendente de provisionamento.
+    estado: abstraido
+    elpis:
+      capacidade: comercial/reunioes
+      agente: operador-crm
+      binding: fathom-reunioes
     dados: >-
       EUA. Em reunião de cliente, o Fathom é suboperador com transferência
       internacional, e o contrato precisa prever os dois; consentimento de
@@ -335,7 +339,9 @@ softwares:
       da Orison. Destino na Elpis: comercial/reunioes, com as reuniões com
       equipe no campo (decisão 3A). Cadastro com Gmail exige uma reunião com
       Meet nos 7 dias seguintes; o treino com dados vem ligado e se desliga em
-      My Settings. Granola, Krisp e Jamie não têm app para Linux.
+      My Settings. Retenção manual na conta Fathom. O adaptador da Elpis
+      expõe só listagem e detalhe síncrono, com classificação contratual.
+      Granola, Krisp e Jamie não têm app para Linux.
 
   # Engenharia ---------------------------------------------------------------
 

@@ -90,6 +90,11 @@ topicos:
           Gates comerciais permanecem em comercial/venda. Subtópico aprovado
           pelo Nobel em 20-11-2026.
         fontes: [Nobel em 20-11-2026, estrutura do CRM no Notion]
+      reunioes:
+        nome: Reuniões
+        escopo: Recuperação de registros de reuniões comerciais da conta própria
+          para follow-up. Reuniões com equipe ficam no Campo, com task própria.
+        fontes: [Nobel 3A em 20-11-2026, Fathom REST external/v1]
       venda:
         nome: Venda
         escopo: "Gate de Conversão Comercial (DR-07): seleção comercial privada, descoberta consultiva, mock neutro, proposta, compromisso pago com checkpoint de viabilidade antes do build e economia da relação em SUSTAIN, DEEPEN e LEARN, com a hora do Founder valorada. Pagar não tira do cliente access, meaning, authority nem adoption."

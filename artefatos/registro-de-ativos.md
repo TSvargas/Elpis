@@ -1813,3 +1813,25 @@ a aceitar esse formato na configuração. `controladoria.toml` fixa organizaçã
 principal e pasta. `autentique.py listar-documentos` conferiu identidade e
 pasta (vazia) e `uso` mostrou 0 de 10 criações no mês. Ceiling DENTRO pela 2A;
 envios reais ficam para o primeiro contrato, com concessão. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Construção de reuniões comerciais
+
+Origem na documentação Fathom REST `external/v1` (OpenAPI 3.1.1, versão
+1.0.0), nas decisões 2A e 4C de 19-11-2026 e nas decisões 1B, 2A e 3A de
+20-11-2026. Hash agregado da captura documental
+`34214c943f129e6b27b5b48992f3901c1299d67e794fe72189345ae369261d07`.
+Proveniência em [List meetings](https://developers.fathom.ai/api-reference/meetings/list-meetings),
+[Get transcript](https://developers.fathom.ai/api-reference/recordings/get-transcript)
+e [Get summary](https://developers.fathom.ai/api-reference/recordings/get-summary).
+
+Entram o subtópico `comercial/reunioes`, o adaptador `reunioes.py`, duas
+tasks do `operador-crm`, a documentação da KB, o plano e o External Binding
+`fathom-reunioes`. Os dotfiles registram as quatro operações no guarda e a
+referência `FATHOM_API_KEY` no projeto `comercial-campo`. Controladoria
+encaminha o cadastro local após a assinatura. Retenção segue manual na conta.
+
+Gates do Worker passaram offline com 10 testes do adaptador, 23 do guarda e
+zero erro no validador de ativos. Indexação em `kb/_index.yaml` ficou fora
+do escopo do Worker. O binding mantém ceiling PENDENTE e validação vazia.
+O Chief confere a entrega, a conta, a chave e a leitura sanitizada antes de
+aceitar e ativar.

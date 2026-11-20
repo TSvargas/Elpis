@@ -350,6 +350,53 @@ integrations:
     method: python3 scripts/controladoria/autentique.py listar-documentos e uso;
       saída só com ids, resultado e contagem.
 
+- id: fathom-reunioes
+  name: Fathom — reuniões comerciais
+  transport: api
+  tool_prefix: api.fathom.ai/external/v1
+  runtime: [claude, codex]
+  identity: >-
+    Chave pessoal FATHOM_API_KEY da conta própria da Orison, via secret-run no
+    projeto bws comercial-campo. O adaptador fixa o gravador pelo titular
+    configurado localmente.
+  capabilities: >-
+    Listagem de reuniões, transcrição e resumo por recording_id. A chave
+    pessoal alcança gravações próprias e compartilhadas visíveis ao titular.
+  scope: >-
+    Gravações comerciais do titular na conta própria da Orison. Detalhe de
+    cliente exige cláusula de IA com suboperadores no contrato firmado.
+  authority: >-
+    Decisões 2A e 4C de 19-11-2026 e 1B, 2A e 3A de 20-11-2026. Uso ordinário
+    após ativação. Escritas ficam reservadas ao Nobel e fora do adaptador.
+  barrier: >-
+    scripts/comercial/reunioes.py consulta escrita-externa antes de secret-run.
+    A API usa três GETs fixos sem callback e sem redirecionamento. O detalhe
+    exige ID, gravador, período e classificação conferidos na listagem.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Guarda e regra contratual cobertos offline. Titularidade, alcance efetivo,
+    compartilhamentos e delegação aguardam conta e validação.
+  validated: null
+  system_owner: Fathom, fornecedor. Conta própria da Orison a provisionar pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Decisão 4C selecionou o fornecedor para a conta própria. Titularidade
+    efetiva e grants aguardam provisionamento pelo Nobel.
+  validation: tasks/comercial/reunioes/validar-conexao-reunioes.md
+  kb_domain: reunioes
+  api-version: external/v1
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#fathom
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    method: >-
+      python3 scripts/comercial/reunioes.py validar. O adaptador chama
+      secret-run FATHOM_API_KEY depois do guarda e devolve só contagens e
+      estado do registro local. O Chief reconcilia com o painel da conta.
+
 - id: notion-crm
   name: Notion — CRM comercial
   transport: api
