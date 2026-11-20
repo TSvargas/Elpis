@@ -158,7 +158,9 @@ softwares:
       binding: calcom-agendamento
     plano: Free individual declarado (PLANOS_SERVICOS#calcom).
     estado: operacional
-    nota: Ativado em 19-11-2026; agendar exige ao menos um tipo de evento, ainda inexistente.
+    nota: Ativado em 19-11-2026, com o tipo Reunião consultiva (60 min, id 7997028) em
+      cal.com/orison/reuniao-consultiva. O local é Cal Video; o Fathom só grava Meet, Zoom
+      ou Teams.
 
   meta-ads:
     papel: Mídia paga.

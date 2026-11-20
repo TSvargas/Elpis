@@ -213,9 +213,12 @@ integrations:
     date: '2026-11-19'
     identity: username orison, nome Orison, fuso America/Sao_Paulo
     connected-calendars: 1
-    event-types-count: 0
-    availability: 'NÃO TESTADA: nenhum tipo de evento configurado.'
-    writes: 'NÃO TESTADAS: sem booking ou convite real.'
+    event-types-count: 1
+    availability: 'VALIDADA em 19-11-2026: o tipo 7997028 (Reunião consultiva, 60 min)
+      retornou 8 horários por dia útil de 20 a 27-11-2026 na agenda padrão Working
+      hours, 09:00-17:00 America/Sao_Paulo.'
+    writes: 'event-types create testado pelo shim em 19-11-2026 (escrita, pedido do
+      Nobel); booking e convite real NÃO TESTADOS.'
     method: CLI pelo shim em sessão de agente; exit 0 e schema esperado; a CLI não
       expõe status HTTP; saída projetada, sem payload bruto.
 
