@@ -302,13 +302,14 @@ integrations:
       pelo próprio adaptador; saída só com resultado e número de rotas.
 
 - id: autentique-contratos
-  name: Autentique — assinatura eletrônica (pendente)
+  name: Autentique — assinatura eletrônica
   transport: api
   tool_prefix: api.autentique.com.br/v2/graphql
   runtime: [claude, codex]
   identity: >-
-    AUTENTIQUE_API_KEY via secret-run no bws controladoria. Principal dedicado
-    da organização própria, com acesso à pasta declarada no binding local.
+    AUTENTIQUE_API_KEY via secret-run no bws controladoria. Token do usuário
+    da conta própria (principal e organização fixados em controladoria.toml),
+    com a pasta Contratos Orison como alvo.
   capabilities: >-
     Leitura, envio de PDF por e-mail, reenvio de uma assinatura e bloqueio de
     novas assinaturas. Token pessoal segue os grants do membro, a comprovar.
@@ -320,15 +321,19 @@ integrations:
     scripts/controladoria/autentique.py usa queries fixas, comprova identidade
     e pertença à pasta e exige concessão exata antes da injeção. Teto local de
     10 criações mensais incluindo limite de uso externo informado pelo Nobel.
-  ceiling: PENDENTE
+  ceiling: DENTRO
   ceiling_evidence: >-
-    Confirmar titularidade, escopo de organização e pasta, alcance do token,
-    grants de escrita e ausência de autoridade de assinatura, exclusão e
-    gestão além da delegação. Confirmar cota e reset do Free e leitura real.
-  validated: null
+    autentique.py listar-documentos em 20-11-2026: identidade conferida
+    (principal e organização iguais aos fixados) e pasta Contratos Orison
+    acessível, vazia; contador do Free em 0 de 10 no mês. O token alcança a
+    conta inteira do usuário, igual à delegação 2A da conta própria; o
+    adaptador não tem rota de assinatura, exclusão ou gestão, e envio,
+    reenvio e cancelamento exigem concessão por uso.
+  validated: '2026-11-20'
   system_owner: Autentique, fornecedor. Conta própria da Orison operada pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos.
-  ownership_evidence: A confirmar pelo Nobel no painel.
+  ownership_evidence: Nobel gerou o token na conta própria, gravou-o no bws
+    controladoria e criou a pasta Contratos Orison em 20-11-2026.
   validation: tasks/controladoria/contratos/validar-conexao-contratos.md
   kb_domain: contratos
   api-version: 'v2'
@@ -338,7 +343,12 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
+    result: VALIDADA
+    date: '2026-11-20'
+    writes: 'NÃO TESTADAS ao vivo: o primeiro contrato real usa concessão e a
+      cota do Free; manifesto, contador e reconciliação cobertos offline.'
+    method: python3 scripts/controladoria/autentique.py listar-documentos e uso;
+      saída só com ids, resultado e contagem.
 
 - id: notion-crm
   name: Notion — CRM comercial

@@ -281,10 +281,11 @@ softwares:
       agente: operador-controladoria
       binding: autentique-contratos
     plano: Free, 10 documentos por mês (PLANOS_SERVICOS#autentique).
-    estado: abstraido
+    estado: operacional
     nota: >-
-      Credenciamento e ativação pendentes. Leitura da pasta própria e
-      envio, reenvio e bloqueio de assinaturas com concessão por uso.
+      Ativado em 20-11-2026 com a pasta Contratos Orison. Leitura livre;
+      envio, reenvio e bloqueio de assinaturas com concessão por uso, até a
+      cota do Free.
 
   # Campo --------------------------------------------------------------------
 

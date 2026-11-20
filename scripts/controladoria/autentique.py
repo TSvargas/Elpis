@@ -66,7 +66,9 @@ def settings():
     conf = c.fields(c.config("autentique"), ("organizacao", "pasta", "principal"))
     if type(conf["organizacao"]) is not int or not 1 <= conf["organizacao"] < 2**31:
         raise c.Falha("organizacao_invalida")
-    return {**conf, "pasta": c.identifier(conf["pasta"], UUID),
+    # A API tipa a pasta como UUID, mas os ids reais têm 40 hexadecimais,
+    # como os de documento e de usuário.
+    return {**conf, "pasta": c.identifier(conf["pasta"], DOC_ID),
             "principal": doc_id(conf["principal"])}
 
 

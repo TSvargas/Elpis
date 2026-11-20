@@ -1803,3 +1803,13 @@ leitura; as chaves de cobrança e fiscal autenticaram só com GET. O wrapper
 humano passou a ler em produção com a chave de leitura e a recusar escrita.
 Ceiling DENTRO. O Autentique segue PENDENTE até existir a pasta própria dos
 contratos, que `controladoria.toml` exige. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Ativação do Autentique
+
+Aplicação de `ativar-binding` ao binding `autentique-contratos`, depois que o
+Nobel criou a pasta Contratos Orison. A pasta tem id de 40 hexadecimais, como
+documentos e usuários, embora a API tipe o campo como UUID; o adaptador passou
+a aceitar esse formato na configuração. `controladoria.toml` fixa organização,
+principal e pasta. `autentique.py listar-documentos` conferiu identidade e
+pasta (vazia) e `uso` mostrou 0 de 10 criações no mês. Ceiling DENTRO pela 2A;
+envios reais ficam para o primeiro contrato, com concessão. — [Claude · 20-11-2026]

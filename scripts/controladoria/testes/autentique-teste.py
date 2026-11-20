@@ -16,7 +16,7 @@ import controladoria as c
 
 DOC = str(UUID(int=10))
 SIGNER = str(UUID(int=20))
-FOLDER = str(UUID(int=30))
+FOLDER = "e" * 40  # formato real das pastas do Autentique
 PRINCIPAL = "d" * 40
 ADDR = "ficticio@example.invalid"
 PDF = b"%PDF-1.4\nfixture\n%%EOF"
