@@ -265,7 +265,7 @@ integrations:
       expõe status HTTP; saída projetada, sem payload bruto.
 
 - id: bitwarden-cofre-maquina
-  name: Bitwarden Secrets Manager — injeção por conta de máquina (pendente)
+  name: Bitwarden Secrets Manager — injeção por conta de máquina
   transport: cli
   tool_prefix: bws
   runtime:
@@ -289,24 +289,36 @@ integrations:
   scope: Injeção por nome no processo consumidor. Cada principal lê somente
     o projeto correspondente. Primeiro mapeamento NOTION_CRM_API_TOKEN no
     projeto comercial-campo.
-  authority: Nobel aprovou o desenho em 20-11-2026 e credencia as contas.
-    A decisão 2A se aplica após confirmação de titularidade e delegação.
-    Operações reservadas exigem concessão por uso no guarda escrita-externa.
+  authority: Nobel aprovou o desenho em 20-11-2026 e credenciou as três contas
+    na organização Orison, conta própria sob a decisão 2A. Operações reservadas
+    exigem concessão por uso no guarda escrita-externa.
   barrier: 'Shim ~/bin/escrita-externa-cli/bws e seção [bws] de escrita.toml
     reservam secret, run, config e mutação de projetos. secret-run chama
     o binário por caminho absoluto com token da área no ambiente do bws,
     cache de sessão desativado e filtro exato da chave em memória. Suíte
     offline aprovada. A rota instalada bloqueou secret list em sessão
     sintética de agente com código 3.'
-  ceiling: PENDENTE
-  ceiling_evidence: Pendentes a confirmação da titularidade, dos grants de cada
-    conta de máquina e da leitura autenticada autorizada pelo consumidor.
-  system_owner: Bitwarden é o fornecedor. Organização Orison, titularidade
-    a confirmar pelo Nobel no credenciamento.
+  ceiling: DENTRO
+  ceiling_evidence: 'secret-run --auditar em 20-11-2026: cada conta de máquina
+    enxerga só o próprio projeto (comercial-campo com NOTION_CRM_API_TOKEN;
+    controladoria e engenharia vazios), alcance igual ao grant Can read
+    delegado. Leitura do consumidor com a variável injetada: users/me HTTP 200,
+    bot Elpis CRM no workspace Orison; consultas aos três data sources HTTP 200.'
+  validated: '2026-11-20'
+  system_owner: Bitwarden é o fornecedor. Organização Orison, da conta própria
+    operada pelo Nobel.
   binding_steward: Orison via arquiteto-ativos, responsável pela manutenção técnica.
-  ownership_evidence: Aprovação do desenho pelo Nobel em 20-11-2026.
-    Evidência de titularidade efetiva pendente do credenciamento.
+  ownership_evidence: Nobel credenciou a organização, os projetos, as contas de
+    máquina e os tokens em 20-11-2026 (refeitos depois que a auditoria acusou
+    tokens sem a chave de decriptação).
   validation: tasks/engenharia/seguranca/validar-injecao-de-binding.md
+  connection-check:
+    result: VALIDADA
+    date: '2026-11-20'
+    areas: comercial-campo validada com consumidor; controladoria e engenharia
+      com token e grant conferidos, sem segredo provisionado.
+    method: secret-run --auditar por área e leitura sanitizada do Notion pelo
+      secret-run; saída só com projetos, nomes de chave e status.
   kb_domain: seguranca
   observed-cli-version: 2.1.0
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#bitwarden-sm

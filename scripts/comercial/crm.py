@@ -411,8 +411,10 @@ class CRMAdapter:
         for item in self.notion.listing("/search"):
             identifier = uuid(item.get("id"))
             if item.get("object") == "page" and identifier == CRM:
-                if item.get("parent") != {"type": "workspace", "workspace": True} or item.get("in_trash") is not False:
-                    raise Failure("crm_fora_do_escopo")
+                # O Nobel organiza onde a página CRM fica; o alcance é provado
+                # pela busca, que não pode trazer nada fora da árvore do CRM.
+                if item.get("in_trash") is not False:
+                    raise Failure("crm_na_lixeira")
                 found.add(CRM)
             elif item.get("object") == "data_source" and identifier in allowed_sources:
                 found.add(identifier)

@@ -79,6 +79,7 @@ class CRMTest(unittest.TestCase):
         self.pages = {}
         self.replies = deque()
         self.search_extra = []
+        self.crm_parent = {"type": "workspace", "workspace": True}
         self.readback_failure = False
         self.truncated = False
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -97,7 +98,7 @@ class CRMTest(unittest.TestCase):
             if body.get("start_cursor") == "pagina-2":
                 return 200, {}, list_response([*self.schemas.values(), *self.search_extra])
             return 200, {}, list_response([{"object": "page", "id": crm.CRM, "in_trash": False,
-                                            "parent": {"type": "workspace", "workspace": True}}], "pagina-2")
+                                            "parent": self.crm_parent}], "pagina-2")
         if path.startswith("/v1/data_sources/"):
             identifier = path.split("/")[3]
             if identifier not in self.sources:
@@ -204,6 +205,14 @@ class CRMTest(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(crm.Failure):
                 crm.cnpj(invalid)
         self.assertEqual(self.calls, [])
+
+    def test_crm_sob_pagina_pai_valida_e_pai_visivel_e_recusado(self):
+        self.crm_parent = {"type": "page_id", "page_id": OUTSIDE}
+        self.assertEqual(self.run_crm("validar")["resultado"], "VALIDADA")
+        self.search_extra = [{"object": "page", "id": OUTSIDE, "in_trash": False,
+                              "parent": {"type": "workspace", "workspace": True}}]
+        with self.assertRaisesRegex(crm.Failure, "busca_fora_do_escopo"):
+            self.run_crm("validar")
 
     def test_validacao_paginada_e_fontes_vazias(self):
         result = self.run_crm("validar")

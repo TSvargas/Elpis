@@ -394,13 +394,13 @@ softwares:
     plano: >-
       bws Free com 2 usuários, 3 projetos e 3 contas de máquina. Teams, a US$ 6
       por usuário/mês, só no primeiro segredo de cliente ou por auditoria.
-    estado: abstraido
+    estado: operacional
     nota: >-
       Um projeto por área (comercial e campo, controladoria, engenharia), cada
       um com uma conta de máquina só de leitura. O token inicial da área entra
       pelo secret-run com o cofre desbloqueado; partida autônoma só quando
-      houver job sem o Nobel. Credenciamento, ceiling e validação do binding
-      seguem pendentes. O catálogo é PLANOS_SERVICOS#bitwarden-sm.
+      houver job sem o Nobel. Ativado em 20-11-2026 (ceiling DENTRO; auditoria
+      por secret-run --auditar). O catálogo é PLANOS_SERVICOS#bitwarden-sm.
 
   motores:
     papel: Chiefs e Workers da Elpis (Claude Code, Codex e AGY) sob o roteador handoff.
