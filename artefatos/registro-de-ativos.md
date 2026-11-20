@@ -1868,3 +1868,12 @@ O guarda preserva as quatro operações de leitura e o segredo tem referência
 do adaptador, 23 do guarda e o validador de ativos com zero erros. O Chief
 mantém a ativação após conferir titularidade, plano, compartilhamentos,
 delegação e leitura sanitizada na conta própria.
+
+## 20-11-2026 · Gate de conta no abstrair-cli
+
+Delta no passo `classificar` do workflow `abstrair-cli` (v3) e teste de aceite
+11 no DEFINE, pela retro do arc arc-261120-190408-w4 (piece p-261120-02).
+Fornecedor sem conta da Orison só tem a ficha aprovada depois que o Nobel
+cria a conta e chega à página da chave na estação. Origem: o adaptador do
+Fathom foi construído antes do cadastro, que exigia app desktop sem versão
+para Linux; a capacidade passou ao Fireflies. — [Claude · 20-11-2026]
