@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import signal
 import sqlite3
 import sys
@@ -127,6 +128,10 @@ def travar(diretorio, nome):
         yield
 
 
+def cache_cnpj():
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "orison/cnpj"
+
+
 def requisitar(url, **opcoes):
     headers = {"User-Agent": "ElpisCNPJ/1.0", **opcoes.pop("headers", {})}
     return build_opener(SemRedirecionar()).open(Request(url, headers=headers, **opcoes), timeout=60)
@@ -182,41 +187,55 @@ class Receita:
 
     @contextmanager
     def baixar(self, mes, nome, tamanho, pasta):
+        # Cache por competência: arquivo completo não volta a ser baixado se a
+        # carga falhar adiante. ZIP corrompido sai do cache para nova tentativa.
+        destino = cache_cnpj() / mes / nome
+        if not (destino.is_file() and destino.stat().st_size == tamanho):
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            parcial = destino.with_name(destino.name + ".parcial")
+            with parcial.open("wb") as arquivo:
+                self.transferir(self.url + mes + "/" + nome, nome, tamanho, arquivo)
+            parcial.replace(destino)
+        with destino.open("rb") as arquivo:
+            try:
+                yield arquivo
+            except Falha as erro:
+                if erro.recibo.get("erro") in ("zip_ou_csv_invalido", "layout_zip_invalido"):
+                    destino.unlink(missing_ok=True)
+                raise
+
+    def transferir(self, url, nome, tamanho, arquivo):
         # O servidor da Receita corta transferências longas sem erro (EOF antes
         # do Content-Length). Retoma por faixa HTTP a partir do byte recebido.
-        url = self.url + mes + "/" + nome
-        with tempfile.TemporaryFile(dir=pasta) as arquivo:
-            recebido = 0
-            for pausa in (*PAUSAS_RETOMADA, None):
-                cabecalhos = {"Range": f"bytes={recebido}-"} if recebido else {}
-                try:
-                    with requisitar(url, headers=cabecalhos) as resposta:
-                        if recebido and resposta.status == 200:
-                            arquivo.seek(0)
-                            arquivo.truncate()
-                            recebido = 0
-                        faixa = resposta.headers.get("Content-Range", "")
-                        anunciado = resposta.headers.get("Content-Length")
-                        if (resposta.status not in ((206,) if recebido else (200,))
-                                or (recebido and not (faixa.startswith(f"bytes {recebido}-")
-                                                      and faixa.endswith(f"/{tamanho}")))
-                                or (anunciado is not None and anunciado != str(tamanho - recebido))):
-                            raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho)
-                        while bloco := resposta.read(1024 * 1024):
-                            if recebido + len(bloco) > tamanho:
-                                raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho,
-                                            recebido=recebido + len(bloco))
-                            arquivo.write(bloco)
-                            recebido += len(bloco)
-                except (OSError, HTTPException):
-                    pass
-                if recebido == tamanho or pausa is None:
-                    break
-                time.sleep(pausa)
-            if recebido != tamanho:
-                raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho, recebido=recebido)
-            arquivo.seek(0)
-            yield arquivo
+        recebido = 0
+        for pausa in (*PAUSAS_RETOMADA, None):
+            cabecalhos = {"Range": f"bytes={recebido}-"} if recebido else {}
+            try:
+                with requisitar(url, headers=cabecalhos) as resposta:
+                    if recebido and resposta.status == 200:
+                        arquivo.seek(0)
+                        arquivo.truncate()
+                        recebido = 0
+                    faixa = resposta.headers.get("Content-Range", "")
+                    anunciado = resposta.headers.get("Content-Length")
+                    if (resposta.status not in ((206,) if recebido else (200,))
+                            or (recebido and not (faixa.startswith(f"bytes {recebido}-")
+                                                  and faixa.endswith(f"/{tamanho}")))
+                            or (anunciado is not None and anunciado != str(tamanho - recebido))):
+                        raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho)
+                    while bloco := resposta.read(1024 * 1024):
+                        if recebido + len(bloco) > tamanho:
+                            raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho,
+                                        recebido=recebido + len(bloco))
+                        arquivo.write(bloco)
+                        recebido += len(bloco)
+            except (OSError, HTTPException):
+                pass
+            if recebido == tamanho or pausa is None:
+                break
+            time.sleep(pausa)
+        if recebido != tamanho:
+            raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho, recebido=recebido)
 
 
 def linhas_zip(arquivo, nome, colunas):
@@ -356,6 +375,10 @@ def atualizar(diretorio, *, ativos, incluir_mei, receita=None):
                 os.fsync(fd)
             finally:
                 os.close(fd)
+        # Mantém só a competência publicada no cache, para recarga sem novo download.
+        for antiga in (cache_cnpj().glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]") if cache_cnpj().is_dir() else ()):
+            if antiga.name != mes:
+                shutil.rmtree(antiga, ignore_errors=True)
     return {"resultado": "ATUALIZADA", "competencia": mes, "bytes_sqlite": tamanho, "contagens": contagens}
 
 

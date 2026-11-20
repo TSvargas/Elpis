@@ -7,6 +7,7 @@ import csv
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -121,6 +122,10 @@ class CnpjTeste(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.pasta = Path(temp.name)
         self.receita = cnpj.Receita(self.url + "/dav/")
+        cache = os.environ.get("XDG_CACHE_HOME")
+        os.environ["XDG_CACHE_HOME"] = str(self.pasta / "cache")
+        self.addCleanup(lambda: os.environ.pop("XDG_CACHE_HOME") if cache is None
+                        else os.environ.__setitem__("XDG_CACHE_HOME", cache))
         self.servidor.gets = []
         self.servidor.truncar = {}
         self.servidor.tamanho_divergente = None
@@ -205,6 +210,26 @@ class CnpjTeste(unittest.TestCase):
         recibo = self.atualizar()
         self.assertEqual(recibo["contagens"]["empresa"], 1)
         self.assertEqual(self.executar("consultar", "--cnpj", BASE)["cadastro"]["razao_social"], "Companhia Áurea")
+
+    def test_cache_da_competencia_evita_novo_download(self):
+        self.atualizar()
+        self.servidor.gets = []
+        recibo = self.atualizar(ativos=False, incluir_mei=True)
+        self.assertEqual(recibo["competencia"], MES)
+        self.assertEqual(self.servidor.gets, [])
+        antiga = self.pasta / "cache" / "orison/cnpj/2026-10"
+        antiga.mkdir(parents=True)
+        self.atualizar()
+        self.assertFalse(antiga.exists())
+
+    def test_zip_corrompido_sai_do_cache(self):
+        nome = "Cnaes.zip"
+        bruto = bytearray(self.servidor.arquivos[nome])
+        bruto[bruto.index(b"PK\x01\x02") + 16] ^= 0x01
+        self.servidor.arquivos[nome] = bruto
+        with self.assertRaises(cnpj.Falha):
+            self.atualizar()
+        self.assertFalse((self.pasta / "cache" / "orison/cnpj" / MES / nome).exists())
 
     def test_download_cortado_retoma_por_faixa(self):
         caminho = f"/dav/{MES}/Empresas0.zip"
