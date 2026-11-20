@@ -267,8 +267,11 @@ softwares:
     estado: instalado
     nota: >-
       Validado em produção em 06-10-2026 com chave única, fora do registro da
-      Elpis. Separar chaves por escopo antes do binding (decisão do Nobel em
-      24-10-2026).
+      Elpis. Decisões do Nobel em 20-11-2026: capacidade em
+      controladoria/financeiro; chaves separadas por permissão (até 10 por
+      conta), com leitura ativa e cobrança, assinatura e NFS-e sob concessão
+      por uso; estorno e transferência só no painel. Chaves no bws
+      controladoria.
 
   autentique:
     papel: Assinatura eletrônica do contrato antes do acesso ao cliente.
@@ -279,6 +282,11 @@ softwares:
       Free com 10 documentos/mês pela documentação da API (a central de ajuda
       cita 20); Profissional a R$ 99/mês.
     estado: planejado
+    nota: >-
+      Free confirmado com 10 documentos por mês em 20-11-2026. Decisões do
+      Nobel no mesmo dia: capacidade em controladoria/contratos; leitura ativa
+      e envio para assinatura sob concessão por uso, até a cota do Free; token
+      no bws controladoria.
 
   # Campo --------------------------------------------------------------------
 
