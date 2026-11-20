@@ -414,6 +414,104 @@ integrations:
       e devolve só contagens e o estado do registro local. Transcrição e resumo
       ficam para a primeira reunião gravada.
 
+- id: google-gmail-orison
+  name: Gmail — conta própria da Orison, por conector nativo
+  transport: mcp
+  tool_prefix: mcp__claude_ai_Gmail__
+  runtime: [claude]
+  identity: >-
+    Conector nativo Gmail do claude.ai sobre o servidor MCP oficial do Google
+    (gmailmcp.googleapis.com), ligado pelo Nobel na conta Gmail da Orison. Sem
+    credencial na estação: o OAuth fica com o conector.
+  capabilities: >-
+    31 tools inventariadas em 20-11-2026: busca e leitura de conversas,
+    mensagens, rascunhos, rótulos e anexos; rascunhos e rótulos; envio,
+    resposta, encaminhamento, lixeira, exclusão, spam e rótulo sensível.
+  scope: >-
+    Caixa da conta Gmail básica da Orison. A caixa profissional do domínio fica
+    na Hostinger, fora deste binding (decisão 1B do e-mail, 20-11-2026).
+  authority: >-
+    Decisão 2A de 19-11-2026 para a conta própria e decisão do Nobel de
+    20-11-2026 pelos conectores nativos. Leitura livre; rascunho e rótulos
+    como escrita registrada; envio, resposta, encaminhamento, lixeira,
+    exclusão, spam e rótulo sensível pedem autorização do Nobel. Conteúdo de
+    cliente segue a regra da tech-stack: sem previsão no contrato, não vai a
+    agente em nuvem.
+  barrier: >-
+    Hook escrita-externa (matcher mcp__.*) com a seção [mcp.claude_ai_Gmail]
+    de escrita.toml (dotfiles 6b03123), que classifica tool a tool as 31
+    inventariadas; tool nova fica reservada. Os apps do Codex não têm esse
+    guarda: Workers do Codex não usam o binding, e o bloqueio no handoff está
+    pendente.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    O conector alcança a caixa inteira da conta própria, igual à delegação 2A,
+    e o reservado pede autorização pelo guarda testado (escrita-externa.sh).
+    Runtime limitado ao Claude Code.
+  validated: '2026-11-20'
+  system_owner: Google, fornecedor; conta própria da Orison.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    O Nobel ligou o conector na conta Gmail da Orison em 20-11-2026, e a
+    leitura de rótulos devolveu a caixa dessa conta.
+  validation: mcp__claude_ai_Gmail__list_labels, só rótulos e contagens.
+  kb_domain: crm
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: VALIDADA
+    date: '2026-11-20'
+    method: >-
+      list_labels pelo conector, sem ler mensagem; a classificação das 31 tools
+      foi conferida com escrita-externa nivel.
+
+- id: google-agenda-orison
+  name: Google Calendar — conta própria da Orison, por conector nativo
+  transport: mcp
+  tool_prefix: mcp__claude_ai_Google_Calendar__
+  runtime: [claude]
+  identity: >-
+    Conector nativo Google Calendar do claude.ai sobre o servidor MCP oficial
+    do Google (calendarmcp.googleapis.com), ligado pelo Nobel na conta Gmail
+    da Orison. Sem credencial na estação.
+  capabilities: >-
+    9 tools: listar calendários e eventos, ler e buscar eventos, sugerir
+    horário; criar, alterar, excluir e responder a evento.
+  scope: >-
+    Agenda principal da conta Gmail da Orison, a mesma em que o Cal.com marca
+    as reuniões. O agendamento comercial segue no Cal.com.
+  authority: >-
+    Decisão 2A de 19-11-2026 e decisão do Nobel de 20-11-2026 pelos
+    conectores nativos. Leitura livre; criar, alterar, excluir e responder a
+    evento notificam convidados e pedem autorização do Nobel.
+  barrier: >-
+    Hook escrita-externa com a seção [mcp.claude_ai_Google_Calendar] de
+    escrita.toml (dotfiles 62ab200); tool nova fica reservada. Os apps do
+    Codex não têm esse guarda, e o bloqueio no handoff está pendente.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    O conector alcança a agenda da conta própria, igual à delegação 2A, e toda
+    mutação pede autorização pelo guarda testado. Runtime limitado ao Claude
+    Code.
+  validated: '2026-11-20'
+  system_owner: Google, fornecedor; conta própria da Orison.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    O Nobel ligou o conector em 20-11-2026; list_calendars devolveu a agenda
+    principal da conta Gmail da Orison e a de feriados.
+  validation: mcp__claude_ai_Google_Calendar__list_calendars.
+  kb_domain: agendamento
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: VALIDADA
+    date: '2026-11-20'
+    method: list_calendars pelo conector, só nomes e fusos dos calendários.
+
 - id: notion-crm
   name: Notion — CRM comercial
   transport: api

@@ -71,7 +71,6 @@ owner: arquiteto-ativos
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 fila:
-- google
 - overture-maps # com apify, numa rodada só
 - apify
 - hostinger
@@ -153,10 +152,11 @@ softwares:
       consulta é por CNPJ, com finalidade registrada e sem exportação em lote.
     nota: >-
       Ativado em 20-11-2026 com a competência 2026-11 (7,87 GB compactados,
-      SQLite de 8,6 GB, 14,7 milhões de estabelecimentos). A carga roda como
-      serviço de usuário (systemd-run) para sobreviver ao fim da sessão e
-      reaproveita o cache mensal em ~/.cache/orison/cnpj. Uso precede o
-      consumo de crédito Apollo.
+      SQLite de 8,6 GB, 14,7 milhões de estabelecimentos). Atualização
+      automática desde 20-11-2026: o timer orison-cnpj (dotfiles) confere toda
+      segunda de madrugada e só recarrega com competência nova, reaproveitando
+      o cache mensal em ~/.cache/orison/cnpj. A busca devolve o CNPJ que
+      alimenta a consulta do quadro. Uso precede o consumo de crédito Apollo.
 
   google-maps:
     papel: >-
@@ -282,22 +282,25 @@ softwares:
       mcp: >-
         Conectores nativos Gmail e Google Calendar no Claude e no Codex, sobre
         os servidores MCP oficiais do Google (gmailmcp e calendarmcp, em
-        Developer Preview). O do Gmail busca, lê, rascunha e etiqueta, sem
-        enviar nem excluir.
+        Developer Preview). O do Gmail tem 31 tools e envia, responde,
+        encaminha e exclui; o da Agenda tem 9.
     plano: Gmail gratuito; o Meet gratuito não grava nem transcreve.
-    estado: instalado
+    estado: operacional
+    elpis:
+      capacidade: comercial/crm e comercial/agendamento
+      agente: operador-crm (Gmail) e operador-agenda (Agenda)
+      binding: google-gmail-orison e google-agenda-orison
     nota: >-
       Decisão do Nobel em 20-11-2026: conectores nativos no lugar do projeto
-      Google Cloud e da gws da decisão 5B. O guarda escrita-externa cobre os
-      dois conectores no Claude Code desde 20-11-2026; na Agenda, criar,
-      alterar, excluir e responder a evento ficam reservados. Conta titular: a
-      Gmail básica da Orison (decisão 1B do e-mail, 20-11-2026). Falta o
-      binding: uso pelos operadores e bloqueio dos apps nos Workers do Codex.
-      O Gmail gratuito
-      fechou a busca por POP a contas novas em 2026 e encerra o "Enviar como"
-      para endereço de terceiros em janeiro de 2027. Com WhatsApp e Notion, é
-      o canal com prospect e cliente; Slack e Trello saíram (Nobel,
-      19-11-2026).
+      Google Cloud e da gws da decisão 5B. Ativados em 20-11-2026 no Claude
+      Code, com a Gmail básica da Orison como titular (decisão 1B do e-mail).
+      O guarda escrita-externa classifica tool a tool: envio, resposta,
+      encaminhamento, lixeira, exclusão e spam no Gmail e toda mutação na
+      Agenda pedem autorização. Pendente: bloquear os apps Gmail e Agenda nos
+      Workers do Codex, que não têm esse guarda. O Gmail gratuito fechou a
+      busca por POP a contas novas em 2026 e encerra o "Enviar como" para
+      endereço de terceiros em janeiro de 2027. Com WhatsApp e Notion, é o
+      canal com prospect e cliente; Slack e Trello saíram (Nobel, 19-11-2026).
 
   resend:
     papel: Envio de e-mail do domínio da Orison por CLI.

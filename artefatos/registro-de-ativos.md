@@ -1890,3 +1890,25 @@ tratar nulo como zero, com teste novo (14 no total). `reunioes.py validar`
 conferiu o titular e devolveu zero reuniões e zero minutos; `listar`
 respondeu sem reuniões. Ceiling DENTRO pela 2A; transcrição e resumo se
 provam na primeira reunião gravada. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Atualização automática da base de CNPJ
+
+Pedido do Nobel: a sequência de dados não pode depender de passo manual.
+`cnpj.py atualizar` passou a devolver `JA_ATUALIZADA`, sem download nem
+recarga, quando a competência publicada e o recorte já estão na base;
+`--forcar` recarrega a mesma competência. Teste novo e ajuste do teste de
+recarga com falha (13 no total). Timer `orison-cnpj` no dotfiles confere toda
+segunda às 04h, com `Persistent`; a execução manual do serviço gravou
+`JA_ATUALIZADA` no log. A busca já devolve o CNPJ que alimenta a consulta do
+quadro, encadeada pelo operador-outbound. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Ativação dos conectores Gmail e Google Calendar
+
+Bindings `google-gmail-orison` (operador-crm) e `google-agenda-orison`
+(operador-agenda), por conector nativo do claude.ai, com a Gmail da Orison
+como titular. O inventário real do Gmail tem 31 tools, inclusive envio,
+resposta, encaminhamento, lixeira e exclusão, ausentes da página de
+referência do Google; o guarda foi corrigido tool a tool (dotfiles 6b03123).
+`list_labels` e `list_calendars` validaram a conexão sem ler mensagem.
+Ceiling DENTRO só no Claude Code; os apps do Codex seguem sem guarda e o
+bloqueio nos Workers fica pendente. — [Claude · 20-11-2026]

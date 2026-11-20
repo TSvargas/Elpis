@@ -63,6 +63,11 @@ ler configuração e renovar cache; effect write nas tasks cobre efeito
 incidental. Nenhum hook específico foi instalado. Escalada de runtime não prova
 authority.
 
+google-agenda-orison usa o conector nativo Google Calendar
+(`mcp__claude_ai_Google_Calendar__*`) para ler a agenda principal e conferir
+compromissos fora do Cal.com. Criar, alterar, excluir ou responder a evento
+pede autorização do Nobel pelo guarda; o agendamento comercial segue no Cal.com.
+
 ## Limites e entrega
 
 Não repetir escrita após resultado incerto. Disponibilidade não reserva e

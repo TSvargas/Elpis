@@ -51,7 +51,13 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 
-Execute `python3 scripts/comercial/cnpj.py atualizar`. Escolha
+A rotina `orison-cnpj.timer` do dotfiles roda a atualização toda segunda de
+madrugada. Ela termina em `JA_ATUALIZADA` quando a competência publicada já
+está carregada e só recarrega quando a Receita publica uma nova; o resultado
+fica no fim de `~/.local/state/orison/cnpj-carga.log`.
+
+Para rodar fora da rotina, execute `python3 scripts/comercial/cnpj.py
+atualizar`, com `--forcar` para recarregar a mesma competência. Escolha
 `--incluir-mei` ou `--incluir-inativas` apenas quando o recorte pedir.
 Confira a competência em uma busca por CNAE e município da amostra de uso.
 

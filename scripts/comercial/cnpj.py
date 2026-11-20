@@ -352,10 +352,26 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
     return contagens
 
 
-def atualizar(diretorio, *, ativos, incluir_mei, receita=None):
+def publicada(diretorio):
+    """Competência e recorte da base publicada, ou None sem base legível."""
+    caminho = diretorio / BANCO
+    if not caminho.is_file():
+        return None
+    try:
+        with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as conexao:
+            linha = conexao.execute("SELECT competencia, est_ativos, inclui_mei FROM metadados").fetchone()
+    except sqlite3.Error:
+        return None
+    return tuple(linha) if linha else None
+
+
+def atualizar(diretorio, *, ativos, incluir_mei, receita=None, forcar=False):
     receita = receita or Receita()
     with travar(diretorio, "atualizar.lock"):
         mes = receita.competencia()
+        # A rotina semanal só recarrega quando a Receita publica competência nova.
+        if not forcar and publicada(diretorio) == (mes, int(ativos), int(incluir_mei)):
+            return {"resultado": "JA_ATUALIZADA", "competencia": mes}
         arquivos = receita.arquivos(mes)
         with tempfile.TemporaryDirectory(prefix=".carga-", dir=diretorio) as pasta:
             caminho = Path(pasta) / BANCO
@@ -486,6 +502,7 @@ def argumentos(argv):
     carga = sub.add_parser("atualizar", allow_abbrev=False, help="carregar a competência mais recente")
     carga.add_argument("--incluir-inativas", action="store_true")
     carga.add_argument("--incluir-mei", action="store_true")
+    carga.add_argument("--forcar", action="store_true", help="recarregar mesmo com a competência já publicada")
     busca = sub.add_parser("buscar", allow_abbrev=False, help="filtrar cadastros locais, sem quadro de sócios")
     busca.add_argument("--nome", type=str.strip)
     busca.add_argument("--cnae", help="CNAE fiscal principal")
@@ -516,7 +533,8 @@ def executar(args):
     if diretorio.is_relative_to(Path(__file__).resolve().parents[2]):
         raise Falha("diretorio_de_dados_dentro_da_elpis")
     if args.operacao == "atualizar":
-        return atualizar(diretorio, ativos=not args.incluir_inativas, incluir_mei=args.incluir_mei)
+        return atualizar(diretorio, ativos=not args.incluir_inativas, incluir_mei=args.incluir_mei,
+                         forcar=args.forcar)
     if args.operacao == "consultar":
         args.cnpj = cnpj(args.cnpj)
         if args.fresco:

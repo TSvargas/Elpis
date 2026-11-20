@@ -161,9 +161,10 @@ class CnpjTeste(unittest.TestCase):
                                "qsa": [{"nome_socio": "Sócia Sintética", "identificador_de_socio": 2,
                                         "cnpj_cpf_do_socio": "***123456**", "cpf_representante_legal": "descartar"}]}
 
-    def atualizar(self, *, ativos=True, incluir_mei=False):
+    def atualizar(self, *, ativos=True, incluir_mei=False, forcar=False):
         with redirect_stderr(io.StringIO()):
-            return cnpj.atualizar(self.pasta, ativos=ativos, incluir_mei=incluir_mei, receita=self.receita)
+            return cnpj.atualizar(self.pasta, ativos=ativos, incluir_mei=incluir_mei, receita=self.receita,
+                                  forcar=forcar)
 
     def executar(self, *args):
         return cnpj.executar(cnpj.argumentos(["--diretorio", str(self.pasta), *args]))
@@ -222,6 +223,14 @@ class CnpjTeste(unittest.TestCase):
         self.atualizar()
         self.assertFalse(antiga.exists())
 
+    def test_competencia_ja_publicada_nao_recarrega(self):
+        # A rotina semanal roda sem custo enquanto a Receita não publica mês novo.
+        self.atualizar()
+        self.servidor.gets = []
+        self.assertEqual(self.atualizar(), {"resultado": "JA_ATUALIZADA", "competencia": MES})
+        self.assertEqual(self.servidor.gets, [])
+        self.assertEqual(self.atualizar(forcar=True)["resultado"], "ATUALIZADA")
+
     def test_zip_corrompido_sai_do_cache(self):
         nome = "Cnaes.zip"
         bruto = bytearray(self.servidor.arquivos[nome])
@@ -243,13 +252,14 @@ class CnpjTeste(unittest.TestCase):
         banco = self.pasta / cnpj.BANCO
         inode = banco.stat().st_ino
         self.servidor.tamanho_divergente = "Simples.zip"
+        # Recarga forçada da mesma competência: a falha preserva o banco publicado.
         with self.assertRaises(cnpj.Falha) as erro:
-            self.atualizar()
+            self.atualizar(forcar=True)
         self.assertEqual(erro.exception.recibo["erro"], "tamanho_zip_divergente")
         self.servidor.tamanho_divergente = None
         self.servidor.arquivos["Empresas0.zip"] = zip_csv([("linha", "incompleta")])
         with self.assertRaises(cnpj.Falha) as erro:
-            self.atualizar()
+            self.atualizar(forcar=True)
         self.assertEqual(erro.exception.recibo["erro"], "layout_csv_invalido")
         self.assertEqual(banco.stat().st_ino, inode)
         self.assertEqual(list(self.pasta.glob(".carga-*")), [])
