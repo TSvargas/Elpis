@@ -77,7 +77,25 @@ class Servidor(BaseHTTPRequestHandler):
         self.server.gets.append(self.path)
         nome = self.path.removeprefix(f"/dav/{MES}/")
         if nome in self.server.arquivos:
-            self.enviar(200, self.server.arquivos[nome])
+            dados = self.server.arquivos[nome]
+            faixa = self.headers.get("Range")
+            corte = self.server.truncar.pop(nome, None)
+            if faixa:
+                inicio = int(faixa.removeprefix("bytes=").rstrip("-"))
+                self.send_response(206)
+                self.send_header("Content-Length", str(len(dados) - inicio))
+                self.send_header("Content-Range", f"bytes {inicio}-{len(dados) - 1}/{len(dados)}")
+                self.end_headers()
+                self.wfile.write(dados[inicio:])
+            elif corte is not None:
+                # Anuncia o tamanho inteiro e fecha no meio, como o servidor real.
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(dados)))
+                self.end_headers()
+                self.wfile.write(dados[:corte])
+                self.close_connection = True
+            else:
+                self.enviar(200, dados)
         elif self.path == f"/api/cnpj/v1/{BASE}":
             self.enviar(200, json.dumps(self.server.fresco).encode())
         else:
@@ -104,7 +122,11 @@ class CnpjTeste(unittest.TestCase):
         self.pasta = Path(temp.name)
         self.receita = cnpj.Receita(self.url + "/dav/")
         self.servidor.gets = []
+        self.servidor.truncar = {}
         self.servidor.tamanho_divergente = None
+        pausas = cnpj.PAUSAS_RETOMADA
+        cnpj.PAUSAS_RETOMADA = (0, 0)
+        self.addCleanup(setattr, cnpj, "PAUSAS_RETOMADA", pausas)
         self.servidor.arquivos = dict.fromkeys(cnpj.ARQUIVOS, zip_csv([]))
         for nome in ("Cnaes.zip", "Municipios.zip"):
             # As cópias do dossiê servem à construção. A síntese mantém o teste
@@ -166,6 +188,13 @@ class CnpjTeste(unittest.TestCase):
         self.assertTrue(self.executar("consultar", "--cnpj", MEI)["cadastro"]["opcao_pelo_mei"])
         self.assertEqual(self.executar("consultar", "--cnpj", INATIVA)["cadastro"]["situacao_cadastral"], "08")
         self.assertTrue(self.executar("buscar", "--uf", "SP", "--limite", "1")["truncado"])
+
+    def test_download_cortado_retoma_por_faixa(self):
+        caminho = f"/dav/{MES}/Empresas0.zip"
+        self.servidor.truncar = {"Empresas0.zip": len(self.servidor.arquivos["Empresas0.zip"]) // 2}
+        recibo = self.atualizar()
+        self.assertEqual(recibo["contagens"]["empresa"], 1)
+        self.assertEqual(self.servidor.gets.count(caminho), 2)
 
     def test_tamanho_divergente_e_carga_interrompida_preservam_banco(self):
         self.atualizar()

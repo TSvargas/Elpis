@@ -40,6 +40,8 @@ DOMINIOS = ("Cnaes", "Motivos", "Municipios", "Naturezas", "Paises", "Qualificac
 FAMILIAS = ("Estabelecimentos", "Empresas", "Socios")
 ARQUIVOS = tuple(f"{familia}{i}.zip" for familia in FAMILIAS for i in range(10))
 ARQUIVOS += ("Simples.zip", *(f"{nome}.zip" for nome in DOMINIOS))
+# Pausas, em segundos, entre retomadas de um download cortado pelo servidor.
+PAUSAS_RETOMADA = (5, 15, 30, 60, 120)
 MES = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
 CNPJ = re.compile(r"[0-9A-Z]{12}[0-9]{2}")
 CPF_MASCARADO = re.compile(r"\*{3}[0-9]{6}\*{2}")
@@ -180,19 +182,39 @@ class Receita:
 
     @contextmanager
     def baixar(self, mes, nome, tamanho, pasta):
+        # O servidor da Receita corta transferências longas sem erro (EOF antes
+        # do Content-Length). Retoma por faixa HTTP a partir do byte recebido.
+        url = self.url + mes + "/" + nome
         with tempfile.TemporaryFile(dir=pasta) as arquivo:
-            with requisitar(self.url + mes + "/" + nome) as resposta:
-                anunciado = resposta.headers.get("Content-Length")
-                if resposta.status != 200 or (anunciado is not None and anunciado != str(tamanho)):
-                    raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho)
-                recebido = 0
-                while bloco := resposta.read(1024 * 1024):
-                    recebido += len(bloco)
-                    if recebido > tamanho:
-                        break
-                    arquivo.write(bloco)
-                if recebido != tamanho:
-                    raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho, recebido=recebido)
+            recebido = 0
+            for pausa in (*PAUSAS_RETOMADA, None):
+                cabecalhos = {"Range": f"bytes={recebido}-"} if recebido else {}
+                try:
+                    with requisitar(url, headers=cabecalhos) as resposta:
+                        if recebido and resposta.status == 200:
+                            arquivo.seek(0)
+                            arquivo.truncate()
+                            recebido = 0
+                        faixa = resposta.headers.get("Content-Range", "")
+                        anunciado = resposta.headers.get("Content-Length")
+                        if (resposta.status not in ((206,) if recebido else (200,))
+                                or (recebido and not (faixa.startswith(f"bytes {recebido}-")
+                                                      and faixa.endswith(f"/{tamanho}")))
+                                or (anunciado is not None and anunciado != str(tamanho - recebido))):
+                            raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho)
+                        while bloco := resposta.read(1024 * 1024):
+                            if recebido + len(bloco) > tamanho:
+                                raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho,
+                                            recebido=recebido + len(bloco))
+                            arquivo.write(bloco)
+                            recebido += len(bloco)
+                except (OSError, HTTPException):
+                    pass
+                if recebido == tamanho or pausa is None:
+                    break
+                time.sleep(pausa)
+            if recebido != tamanho:
+                raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho, recebido=recebido)
             arquivo.seek(0)
             yield arquivo
 
