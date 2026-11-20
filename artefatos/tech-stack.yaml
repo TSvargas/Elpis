@@ -52,7 +52,13 @@ owner: arquiteto-ativos
 # novas no CRM. bws e o CRM do Notion ficaram operacionais em 20-11-2026. No
 # mesmo dia o Nobel adiou o google-maps, construído mas sem credenciar: a
 # localização não é necessária de início e, se for, o Apify substitui o Google
-# nessa função.
+# nessa função. No cartão de transcrição e Google (20-11-2026) o Nobel decidiu
+# 1B (só Fathom de início; o modelo híbrido, com captura local nas reuniões de
+# cliente, volta com o crescimento da Orison), 2A (transcrição de reunião com
+# cliente só vai a agente em nuvem com cláusula de IA com suboperadores no
+# contrato), 3A (subtópico comercial/reunioes; as reuniões com equipe ficam no
+# campo) e Google pelos conectores nativos de Gmail e Agenda no Claude e no
+# Codex, sem projeto Google Cloud nem gws.
 fila:
 - receita-cnpj # abstraído, carga integral em andamento
 - fathom
@@ -225,12 +231,24 @@ softwares:
     areas: [comercial/outbound, comercial/agendamento, comercial/vendas, campo/discovery, campo/implantacao, campo/relacoes]
     interface:
       app: web
-      cli: >-
-        gws (googleworkspace/cli), adotada na decisão 5B: feita pelo Google sem
-        suporte oficial, anterior à v1, e o setup exige gcloud
+      mcp: >-
+        Conectores nativos Gmail e Google Calendar no Claude e no Codex, sobre
+        os servidores MCP oficiais do Google (gmailmcp e calendarmcp, em
+        Developer Preview). O do Gmail busca, lê, rascunha e etiqueta, sem
+        enviar nem excluir.
     plano: Gmail gratuito; o Meet gratuito não grava nem transcreve.
-    estado: manual
-    nota: Com WhatsApp e Notion, é o canal com prospect e cliente; Slack e Trello saíram (Nobel, 19-11-2026).
+    estado: instalado
+    nota: >-
+      Decisão do Nobel em 20-11-2026: conectores nativos no lugar do projeto
+      Google Cloud e da gws da decisão 5B. O guarda escrita-externa cobre os
+      dois conectores no Claude Code desde 20-11-2026; na Agenda, criar,
+      alterar, excluir e responder a evento ficam reservados. Falta o binding:
+      conta titular (depende da decisão sobre o e-mail do domínio), uso pelos
+      operadores e bloqueio dos apps nos Workers do Codex. O Gmail gratuito
+      fechou a busca por POP a contas novas em 2026 e encerra o "Enviar como"
+      para endereço de terceiros em janeiro de 2027. Com WhatsApp e Notion, é
+      o canal com prospect e cliente; Slack e Trello saíram (Nobel,
+      19-11-2026).
 
   resend:
     papel: Envio de e-mail do domínio da Orison por CLI.
@@ -240,7 +258,9 @@ softwares:
       mcp: oficial
     plano: Free com 3.000 e-mails/mês e até 100 por dia; Pro US$ 20/mês.
     estado: planejado
-    nota: A entrada no domínio vem do Email Routing da Cloudflare, gratuito.
+    nota: >-
+      Envio transacional do domínio. A entrada vem da caixa profissional do
+      domínio (Hostinger hoje), não mais do Email Routing.
 
   whatsapp:
     papel: Conversa com prospect após interação e com cliente.
@@ -294,8 +314,10 @@ softwares:
     areas: [comercial/vendas, campo/discovery, campo/relacoes]
     interface:
       mcp: oficial (api.fathom.ai/mcp), relatado em todos os planos
-      api: REST somente leitura e webhooks
-      app: bot na chamada (Meet, Zoom, Teams)
+      api: REST somente leitura e webhooks; chave de API no Free
+      app: >-
+        Bot na chamada (Meet, Zoom, Teams), que entra pela agenda; extensão do
+        Chrome para chamada avulsa. Sem app nem suporte oficial para Linux.
     plano: >-
       Free com gravação e transcrição ilimitadas; resumo avançado só nas 5
       primeiras chamadas do mês. A rodada confirma na página do fornecedor.
@@ -303,8 +325,17 @@ softwares:
     dados: >-
       EUA. Em reunião de cliente, o Fathom é suboperador com transferência
       internacional, e o contrato precisa prever os dois; consentimento de
-      gravação no início (decisão 4C do Nobel, 19-11-2026).
-    nota: Granola, Krisp e Jamie não têm app para Linux; captura local com whisper fica como alternativa.
+      gravação no início (decisão 4C do Nobel, 19-11-2026). Transcrição e
+      resumo de reunião com cliente só chegam a agente em nuvem com cláusula
+      de IA com suboperadores no contrato (decisão 2A, 20-11-2026).
+    nota: >-
+      Decisão 1B do Nobel em 20-11-2026: só Fathom de início. O modelo híbrido,
+      com captura local por PipeWire e faster-whisper (cerca de 28 min por hora
+      de reunião na estação) nas reuniões de cliente, volta com o crescimento
+      da Orison. Destino na Elpis: comercial/reunioes, com as reuniões com
+      equipe no campo (decisão 3A). Cadastro com Gmail exige uma reunião com
+      Meet nos 7 dias seguintes; o treino com dados vem ligado e se desliga em
+      My Settings. Granola, Krisp e Jamie não têm app para Linux.
 
   # Engenharia ---------------------------------------------------------------
 
@@ -360,7 +391,8 @@ softwares:
       Workers Paid a US$ 5/mês.
     estado: instalado
     nota: >-
-      Email Routing e Tunnel com Access entram nesta rodada (decisão 5B). O
+      Tunnel com Access entra nesta rodada (decisão 5B). O Email Routing perdeu
+      a função com a caixa do domínio contratada na Hostinger (20-11-2026). O
       Registrar não aceita .br; domínio .br fica no Registro.br com o DNS
       apontado.
 
@@ -372,11 +404,20 @@ softwares:
         hostinger, oficial (api-cli), com --format json, --no-input e --dry-run,
         que imprime a requisição sem enviar
       mcp: oficial
-    plano: Sem plano gratuito. PENDENTE declarar os produtos contratados.
+      api: >-
+        Hostinger Mail API com CLI própria (hostinger-mail), SDKs, MCP e
+        webhooks, anunciada em todos os planos de e-mail: lê, busca e envia
+        (página da Mail API, consulta de 20-11-2026). Versão e origem da CLI a
+        inventariar.
+    plano: >-
+      Sem plano gratuito. Contratado: e-mail profissional do domínio, declarado
+      pelo Nobel em 20-11-2026. Demais produtos a declarar.
     estado: instalado
     nota: >-
       Sobrepõe-se à Cloudflare em DNS e a Netlify e Vercel em hospedagem; a
-      rodada decide o papel de cada um.
+      rodada decide o papel de cada um. A caixa do domínio na Hostinger tira a
+      função do Email Routing da decisão 5B; o caminho do e-mail aguarda
+      decisão do Nobel (Hostinger Mail pela CLI ou Google Workspace).
 
   aws:
     papel: 'Exceções online com dado no Brasil (sa-east-1): S3, SES e Transcribe pt-BR.'
