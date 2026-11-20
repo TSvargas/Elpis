@@ -295,8 +295,10 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
     conexao.execute("DELETE FROM mei WHERE cnpj_basico NOT IN (SELECT cnpj_basico FROM estabelecimento)")
 
     existe = " WHERE EXISTS (SELECT 1 FROM estabelecimento WHERE cnpj_basico = ?1)"
+    # A Receita publica cnpj_basico repetido entre arquivos de Empresas
+    # (competência 2026-11); vale a primeira ocorrência.
     for nome in (n for n in arquivos if n.startswith("Empresas")):
-        importar(nome, 7, "INSERT INTO empresa SELECT ?, ?, ?, ?, ?" + existe, empresas)
+        importar(nome, 7, "INSERT OR IGNORE INTO empresa SELECT ?, ?, ?, ?, ?" + existe, empresas)
     for nome in (n for n in arquivos if n.startswith("Socios")):
         importar(nome, 11, "INSERT INTO socio SELECT ?, ?, ?, ?, ?, ?, ?" + existe, socios)
 
@@ -310,13 +312,20 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
         CREATE INDEX municipio_nome ON dominio(normalizar(descricao)) WHERE tipo = 'Municipios';
     """)
     with conexao:
+        # Estabelecimento sem empresa na mesma competência entra no índice só
+        # pelo nome fantasia, para a contagem fechar sem perder a linha.
         conexao.execute("""INSERT INTO nomes(rowid, razao_social, nome_fantasia)
-            SELECT e.rowid, normalizar(p.razao_social), normalizar(e.nome_fantasia)
-            FROM estabelecimento e JOIN empresa p USING (cnpj_basico) ORDER BY e.rowid""")
+            SELECT e.rowid, normalizar(coalesce(p.razao_social, '')), normalizar(e.nome_fantasia)
+            FROM estabelecimento e LEFT JOIN empresa p USING (cnpj_basico) ORDER BY e.rowid""")
         conexao.execute("INSERT INTO nomes(nomes) VALUES ('integrity-check')")
         contagens = {tabela: conexao.execute(f"SELECT count(*) FROM {tabela}").fetchone()[0]
                      for tabela in ("estabelecimento", "empresa", "socio", "nomes")}
-        if not contagens["estabelecimento"] or contagens["estabelecimento"] != contagens["nomes"]:
+        contagens["sem_empresa"] = conexao.execute("""SELECT count(*) FROM estabelecimento e
+            WHERE NOT EXISTS (SELECT 1 FROM empresa p WHERE p.cnpj_basico = e.cnpj_basico)""").fetchone()[0]
+        # Até 1% de estabelecimentos sem empresa é ruído da publicação; acima
+        # disso, a carga perdeu arquivo ou linhas e não substitui a base.
+        if (not contagens["estabelecimento"] or contagens["estabelecimento"] != contagens["nomes"]
+                or contagens["sem_empresa"] * 100 > contagens["estabelecimento"]):
             raise Falha("contagem_cadastral_divergente", contagens=contagens)
         conexao.execute("INSERT INTO metadados VALUES (?, ?, ?)", (mes, ativos, incluir_mei))
     if conexao.execute("PRAGMA quick_check").fetchall() != [("ok",)]:

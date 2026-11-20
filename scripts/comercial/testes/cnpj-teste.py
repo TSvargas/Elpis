@@ -166,7 +166,8 @@ class CnpjTeste(unittest.TestCase):
     def test_publica_carga_e_busca_nome_cnae_municipio_uf_porte(self):
         recibo = self.atualizar()
         self.assertEqual(recibo["competencia"], MES)
-        self.assertEqual(recibo["contagens"], {"estabelecimento": 1, "empresa": 1, "socio": 2, "nomes": 1})
+        self.assertEqual(recibo["contagens"], {"estabelecimento": 1, "empresa": 1, "socio": 2, "nomes": 1,
+                                               "sem_empresa": 0})
         self.assertEqual(len(self.servidor.gets), 37)
         for trecho in ("aurea", 'azul "norte"', "ÁU"):
             dados = self.executar("buscar", "--nome", trecho, "--cnae", "6201-5/01", "--uf", "sp",
@@ -188,6 +189,22 @@ class CnpjTeste(unittest.TestCase):
         self.assertTrue(self.executar("consultar", "--cnpj", MEI)["cadastro"]["opcao_pelo_mei"])
         self.assertEqual(self.executar("consultar", "--cnpj", INATIVA)["cadastro"]["situacao_cadastral"], "08")
         self.assertTrue(self.executar("buscar", "--uf", "SP", "--limite", "1")["truncado"])
+
+    def test_poucos_estabelecimentos_sem_empresa_entram_pelo_nome_fantasia(self):
+        documentos = [f"{10_000_000 + i:08d}000100" for i in range(1, 200)]
+        self.servidor.arquivos["Estabelecimentos1.zip"] = zip_csv(
+            [estabelecimento(doc, f"Loja {i}", "02") for i, doc in enumerate(documentos)])
+        self.servidor.arquivos["Empresas1.zip"] = zip_csv(
+            [(doc[:8], f"Empresa {i}", "2062", "49", "1,00", "01", "") for i, doc in enumerate(documentos[1:])])
+        recibo = self.atualizar()
+        contagens = recibo["contagens"]
+        self.assertEqual((contagens["estabelecimento"], contagens["nomes"], contagens["sem_empresa"]), (200, 200, 1))
+
+    def test_empresa_repetida_entre_arquivos_vale_a_primeira(self):
+        self.servidor.arquivos["Empresas1.zip"] = zip_csv([(BASE[:8], "Repetida S.A.", "2062", "49", "1,00", "05", "")])
+        recibo = self.atualizar()
+        self.assertEqual(recibo["contagens"]["empresa"], 1)
+        self.assertEqual(self.executar("consultar", "--cnpj", BASE)["cadastro"]["razao_social"], "Companhia Áurea")
 
     def test_download_cortado_retoma_por_faixa(self):
         caminho = f"/dav/{MES}/Empresas0.zip"
