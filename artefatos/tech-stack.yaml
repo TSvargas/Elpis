@@ -58,15 +58,22 @@ owner: arquiteto-ativos
 # cliente só vai a agente em nuvem com cláusula de IA com suboperadores no
 # contrato), 3A (subtópico comercial/reunioes; as reuniões com equipe ficam no
 # campo) e Google pelos conectores nativos de Gmail e Agenda no Claude e no
-# Codex, sem projeto Google Cloud nem gws.
+# Codex, sem projeto Google Cloud nem gws. No cartão do e-mail (20-11-2026) o
+# Nobel decidiu 1B: a caixa do domínio fica na Hostinger, já paga, e a Elpis a
+# alcança pela CLI hostinger-mail; nada de gasto com Google agora, e a conta
+# Gmail básica serve aos conectores, ao Fathom e ao Cal.com. No mesmo dia ele
+# pediu para definir já o Apify, ou equivalente, para descobrir e enriquecer
+# empresas no lugar do Places. Por isso apify e hostinger sobem para antes do
+# github: descoberta de contas e e-mail são canais de venda.
 fila:
 - receita-cnpj # abstraído, carga integral em andamento
 - fathom # abstraído, credenciamento e ativação pendentes
 - google
+- apify # pesquisa comparativa com alternativas em andamento
+- hostinger
 - github
 - cloudflare
 - resend
-- hostinger
 - aws
 - supabase
 
@@ -178,8 +185,11 @@ softwares:
     plano: Free com crédito mensal de plataforma; valor e custo por actor a confirmar na rodada.
     estado: candidato
     nota: >-
-      Indicado pelo Nobel em 20-11-2026, que já o usou. A rodada avalia os
-      termos de cada actor, o custo por resultado e a LGPD antes de adotar.
+      Indicado pelo Nobel em 20-11-2026, que já o usou, e pedido no mesmo dia
+      para descoberta e enriquecimento de empresas no outbound. A pesquisa
+      compara alternativas (APIs de raspagem, dados abertos de lugares,
+      extração de sites); a rodada avalia os termos de cada actor, o custo por
+      resultado e a LGPD antes de adotar.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.
@@ -242,9 +252,10 @@ softwares:
       Decisão do Nobel em 20-11-2026: conectores nativos no lugar do projeto
       Google Cloud e da gws da decisão 5B. O guarda escrita-externa cobre os
       dois conectores no Claude Code desde 20-11-2026; na Agenda, criar,
-      alterar, excluir e responder a evento ficam reservados. Falta o binding:
-      conta titular (depende da decisão sobre o e-mail do domínio), uso pelos
-      operadores e bloqueio dos apps nos Workers do Codex. O Gmail gratuito
+      alterar, excluir e responder a evento ficam reservados. Conta titular: a
+      Gmail básica da Orison (decisão 1B do e-mail, 20-11-2026). Falta o
+      binding: uso pelos operadores e bloqueio dos apps nos Workers do Codex.
+      O Gmail gratuito
       fechou a busca por POP a contas novas em 2026 e encerra o "Enviar como"
       para endereço de terceiros em janeiro de 2027. Com WhatsApp e Notion, é
       o canal com prospect e cliente; Slack e Trello saíram (Nobel,
@@ -422,8 +433,9 @@ softwares:
     nota: >-
       Sobrepõe-se à Cloudflare em DNS e a Netlify e Vercel em hospedagem; a
       rodada decide o papel de cada um. A caixa do domínio na Hostinger tira a
-      função do Email Routing da decisão 5B; o caminho do e-mail aguarda
-      decisão do Nobel (Hostinger Mail pela CLI ou Google Workspace).
+      função do Email Routing da decisão 5B. Decisão 1B do Nobel em
+      20-11-2026: a caixa fica na Hostinger e a Elpis a alcança pela CLI
+      hostinger-mail, com envio reservado; Google Workspace fica fora por ora.
 
   aws:
     papel: 'Exceções online com dado no Brasil (sa-east-1): S3, SES e Transcribe pt-BR.'
