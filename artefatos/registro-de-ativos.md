@@ -1719,3 +1719,34 @@ O binding segue `PENDENTE`, sem validação autenticada. O dossiê permanece
 disponível para a ativação.
 
 — [Codex Worker · 20-11-2026]
+
+## 20-11-2026 · Receita CNPJ e Google Places em outbound
+
+Construção de `abstrair-cli` v3. As fichas aprovadas e as decisões do Nobel de
+20-11-2026 delimitam descoberta B2B, quadro proprietário por CNPJ e
+conferência de localização. Projeto Places dedicado com faturamento e quotas
+dentro das franquias. Nominatim adiado. Escopo de validade: contas-alvo da
+Orison em `comercial/outbound`, sob `operador-outbound`.
+
+Origem: índice WebDAV, layout oficial da Receita, OpenAPI da BrasilAPI e
+documentação de campos, preço e políticas da Places API (New). Hashes
+agregados das capturas de 20-11-2026 em ordem Receita e Places:
+`3cebd8e121eb43181f4619640355c4fe13f33f535bb76208aa89d648ec652454` e
+`8166f5f54282eb19f37d4762a49bf8e096e2d36da36102d1535e44f7af3f8e83`.
+
+Ativos: `cnpj.py` e `locais.py` em `scripts/comercial/`, duas referências de
+KB, tasks para carga, busca, consulta do quadro, validação do Places e
+localização. Atualizados agente, menu, projeção Codex e rota de gravação do
+ID pela task do CRM. `receita-cnpj-publico` usa publicação e API públicas.
+`google-maps-places` depende de credencial e ceiling PENDENTE. Planos e fila em
+`tech-stack.yaml` atualizados para `abstraido`. Dotfiles mapeia
+`GOOGLE_MAPS_API_KEY` no bws `comercial-campo` e registra o credenciamento.
+
+Gates: 7 testes de CNPJ (fixtures e dois domínios reais do dossiê), 7 de
+Places, 14 de regressão CRM e 14 de `secret-run`, todos aprovados offline.
+SKUs, bindings, fila e projeção Codex conferidos. Sincronização de commands
+com zero delta residual. Validador com zero erro e 16 avisos de ceiling
+PENDENTE, dois do Places. Revisão e aceite pelo Chief, seguidos de carga
+integral da Receita e ativação da integração Google.
+
+— [Codex Worker · 20-11-2026]

@@ -5,9 +5,9 @@
 >
 > **Fonte**: decisão do Nobel, ficha 1A de 09-11-2026; ajuda Apollo 2.1.0,
 > documentação oficial citada no adaptador e pesquisa LinkedIn CLI First de
-> 19-11-2026.
+> 19-11-2026; decisões sobre Receita CNPJ e Google Places em 20-11-2026.
 >
-> **Validado em**: 19-11-2026, documental; operação autenticada não validada.
+> **Validado em**: 20-11-2026, documental e offline para Receita CNPJ e Places.
 
 ## Navegação
 
@@ -19,6 +19,10 @@
 - [Prospecção combinada LinkedIn e Apollo](patterns/prospeccao-combinada-linkedin-apollo.md):
   receita CLI First de descoberta, aquecimento humano no PWA e enriquecimento.
 - [Apollo](references/apollo.md): superfície, efeitos e limitações.
+- [Receita CNPJ](references/receita-cnpj.md): descoberta cadastral local e
+  quadro proprietário por CNPJ.
+- [Google Places](references/google-maps.md): conferência de localização,
+  franquias e persistência de `place_id`.
 - [LinkedIn — superfície e limites](references/linkedin-superficie-e-limites.md):
   Desktop PWA no Ubuntu/Wayland, API oficial versus Voyager/CDP e restrições.
 
@@ -30,11 +34,10 @@ fronteira operacional não promove uma teoria de geração de demanda nem altera
 critérios da DR-07. O revisor-comercial revisa; operador-outbound executa
 somente as tasks autorizadas. Apollo não define a arquitetura comercial.
 
-CRM, deals e registros de relacionamento ficam funcionalmente junto a venda, mas
-não receberam tasks operacionais nesta rodada. Campanhas, envio, ativação de
-sequences e gravações continuam fora do escopo do operador. Agendamento fica em
-comercial/agendamento, com Cal.com como primeiro adaptador; não integra esta
-capacidade.
+`comercial/crm` mantém registros de contas, contatos e oportunidades. O
+operador-outbound entrega o `place_id` confirmado ao operador-crm quando houver
+escrita autorizada. Campanhas, envios e sequences continuam fora do seu escopo.
+Agendamento fica em `comercial/agendamento`, com Cal.com como adaptador.
 
 ## Uso e maturidade
 

@@ -1,9 +1,20 @@
 # Outbound — referência rápida
 
-> **Atualizado**: 19-11-2026.
+> **Atualizado**: 20-11-2026.
 >
 > **Fonte**: decisão 1A do Nobel, [adaptador Apollo](references/apollo.md) e
 > [superfície e limites do LinkedIn](references/linkedin-superficie-e-limites.md).
+> Decisões de 20-11-2026 em [Receita CNPJ](references/receita-cnpj.md) e
+> [Google Places](references/google-maps.md).
+
+## Inteligência por conta
+
+Use a base CNPJ para descobrir e qualificar empresas antes de consultar Apollo.
+Só consulte sócios por CNPJ da shortlist, com finalidade registrada. Para
+conferir localização, use Places IDs Only após a ativação e use perfis maiores
+dentro do teto por SKU. Encaminhe só o `place_id` confirmado para eventual
+escrita de atributos Google pelo operador-crm. Use Apollo para lacunas de
+pessoas e vínculo com a conta.
 
 ## Sequência mínima
 

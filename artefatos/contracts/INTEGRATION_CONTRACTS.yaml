@@ -172,6 +172,82 @@ integrations:
       pertence a pesquisar-prospects-outbound.'
     method: CLI pelo shim em sessão de agente; saída projetada, sem payload bruto.
 
+- id: receita-cnpj-publico
+  name: Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+  transport: api
+  tool_prefix: https://arquivos.receitafederal.gov.br/public.php/dav/
+  runtime: [claude, codex]
+  identity: Leitor de publicação e de API públicas, sem credencial ou conta.
+  scope: >-
+    Competência mensal de dados abertos da Receita, busca cadastral local e
+    consulta por um CNPJ da shortlist. A via fresca usa somente o endpoint
+    https://brasilapi.com.br/api/cnpj/v1/ com um CNPJ por requisição.
+  authority: >-
+    Decisão do Nobel em 20-11-2026 para inteligência comercial B2B e quadro
+    proprietário. Nobel autoriza a atualização local ou sua rotina.
+  barrier: >-
+    cnpj.py fixa fontes e operações, publica por troca atômica após validação,
+    limita o fresco a um CNPJ e mantém o quadro fora da busca e de exportação
+    de pessoas em lote. Preserva CPF de sócio somente já mascarado.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    Leitura pública sem credencial. Captura de 20-11-2026 obteve índice WebDAV
+    HTTP 207, dois ZIPs de domínio e BrasilAPI HTTP 200 por CNPJ. Alcance
+    público usado apenas para o recorte da decisão. Carga integral pendente.
+  system_owner: Receita Federal mantém a publicação; BrasilAPI mantém a API pública.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Compartilhamento do host oficial da Receita, OpenAPI pública da BrasilAPI
+    e decisão de adoção do Nobel em 20-11-2026.
+  validation: tasks/comercial/outbound/atualizar-base-cnpj.md
+  kb_domain: outbound
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#receita-cnpj
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    method: Carga integral e consulta de amostra na ativação.
+
+- id: google-maps-places
+  name: Google Places API (New) — localização comercial (pendente)
+  transport: api
+  tool_prefix: https://places.googleapis.com/v1
+  runtime: [claude, codex]
+  identity: >-
+    Projeto GCP dedicado da Orison. GOOGLE_MAPS_API_KEY prevista no bws
+    comercial-campo via secret-run. Chave e titularidade a conferir.
+  scope: >-
+    Text Search e Place Details para conferência de conta identificada, com
+    limites por SKU. Somente place_id confirmado pode seguir ao binding do CRM.
+  authority: >-
+    Decisão do Nobel em 20-11-2026 para projeto dedicado, faturamento e quotas
+    dentro das franquias. Uso operacional após ativação. Enterprise exige
+    concessão por uso. Projeto, credencial, administração e faturamento são do Nobel.
+  barrier: >-
+    locais.py fixa host, operações e máscaras, reserva por SKU e mês antes
+    do envio e bloqueia SKUs tarifáveis sem limite de uso agregado. O guarda
+    local não substitui as restrições e quotas do console GCP.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Titularidade, vínculo de faturamento, restrição à Places API (New), quotas
+    do projeto, lote de evidência do guarda e leitura real a conferir na ativação.
+  system_owner: Google, fornecedor. Projeto próprio da Orison decidido, a provisionar.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Decisão de 20-11-2026 para projeto dedicado; evidência de criação e
+    titularidade ainda pendente.
+  validation: tasks/comercial/outbound/validar-conexao-places.md
+  kb_domain: outbound
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#google-maps
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+
 - id: notion-crm
   name: Notion — CRM comercial (pendente)
   transport: api

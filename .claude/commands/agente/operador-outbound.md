@@ -1,5 +1,5 @@
 ---
-description: "Valida conexão comercial, pesquisa prospects e enriquece shortlist com orçamento."
+description: "Pesquisa empresas por CNPJ, localiza contas e enriquece shortlist com orçamento."
 argument-hint: "[pedido]"
 ---
 
@@ -11,5 +11,10 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
+- `tasks/comercial/outbound/atualizar-base-cnpj.md` — Atualizar base CNPJ · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+- `tasks/comercial/outbound/buscar-empresas-cnpj.md` — Buscar empresas por cadastro CNPJ · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+- `tasks/comercial/outbound/consultar-quadro-proprietario.md` — Consultar quadro proprietário · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+- `tasks/comercial/outbound/validar-conexao-places.md` — Validar conexão Google Places · Comercial › Outbound · Google Places API (New) — localização comercial (pendente)
+- `tasks/comercial/outbound/localizar-empresa-places.md` — Localizar empresa no Google Places · Comercial › Outbound · Google Places API (New) — localização comercial (pendente)
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

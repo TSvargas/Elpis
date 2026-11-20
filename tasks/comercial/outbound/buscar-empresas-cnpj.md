@@ -1,0 +1,46 @@
+---
+id: buscar-empresas-cnpj
+version: v1
+executor: mecanismo
+mecanismo: scripts/comercial/cnpj.py
+agents: [operador-outbound]
+requires_tasks: []
+kb_domains: [outbound]
+effect: read
+integrations: [receita-cnpj-publico]
+artifact-classification:
+  role: Tooling/Deployment
+  scope: Shared Orison Mechanism
+  lifecycle: Orison Shared Lifecycle
+---
+
+# Buscar empresas por cadastro CNPJ
+
+Produz candidatos por critérios cadastrais para a shortlist de outbound.
+
+## Entradas
+
+Nome, CNAE fiscal principal, município/UF ou porte. Aplique os filtros do ICP
+já autorizado, o limite de resultados e a competência necessária.
+
+## Pré-condições
+
+Base publicada adequada ao recorte e à atualidade exigida. Registre lacuna se a
+competência publicada estiver indisponível ou defasada.
+
+## Execução
+
+Use `python3 scripts/comercial/cnpj.py buscar` com os filtros da referência
+[Receita CNPJ](../../../kb/comercial/outbound/references/receita-cnpj.md).
+Use CNPJ para deduplicar estabelecimentos. Confira `truncado` e estreite o
+filtro se o retorno exceder o limite. Sem base local, encaminhe à task
+`atualizar-base-cnpj`. A BrasilAPI atende somente consulta unitária.
+
+## Critérios de aceite
+
+- [ ] Filtros e competência constam do registro da busca.
+- [ ] Resultado traz campos cadastrais, origem e truncamento.
+
+## Saída
+
+JSON cadastral para qualificação no workspace autorizado.

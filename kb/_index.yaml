@@ -628,12 +628,12 @@ domains:
 
   outbound:
     name: Outbound
-    description: Descoberta orientada a sinais, aquecimento relacional no LinkedIn e enriquecimento seletivo com orçamento; Apollo como adaptador.
+    description: Descoberta cadastral e orientada a sinais, conferência por conta, aquecimento no LinkedIn e enriquecimento seletivo com orçamento.
     path: comercial/outbound
-    version: v3
+    version: v4
     primary_agent: operador-outbound
-    validated: '2026-11-19'
-    source: Nobel, ficha 1A de 09-11-2026, nome outbound em 10-11-2026 e pesquisa LinkedIn CLI First em 19-11-2026; ajuda Apollo 2.1.0 e fontes oficiais dos adaptadores.
+    validated: '2026-11-20'
+    source: Nobel, ficha 1A de 09-11-2026, nome outbound em 10-11-2026, pesquisa LinkedIn CLI First em 19-11-2026 e fichas Receita CNPJ e Google Places de 20-11-2026; documentação dos provedores e testes offline.
     canon: Decisão operacional do Nobel; não altera doutrina comercial.
     artifact-classification:
       role: Tooling/Deployment
@@ -660,6 +660,12 @@ domains:
     - name: linkedin-superficie-e-limites
       path: references/linkedin-superficie-e-limites.md
       note: Superfície Desktop PWA no Ubuntu/Wayland, API oficial rest/posts versus Voyager/CDP e limites contratuais.
+    - name: receita-cnpj
+      path: references/receita-cnpj.md
+      note: Competência mensal e quadro por CNPJ; carga completa pendente.
+    - name: google-maps
+      path: references/google-maps.md
+      note: Máscaras, contador por SKU e limite de persistência; credenciamento pendente.
 
   seguranca:
     name: Segurança

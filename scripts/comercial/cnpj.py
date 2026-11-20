@@ -1,0 +1,504 @@
+#!/usr/bin/env python3
+"""Inteligência comercial B2B e quadro proprietário de contas-alvo.
+
+Atualiza uma cópia SQLite local da Receita. Só publica após validar a carga.
+Buscar devolve cadastros, e só consultar um CNPJ devolve sócios. A consulta
+fresca envia apenas o CNPJ à BrasilAPI e não persiste a resposta. Ambas as
+fontes são públicas. Após interrupção, repita a operação de forma explícita.
+"""
+
+import argparse
+from contextlib import closing, contextmanager
+import csv
+import fcntl
+from http.client import HTTPException
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import signal
+import sqlite3
+import sys
+import tempfile
+import time
+import unicodedata
+from urllib.error import HTTPError, URLError
+from urllib.parse import unquote, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from xml.etree import ElementTree
+from zipfile import BadZipFile, ZipFile
+from zlib import error as ZipError
+
+from crm import Failure as CnpjInvalido, cnpj
+
+
+RFB_URL = "https://arquivos.receitafederal.gov.br/public.php/dav/files/YggdBLfdninEJX9/"
+BRASILAPI_URL = "https://brasilapi.com.br/api/cnpj/v1/"
+BANCO = "cnpj.sqlite"
+DOMINIOS = ("Cnaes", "Motivos", "Municipios", "Naturezas", "Paises", "Qualificacoes")
+FAMILIAS = ("Estabelecimentos", "Empresas", "Socios")
+ARQUIVOS = tuple(f"{familia}{i}.zip" for familia in FAMILIAS for i in range(10))
+ARQUIVOS += ("Simples.zip", *(f"{nome}.zip" for nome in DOMINIOS))
+MES = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])")
+CNPJ = re.compile(r"[0-9A-Z]{12}[0-9]{2}")
+CPF_MASCARADO = re.compile(r"\*{3}[0-9]{6}\*{2}")
+UF = "AC AL AM AP BA CE DF ES EX GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
+PORTES = ("00", "01", "03", "05")
+DAV = "{DAV:}"
+PROPFIND = b'<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/></prop></propfind>'
+SCHEMA = """
+CREATE TABLE metadados (competencia TEXT NOT NULL, est_ativos INTEGER, inclui_mei INTEGER);
+CREATE TABLE dominio (tipo TEXT, codigo TEXT, descricao TEXT, PRIMARY KEY (tipo, codigo)) WITHOUT ROWID;
+CREATE TABLE mei (cnpj_basico TEXT PRIMARY KEY) WITHOUT ROWID;
+CREATE TABLE estabelecimento (
+    cnpj TEXT NOT NULL UNIQUE, cnpj_basico TEXT NOT NULL, matriz_filial TEXT,
+    nome_fantasia TEXT, situacao_cadastral TEXT, data_situacao_cadastral TEXT,
+    motivo_situacao_cadastral TEXT, cidade_exterior TEXT, codigo_pais TEXT,
+    data_inicio_atividade TEXT, cnae_principal TEXT, cnaes_secundarios TEXT,
+    tipo_logradouro TEXT, logradouro TEXT, numero TEXT, complemento TEXT,
+    bairro TEXT, cep TEXT, uf TEXT, codigo_municipio TEXT
+);
+CREATE TABLE empresa (
+    cnpj_basico TEXT PRIMARY KEY, razao_social TEXT NOT NULL, codigo_natureza_juridica TEXT,
+    capital_social TEXT, porte TEXT
+) WITHOUT ROWID;
+CREATE TABLE socio (
+    cnpj_basico TEXT NOT NULL, tipo TEXT, nome TEXT, documento TEXT,
+    codigo_qualificacao TEXT, data_entrada TEXT, codigo_pais TEXT
+);
+CREATE VIRTUAL TABLE nomes USING fts5(razao_social, nome_fantasia, tokenize='trigram', content='');
+"""
+CADASTRO = """e.cnpj, p.razao_social, e.nome_fantasia, e.cnae_principal,
+    cnae.descricao AS cnae_descricao, e.codigo_municipio, m.descricao AS municipio,
+    e.uf, p.porte, e.situacao_cadastral, e.data_inicio_atividade"""
+ORIGEM_CADASTRO = """FROM estabelecimento e JOIN empresa p USING (cnpj_basico)
+    LEFT JOIN dominio m ON m.tipo = 'Municipios' AND m.codigo = e.codigo_municipio
+    LEFT JOIN dominio cnae ON cnae.tipo = 'Cnaes' AND cnae.codigo = e.cnae_principal"""
+DETALHES = """e.matriz_filial, e.data_situacao_cadastral, e.motivo_situacao_cadastral,
+    e.cidade_exterior, e.codigo_pais, e.cnaes_secundarios, e.tipo_logradouro,
+    e.logradouro, e.numero, e.complemento, e.bairro, e.cep,
+    p.codigo_natureza_juridica, p.capital_social"""
+FRESCO = {
+    "cnpj": "cnpj", "razao_social": "razao_social", "nome_fantasia": "nome_fantasia",
+    "cnae_fiscal": "cnae_principal", "cnae_fiscal_descricao": "cnae_descricao",
+    "codigo_municipio": "codigo_municipio", "municipio": "municipio", "uf": "uf",
+    "codigo_porte": "porte", "situacao_cadastral": "situacao_cadastral",
+    "data_inicio_atividade": "data_inicio_atividade", "identificador_matriz_filial": "matriz_filial",
+    "data_situacao_cadastral": "data_situacao_cadastral", "motivo_situacao_cadastral": "motivo_situacao_cadastral",
+    "nome_cidade_no_exterior": "cidade_exterior", "codigo_pais": "codigo_pais",
+    "descricao_tipo_de_logradouro": "tipo_logradouro", "logradouro": "logradouro",
+    "numero": "numero", "complemento": "complemento", "bairro": "bairro", "cep": "cep",
+    "codigo_natureza_juridica": "codigo_natureza_juridica", "capital_social": "capital_social",
+    "opcao_pelo_mei": "opcao_pelo_mei",
+}
+
+
+class Falha(Exception):
+    def __init__(self, codigo, **detalhes):
+        self.recibo = {"resultado": "FALHOU", "erro": codigo, **detalhes}
+
+
+class SemRedirecionar(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def normalizar(texto):
+    return "".join(c for c in unicodedata.normalize("NFD", (texto or "").casefold())
+                   if not unicodedata.combining(c))
+
+
+def diretorio_padrao():
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "orison/cnpj"
+
+
+@contextmanager
+def travar(diretorio, nome):
+    diretorio.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(diretorio / nome, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "r+") as arquivo:
+        try:
+            fcntl.flock(arquivo, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Falha("operacao_em_andamento") from None
+        yield
+
+
+def requisitar(url, **opcoes):
+    headers = {"User-Agent": "ElpisCNPJ/1.0", **opcoes.pop("headers", {})}
+    return build_opener(SemRedirecionar()).open(Request(url, headers=headers, **opcoes), timeout=60)
+
+
+class Receita:
+    def __init__(self, url=RFB_URL):
+        self.url = url
+
+    def indice(self, pasta=""):
+        with requisitar(self.url + pasta, method="PROPFIND", data=PROPFIND,
+                        headers={"Depth": "1", "Content-Type": "application/xml"}) as resposta:
+            if resposta.status != 207:
+                raise Falha("indice_webdav_invalido")
+            raiz = ElementTree.parse(resposta).getroot()
+        if raiz.tag != DAV + "multistatus":
+            raise Falha("indice_webdav_invalido")
+        entradas = {}
+        for item in raiz.findall(DAV + "response"):
+            href = item.findtext(DAV + "href", "")
+            nome = PurePosixPath(unquote(urlsplit(href).path)).name
+            if not nome or nome == (pasta.rstrip("/") or PurePosixPath(self.url).name):
+                continue
+            propriedades = {}
+            for grupo in item.findall(DAV + "propstat"):
+                if " 200 " in (grupo.findtext(DAV + "status") or ""):
+                    prop = grupo.find(DAV + "prop")
+                    if prop is not None:
+                        propriedades.update((campo.tag, campo) for campo in prop)
+            tipo = propriedades.get(DAV + "resourcetype")
+            tamanho = propriedades.get(DAV + "getcontentlength")
+            if tipo is not None and tipo.find(DAV + "collection") is not None:
+                entradas[nome] = None
+            elif tamanho is not None and re.fullmatch(r"[0-9]+", tamanho.text or ""):
+                if nome in entradas:
+                    raise Falha("entrada_webdav_duplicada")
+                entradas[nome] = int(tamanho.text)
+        return entradas
+
+    def competencia(self):
+        meses = [nome for nome, tamanho in self.indice().items()
+                 if tamanho is None and MES.fullmatch(nome)]
+        if not meses:
+            raise Falha("competencia_ausente")
+        return max(meses)
+
+    def arquivos(self, mes):
+        indice = self.indice(mes + "/")
+        faltam = [nome for nome in ARQUIVOS if not indice.get(nome)]
+        if faltam:
+            raise Falha("competencia_incompleta", competencia=mes, faltam=faltam)
+        return {nome: indice[nome] for nome in ARQUIVOS}
+
+    @contextmanager
+    def baixar(self, mes, nome, tamanho, pasta):
+        with tempfile.TemporaryFile(dir=pasta) as arquivo:
+            with requisitar(self.url + mes + "/" + nome) as resposta:
+                anunciado = resposta.headers.get("Content-Length")
+                if resposta.status != 200 or (anunciado is not None and anunciado != str(tamanho)):
+                    raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho)
+                recebido = 0
+                while bloco := resposta.read(1024 * 1024):
+                    recebido += len(bloco)
+                    if recebido > tamanho:
+                        break
+                    arquivo.write(bloco)
+                if recebido != tamanho:
+                    raise Falha("tamanho_zip_divergente", arquivo=nome, esperado=tamanho, recebido=recebido)
+            arquivo.seek(0)
+            yield arquivo
+
+
+def linhas_zip(arquivo, nome, colunas):
+    with ZipFile(arquivo) as zip_file:
+        membros = zip_file.infolist()
+        if len(membros) != 1 or membros[0].is_dir():
+            raise Falha("layout_zip_invalido", arquivo=nome)
+        with zip_file.open(membros[0]) as bruto, io.TextIOWrapper(bruto, encoding="latin-1", newline="") as texto:
+            for numero, linha in enumerate(csv.reader(texto, delimiter=";", strict=True), 1):
+                if len(linha) != colunas:
+                    raise Falha("layout_csv_invalido", arquivo=nome, linha=numero, colunas=len(linha))
+                yield linha
+
+
+def documento_socio(tipo, documento):
+    if not isinstance(documento, str):
+        return None
+    if tipo == "2" and CPF_MASCARADO.fullmatch(documento):
+        return documento
+    if tipo == "1" and CNPJ.fullmatch(documento):
+        return documento
+    return None
+
+
+def estabelecimentos(linhas, ativos):
+    for linha in linhas:
+        if ativos and linha[5] not in ("2", "02"):
+            continue
+        documento = "".join(linha[:3])
+        if not CNPJ.fullmatch(documento):
+            raise Falha("cnpj_de_origem_invalido")
+        yield (documento, linha[0], *linha[3:21])
+
+
+def empresas(linhas):
+    for linha in linhas:
+        yield (linha[0], linha[1], linha[2], linha[4], linha[5])
+
+
+def socios(linhas):
+    for base, tipo, nome, documento, qualificacao, entrada, pais, *_ in linhas:
+        yield (base, tipo, nome, documento_socio(tipo, documento), qualificacao, entrada, pais)
+
+
+def carregar_zip(conexao, receita, mes, nome, tamanho, pasta, carregar, colunas):
+    print(f"{mes} {nome}", file=sys.stderr, flush=True)
+    with receita.baixar(mes, nome, tamanho, pasta) as arquivo:
+        try:
+            with conexao, closing(linhas_zip(arquivo, nome, colunas)) as linhas:
+                carregar(conexao, linhas)
+        except (BadZipFile, ZipError, csv.Error, EOFError, NotImplementedError):
+            raise Falha("zip_ou_csv_invalido", arquivo=nome) from None
+
+
+def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
+    conexao.create_function("normalizar", 1, normalizar, deterministic=True)
+    conexao.executescript(SCHEMA)
+
+    def importar(nome, colunas, comando, projetar):
+        def inserir(db, linhas):
+            db.executemany(comando, projetar(linhas))
+        carregar_zip(conexao, receita, mes, nome, arquivos[nome], pasta, inserir, colunas)
+
+    for tipo in DOMINIOS:
+        importar(f"{tipo}.zip", 2, "INSERT INTO dominio VALUES (?, ?, ?)",
+                 lambda linhas: ((tipo, *linha) for linha in linhas))
+
+    importar("Simples.zip", 7, "INSERT INTO mei VALUES (?)",
+             lambda linhas: ((linha[0],) for linha in linhas if linha[4] == "S"))
+    marcadores = ", ".join("?" for _ in range(20))
+    filtro_mei = "" if incluir_mei else " WHERE NOT EXISTS (SELECT 1 FROM mei WHERE cnpj_basico = ?2)"
+    for nome in (n for n in arquivos if n.startswith("Estabelecimentos")):
+        importar(nome, 30, f"INSERT INTO estabelecimento SELECT {marcadores}{filtro_mei}",
+                 lambda linhas: estabelecimentos(linhas, ativos))
+    conexao.execute("CREATE INDEX estabelecimento_base ON estabelecimento(cnpj_basico)")
+    conexao.execute("DELETE FROM mei WHERE cnpj_basico NOT IN (SELECT cnpj_basico FROM estabelecimento)")
+
+    existe = " WHERE EXISTS (SELECT 1 FROM estabelecimento WHERE cnpj_basico = ?1)"
+    for nome in (n for n in arquivos if n.startswith("Empresas")):
+        importar(nome, 7, "INSERT INTO empresa SELECT ?, ?, ?, ?, ?" + existe, empresas)
+    for nome in (n for n in arquivos if n.startswith("Socios")):
+        importar(nome, 11, "INSERT INTO socio SELECT ?, ?, ?, ?, ?, ?, ?" + existe, socios)
+
+    print(f"{mes} índices e integridade", file=sys.stderr, flush=True)
+    conexao.executescript("""
+        CREATE INDEX estabelecimento_cnae ON estabelecimento(cnae_principal);
+        CREATE INDEX estabelecimento_municipio ON estabelecimento(codigo_municipio, uf);
+        CREATE INDEX estabelecimento_uf ON estabelecimento(uf);
+        CREATE INDEX empresa_porte ON empresa(porte);
+        CREATE INDEX socio_base ON socio(cnpj_basico);
+        CREATE INDEX municipio_nome ON dominio(normalizar(descricao)) WHERE tipo = 'Municipios';
+    """)
+    with conexao:
+        conexao.execute("""INSERT INTO nomes(rowid, razao_social, nome_fantasia)
+            SELECT e.rowid, normalizar(p.razao_social), normalizar(e.nome_fantasia)
+            FROM estabelecimento e JOIN empresa p USING (cnpj_basico) ORDER BY e.rowid""")
+        conexao.execute("INSERT INTO nomes(nomes) VALUES ('integrity-check')")
+        contagens = {tabela: conexao.execute(f"SELECT count(*) FROM {tabela}").fetchone()[0]
+                     for tabela in ("estabelecimento", "empresa", "socio", "nomes")}
+        if not contagens["estabelecimento"] or contagens["estabelecimento"] != contagens["nomes"]:
+            raise Falha("contagem_cadastral_divergente", contagens=contagens)
+        conexao.execute("INSERT INTO metadados VALUES (?, ?, ?)", (mes, ativos, incluir_mei))
+    if conexao.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+        raise Falha("integridade_sqlite_falhou")
+    return contagens
+
+
+def atualizar(diretorio, *, ativos, incluir_mei, receita=None):
+    receita = receita or Receita()
+    with travar(diretorio, "atualizar.lock"):
+        mes = receita.competencia()
+        arquivos = receita.arquivos(mes)
+        with tempfile.TemporaryDirectory(prefix=".carga-", dir=diretorio) as pasta:
+            caminho = Path(pasta) / BANCO
+            with closing(sqlite3.connect(caminho)) as conexao:
+                # A cópia em construção é descartável. O banco publicado não usa este ajuste.
+                conexao.execute("PRAGMA journal_mode = OFF")
+                contagens = carregar(conexao, receita, mes, arquivos, pasta, ativos=ativos,
+                                     incluir_mei=incluir_mei)
+            if receita.arquivos(mes) != arquivos:
+                raise Falha("indice_mudou_durante_a_carga", competencia=mes)
+            tamanho = caminho.stat().st_size
+            with caminho.open("rb") as banco:
+                os.fsync(banco.fileno())
+            os.replace(caminho, diretorio / BANCO)
+            fd = os.open(diretorio, os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+    return {"resultado": "ATUALIZADA", "competencia": mes, "bytes_sqlite": tamanho, "contagens": contagens}
+
+
+@contextmanager
+def ler_banco(diretorio):
+    caminho = diretorio / BANCO
+    if not caminho.is_file():
+        raise Falha("base_local_ausente")
+    with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as conexao:
+        conexao.row_factory = sqlite3.Row
+        conexao.create_function("normalizar", 1, normalizar, deterministic=True)
+        yield conexao
+
+
+def buscar(conexao, args):
+    condicoes, valores = [], []
+    if args.nome:
+        nome = normalizar(args.nome)
+        if len(nome) >= 3:
+            condicoes.append("e.rowid IN (SELECT rowid FROM nomes WHERE nomes MATCH ?)")
+            valores.append('"' + nome.replace('"', '""') + '"')
+        else:
+            condicoes.append("(instr(normalizar(p.razao_social), ?) OR instr(normalizar(e.nome_fantasia), ?))")
+            valores.extend((nome, nome))
+    if args.municipio:
+        if re.fullmatch(r"[0-9]{1,4}", args.municipio):
+            condicoes.append("e.codigo_municipio = ?")
+            valores.append(args.municipio.zfill(4))
+        else:
+            condicoes.append("""e.codigo_municipio IN (SELECT codigo FROM dominio
+                               WHERE tipo = 'Municipios' AND normalizar(descricao) = ?)""")
+            valores.append(normalizar(args.municipio))
+    for valor, coluna in ((args.cnae, "e.cnae_principal"), (args.uf, "e.uf"), (args.porte, "p.porte")):
+        if valor:
+            condicoes.append(f"{coluna} = ?")
+            valores.append(valor)
+    sql = f"SELECT {CADASTRO} {ORIGEM_CADASTRO} WHERE {' AND '.join(condicoes)} ORDER BY e.cnpj LIMIT ?"
+    linhas = conexao.execute(sql, (*valores, args.limite + 1)).fetchall()
+    return {"resultado": "CONSULTADO", "fonte": "Receita Federal (base local)",
+            "competencia": conexao.execute("SELECT competencia FROM metadados").fetchone()[0],
+            "empresas": [dict(linha) for linha in linhas[:args.limite]], "truncado": len(linhas) > args.limite}
+
+
+def consultar(conexao, documento):
+    cadastro = conexao.execute(f"""SELECT {CADASTRO}, {DETALHES},
+        EXISTS (SELECT 1 FROM mei WHERE cnpj_basico = e.cnpj_basico) AS opcao_pelo_mei
+        {ORIGEM_CADASTRO} WHERE e.cnpj = ?""", (documento,)).fetchone()
+    if cadastro is None:
+        raise Falha("cnpj_ausente_no_recorte_local")
+    quadro = conexao.execute("""SELECT s.tipo, s.nome, s.documento, s.codigo_qualificacao,
+        q.descricao AS qualificacao, s.data_entrada, s.codigo_pais FROM socio s
+        LEFT JOIN dominio q ON q.tipo = 'Qualificacoes' AND q.codigo = s.codigo_qualificacao
+        WHERE s.cnpj_basico = ? ORDER BY s.nome, s.documento, s.codigo_qualificacao""", (documento[:8],))
+    dados = dict(cadastro)
+    dados["opcao_pelo_mei"] = bool(dados["opcao_pelo_mei"])
+    dados["cnaes_secundarios"] = [cnae for cnae in dados["cnaes_secundarios"].split(",") if cnae]
+    return {"resultado": "CONSULTADO", "fonte": "Receita Federal (base local)",
+            "competencia": conexao.execute("SELECT competencia FROM metadados").fetchone()[0],
+            "cadastro": dados, "socios": [dict(socio) for socio in quadro]}
+
+
+def escalar(valor):
+    if valor is not None and type(valor) not in (str, int, float, bool):
+        raise Falha("resposta_brasilapi_invalida")
+    return valor
+
+
+def consultar_fresco(diretorio, documento, url=BRASILAPI_URL):
+    with travar(diretorio, "brasilapi.lock"):
+        try:
+            with requisitar(url + documento) as resposta:
+                if resposta.status != 200:
+                    raise Falha("resposta_brasilapi_invalida")
+                bruto = resposta.read(4 * 1024 * 1024 + 1)
+                if len(bruto) > 4 * 1024 * 1024:
+                    raise Falha("resposta_brasilapi_invalida")
+                corpo = json.loads(bruto)
+        finally:
+            time.sleep(1)
+    if not isinstance(corpo, dict) or corpo.get("cnpj") != documento or not isinstance(corpo.get("qsa"), list):
+        raise Falha("resposta_brasilapi_invalida")
+    cadastro = {destino: escalar(corpo.get(campo)) for campo, destino in FRESCO.items()}
+    secundarios = corpo.get("cnaes_secundarios") or []
+    if not isinstance(secundarios, list) or any(not isinstance(item, dict) for item in secundarios):
+        raise Falha("resposta_brasilapi_invalida")
+    cadastro["cnaes_secundarios"] = [escalar(item.get("codigo")) for item in secundarios]
+    quadro = []
+    for socio in corpo["qsa"]:
+        if not isinstance(socio, dict):
+            raise Falha("resposta_brasilapi_invalida")
+        tipo = str(escalar(socio.get("identificador_de_socio")))
+        quadro.append({"tipo": tipo, "nome": escalar(socio.get("nome_socio")),
+                       "documento": documento_socio(tipo, socio.get("cnpj_cpf_do_socio")),
+                       "codigo_qualificacao": escalar(socio.get("codigo_qualificacao_socio")),
+                       "qualificacao": escalar(socio.get("qualificacao_socio")),
+                       "data_entrada": escalar(socio.get("data_entrada_sociedade")),
+                       "codigo_pais": escalar(socio.get("codigo_pais"))})
+    return {"resultado": "CONSULTADO", "fonte": "BrasilAPI", "cadastro": cadastro, "socios": quadro}
+
+
+def argumentos(argv):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--diretorio", type=Path, default=diretorio_padrao(), help="diretório do SQLite local")
+    sub = parser.add_subparsers(dest="operacao", required=True)
+    carga = sub.add_parser("atualizar", allow_abbrev=False, help="carregar a competência mais recente")
+    carga.add_argument("--incluir-inativas", action="store_true")
+    carga.add_argument("--incluir-mei", action="store_true")
+    busca = sub.add_parser("buscar", allow_abbrev=False, help="filtrar cadastros locais, sem quadro de sócios")
+    busca.add_argument("--nome", type=str.strip)
+    busca.add_argument("--cnae", help="CNAE fiscal principal")
+    busca.add_argument("--municipio", type=str.strip, help="nome ou código da tabela da Receita Federal")
+    busca.add_argument("--uf", type=str.upper, choices=UF)
+    busca.add_argument("--porte", choices=PORTES)
+    busca.add_argument("--limite", type=int, default=30)
+    consulta = sub.add_parser("consultar", allow_abbrev=False, help="cadastro e sócios de um CNPJ")
+    consulta.add_argument("--cnpj", required=True)
+    consulta.add_argument("--fresco", action="store_true", help="consultar apenas a BrasilAPI")
+    args = parser.parse_args(argv)
+    if args.operacao == "buscar":
+        if args.cnae:
+            if not re.fullmatch(r"[0-9]{7}|[0-9]{4}-[0-9]/[0-9]{2}", args.cnae):
+                raise Falha("cnae_invalido")
+            args.cnae = re.sub(r"[-/]", "", args.cnae)
+        if not any((args.nome, args.cnae, args.municipio, args.uf, args.porte)):
+            raise Falha("informe_um_filtro")
+        if not 1 <= args.limite <= 100:
+            raise Falha("limite_busca_invalido")
+        if args.nome and (not args.nome.isprintable() or not normalizar(args.nome)):
+            raise Falha("nome_invalido")
+    return args
+
+
+def executar(args):
+    diretorio = args.diretorio.expanduser().resolve()
+    if diretorio.is_relative_to(Path(__file__).resolve().parents[2]):
+        raise Falha("diretorio_de_dados_dentro_da_elpis")
+    if args.operacao == "atualizar":
+        return atualizar(diretorio, ativos=not args.incluir_inativas, incluir_mei=args.incluir_mei)
+    if args.operacao == "consultar":
+        args.cnpj = cnpj(args.cnpj)
+        if args.fresco:
+            return consultar_fresco(diretorio, args.cnpj)
+    with ler_banco(diretorio) as conexao:
+        return buscar(conexao, args) if args.operacao == "buscar" else consultar(conexao, args.cnpj)
+
+
+def main(argv=None):
+    try:
+        recibo = executar(argumentos(argv))
+    except Falha as erro:
+        recibo = erro.recibo
+    except CnpjInvalido:
+        recibo = Falha("cnpj_invalido").recibo
+    except HTTPError as erro:
+        recibo = Falha("http_falhou", http=erro.code).recibo
+    except (URLError, HTTPException, TimeoutError):
+        recibo = Falha("rede_falhou").recibo
+    except (ValueError, ElementTree.ParseError):
+        recibo = Falha("resposta_invalida").recibo
+    except sqlite3.Error as erro:
+        recibo = Falha("sqlite_falhou", sqlite=getattr(erro, "sqlite_errorname", None)).recibo
+    except OSError as erro:
+        recibo = Falha("io_falhou", errno=erro.errno).recibo
+    except KeyboardInterrupt:
+        recibo = Falha("operacao_interrompida").recibo
+    print(json.dumps(recibo, ensure_ascii=False))
+    return int(recibo["resultado"] == "FALHOU")
+
+
+def interromper(_sinal, _quadro):
+    raise KeyboardInterrupt
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    signal.signal(signal.SIGTERM, interromper)
+    sys.exit(main())

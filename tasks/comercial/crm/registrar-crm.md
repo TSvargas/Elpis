@@ -1,6 +1,6 @@
 ---
 id: registrar-crm
-version: v1
+version: v2
 executor: mecanismo
 mecanismo: scripts/comercial/crm.py
 agents: [operador-crm]
@@ -64,9 +64,12 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 Use `registrar-conta`, `registrar-contato`, `registrar-oportunidade` ou
 `atualizar-oportunidade` com
 `secret-run NOTION_CRM_API_TOKEN -- python3 scripts/comercial/crm.py`. Use
-`python3 scripts/comercial/crm.py SUBCOMANDO --help` para os parâmetros. Dados
-oriundos do Google entram pelo `place_id`. Preserve o recibo anterior quando
-corrigir uma linha existente.
+`python3 scripts/comercial/crm.py SUBCOMANDO --help` para os parâmetros. Quando a
+task `localizar-empresa-places` confirmar o estabelecimento, passe somente o dado
+do Google `place_id` via `registrar-conta --google-place-id PLACE_ID`, com nome
+e CNPJ de fonte cadastral. Se a conta já existe, preserve o nome registrado.
+Site, telefone e demais atributos de Places ficam transitórios. Preserve o
+recibo anterior quando corrigir uma linha existente.
 
 ## Critérios de aceite
 

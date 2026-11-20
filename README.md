@@ -60,7 +60,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/ativar-binding.md` — Ativar binding · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
-- `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina (pendente)
+- `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina
 
 ### Ontologista — `/agente:ontologista`
 
@@ -106,6 +106,11 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
+- `tasks/comercial/outbound/atualizar-base-cnpj.md` — Atualizar base CNPJ · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+- `tasks/comercial/outbound/buscar-empresas-cnpj.md` — Buscar empresas por cadastro CNPJ · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+- `tasks/comercial/outbound/consultar-quadro-proprietario.md` — Consultar quadro proprietário · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro
+- `tasks/comercial/outbound/validar-conexao-places.md` — Validar conexão Google Places · Comercial › Outbound · Google Places API (New) — localização comercial (pendente)
+- `tasks/comercial/outbound/localizar-empresa-places.md` — Localizar empresa no Google Places · Comercial › Outbound · Google Places API (New) — localização comercial (pendente)
 
 ### Revisor de arquitetura — `/agente:revisor-arquitetura`
 
@@ -196,7 +201,9 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Comercial
 
 - `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
+- `scripts/comercial/cnpj.py` — Inteligência comercial B2B e quadro proprietário de contas-alvo.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
+- `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 
 ### Engenharia

@@ -16,7 +16,10 @@ reduzir o conjunto; enriquecimento resolve uma lacuna concreta dos candidatos
 priorizados. Quantidade de registros não equivale a oportunidade comercial. A
 Selection Function e seus vetos permanecem em doutrina/venda.
 
-Busca de pessoas pode filtrar a empresa, evitando pagar primeiro por busca de
+Busque cadastro local da Receita antes de gastar crédito do Apollo, conforme
+decisão do Nobel em 20-11-2026. Para conta da shortlist, consulte o quadro por
+CNPJ e confira a localização só quando ajudar a qualificação. A busca de
+pessoas pode filtrar a empresa, evitando pagar primeiro por busca de
 organizações quando o mesmo critério cabe na consulta gratuita habilitada.
 Reutilizar dados ainda válidos e deduplicar no workspace evita nova cobrança;
 registrar origem, data e critério de validade, sem prometer retenção ilimitada.

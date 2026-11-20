@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Testes offline da carga mensal, busca e consulta unitária de CNPJ."""
+
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stderr
+import csv
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from xml.sax.saxutils import escape
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import cnpj
+
+
+BASE = "12ABC34501DE35"
+INATIVA = "19131243000197"
+MEI = "00000000000191"
+MES = "2026-11"
+AMOSTRAS = (Path(__file__).resolve().parents[3] / "artefatos/temporarios/receita-cnpj/bruta" / MES)
+
+
+def zip_csv(linhas):
+    texto = io.StringIO(newline="")
+    csv.writer(texto, delimiter=";", quoting=csv.QUOTE_ALL).writerows(linhas)
+    bruto = io.BytesIO()
+    with ZipFile(bruto, "w", compression=ZIP_DEFLATED) as arquivo:
+        arquivo.writestr("fixture.csv", texto.getvalue().encode("latin-1"))
+    return bruto.getvalue()
+
+
+def estabelecimento(documento, nome, situacao):
+    return [documento[:8], documento[8:12], documento[12:], "1", nome, situacao, "20200101",
+            "00", "", "", "20200101", "6201501", "6202300", "RUA", "A", "1", "", "CENTRO",
+            "01001000", "SP", "7107", *([""] * 9)]
+
+
+class Servidor(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def enviar(self, status, corpo):
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def do_PROPFIND(self):
+        if self.headers.get("Depth") != "1" or not self.rfile.read(int(self.headers["Content-Length"])):
+            self.enviar(400, b"")
+            return
+        if self.path == "/dav/":
+            itens = {"": None, "2026-10": None, MES: None, "2026-12": 123}
+        elif self.path == f"/dav/{MES}/":
+            itens = {nome: len(dados) + (5 if nome == self.server.tamanho_divergente else 0)
+                     for nome, dados in self.server.arquivos.items()}
+        else:
+            self.enviar(404, b"")
+            return
+        partes = ['<multistatus xmlns="DAV:">']
+        for nome, tamanho in itens.items():
+            prop = ("<resourcetype><collection/></resourcetype>" if tamanho is None
+                    else f"<resourcetype/><getcontentlength>{tamanho}</getcontentlength>")
+            partes.append(f"<response><href>{escape(self.path + nome)}</href><propstat><prop>{prop}</prop>"
+                          "<status>HTTP/1.1 200 OK</status></propstat></response>")
+        partes.append("</multistatus>")
+        self.enviar(207, "".join(partes).encode())
+
+    def do_GET(self):
+        self.server.gets.append(self.path)
+        nome = self.path.removeprefix(f"/dav/{MES}/")
+        if nome in self.server.arquivos:
+            self.enviar(200, self.server.arquivos[nome])
+        elif self.path == f"/api/cnpj/v1/{BASE}":
+            self.enviar(200, json.dumps(self.server.fresco).encode())
+        else:
+            self.enviar(404, b"")
+
+
+class CnpjTeste(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.servidor = ThreadingHTTPServer(("127.0.0.1", 0), Servidor)
+        cls.pool = ThreadPoolExecutor()
+        cls.pool.submit(cls.servidor.serve_forever)
+        cls.url = f"http://127.0.0.1:{cls.servidor.server_port}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.servidor.shutdown()
+        cls.servidor.server_close()
+        cls.pool.shutdown()
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.pasta = Path(temp.name)
+        self.receita = cnpj.Receita(self.url + "/dav/")
+        self.servidor.gets = []
+        self.servidor.tamanho_divergente = None
+        self.servidor.arquivos = dict.fromkeys(cnpj.ARQUIVOS, zip_csv([]))
+        for nome in ("Cnaes.zip", "Municipios.zip"):
+            # As cópias do dossiê servem à construção. A síntese mantém o teste
+            # reproduzível após a limpeza do dossiê no encerramento.
+            amostra = AMOSTRAS / nome
+            dominio = [("6201501", "Desenvolvimento")] if nome.startswith("Cnaes") else [("7107", "SAO PAULO")]
+            self.servidor.arquivos[nome] = amostra.read_bytes() if amostra.is_file() else zip_csv(dominio)
+        self.servidor.arquivos.update({
+            "Qualificacoes.zip": zip_csv([("49", "Sócio-administrador")]),
+            "Simples.zip": zip_csv([(MEI[:8], "S", "20200101", "0", "S", "20200101", "0")]),
+            "Estabelecimentos0.zip": zip_csv([
+                estabelecimento(BASE, 'Árvore Azul "Norte"', "02"),
+                estabelecimento(INATIVA, "Conta inativa", "08"),
+                estabelecimento(MEI, "Conta MEI", "02"),
+            ]),
+            "Empresas0.zip": zip_csv([
+                (doc[:8], nome, "2062", "49", "500,00", "03", "")
+                for doc, nome in ((BASE, "Companhia Áurea"), (INATIVA, "Inativa S.A."), (MEI, "MEI Ltda."))
+            ]),
+            "Socios0.zip": zip_csv([
+                (BASE[:8], "2", "Sócia Sintética", "***123456**", "49", "20220301", "", "***123456**", "R", "00", "0"),
+                (BASE[:8], "2", "Dado fora do padrão", "11122233344", "49", "20220301", "", "", "", "00", "0"),
+                (MEI[:8], "2", "Sócio fora do recorte", "***000000**", "49", "20220301", "", "", "", "00", "0"),
+            ]),
+        })
+        self.servidor.fresco = {"cnpj": BASE, "razao_social": "Companhia Áurea", "email": "omitido",
+                               "qsa": [{"nome_socio": "Sócia Sintética", "identificador_de_socio": 2,
+                                        "cnpj_cpf_do_socio": "***123456**", "cpf_representante_legal": "descartar"}]}
+
+    def atualizar(self, *, ativos=True, incluir_mei=False):
+        with redirect_stderr(io.StringIO()):
+            return cnpj.atualizar(self.pasta, ativos=ativos, incluir_mei=incluir_mei, receita=self.receita)
+
+    def executar(self, *args):
+        return cnpj.executar(cnpj.argumentos(["--diretorio", str(self.pasta), *args]))
+
+    def test_publica_carga_e_busca_nome_cnae_municipio_uf_porte(self):
+        recibo = self.atualizar()
+        self.assertEqual(recibo["competencia"], MES)
+        self.assertEqual(recibo["contagens"], {"estabelecimento": 1, "empresa": 1, "socio": 2, "nomes": 1})
+        self.assertEqual(len(self.servidor.gets), 37)
+        for trecho in ("aurea", 'azul "norte"', "ÁU"):
+            dados = self.executar("buscar", "--nome", trecho, "--cnae", "6201-5/01", "--uf", "sp",
+                                  "--municipio", "São Paulo", "--porte", "03")
+            self.assertEqual([empresa["cnpj"] for empresa in dados["empresas"]], [BASE])
+            self.assertNotIn("Sócia Sintética", str(dados))
+        self.assertEqual(self.executar("buscar", "--municipio", "7107", "--uf", "RJ")["empresas"], [])
+
+    def test_quadro_por_cnpj_alfanumerico_e_prune(self):
+        self.atualizar()
+        dados = self.executar("consultar", "--cnpj", "12.ABC.345/01de-35")
+        self.assertEqual(dados["cadastro"]["cnpj"], BASE)
+        self.assertEqual(dados["socios"][1]["documento"], "***123456**")
+        self.assertIsNone(dados["socios"][0]["documento"])
+        self.assertNotIn("representante", str(dados))
+        with self.assertRaises(cnpj.Falha):
+            self.executar("consultar", "--cnpj", MEI)
+        self.atualizar(ativos=False, incluir_mei=True)
+        self.assertTrue(self.executar("consultar", "--cnpj", MEI)["cadastro"]["opcao_pelo_mei"])
+        self.assertEqual(self.executar("consultar", "--cnpj", INATIVA)["cadastro"]["situacao_cadastral"], "08")
+        self.assertTrue(self.executar("buscar", "--uf", "SP", "--limite", "1")["truncado"])
+
+    def test_tamanho_divergente_e_carga_interrompida_preservam_banco(self):
+        self.atualizar()
+        banco = self.pasta / cnpj.BANCO
+        inode = banco.stat().st_ino
+        self.servidor.tamanho_divergente = "Simples.zip"
+        with self.assertRaises(cnpj.Falha) as erro:
+            self.atualizar()
+        self.assertEqual(erro.exception.recibo["erro"], "tamanho_zip_divergente")
+        self.servidor.tamanho_divergente = None
+        self.servidor.arquivos["Empresas0.zip"] = zip_csv([("linha", "incompleta")])
+        with self.assertRaises(cnpj.Falha) as erro:
+            self.atualizar()
+        self.assertEqual(erro.exception.recibo["erro"], "layout_csv_invalido")
+        self.assertEqual(banco.stat().st_ino, inode)
+        self.assertEqual(list(self.pasta.glob(".carga-*")), [])
+
+    def test_lote_incompleto_e_contagem_divergente(self):
+        originais = self.servidor.arquivos.copy()
+        del self.servidor.arquivos["Socios0.zip"]
+        with self.assertRaises(cnpj.Falha) as erro:
+            self.atualizar()
+        self.assertEqual(erro.exception.recibo["erro"], "competencia_incompleta")
+        self.assertFalse(self.servidor.gets)
+        self.servidor.arquivos = {**originais, "Empresas0.zip": zip_csv([])}
+        with self.assertRaises(cnpj.Falha) as erro:
+            self.atualizar()
+        self.assertEqual(erro.exception.recibo["erro"], "contagem_cadastral_divergente")
+        self.assertFalse((self.pasta / cnpj.BANCO).exists())
+
+    def test_crc_divergente_em_zip_com_tamanho_correto(self):
+        nome = "Cnaes.zip"
+        bruto = bytearray(self.servidor.arquivos[nome])
+        # CRC do primeiro membro no diretório central do ZIP.
+        posicao = bruto.index(b"PK\x01\x02") + 16
+        bruto[posicao] ^= 0x01
+        self.servidor.arquivos[nome] = bruto
+        with self.assertRaises(cnpj.Falha) as erro:
+            self.atualizar()
+        self.assertEqual(erro.exception.recibo["erro"], "zip_ou_csv_invalido")
+        self.assertFalse((self.pasta / cnpj.BANCO).exists())
+
+    def test_fresco_sem_chave_e_sem_payload_fora_do_recorte(self):
+        with patch.object(cnpj.time, "sleep") as intervalo:
+            dados = cnpj.consultar_fresco(self.pasta, BASE, self.url + "/api/cnpj/v1/")
+        intervalo.assert_called_once_with(1)
+        self.assertEqual(self.servidor.gets, [f"/api/cnpj/v1/{BASE}"])
+        self.assertEqual(dados["socios"][0]["documento"], "***123456**")
+        self.assertNotIn("cpf_representante", str(dados))
+        self.assertNotIn("email", dados["cadastro"])
+        self.assertFalse((self.pasta / cnpj.BANCO).exists())
+
+    def test_recusa_cnpj_invalido_e_lista_antes_da_rede(self):
+        for entrada in ("00000000000000", f"{BASE},{INATIVA}"):
+            with self.assertRaises(cnpj.CnpjInvalido):
+                self.executar("consultar", "--cnpj", entrada, "--fresco")
+        self.assertFalse(self.servidor.gets)
+
+
+if __name__ == "__main__":
+    unittest.main()

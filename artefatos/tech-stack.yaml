@@ -53,8 +53,8 @@ owner: arquiteto-ativos
 fila:
 - bitwarden
 - notion # comercial/crm abstraído, ativação pendente
-- receita-cnpj
-- google-maps
+- receita-cnpj # abstraído, carga integral pendente
+- google-maps # abstraído, credenciamento pendente
 - asaas
 - autentique
 - fathom
@@ -123,46 +123,41 @@ softwares:
       CNAE e município.
     areas: [comercial/market-prior, comercial/selecao, comercial/outbound]
     interface:
-      cli: >-
-        download mensal dos dados abertos do CNPJ da Receita Federal (cerca de
-        8 GB compactados) carregado em duckdb, a instalar; só estabelecimentos
-        ativos cabem em poucos GB
-      api: >-
-        BrasilAPI por CNPJ, sem chave; Minha Receita por CNAE, UF e município;
-        CNPJá aberta a 5 consultas/min
-    plano: >-
-      Gratuito. Se a base local não bastar, CNPJá comercial a R$ 39,99/mês
-      (2.500 créditos, busca por nome e exportação).
-    estado: planejado
+      cli: scripts/comercial/cnpj.py, SQLite com FTS5 e cópia mensal da Receita Federal
+      api: BrasilAPI por CNPJ, sem chave, para consulta fresca
+      capacidade: comercial/outbound
+      agente: operador-outbound
+      binding: receita-cnpj-publico
+    plano: Gratuito (PLANOS_SERVICOS#receita-cnpj).
+    estado: abstraido
     dados: >-
       Local. Os dados cadastrais nutrem os itens de inteligência por conta e a
       consulta de sócios monta o quadro proprietário (decisão do Nobel em
       20-11-2026: dados públicos). Nome de sócio continua dado pessoal: a
       consulta é por CNPJ, com finalidade registrada e sem exportação em lote.
-    nota: Pedido do Nobel em 19-11-2026 para comercial/market-prior; complementa o Apollo sem gastar crédito.
+    nota: >-
+      Carga integral e medição de disco/duração na ativação. A competência
+      2026-11 somava 7,87 GB compactados. Uso precede o consumo de crédito Apollo.
 
   google-maps:
     papel: >-
-      Localização e conferência comercial da empresa: place_id, endereço,
-      coordenadas, status, telefone e site.
+      Localização e conferência de conta por place_id, status e, quando
+      autorizados, telefone e site transitórios.
     areas: [comercial/market-prior, comercial/outbound]
     interface:
-      api: >-
-        Places API (New) por curl ou script, com X-Goog-FieldMask; sem CLI
-        oficial, e o MCP oficial só cobre documentação
+      api: Places API (New) via scripts/comercial/locais.py e X-Goog-FieldMask fixo
+      capacidade: comercial/outbound
+      agente: operador-outbound
+      binding: google-maps-places
     plano: >-
-      Franquia mensal por SKU: 10 mil chamadas Essentials, 5 mil Pro e 1 mil
-      Enterprise (telefone e site). Exige projeto e conta de faturamento no
-      Google Cloud, os mesmos que o gws usa.
-    estado: planejado
+      IDs Only sem cobrança, franquias de 5 mil Pro e 1 mil Enterprise por SKU
+      (PLANOS_SERVICOS#google-maps). Contador local a 90% das franquias.
+    estado: abstraido
     dados: >-
-      Os termos só permitem guardar o place_id; coordenadas ficam até 30 dias e
-      os demais atributos não entram no CRM. Coordenada permanente vem do
-      OpenStreetMap (Nominatim, 1 consulta/s, atribuição ODbL).
+      Só o place_id confirmado segue ao CRM. Outros atributos são transitórios.
     nota: >-
-      Projeto GCP dedicado da Orison, com faturamento e teto de quota dentro
-      das franquias; Nominatim adiado (decisões do Nobel em 20-11-2026). MCP de
-      terceiros roda por npx, runner proibido na Elpis.
+      Aguarda projeto GCP dedicado da Orison, faturamento, quotas e chave
+      restrita à Places API (New). Nominatim adiado em 20-11-2026.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.

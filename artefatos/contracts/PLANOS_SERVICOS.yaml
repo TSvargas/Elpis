@@ -11,6 +11,48 @@ refresh-triggers:
 account-evidence: Nobel declarou gratuito em Vercel, Netlify e Apollo; Cal.com Free individual confirmado em 09-11-2026; nenhum painel ou
   saldo consultado nesta rodada.
 services:
+  receita-cnpj:
+    function: comercial/outbound, cadastro e quadro proprietário por CNPJ
+    researched-at: '2026-11-20'
+    current-plan: dados públicos gratuitos
+    plan-evidence: Nobel aprovou base aberta e consulta unitária em 20-11-2026.
+    plans:
+      Publico:
+        brl-month: 0
+        coverage: Publicação mensal Receita Federal e consulta por CNPJ na BrasilAPI, sem chave.
+    rate-limits:
+      brasilapi: Consulta pontual; guarda local com intervalo mínimo de um segundo.
+      receita: Competência mensal; 7,87 GB compactados observados em 2026-11.
+    sources:
+    - https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj
+    - https://github.com/BrasilAPI/BrasilAPI/blob/main/pages/docs/doc/cnpj.json
+
+  google-maps:
+    function: comercial/outbound, conferência de localização de conta identificada
+    researched-at: '2026-11-20'
+    current-plan: Places API (New) pay-as-you-go, uso dentro das franquias
+    plan-evidence: Nobel decidiu projeto dedicado e faturamento com teto em 20-11-2026.
+    observed-balance: PENDENTE de projeto, conta de faturamento e quota em console.
+    billing-generation: franquia mensal por SKU, agregada por conta de faturamento
+    billing-month-time-zone: America/Los_Angeles
+    plans:
+      Pay-as-you-go:
+        currency: USD
+        sku-free-cap-and-first-tier-usd-per-1000:
+          text-search-ids-only: {sku: 635D-A9DD-C520, free-cap: ilimitada, usd: 0}
+          place-details-ids-only: {sku: 5C36-E272-E88F, free-cap: ilimitada, usd: 0}
+          text-search-pro: {sku: 4FDA-34B1-A910, free-cap: 5000, usd: 32}
+          place-details-pro: {sku: 4ED6-464A-2AFC, free-cap: 5000, usd: 17}
+          text-search-enterprise: {sku: E967-44BC-B44D, free-cap: 1000, usd: 35}
+          place-details-enterprise: {sku: 2D9A-3DE0-3766, free-cap: 1000, usd: 20}
+    rate-limits:
+      provider: Por método e projeto; configuração e limites efetivos pendentes de painel.
+      local: 90% da franquia tarifável mensal por SKU, incluindo o uso externo ao contador.
+    sources:
+    - https://developers.google.com/maps/billing-and-pricing/pricing
+    - https://developers.google.com/maps/documentation/places/web-service/usage-and-billing
+    - https://docs.cloud.google.com/billing/docs/how-to/pricing-table
+
   apollo:
     function: comercial/outbound; CRM relacionado a venda, sem operação incorporada
     current-plan: Free
