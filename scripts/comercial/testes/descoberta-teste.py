@@ -145,6 +145,56 @@ class Lugares(Arquivos):
         self.op["cnpjs"].add(CNPJ)
         self.assertEqual(lugares.casar(base, self.dir / "ausente.sqlite", [CNPJ], self.op), [])
 
+    def test_nota_e_candidatos_por_telefone_da_receita(self):
+        ficha = {"cnpj": CNPJ, "razao_social": "JOSE DA SILVA ALIMENTOS LTDA", "nome_fantasia": "",
+                 "municipio": "SAO PAULO", "uf": "SP", "cep": "01010000", "logradouro": "SUL", "numero": "7",
+                 "telefone_1": "+551133334444", "empresas_1": None,
+                 "telefone_2": "+551130001000", "empresas_2": 5}
+        endereco = dict(LUGAR["enderecos"][0], cep="04000-000", endereco="Av. Norte, 1")
+
+        def nota(nome, telefones, **mudancas):
+            lugar = {"nome_normalizado": nome, "telefones": telefones, "enderecos": [dict(endereco, **mudancas)]}
+            return lugares.nota(lugar, ficha)
+
+        self.assertEqual(nota("restaurante do ze", ["+55 11 3333-4444"]), (85, "so_telefone"))
+        self.assertEqual(nota("restaurante do ze", ["(11) 3000-1000"]), (0, ""))
+        self.assertEqual(nota("jose da silva alimentos", ["11 3333-4444"]), (100, "nome_exato_telefone"))
+        self.assertEqual(nota("jose da silva alimentos", ["+551130001000"]), (0, ""))
+        self.assertEqual(nota("restaurante do ze", ["+551133334444"], municipio_normalizado="campinas"), (0, ""))
+        ficha["empresas_1"] = 2
+        self.assertEqual(nota("restaurante do ze", ["+551133334444"]), (0, ""))
+        self.assertEqual(nota("jose da silva alimentos", ["+551133334444"]), (100, "nome_exato_telefone"))
+        self.assertEqual(nota("jose da silva", ["+551133334444"]), (95, "nome_prefixo_telefone"))
+
+        base = self.dir / lugares.BANCO
+        base.touch()
+        receita = self.dir / "cnpj.sqlite"
+        with closing(sqlite3.connect(receita)) as banco, banco:
+            banco.executescript("""
+            CREATE TABLE estabelecimento(cnpj TEXT, cnpj_basico TEXT, nome_fantasia TEXT, uf TEXT, cep TEXT,
+                tipo_logradouro TEXT, logradouro TEXT, numero TEXT, codigo_municipio TEXT,
+                telefone_1 TEXT, telefone_2 TEXT);
+            CREATE TABLE telefone_uso(telefone TEXT PRIMARY KEY, empresas INTEGER);
+            CREATE TABLE empresa(cnpj_basico TEXT, razao_social TEXT);
+            CREATE TABLE dominio(tipo TEXT, codigo TEXT, descricao TEXT);
+            INSERT INTO empresa VALUES ('12345678','JOSE DA SILVA ALIMENTOS LTDA');
+            INSERT INTO dominio VALUES ('Municipios','7107','SAO PAULO');
+            INSERT INTO telefone_uso VALUES ('+551130001000', 9);
+            """)
+            banco.execute("INSERT INTO estabelecimento VALUES (?,'12345678','','SP','01010000','RUA','SUL','7',"
+                          "'7107','+551133334444','+551130001000')", (CNPJ,))
+        sql = []
+
+        def executar(_, consulta, *, leitura):
+            sql.append(consulta)
+            return [dict(LUGAR, id="ze", nome="Restaurante do Zé", nome_normalizado="restaurante do ze",
+                         telefones=["+55 11 3333-4444"], enderecos=[endereco], cnpj=CNPJ)]
+
+        casamento, = lugares.casar(base, receita, [CNPJ], self.op, executar)
+        self.assertEqual((casamento["resultado"], casamento["evidencia_casamento"]), ("CASADO", "so_telefone"))
+        self.assertIn("('12345678000195', '1133334444')", sql[0])
+        self.assertNotIn("1130001000", sql[0])
+
     def test_nota_por_prefixo_endereco_sem_uf_e_cep5(self):
         ficha = {"cnpj": CNPJ, "razao_social": "LOCALIZA SERVICOS PRIME S/A", "nome_fantasia": "",
                  "municipio": "SAO PAULO", "uf": "SP", "cep": "01010000", "logradouro": "SUL", "numero": "7"}

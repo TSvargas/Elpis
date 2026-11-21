@@ -50,8 +50,20 @@ UF = "AC AL AM AP BA CE DF ES EX GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC
 PORTES = ("00", "01", "03", "05")
 DAV = "{DAV:}"
 PROPFIND = b'<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/></prop></propfind>'
+# Versão do esquema publicado: mudança de colunas recarrega a mesma competência.
+VERSAO_ESQUEMA = 2
+# Número presente em 5 ou mais empresas distintas: provável contador ou escritório.
+COMPARTILHADO = 5
+# DDDs válidos da Anatel. A Receita guarda celular com 8 dígitos; o nono
+# dígito volta pela regra da migração (número iniciado por 6 a 9).
+DDDS = frozenset((
+    "11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 "
+    "47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 "
+    "86 87 88 89 91 92 93 94 95 96 97 98 99"
+).split())
 SCHEMA = """
-CREATE TABLE metadados (competencia TEXT NOT NULL, est_ativos INTEGER, inclui_mei INTEGER);
+CREATE TABLE metadados (competencia TEXT NOT NULL, est_ativos INTEGER, inclui_mei INTEGER,
+    versao INTEGER NOT NULL);
 CREATE TABLE dominio (tipo TEXT, codigo TEXT, descricao TEXT, PRIMARY KEY (tipo, codigo)) WITHOUT ROWID;
 CREATE TABLE mei (cnpj_basico TEXT PRIMARY KEY) WITHOUT ROWID;
 CREATE TABLE estabelecimento (
@@ -60,8 +72,9 @@ CREATE TABLE estabelecimento (
     motivo_situacao_cadastral TEXT, cidade_exterior TEXT, codigo_pais TEXT,
     data_inicio_atividade TEXT, cnae_principal TEXT, cnaes_secundarios TEXT,
     tipo_logradouro TEXT, logradouro TEXT, numero TEXT, complemento TEXT,
-    bairro TEXT, cep TEXT, uf TEXT, codigo_municipio TEXT
+    bairro TEXT, cep TEXT, uf TEXT, codigo_municipio TEXT, telefone_1 TEXT, telefone_2 TEXT
 );
+CREATE TABLE telefone_uso (telefone TEXT PRIMARY KEY, empresas INTEGER NOT NULL) WITHOUT ROWID;
 CREATE TABLE empresa (
     cnpj_basico TEXT PRIMARY KEY, razao_social TEXT NOT NULL, codigo_natureza_juridica TEXT,
     capital_social TEXT, porte TEXT
@@ -260,6 +273,19 @@ def documento_socio(tipo, documento):
     return None
 
 
+def telefone(ddd, numero):
+    """Telefone cadastral em E.164, ou None quando DDD ou número não fecham."""
+    ddd = re.sub(r"\D", "", ddd or "").lstrip("0")
+    numero = re.sub(r"\D", "", numero or "")
+    if ddd not in DDDS or len(set(numero)) < 2:
+        return None
+    if len(numero) == 8 and numero[0] in "6789":
+        numero = "9" + numero
+    if not ((len(numero) == 8 and numero[0] in "2345") or (len(numero) == 9 and numero[0] == "9")):
+        return None
+    return "+55" + ddd + numero
+
+
 def estabelecimentos(linhas, ativos):
     for linha in linhas:
         if ativos and linha[5] not in ("2", "02"):
@@ -267,7 +293,7 @@ def estabelecimentos(linhas, ativos):
         documento = "".join(linha[:3])
         if not CNPJ.fullmatch(documento):
             raise Falha("cnpj_de_origem_invalido")
-        yield (documento, linha[0], *linha[3:21])
+        yield (documento, linha[0], *linha[3:21], telefone(linha[21], linha[22]), telefone(linha[23], linha[24]))
 
 
 def empresas(linhas):
@@ -305,7 +331,7 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
 
     importar("Simples.zip", 7, "INSERT INTO mei VALUES (?)",
              lambda linhas: ((linha[0],) for linha in linhas if linha[4] == "S"))
-    marcadores = ", ".join("?" for _ in range(20))
+    marcadores = ", ".join("?" for _ in range(22))
     filtro_mei = "" if incluir_mei else " WHERE NOT EXISTS (SELECT 1 FROM mei WHERE cnpj_basico = ?2)"
     for nome in (n for n in arquivos if n.startswith("Estabelecimentos")):
         importar(nome, 30, f"INSERT INTO estabelecimento SELECT {marcadores}{filtro_mei}",
@@ -331,6 +357,14 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
         CREATE INDEX municipio_nome ON dominio(normalizar(descricao)) WHERE tipo = 'Municipios';
     """)
     with conexao:
+        # Número repetido em empresas diferentes costuma ser de contador ou
+        # escritório; a contagem acompanha cada telefone na saída.
+        conexao.execute("""INSERT INTO telefone_uso
+            SELECT telefone, count(DISTINCT cnpj_basico) FROM (
+                SELECT telefone_1 AS telefone, cnpj_basico FROM estabelecimento WHERE telefone_1 IS NOT NULL
+                UNION ALL
+                SELECT telefone_2, cnpj_basico FROM estabelecimento WHERE telefone_2 IS NOT NULL)
+            GROUP BY telefone HAVING count(DISTINCT cnpj_basico) > 1""")
         # Estabelecimento sem empresa na mesma competência entra no índice só
         # pelo nome fantasia, para a contagem fechar sem perder a linha.
         conexao.execute("""INSERT INTO nomes(rowid, razao_social, nome_fantasia)
@@ -346,7 +380,11 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
         if (not contagens["estabelecimento"] or contagens["estabelecimento"] != contagens["nomes"]
                 or contagens["sem_empresa"] * 100 > contagens["estabelecimento"]):
             raise Falha("contagem_cadastral_divergente", contagens=contagens)
-        conexao.execute("INSERT INTO metadados VALUES (?, ?, ?)", (mes, ativos, incluir_mei))
+        contagens["com_telefone"] = conexao.execute("""SELECT count(*) FROM estabelecimento
+            WHERE telefone_1 IS NOT NULL OR telefone_2 IS NOT NULL""").fetchone()[0]
+        contagens["telefones_compartilhados"] = conexao.execute(
+            "SELECT count(*) FROM telefone_uso WHERE empresas >= ?", (COMPARTILHADO,)).fetchone()[0]
+        conexao.execute("INSERT INTO metadados VALUES (?, ?, ?, ?)", (mes, ativos, incluir_mei, VERSAO_ESQUEMA))
     if conexao.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
         raise Falha("integridade_sqlite_falhou")
     return contagens
@@ -359,7 +397,8 @@ def publicada(diretorio):
         return None
     try:
         with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as conexao:
-            linha = conexao.execute("SELECT competencia, est_ativos, inclui_mei FROM metadados").fetchone()
+            # Base anterior à coluna versao falha aqui e recarrega.
+            linha = conexao.execute("SELECT competencia, est_ativos, inclui_mei, versao FROM metadados").fetchone()
     except sqlite3.Error:
         return None
     return tuple(linha) if linha else None
@@ -370,7 +409,7 @@ def atualizar(diretorio, *, ativos, incluir_mei, receita=None, forcar=False):
     with travar(diretorio, "atualizar.lock"):
         mes = receita.competencia()
         # A rotina semanal só recarrega quando a Receita publica competência nova.
-        if not forcar and publicada(diretorio) == (mes, int(ativos), int(incluir_mei)):
+        if not forcar and publicada(diretorio) == (mes, int(ativos), int(incluir_mei), VERSAO_ESQUEMA):
             return {"resultado": "JA_ATUALIZADA", "competencia": mes}
         arquivos = receita.arquivos(mes)
         with tempfile.TemporaryDirectory(prefix=".carga-", dir=diretorio) as pasta:
@@ -409,6 +448,27 @@ def ler_banco(diretorio):
         yield conexao
 
 
+def colunas_telefone(conexao):
+    colunas = {linha[1] for linha in conexao.execute("PRAGMA table_info(estabelecimento)")}
+    if not {"telefone_1", "telefone_2"} <= colunas:
+        # Base publicada antes da versão 2: sem telefone até a recarga.
+        return "NULL AS telefone_1, NULL AS empresas_1, NULL AS telefone_2, NULL AS empresas_2"
+    return """e.telefone_1, (SELECT empresas FROM telefone_uso WHERE telefone = e.telefone_1) AS empresas_1,
+        e.telefone_2, (SELECT empresas FROM telefone_uso WHERE telefone = e.telefone_2) AS empresas_2"""
+
+
+def com_telefones(linha):
+    dados = dict(linha)
+    telefones = []
+    for indice in (1, 2):
+        numero, empresas = dados.pop(f"telefone_{indice}"), dados.pop(f"empresas_{indice}")
+        if numero and numero not in (item["numero"] for item in telefones):
+            telefones.append({"numero": numero, "empresas_no_numero": empresas or 1,
+                              "compartilhado": (empresas or 1) >= COMPARTILHADO})
+    dados["telefones_receita"] = telefones
+    return dados
+
+
 def buscar(conexao, args):
     condicoes, valores = [], []
     if args.nome:
@@ -431,15 +491,17 @@ def buscar(conexao, args):
         if valor:
             condicoes.append(f"{coluna} = ?")
             valores.append(valor)
-    sql = f"SELECT {CADASTRO} {ORIGEM_CADASTRO} WHERE {' AND '.join(condicoes)} ORDER BY e.cnpj LIMIT ?"
+    sql = (f"SELECT {CADASTRO}, {colunas_telefone(conexao)} {ORIGEM_CADASTRO} "
+           f"WHERE {' AND '.join(condicoes)} ORDER BY e.cnpj LIMIT ?")
     linhas = conexao.execute(sql, (*valores, args.limite + 1)).fetchall()
     return {"resultado": "CONSULTADO", "fonte": "Receita Federal (base local)",
             "competencia": conexao.execute("SELECT competencia FROM metadados").fetchone()[0],
-            "empresas": [dict(linha) for linha in linhas[:args.limite]], "truncado": len(linhas) > args.limite}
+            "empresas": [com_telefones(linha) for linha in linhas[:args.limite]],
+            "truncado": len(linhas) > args.limite}
 
 
 def consultar(conexao, documento):
-    cadastro = conexao.execute(f"""SELECT {CADASTRO}, {DETALHES},
+    cadastro = conexao.execute(f"""SELECT {CADASTRO}, {DETALHES}, {colunas_telefone(conexao)},
         EXISTS (SELECT 1 FROM mei WHERE cnpj_basico = e.cnpj_basico) AS opcao_pelo_mei
         {ORIGEM_CADASTRO} WHERE e.cnpj = ?""", (documento,)).fetchone()
     if cadastro is None:
@@ -448,7 +510,7 @@ def consultar(conexao, documento):
         q.descricao AS qualificacao, s.data_entrada, s.codigo_pais FROM socio s
         LEFT JOIN dominio q ON q.tipo = 'Qualificacoes' AND q.codigo = s.codigo_qualificacao
         WHERE s.cnpj_basico = ? ORDER BY s.nome, s.documento, s.codigo_qualificacao""", (documento[:8],))
-    dados = dict(cadastro)
+    dados = com_telefones(cadastro)
     dados["opcao_pelo_mei"] = bool(dados["opcao_pelo_mei"])
     dados["cnaes_secundarios"] = [cnae for cnae in dados["cnaes_secundarios"].split(",") if cnae]
     return {"resultado": "CONSULTADO", "fonte": "Receita Federal (base local)",

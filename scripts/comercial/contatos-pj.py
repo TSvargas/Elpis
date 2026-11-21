@@ -210,7 +210,11 @@ def carregar_oposicao(caminho=None):
 def em_oposicao(dados, oposicao):
     if identificador_cnpj(dados.get("cnpj")) in oposicao["cnpjs"]:
         return True
-    if {telefone(x) for x in itens(dados.get("telefones"))} & oposicao["telefones"]:
+    # Número da Receita identifica a empresa só quando não é compartilhado
+    # (contador ou escritório); o compartilhado sai da lista de contato.
+    proprios = [item.get("numero") for item in dados.get("telefones_receita") or []
+                if isinstance(item, dict) and not item.get("compartilhado")]
+    if {telefone(x) for x in itens(dados.get("telefones")) + itens(proprios)} & oposicao["telefones"]:
         return True
     sites = itens(dados.get("sites")) + itens(dados.get("site")) + itens(dados.get("dominio"))
     dominios = {dominio(site) for site in sites} - {None}

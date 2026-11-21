@@ -87,10 +87,11 @@ CNPJs com a Overture e usa Apify somente com orçamento positivo. O cruzamento
 Apify usa a régua de pontos da Overture sobre o endereço cadastral, que não
 entra na shortlist; sem prova de endereço, aceita nome exato com município e
 UF. Exige associação única no recorte e contatos compatíveis quando
-comparáveis. A seguir o mecanismo lê os sites disponíveis,
-reaplica oposição e ordena por presença de site, e-mail institucional e
-telefone, depois por porte e nota Google decrescentes, com CNPJ crescente como
-desempate. Consulta e audita o quadro somente dos selecionados. `registrar`
+comparáveis. Telefone da Receita que não é de contador também prova o
+casamento, com a Overture e com o Apify. A seguir o mecanismo lê os sites
+disponíveis, monta `telefones_contato[]` por origem, reaplica oposição e ordena
+por presença de site, e-mail institucional e telefone ligável, depois por porte
+e nota Google decrescentes, com CNPJ crescente como desempate. Consulta e audita o quadro somente dos selecionados. `registrar`
 reaplica a oposição corrente e chama o adaptador tipado do CRM via `secret-run`
 para cada CNPJ. Tratamento de contatos de pessoas segue as tasks de Apollo.
 

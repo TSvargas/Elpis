@@ -404,8 +404,10 @@ integrations:
   tool_prefix: api.apify.com/v2
   runtime: [claude, codex]
   identity: >-
-    Conta própria da Orison. APIFY_TOKEN via secret-run no projeto
-    comercial-campo, com titularidade e alcance efetivo a verificar.
+    Conta própria da Orison (usuário orison.ltda, plano FREE). APIFY_TOKEN via
+    secret-run no projeto comercial-campo. Em 21-11-2026 o token respondeu 200
+    em leituras de conta (limites, uso, datasets, actors e tasks): alcance
+    efetivo de conta inteira, não restrito ao actor.
   scope: >-
     Actor compass~crawler-google-places para estabelecimentos brasileiros,
     leitura da própria execução e do seu dataset. Nota e contagem agregada
@@ -420,14 +422,20 @@ integrations:
     US$ 4,50 por mês local, maxItems e maxTotalChargeUsd em todo POST, plano
     Free com US$ 5 mensais. Enriquecimentos desligados. Sem retry de POST
     incerto e sem consulta a execuções fora do livro-razão.
-  ceiling: PENDENTE
-  ceiling_evidence: Guarda e adaptador exercitados offline. Credencial e conta própria aguardam validação.
-  validated: null
-  system_owner: Apify opera a API, Compass mantém o actor e Orison é titular prevista da conta.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    Conta própria da Orison no plano FREE, sem cobrança além do crédito mensal
+    de US$ 5. Authority no nível da conta própria pela decisão 2A de
+    19-11-2026; o guarda barra o reservado e o adaptador fixa host, actor,
+    maxItems, maxTotalChargeUsd e o teto local de US$ 4,50. O escopo restrito
+    ao actor é endurecimento recomendado, não condição do teto.
+  validated: '2026-11-21'
+  system_owner: Apify opera a API, Compass mantém o actor e Orison é titular da conta.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: >-
     Publicação do actor Compass no Apify Store e adoção pelo Nobel em
-    20-11-2026. Titularidade da conta própria pendente de conferência.
+    20-11-2026. Conta criada pelo Nobel com a Gmail da Orison; users/me
+    devolveu o usuário orison.ltda em 21-11-2026.
   validation: tasks/engenharia/criacao/ativar-binding.md
   kb_domain: outbound
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#apify
@@ -436,9 +444,13 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
-    date: null
-    method: Conferir conta própria e plano Free, rodar apify.py validar --online e validar leitura sanitizada.
+    result: VALIDADA
+    date: '2026-11-21'
+    method: >-
+      apify.py validar --online respondeu conexão VALIDADA (conta e actor
+      compass~crawler-google-places), livro-razão íntegro e US$ 0 comprometido.
+      Leitura sanitizada de users/me confirmou plano FREE e usuário orison.ltda.
+      Nenhuma execução paga foi feita na validação.
 
 - id: sites-empresas-publicos
   name: Sites corporativos — leitura de contatos publicados

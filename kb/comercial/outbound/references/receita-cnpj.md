@@ -31,9 +31,24 @@ bytes e lê cada ZIP até o CRC. A base nova e os índices são construídos em
 diretório temporário. A publicação ocorre após conferência do índice,
 integridade e contagem dos estabelecimentos e do FTS. Uma carga concorrente para
 com `operacao_em_andamento`. Corrija a causa antes de repetir a carga. O banco
-anterior segue consultável até a publicação. O dossiê de 20-11-2026 mediu 7,87
-GB de ZIPs na competência 2026-11. Reserve espaço para o maior ZIP incompleto ou
+anterior segue consultável até a publicação. A competência 2026-11 somou 7,87 GB
+de ZIPs (medição de 20-11-2026). Reserve espaço para o maior ZIP incompleto ou
 em leitura, a cópia SQLite nova, a anterior e os arquivos temporários do SQLite.
+A tabela `metadados` guarda a versão do esquema; versão nova recarrega a mesma
+competência na próxima `atualizar`, sem novo download quando o cache existe.
+
+## Telefones
+
+Desde a versão 2 do esquema (21-11-2026), cada estabelecimento guarda até dois
+telefones do cadastro em E.164. O DDD precisa constar da lista da Anatel. A
+Receita grava celular com 8 dígitos: número iniciado por 6 a 9 ganha o nono
+dígito, e fixo começa por 2 a 5. Número fora dessas regras fica de fora.
+`buscar` e `consultar` devolvem `telefones_receita[]` com `numero`,
+`empresas_no_numero` (CNPJs básicos distintos que declaram o mesmo número) e
+`compartilhado`, verdadeiro a partir de 5 empresas. Número compartilhado
+costuma ser de contador ou escritório, não da empresa; não serve de prova de
+casamento nem vai ao CRM. O CNPJ básico agrupa matriz e filiais, que não contam
+como empresas distintas.
 
 ## Quadro proprietário
 

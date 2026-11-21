@@ -1974,3 +1974,33 @@ ativos de quatro municípios, o casamento subiu de 32 para 53 (13%) em 1,7 s.
 O primeiro `montar` real leu três sites corporativos sem falha. Passaram 19
 testes da descoberta, 14 da prospecção e 14 do CRM; validador com zero erros.
 `apify-locais` aguarda a validação online do token. — [Claude · 21-11-2026]
+
+## 21-11-2026 · Encerramento de seis dossiês de abstração
+
+O Nobel notou dossiês já incorporados ainda em `artefatos/temporarios/`: a
+etapa de encerramento ficou para trás nas rodadas de 19 e 20-11-2026. Pela
+decisão de 08-11-2026 e pela task `encerrar-abstracao-cli`, saem os dossiês
+cujos bindings estão DENTRO e validados e cujo conteúdo útil está em KB,
+tasks, scripts, agentes e contratos. Mapa `artefatos/tech-stack.yaml` com
+SHA-256 `5c50c02a2e18776c9d78795d600ea8c5e38689bb82cc615301ecb2d8f2d0ce23`
+no fechamento; nenhuma entrada cita os dossiês.
+
+| Dossiê | Marca | Binding | Arquivos | Agregado | Captura |
+| --- | --- | --- | --- | --- | --- |
+| asaas | fechamento-261121-asaas | asaas-controladoria | 34 | 32556abf9f3ee46b | a9d97afdcda7b5e2 |
+| autentique | fechamento-261121-autentique | autentique-contratos | 24 | b78c7d7808a4c120 | 0d4a6744541a9aa8 |
+| bitwarden | fechamento-261121-bitwarden | bitwarden-cofre-maquina | 11 | 4fdd5fc95eb489c8 | 7b0bb3c577eb96fa |
+| receita-cnpj | fechamento-261121-receita-cnpj | receita-cnpj-publico | 16 | 66a539aae59d282a | 9ce242973a390243 |
+| google | fechamento-261121-google | google-gmail-orison, google-agenda-orison | 6 | badd47b5be20391d | 3e442d3f3fb3ec9a |
+| apify | fechamento-261121-apify | apify-locais | 1 | 247e19ee430f79d7 | sem manifesto |
+
+Ficam para retomada: `notion` (a segunda volta, de projetos, usa a ficha),
+`fathom` (a opção de captura local com faster-whisper, prevista na decisão 1B,
+ainda não foi destilada) e `google-maps` (Places adiado, software
+`abstraido`). Agregado e captura são os 16 primeiros hexadecimais do SHA-256.
+— [Claude · 21-11-2026]
+
+Resultado do encerramento de 21-11-2026: os seis manifestos conferiram e o
+limpador removeu 92 arquivos (asaas 34, autentique 24, bitwarden 11,
+receita-cnpj 16, google 6, apify 1), com destinos preservados e gates de
+ativos e commands aprovados. — [Claude · 21-11-2026]

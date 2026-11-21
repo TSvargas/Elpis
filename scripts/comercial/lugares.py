@@ -16,6 +16,8 @@ import sys
 import tempfile
 from urllib.request import urlopen
 
+from cnpj import COMPARTILHADO
+
 
 pj = import_module("contatos-pj")
 CATALOGO = "https://stac.overturemaps.org/catalog.json"
@@ -40,8 +42,9 @@ SUFIXO_SOCIAL = r"( (ltda|limitada|eireli|s a|sa|me|epp|slu))+$"
 # Nome no mesmo município é pré-requisito; CEP de 5 dígitos sozinho só vale
 # com nome exato. Confiança alta a partir de 90.
 PONTOS = {
-    "exato": {"cep_endereco": 100, "cep": 90, "endereco": 85, "cep5": 70},
-    "prefixo": {"cep_endereco": 90, "cep": 80, "endereco": 75},
+    "exato": {"telefone": 100, "cep_endereco": 100, "cep": 90, "endereco": 85, "cep5": 70},
+    "prefixo": {"telefone": 95, "cep_endereco": 90, "cep": 80, "endereco": 75},
+    "outro": {"telefone": 85},
 }
 
 
@@ -217,13 +220,30 @@ def cadastro(caminho, cnpjs):
     with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as banco:
         banco.row_factory = sqlite3.Row
         argumentos = ",".join("?" for _ in cnpjs)
+        colunas = {linha[1] for linha in banco.execute("PRAGMA table_info(estabelecimento)")}
+        # Base anterior à versão 2 do cnpj.py não tem telefone; o casamento segue sem ele.
+        fones = ("""e.telefone_1, e.telefone_2,
+                (SELECT empresas FROM telefone_uso WHERE telefone = e.telefone_1) AS empresas_1,
+                (SELECT empresas FROM telefone_uso WHERE telefone = e.telefone_2) AS empresas_2"""
+                 if {"telefone_1", "telefone_2"} <= colunas else
+                 "NULL AS telefone_1, NULL AS telefone_2, NULL AS empresas_1, NULL AS empresas_2")
         return {r["cnpj"]: dict(r) for r in banco.execute(f"""
             SELECT e.cnpj, p.razao_social, e.nome_fantasia, m.descricao AS municipio,
-                e.uf, e.cep, e.tipo_logradouro, e.logradouro, e.numero
+                e.uf, e.cep, e.tipo_logradouro, e.logradouro, e.numero, {fones}
             FROM estabelecimento e JOIN empresa p USING (cnpj_basico)
             LEFT JOIN dominio m ON m.tipo='Municipios' AND m.codigo=e.codigo_municipio
             WHERE e.cnpj IN ({argumentos})
         """, cnpjs)}
+
+
+def telefones_cadastrais(estabelecimento, limite):
+    """Números da Receita, sem o +, presentes em menos de `limite` empresas."""
+    return {estabelecimento[f"telefone_{i}"][1:] for i in (1, 2)
+            if estabelecimento.get(f"telefone_{i}") and (estabelecimento.get(f"empresas_{i}") or 1) < limite}
+
+
+def telefones_do_lugar(lugar):
+    return {numero[1:] for numero in filter(None, map(pj.telefone, pj.itens(lugar.get("telefones"))))}
 
 
 def nomes_cadastrais(estabelecimento):
@@ -245,7 +265,11 @@ def tipo_de_nome(nome_lugar, nomes):
 
 def nota(lugar, estabelecimento):
     tipo = tipo_de_nome(lugar["nome_normalizado"], nomes_cadastrais(estabelecimento))
-    if tipo is None:
+    # Telefone da Receita prova com nome quando não é de contador (menos de 5
+    # empresas); sem nome, só quando é exclusivo da empresa.
+    proprios = telefones_cadastrais(estabelecimento, COMPARTILHADO if tipo else 2)
+    mesmo_telefone = bool(proprios & telefones_do_lugar(lugar))
+    if tipo is None and not mesmo_telefone:
         return (0, "")
     cep = re.sub(r"\D", "", estabelecimento["cep"] or "")
     municipio = pj.normalizar(estabelecimento["municipio"])
@@ -264,7 +288,9 @@ def nota(lugar, estabelecimento):
         endereco_fonte = re.sub(r"\b(?:n|no|numero) (?=\d)", "", pj.normalizar(local["endereco"]))
         mesmo_endereco = (bool(rua and numero and re.search(r"\d", numero))
                           and endereco in f" {endereco_fonte} ")
-        if mesmo_cep and mesmo_endereco:
+        if mesmo_telefone:
+            prova = "telefone"
+        elif mesmo_cep and mesmo_endereco:
             prova = "cep_endereco"
         elif mesmo_cep:
             prova = "cep"
@@ -274,9 +300,9 @@ def nota(lugar, estabelecimento):
             prova = "cep5"
         else:
             continue
-        pontos = PONTOS[tipo].get(prova, 0)
+        pontos = PONTOS[tipo or "outro"].get(prova, 0)
         if pontos:
-            melhor = max(melhor, (pontos, f"nome_{tipo}_{prova}"))
+            melhor = max(melhor, (pontos, f"nome_{tipo}_{prova}" if tipo else f"so_{prova}"))
     return melhor
 
 
@@ -293,8 +319,19 @@ def casar(banco, receita, cnpjs, oposicao, executar=None):
             alvos.extend((estabelecimento["cnpj"], nome, municipio)
                          for nome in sorted(nomes_cadastrais(estabelecimento)))
     candidatos = defaultdict(list)
+    fones = sorted({(cnpj, numero[2:]) for cnpj, estabelecimento in ficha.items()
+                    for numero in telefones_cadastrais(estabelecimento, COMPARTILHADO)})
     if alvos:
         valores = ", ".join("(" + ", ".join(map(literal, alvo)) + ")" for alvo in alvos)
+        # Por telefone, compara a parte nacional (DDD e número) dos dois lados.
+        por_fone = "" if not fones else f""",
+            fones(cnpj, nacional) AS (VALUES {", ".join(f"({literal(c)}, {literal(n)})" for c, n in fones)}),
+            digitos AS (SELECT id, regexp_replace(unnest(telefones), '[^0-9]', '', 'g') AS d FROM lugares),
+            por_fone AS (
+                SELECT DISTINCT f.cnpj, g.id FROM digitos g JOIN fones f
+                  ON f.nacional = CASE WHEN length(g.d) IN (12, 13) AND starts_with(g.d, '55')
+                                       THEN substr(g.d, 3) ELSE g.d END)"""
+        uniao = " UNION SELECT cnpj, id FROM por_fone" if fones else ""
         # Junta por município e filtra nome exato ou prefixo em palavras
         # inteiras; tipo_de_nome repete a regra em Python antes da nota.
         sql = f"""
@@ -305,8 +342,9 @@ def casar(banco, receita, cnpjs, oposicao, executar=None):
                 JOIN alvos a ON l.e.municipio_normalizado = a.municipio
                 WHERE l.nome_normalizado = a.nome
                    OR (length(a.nome) >= 5 AND starts_with(l.nome_normalizado, a.nome || ' '))
-                   OR (length(l.nome_normalizado) >= 5 AND starts_with(a.nome, l.nome_normalizado || ' ')))
-            SELECT p.cnpj, l.* FROM perto p JOIN lugares l ON l.id = p.id;
+                   OR (length(l.nome_normalizado) >= 5 AND starts_with(a.nome, l.nome_normalizado || ' '))){por_fone},
+            todos AS (SELECT cnpj, id FROM perto{uniao})
+            SELECT p.cnpj, l.* FROM todos p JOIN lugares l ON l.id = p.id;
         """
         for linha in consultar_lugares(banco, sql, executar):
             candidatos[linha["cnpj"]].append(linha)

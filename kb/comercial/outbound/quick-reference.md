@@ -28,6 +28,12 @@ por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site e telefone
 comercial confirmados por fonte independente do Google e `place_id` quando
 houver. Use Apollo para lacunas de decisores e vínculo com a conta.
 
+Para ligação, a shortlist traz `telefones_contato[]` com a origem de cada
+número, nesta ordem: Receita confirmada por outra fonte, público (Overture ou
+site), Receita, Google e Receita compartilhada (provável contador). O CRM
+recebe o primeiro número dos três primeiros grupos. Telefone em oposição não
+entra; número próprio da empresa em oposição suprime a conta.
+
 ## Sequência mínima
 
 1. Validar binding e elegibilidade: plano, identidade, ceiling, saldo e reset.

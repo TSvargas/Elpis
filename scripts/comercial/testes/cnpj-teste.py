@@ -2,13 +2,14 @@
 """Testes offline da carga mensal, busca e consulta unitária de CNPJ."""
 
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import redirect_stderr
+from contextlib import closing, redirect_stderr
 import csv
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 import os
 from pathlib import Path
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -37,10 +38,10 @@ def zip_csv(linhas):
     return bruto.getvalue()
 
 
-def estabelecimento(documento, nome, situacao):
+def estabelecimento(documento, nome, situacao, telefones=("", "", "", "")):
     return [documento[:8], documento[8:12], documento[12:], "1", nome, situacao, "20200101",
             "00", "", "", "20200101", "6201501", "6202300", "RUA", "A", "1", "", "CENTRO",
-            "01001000", "SP", "7107", *([""] * 9)]
+            "01001000", "SP", "7107", *telefones, *([""] * 5)]
 
 
 class Servidor(BaseHTTPRequestHandler):
@@ -173,7 +174,8 @@ class CnpjTeste(unittest.TestCase):
         recibo = self.atualizar()
         self.assertEqual(recibo["competencia"], MES)
         self.assertEqual(recibo["contagens"], {"estabelecimento": 1, "empresa": 1, "socio": 2, "nomes": 1,
-                                               "sem_empresa": 0})
+                                               "sem_empresa": 0, "com_telefone": 0,
+                                               "telefones_compartilhados": 0})
         self.assertEqual(len(self.servidor.gets), 37)
         for trecho in ("aurea", 'azul "norte"', "ÁU"):
             dados = self.executar("buscar", "--nome", trecho, "--cnae", "6201-5/01", "--uf", "sp",
@@ -222,6 +224,49 @@ class CnpjTeste(unittest.TestCase):
         antiga.mkdir(parents=True)
         self.atualizar()
         self.assertFalse(antiga.exists())
+
+    def test_telefone_em_e164_com_nono_digito_e_numero_compartilhado(self):
+        for entrada, esperado in (
+                (("11", "33334444"), "+551133334444"), (("0047", "34371037"), "+554734371037"),
+                (("11", "98765432"), "+5511998765432"), (("21", "987654321"), "+5521987654321"),
+                (("20", "33334444"), None), (("11", "13334444"), None), (("11", "33333333"), None),
+                (("11", "887654321"), None), (("", "33334444"), None), (("11", "3333444"), None)):
+            self.assertEqual(cnpj.telefone(*entrada), esperado, entrada)
+        contador = ("47", "30001000", "", "")
+        documentos = [f"{20_000_000 + i:08d}000100" for i in range(5)]
+        self.servidor.arquivos["Estabelecimentos0.zip"] = zip_csv([
+            estabelecimento(BASE, "Árvore Azul", "02", ("11", "33334444", "0011", "98765432")),
+            *(estabelecimento(doc, f"Cliente {i}", "02", contador) for i, doc in enumerate(documentos)),
+            estabelecimento(documentos[0][:8] + "000280", "Filial", "02", contador),
+        ])
+        self.servidor.arquivos["Empresas1.zip"] = zip_csv(
+            [(doc[:8], f"Cliente {i} Ltda", "2062", "49", "1,00", "03", "") for i, doc in enumerate(documentos)])
+        recibo = self.atualizar()
+        self.assertEqual((recibo["contagens"]["com_telefone"], recibo["contagens"]["telefones_compartilhados"]),
+                         (7, 1))
+        cadastro = self.executar("consultar", "--cnpj", BASE)["cadastro"]
+        self.assertEqual(cadastro["telefones_receita"], [
+            {"numero": "+551133334444", "empresas_no_numero": 1, "compartilhado": False},
+            {"numero": "+5511998765432", "empresas_no_numero": 1, "compartilhado": False}])
+        self.assertNotIn("telefone_1", cadastro)
+        empresas = self.executar("buscar", "--nome", "Cliente", "--limite", "10")["empresas"]
+        self.assertEqual({e["telefones_receita"][0]["numero"] for e in empresas}, {"+554730001000"})
+        self.assertTrue(all(e["telefones_receita"][0]["empresas_no_numero"] == 5 for e in empresas))
+        self.assertTrue(all(e["telefones_receita"][0]["compartilhado"] for e in empresas))
+
+    def test_base_sem_versao_recarrega_e_consulta_sem_telefone(self):
+        self.atualizar()
+        caminho = self.pasta / cnpj.BANCO
+        with closing(sqlite3.connect(caminho)) as banco, banco:
+            banco.executescript("""ALTER TABLE metadados DROP COLUMN versao;
+                ALTER TABLE estabelecimento DROP COLUMN telefone_1;
+                ALTER TABLE estabelecimento DROP COLUMN telefone_2;
+                DROP TABLE telefone_uso;""")
+        self.assertEqual(self.executar("consultar", "--cnpj", BASE)["cadastro"]["telefones_receita"], [])
+        self.assertEqual(self.executar("buscar", "--uf", "SP")["empresas"][0]["telefones_receita"], [])
+        self.assertIsNone(cnpj.publicada(self.pasta))
+        self.assertEqual(self.atualizar()["resultado"], "ATUALIZADA")
+        self.assertEqual(cnpj.publicada(self.pasta), (MES, 1, 0, cnpj.VERSAO_ESQUEMA))
 
     def test_competencia_ja_publicada_nao_recarrega(self):
         # A rotina semanal roda sem custo enquanto a Receita não publica mês novo.

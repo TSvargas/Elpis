@@ -71,7 +71,6 @@ owner: arquiteto-ativos
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 fila:
-- apify # token com escopo no cofre; falta validar online e ativar (21-11-2026)
 - hostinger
 - github
 - cloudflare
@@ -133,8 +132,8 @@ softwares:
   receita-cnpj:
     papel: >-
       Base local das empresas brasileiras (CNPJ, razão social, nome fantasia,
-      CNAE, porte, situação, endereço, capital e sócios) para busca por nome,
-      CNAE e município.
+      CNAE, porte, situação, endereço, telefones, capital e sócios) para busca
+      por nome, CNAE e município.
     areas: [comercial/market-prior, comercial/selecao, comercial/outbound]
     interface:
       cli: scripts/comercial/cnpj.py, SQLite com FTS5 e cópia mensal da Receita Federal
@@ -156,6 +155,9 @@ softwares:
       segunda de madrugada e só recarrega com competência nova, reaproveitando
       o cache mensal em ~/.cache/orison/cnpj. A busca devolve o CNPJ que
       alimenta a consulta do quadro. Uso precede o consumo de crédito Apollo.
+      Desde 21-11-2026 (esquema 2) guarda até dois telefones por
+      estabelecimento em E.164 e marca o número declarado por 5 ou mais
+      empresas como compartilhado (provável contador), para cold calling.
 
   google-maps:
     papel: >-
@@ -221,7 +223,7 @@ softwares:
       agente: operador-outbound
       binding: apify-locais
     plano: Free com US$ 5 de crédito por mês e US$ 4 por mil lugares (PLANOS_SERVICOS#apify).
-    estado: abstraido
+    estado: operacional
     dados: >-
       Raspagem sem login de dado público do Google Maps, em conflito com os
       termos do Google (risco contratual aceito na decisão 1A). Projeção só com
@@ -230,7 +232,7 @@ softwares:
       afins); e-mail de decisor vem do Apollo (decisão 2A de 20-11-2026).
     nota: >-
       Decisões 1A e 2A do Nobel em 20-11-2026, depois da pesquisa comparativa
-      (dossiê apify). Transporte: adaptador tipado sobre a API v2, com teto por
+      do handoff 261120-193439-agy. Transporte: adaptador tipado sobre a API v2, com teto por
       execução e mensal, livro-razão e cache locais; e-mails e redes saem da
       leitura local dos sites, sem custo. Outscraper fica como reserva.
 

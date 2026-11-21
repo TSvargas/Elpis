@@ -309,10 +309,38 @@ def ler_site(candidato):
     return dados["resultado"]
 
 
+def telefones_de_contato(candidato, oposicao):
+    """Números para ligação, do mais confiável ao menos confiável.
+
+    Ordem: Receita confirmada por outra fonte, público (Overture ou site),
+    Receita, Google e Receita compartilhada (provável contador). O CRM recebe
+    só os três primeiros grupos; número em oposição não entra.
+    """
+    publicos = pj.itens(candidato.get("telefones_crm"))
+    todos = pj.itens(candidato.get("telefones"))
+    receita = [item for item in candidato.get("telefones_receita") or []
+               if isinstance(item, dict) and isinstance(item.get("numero"), str)]
+    proprios = [item["numero"] for item in receita if not item.get("compartilhado")]
+    contato, vistos = [], set()
+    grupos = (([n for n in proprios if n in todos], "receita_e_publico"), (publicos, "publico"),
+              (proprios, "receita"), ([n for n in todos if n not in publicos], "google"),
+              ([item["numero"] for item in receita if item.get("compartilhado")], "receita_compartilhado"))
+    for numeros, origem in grupos:
+        for numero in numeros:
+            if numero not in vistos and pj.telefone(numero) not in oposicao["telefones"]:
+                vistos.add(numero)
+                contato.append({"numero": numero, "origem": origem})
+    candidato["telefones_contato"] = contato
+    candidato["telefones_crm"] = [item["numero"] for item in contato
+                                  if item["origem"] in ("receita_e_publico", "publico", "receita")]
+
+
 def ordem(candidato):
     nota = candidato.get("apify", {}).get("nota_google")
+    ligavel = candidato.get("telefones") or [item for item in candidato.get("telefones_contato", [])
+                                             if item["origem"] != "receita_compartilhado"]
     return (not candidato.get("site"), not candidato.get("emails_institucionais"),
-            not candidato.get("telefones"), -ORDEM_PORTE.get(candidato.get("porte"), 0),
+            not ligavel, -ORDEM_PORTE.get(candidato.get("porte"), 0),
             -nota if type(nota) in (int, float) and 0 <= nota <= 5 else 1, candidato["cnpj"])
 
 
@@ -384,6 +412,7 @@ def montar(args, pasta):
             if resultado == "SUPRIMIDO" or pj.em_oposicao(candidato, pj.carregar_oposicao()):
                 suprimidos += 1
                 continue
+        telefones_de_contato(candidato, pj.carregar_oposicao())
         selecionaveis.append(candidato)
 
     identificador = uuid4().hex

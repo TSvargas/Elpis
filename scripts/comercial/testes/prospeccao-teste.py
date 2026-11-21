@@ -216,6 +216,30 @@ class Prospeccao(unittest.TestCase):
         self.assertEqual(por_cnpj[B]["apify"]["place_id"], "google-b")
         self.assertNotIn("apify", por_cnpj[A])
 
+    def test_telefones_de_contato_por_origem_crm_e_oposicao(self):
+        proprio_c, contador = "+551160006000", "+551150005000"
+        self.cadastros[1]["telefones_receita"] = [
+            {"numero": FONE, "empresas_no_numero": 1, "compartilhado": False},
+            {"numero": contador, "empresas_no_numero": 37, "compartilhado": True}]
+        self.cadastros[2]["telefones_receita"] = [
+            {"numero": proprio_c, "empresas_no_numero": 1, "compartilhado": False}]
+        recibo, shortlist = self.montar("--limite", "3")
+        por_cnpj = {c["cnpj"]: c for c in shortlist["candidatos"]}
+        self.assertEqual(por_cnpj[A]["telefones_contato"], [
+            {"numero": FONE, "origem": "receita_e_publico"},
+            {"numero": contador, "origem": "receita_compartilhado"}])
+        self.assertEqual(por_cnpj[A]["telefones_crm"], [FONE])
+        self.assertEqual(por_cnpj[C]["telefones_contato"], [{"numero": proprio_c, "origem": "receita"}])
+        self.cli("registrar", recibo["id"])
+        self.assertEqual(self.contas[C][-2:], ["--telefone", proprio_c])
+        self.assertNotIn(contador, json.dumps(self.contas))
+        # Contador em oposição sai só da lista; número próprio suprime a empresa.
+        self.oposicao.write_text(json.dumps({"telefones": [contador, proprio_c]}))
+        _, shortlist = self.montar("--limite", "3")
+        por_cnpj = {c["cnpj"]: c for c in shortlist["candidatos"]}
+        self.assertNotIn(C, por_cnpj)
+        self.assertEqual(por_cnpj[A]["telefones_contato"], [{"numero": FONE, "origem": "receita_e_publico"}])
+
     def test_oposicao_antes_de_enriquecer_e_antes_do_crm(self):
         self.cadastros.append(empresa(X, "Empresa omitida pela Overture"))
         self.oposicao.write_text(json.dumps({"cnpjs": [C]}))
