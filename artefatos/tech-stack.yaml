@@ -72,9 +72,9 @@ owner: arquiteto-ativos
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 # Em 21-11-2026 o Nobel pôs o testsprite na fila, junto dos de engenharia,
 # e tirou a aws: não deve ser necessária nas fases iniciais. A hostinger ficou
-# operacional no mesmo dia, com o subtópico engenharia/infraestrutura (1B).
+# operacional no mesmo dia, com o subtópico engenharia/infraestrutura (1B), e o
+# github também, com o subtópico engenharia/versionamento.
 fila:
-- github
 - cloudflare
 - resend
 - supabase
@@ -427,12 +427,22 @@ softwares:
     papel: >-
       Código, revisão, issues e Actions dos repositórios da Elpis, do piloto e
       dos clientes; registro de decisões em git.
-    areas: [engenharia/criacao, engenharia/ciclo-de-vida, engenharia/deployment, conselho/decisoes]
+    areas: [engenharia/versionamento, engenharia/criacao, engenharia/ciclo-de-vida, engenharia/deployment, conselho/decisoes]
     interface:
-      cli: gh 2.103.3, oficial; autenticado na conta orisoncorp
+      cli: gh 2.105.0, oficial; sessão da conta orisoncorp no chaveiro
       mcp: oficial, remoto, com modo somente leitura
-    plano: Free inferido. Sem proteção de branch em repositório privado; o Pro a US$ 4/mês libera.
-    estado: instalado
+    elpis:
+      capacidade: engenharia/versionamento
+      agente: operador-deploy
+      binding: github-conta
+    plano: Free inferido. Sem proteção de branch em repositório privado; o Pro a US$ 4/mês libera (pendente de reconfirmação).
+    estado: operacional
+    nota: >-
+      Operacional em 21-11-2026: binding github-conta DENTRO, guarda testado e
+      leitura validada (orisoncorp, quatro repositórios). Decisões 1, 2A e 3A do
+      Nobel no mesmo dia: subtópico versionamento, escritas nos limites da ficha
+      e telemetria desligada. Push continua com o Nobel.
+
 
   vercel:
     papel: Deploy técnico e previews de aplicações e mocks.

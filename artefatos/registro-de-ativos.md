@@ -2107,3 +2107,41 @@ Vercel `whoami` com orisoncorp, equipe orison-s-projects e um projeto
 2026-11-21; task `validar-conexao-deploy`, KB de deployment e mapa trocaram a
 credencial por token pela sessão local. O Hobby da Vercel segue sem uso
 comercial. — [Claude · 21-11-2026]
+
+### GitHub — construção de versionamento · 21-11-2026
+
+Origem: ficha, classificação, inventário e planos da rodada GitHub em
+`artefatos/temporarios/github/`, CLI 2.105.0 e decisões do Nobel em 21-11-2026.
+Escopo: conta própria Orison; cliente exige delegação registrada. Subtópico, KB,
+task, agente, binding, planos e tech stack destilam essa fonte. Teste: validação
+documental e gates locais de ativos, commands e formatação; conexão, guarda e
+ceiling permanecem pendentes de ativação.
+
+## 21-11-2026 · GitHub operacional e encerramento do dossiê
+
+O Chief aceitou a construção do handoff 261121-171720-codex, com gate
+`validar-ativos` registrado; o primeiro despacho (261121-171320-codex) voltou
+por falta da lista completa das 52 escritas, entregue em seguida. Credenciar:
+sessão do `gh` no chaveiro, aberta pelo Nobel, que declarou o login na estação.
+Ativar: guarda nos dotfiles (9f82d29 e 74f0b57) com a seção `[gh]` gerada da
+ajuda 2.105.0, profundidade 3, escrita remota só na pasta atual e projetos só
+do próprio usuário; `tests/escrita-externa.sh` OK; na sessão de agente, merge,
+`auth token`, `api`, `repo delete`, issue com `--repo` e `pr create` sem
+`--head` devolveram 3 sem chamar o `gh`. Telemetria desligada (config do `gh`
+e `GH_TELEMETRY=false` no `.zshenv`). Leitura validada: orisoncorp com escopos
+gist, read:org, repo e workflow e quatro repositórios (três privados e
+designSystem público). `github-conta` ficou DENTRO, com validated 2026-11-21;
+o GitHub ficou operacional e saiu da fila. O espelho `.codex/commands` foi
+regenerado e ganhou o command que faltava do `operador-controladoria`.
+
+Marca de encerramento: `fechamento-261121-github`. Proveniência: `gh` 2.105.0,
+210 capturas de ajuda em HOME, XDG e `GH_CONFIG_DIR` descartáveis (efeito: o
+`device-id` da telemetria), agregado do manifesto `4475c9f73b55547a` e fontes
+públicas de 21-11-2026 (preços, limites da API e telemetria). Mapa
+`artefatos/tech-stack.yaml` com SHA-256 `4327ad77d6bd68cae39cd5b89bd66e3f311bc332e4dfba1897d59b454675780c` no fechamento; nenhuma entrada
+cita o dossiê. — [Claude · 21-11-2026]
+
+Resultado do encerramento de 21-11-2026 (`fechamento-261121-github`): o
+manifesto conferiu 217 arquivos e 11 destinos; o limpador removeu o dossiê
+inteiro, com destinos preservados, mapa no mesmo SHA-256 e validar-ativos com
+0 erro. — [Claude · 21-11-2026]

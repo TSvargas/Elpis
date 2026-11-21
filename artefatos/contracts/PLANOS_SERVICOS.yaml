@@ -245,6 +245,24 @@ services:
     - preços de cobrança mensal
     - entitlements efetivos por endpoint
     decision: MANTER Free por decisão do Nobel; não gastar nem enviar nesta abstração
+  github:
+    function: engenharia/versionamento
+    researched-at: '2026-11-21'
+    current-plan: Free inferido para orisoncorp; plano efetivo pendente.
+    plan-evidence: Mapa da conta de 19-11-2026; não comprova entitlement.
+    observed-balance: null
+    sources:
+    - https://github.com/pricing
+    - https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+    plans:
+      Free: {usd-user-month: 0, actions-private-minutes: 2000, packages-mb: 500, private-rulesets-codeowners: false}
+      Team: {usd-user-month: 4, actions-private-minutes: 3000, packages-gb: 2, private-rulesets-codeowners: true}
+      Enterprise: {usd-user-month: 21, actions-private-minutes: 50000, packages-gb: 50, private-rulesets-codeowners: true}
+    terms: Preços e quotas anunciados não comprovam o plano ou uso; Pro pessoal e proteção de branch privada não reconfirmados. Codespaces Free tem limite de gasto zero.
+    rate-limits: 5000 requisições por hora; cerca de 80 criações por minuto e 500 por hora; 403 ou 429 respeitam retry-after ou x-ratelimit-reset.
+    unknown: [plano efetivo, minutos Actions usados, limite de gasto, Pro pessoal, cobrança de excesso]
+    decision: MANTER Free inferido; push é do Nobel e merge reservado.
+    refresh-trigger: Segundo colaborador, cliente em repositório da Orison, Actions acima de 1500 minutos por mês ou 403 e 429 recorrentes.
   hostinger:
     function: engenharia/infraestrutura, engenharia/deployment
     researched-at: '2026-11-21'

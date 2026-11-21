@@ -177,6 +177,10 @@ topicos:
         nome: Infraestrutura
         escopo: "Ambiente de entrega da Orison na conta própria: VPS, domínios, DNS e acesso, incluindo chaves, firewall, backups e snapshots. Hostinger é adaptador, não domínio; deploy de software sobre o ambiente fica em engenharia/deployment. Decisão do Nobel em 21-11-2026."
         fontes: ["Nobel, 21-11-2026", "Hostinger CLI 5.3.0"]
+      versionamento:
+        nome: Versionamento
+        escopo: "Versionamento de código e colaboração nos repositórios da Orison: repositórios, branches, pull requests, revisão, issues, projetos, Actions e releases. GitHub é adaptador; versão dos ativos da Elpis pertence à criação e deploy a engenharia/deployment. Decisão do Nobel em 21-11-2026."
+        fontes: ["Nobel, 21-11-2026", "GitHub CLI 2.105.0"]
       seguranca:
         nome: Segurança
         escopo: Injeção de segredos, guarda da CLI e validação da credencial no processo consumidor.

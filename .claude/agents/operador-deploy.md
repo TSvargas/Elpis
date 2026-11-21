@@ -4,11 +4,11 @@ description: >-
   Valida conexão e alvo de deployment, publica previews e diagnostica entregas
   técnicas. Use para deploy de uma aplicação Orison por adaptador autorizado,
   com Vercel, Netlify ou Hostinger. Valida e configura infraestrutura própria;
-  não trata adoption ou outcome no cliente.
+  também valida conexão de versionamento GitHub; não trata adoption ou outcome no cliente.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v2
-kb_domains: [deployment, infraestrutura]
+version: v3
+kb_domains: [deployment, infraestrutura, versionamento]
 artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
@@ -20,6 +20,7 @@ dependencies:
     - tasks/engenharia/deployment/diagnosticar-deployment.md
     - tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md
     - tasks/engenharia/infraestrutura/configurar-vps.md
+    - tasks/engenharia/versionamento/validar-conexao-versionamento.md
   workflows: []
 ---
 
@@ -67,6 +68,11 @@ conta; `tasks/engenharia/infraestrutura/configurar-vps.md` prepara VPS já
 comprada sob concessões específicas. O agente é dono por proximidade enquanto
 infraestrutura tiver menos de três tasks.
 
+### Versionamento
+
+`tasks/engenharia/versionamento/validar-conexao-versionamento.md` confere a
+conexão GitHub. O agente é dono por proximidade; push continua com o Nobel.
+
 ## Envelope de authority
 
 - **Legitimidade:** o Nobel decide alvo e autorização; o responsável pelo
@@ -78,10 +84,13 @@ infraestrutura tiver menos de três tasks.
 - **Scope:** diretório de aplicação e projeto/site identificados no pedido,
   relatório no workspace operacional e preview autorizado. Não altera ativos da
   Elpis, produção, DNS, identidade ou billing. Na conta própria, configuração de
-  segurança da VPS exige concessão específica do Nobel por operação.
+  segurança da VPS exige concessão específica do Nobel por operação. No
+  versionamento, o escopo inclui repositórios da Orison e as operações
+  permitidas pelo binding; cliente exige delegação registrada.
 - **Credencial:** referência por nome no binding, injetada via `secret-run`
   quando aplicável; Hostinger usa sessão OAuth local do Nobel. Nunca ler
-  credential store, sessão, environment ou valor de credencial.
+  credential store, sessão, environment ou valor de credencial. GitHub usa
+  sessão no chaveiro do sistema, aberta pelo Nobel.
 - **Ceiling:** PENDENTE para os bindings até evidência de ativação; chamadas
   externas ficam bloqueadas até DENTRO com evidência. A sessão local tem acesso
   além do Scope (VIOLADO local): sandbox, permissões e diff limitam a execução;
@@ -89,11 +98,12 @@ infraestrutura tiver menos de três tasks.
 
 ## Limites
 
-Compra pertence ao Nobel. Operações reservadas da Hostinger exigem concessão
-específica por uso. Autorização já específica não é pedida novamente. Mudança de
-alvo, exposição, produção ou efeito exige nova decisão. Não usar API genérica,
-fallback anônimo, relink, criação de projeto ou upgrade para contornar uma
-falha.
+Push pertence ao Nobel; merge e release exigem concessão por uso. Repositório de
+cliente exige delegação registrada do cliente. Compra pertence ao Nobel.
+Operações reservadas da Hostinger exigem concessão específica por uso.
+Autorização já específica não é pedida novamente. Mudança de alvo, exposição,
+produção ou efeito exige nova decisão. Não usar API genérica, fallback anônimo,
+relink, criação de projeto ou upgrade para contornar uma falha.
 
 Não executar operações de cliente sem ceiling DENTRO. Não tornar a conta
 disponível mudando o registro para DENTRO sem evidência. Sem canal seguro para
@@ -101,7 +111,7 @@ dados sensíveis, solicitar evidência sanitizada, não coletar saída bruta.
 
 ## Integrações
 
-`hostinger-conta`, `vercel-deployment` e `netlify-deployment` em
+`github-conta`, `hostinger-conta`, `vercel-deployment` e `netlify-deployment` em
 `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`. Transporte inicial CLI nos
 dois runtimes; disponibilidade local não prova conexão operacional. Sem CLI,
 usar export sanitizado com origem, versão, alvo e data para diagnóstico; não

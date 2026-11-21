@@ -104,6 +104,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
 - `tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md` — Validar conexão de infraestrutura · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
 - `tasks/engenharia/infraestrutura/configurar-vps.md` — Configurar VPS · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
+- `tasks/engenharia/versionamento/validar-conexao-versionamento.md` — Validar conexão de versionamento · Engenharia › Versionamento · GitHub — versionamento da conta própria
 
 ### Operador de inbound — `/agente:operador-inbound`
 
@@ -213,6 +214,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/engenharia/arquitetura/` — Arquitetura
 - `kb/engenharia/ontologia/` — Ontology
 - `kb/engenharia/ciclo-de-vida/` — Ciclo de vida
+- `kb/engenharia/versionamento/` — Versionamento
 - `kb/engenharia/infraestrutura/` — Infraestrutura
 - `kb/engenharia/deployment/` — Deployment técnico
 - `kb/engenharia/seguranca/` — Segurança

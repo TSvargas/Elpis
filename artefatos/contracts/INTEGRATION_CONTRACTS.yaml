@@ -60,6 +60,52 @@ version: v9
 #   validated: AAAA-MM-DD            # data da última validação de conexão
 
 integrations:
+- id: github-conta
+  name: GitHub — versionamento da conta própria
+  transport: cli
+  tool_prefix: gh
+  runtime: [claude, codex]
+  identity: >-
+    Sessão do gh no chaveiro do sistema, aberta pelo Nobel na conta orisoncorp;
+    auth status em 21-11-2026 com escopos gist, read:org, repo e workflow. Sem
+    item no cofre; o shim remove tokens, host, repositório e debug do ambiente.
+  scope: >-
+    Repositórios da conta orisoncorp (Elpis, dotfiles e Palantir privados;
+    designSystem público em 21-11-2026). Escrita remota só no repositório da
+    pasta atual e projetos do próprio usuário. Repositório de cliente exige
+    delegação registrada do cliente.
+  authority: >-
+    Decisão 2A de 19-11-2026 (conta própria, delegação no nível da conta) e
+    decisões 1, 2A e 3A de 21-11-2026; concessão do Nobel por operação
+    reservada. O push continua com o Nobel.
+  barrier: >-
+    Shim ~/bin/escrita-externa-cli/gh antes de /usr/bin/gh no PATH, seção [gh]
+    do escrita.toml com profundidade 3 (66 leitura, 52 escrita, 58 reservado,
+    gerada da ajuda 2.105.0; dotfiles 9f82d29 e 74f0b57), --head obrigatório
+    no pr create e --repo só nas leituras. Testado em 21-11-2026:
+    tests/escrita-externa.sh OK e, na sessão de agente, merge, auth token, api,
+    repo delete, issue com --repo e pr create sem --head devolveram 3 sem
+    chamar o gh; leitura passou.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    A sessão alcança os repositórios da conta e a delegação 2A é a conta
+    inteira, com o reservado barrado pelo guarda testado; repositório de
+    cliente fica fora até a delegação do cliente.
+  system_owner: GitHub opera a plataforma; Orison, pelo Nobel, é titular da conta.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Nobel declarou em 21-11-2026 que o gh está autenticado na estação dele;
+    auth status devolveu a conta orisoncorp no chaveiro e repo list, os quatro
+    repositórios da conta, no mesmo dia.
+  validation: tasks/engenharia/versionamento/validar-conexao-versionamento.md
+  kb_domain: versionamento
+  validated: 2026-11-21
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#github
+  observed-cli-version: 2.105.0
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
 - id: hostinger-conta
   name: Hostinger — infraestrutura da conta própria
   transport: cli

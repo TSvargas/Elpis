@@ -655,6 +655,31 @@ domains:
         path: references/design-system.md
         note: "Cópia literal do DESIGN.md v4.7.0 do Orison Design System (tokens no frontmatter, componentes, padrões, assinaturas de estado, risco e evidência, movimento, peças de marca); a origem no repositório do DS vence, e o código do DS vence o documento"
 
+  versionamento:
+    name: Versionamento
+    description: Código e colaboração em repositórios da Orison.
+    path: engenharia/versionamento
+    version: v1
+    primary_agent: operador-deploy
+    validated: '2026-11-21'
+    source: Decisões do Nobel em 21-11-2026 e GitHub CLI 2.105.0; validação documental.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+    - name: revisao-e-ci
+      path: concepts/revisao-e-ci.md
+      confidence: 0.85
+    patterns: []
+    references:
+    - name: github
+      path: references/github.md
+      note: Adaptador, limites e ativação pendente.
+
   infraestrutura:
     name: Infraestrutura
     description: Ambiente de entrega da Orison, acesso, proteção e dados.
