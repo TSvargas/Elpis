@@ -1,6 +1,6 @@
 ---
 id: consultar-quadro-proprietario
-version: v1
+version: v2
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -16,7 +16,9 @@ artifact-classification:
 
 # Consultar quadro proprietário
 
-Confere o cadastro e os sócios declarados para um CNPJ da shortlist.
+Confere o cadastro e os sócios declarados para um CNPJ da shortlist em
+consulta avulsa. O fluxo [`montar-shortlist-outbound`](montar-shortlist-outbound.md)
+já consulta e audita o quadro local de cada conta selecionada.
 
 ## Entradas
 
@@ -42,7 +44,8 @@ fresca exige que a consulta pública do CNPJ esteja no recorte autorizado.
 - **Execução pelo tier:** mecanismo com recorte e finalidade já autorizados.
 - **Side effects:** uma requisição e intervalo local quando `--fresco` está ativo.
 - **Postcondition:** CNPJ confere e CPF retorna apenas mascarado pela fonte.
-- **Audit:** registre finalidade, CNPJ, fonte e data, sem reproduzir CPF.
+- **Audit:** registre finalidade, CNPJ, fonte e data, sem nomes ou documentos
+  de sócios.
 - **Reconciliação:** preserve a proveniência das divergências. Um erro ou
   ausência local pede avaliação explícita da via fresca.
 

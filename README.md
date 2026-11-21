@@ -114,6 +114,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Operador de outbound — `/agente:operador-outbound`
 
+- `tasks/comercial/outbound/montar-shortlist-outbound.md` — Montar shortlist de contas para outbound · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro · Overture Maps Places — base pública de lugares · Apify — Google Maps Scraper para descoberta complementar · Sites corporativos — leitura de contatos publicados · Notion — CRM comercial
 - `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
@@ -217,12 +218,16 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Comercial
 
+- `scripts/comercial/apify.py` — Descoberta complementar de estabelecimentos no Apify, com teto em USD.
 - `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
 - `scripts/comercial/cnpj.py` — Inteligência comercial B2B e quadro proprietário de contas-alvo.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
+- `scripts/comercial/lugares.py` — Publica e consulta um recorte local de Overture Maps Places.
+- `scripts/comercial/prospeccao.py` — Monta shortlist local e registra contas no CRM da Orison por CNPJ.
 - `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fireflies por queries fixas, sem persistir conteúdo.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
+- `scripts/comercial/sites.py` — Lê a home e até duas páginas de contato de um site corporativo público.
 
 ### Controladoria
 

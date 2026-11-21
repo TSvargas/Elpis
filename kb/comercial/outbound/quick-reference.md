@@ -10,15 +10,23 @@
 
 ## Inteligência por conta
 
-Descubra com CNPJ e Overture locais. Passe o CNPJ à Overture para casar nome,
-município e CEP ou endereço. Use Apify após ativação, onde nota, contagem de
-avaliações ou cobertura do Google fizerem diferença, com tetos de US$ 0,50 por
-execução e US$ 4,50 mensais no livro-razão. Passe o `site` encontrado ao leitor
-de sites com o CNPJ disponível. O leitor devolve contatos da PJ e aplica a
-oposição local. Use Apollo para lacunas de decisores e vínculo com a conta.
-Consulte sócios por CNPJ da shortlist, com finalidade registrada. O `place_id`
-confirmado pode seguir ao operador-crm quando a escrita estiver autorizada. A
-orquestração completa vem na próxima unidade.
+Use a task
+[`montar-shortlist-outbound`](../../../tasks/comercial/outbound/montar-shortlist-outbound.md).
+`prospeccao.py montar` busca na Receita, aplica oposição, casa por CNPJ na
+Overture e complementa com Apify quando houver orçamento positivo e binding
+ativo. Use Apify onde nota, avaliações ou cobertura do Google fizerem diferença.
+O adaptador limita a US$ 0,50 por execução e US$ 4,50 por mês no livro-razão.
+
+O mecanismo lê os sites públicos, preserva só e-mail institucional e ordena as
+contas por presença de site, e-mail e telefone, depois por porte e nota
+decrescentes e CNPJ crescente. Consulta o quadro só dos selecionados. Registra
+CNPJ, finalidade, fonte e data antes da consulta. Sócios ficam na shortlist
+privada. O resumo inclui ID, contagens, gasto e truncamentos.
+
+`prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
+por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site confirmado e
+`place_id` quando houver. Telefone comercial fica na shortlist enquanto Contas
+carecer desse campo. Use Apollo para lacunas de decisores e vínculo com a conta.
 
 ## Sequência mínima
 

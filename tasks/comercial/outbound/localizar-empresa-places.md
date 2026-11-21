@@ -1,6 +1,6 @@
 ---
 id: localizar-empresa-places
-version: v1
+version: v2
 executor: worker
 perfil: padrao
 mecanismo: scripts/comercial/locais.py
@@ -18,7 +18,8 @@ artifact-classification:
 # Localizar empresa no Google Places
 
 Confere a localização de um estabelecimento identificado e entrega o ID
-correspondente quando houver evidência suficiente.
+correspondente quando houver evidência suficiente. A conferência é pontual.
+A montagem em lote segue [`montar-shortlist-outbound`](montar-shortlist-outbound.md).
 
 ## Entradas
 

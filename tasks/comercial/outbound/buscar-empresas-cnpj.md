@@ -1,6 +1,6 @@
 ---
 id: buscar-empresas-cnpj
-version: v1
+version: v2
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -16,7 +16,8 @@ artifact-classification:
 
 # Buscar empresas por cadastro CNPJ
 
-Produz candidatos por critérios cadastrais para a shortlist de outbound.
+Busca pontual de cadastros. Para montar uma shortlist de contas, use
+[`montar-shortlist-outbound`](montar-shortlist-outbound.md).
 
 ## Entradas
 

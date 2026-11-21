@@ -1,6 +1,6 @@
 ---
 id: pesquisar-prospects-outbound
-version: v3
+version: v4
 executor: worker
 perfil: padrao
 agents:
@@ -66,11 +66,9 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 
-Para descoberta de contas, consulte primeiro a base local pela task
-`buscar-empresas-cnpj`. Se a identificação de uma conta da shortlist exigir
-localização, avalie `localizar-empresa-places` quando o binding estiver ativo.
-Use Apollo para lacunas de pesquisa de pessoas. Os gates de cada adaptador
-se aplicam à sua própria operação.
+Use [`montar-shortlist-outbound`](montar-shortlist-outbound.md) para descobrir
+contas. Use a pesquisa Apollo para lacunas de pessoas e vínculo com a conta.
+Os gates de cada adaptador se aplicam à sua própria operação.
 
 1. Confirmar validação, acesso à busca e limite de requisições. Preparar filtros
    que expressem ICP; não derivar score institucional novo. Usar critérios já

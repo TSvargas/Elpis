@@ -1937,3 +1937,20 @@ O casamento com Receita sintética encontrou os dez IDs esperados. Passaram
 O inventário de ativos ficou com zero erros. Carga integral, ativação do
 timer, validação de credencial Apify, orquestração e aceite do Chief ficam
 pendentes. — [Codex · 20-11-2026]
+
+## 20-11-2026 · Fluxo único de prospecção outbound
+
+A rodada encadeia as interfaces aceitas em `3272928` e as decisões 1A e 2A
+de 20-11-2026. A task `montar-shortlist-outbound` v1 chama
+`scripts/comercial/prospeccao.py`. Escopo de validade: contas B2B da Orison,
+base local primeiro, um recorte municipal por execução Apify autorizada e
+upsert de Contas por CNPJ. A shortlist guarda o quadro e separa a auditoria
+por finalidade. A referência do domínio e o operador-outbound v4 apontam
+para a task. Os mecanismos anteriores seguem como interfaces pontuais.
+
+Evidência: 13 testes da orquestração e 16 testes da descoberta aprovados
+offline. Validador com zero erros e 14 avisos, incluindo o ceiling
+pendente de Apify. Commands e espelho Codex gerados. O telefone comercial
+segue local até o CRM aceitar o campo em Contas. Publicação da base
+integral da Overture, ativação do Apify e aceite do Chief pendentes.
+— [Codex · 20-11-2026]

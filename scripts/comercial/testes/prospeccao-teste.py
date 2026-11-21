@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""Gates offline da prospecção, com os processos dos adaptadores substituídos."""
+
+from contextlib import redirect_stdout
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import prospeccao as fluxo
+
+
+A, B, C = "12345678000195", "11222333000181", "04252011000110"
+X = "33000167000101"
+SOCIO = "Pessoa Sintética do Quadro"
+AT = "https://metal-agil.example/"
+BT = "https://forja-leste.example/"
+XT = "https://empresa-em-oposicao.example/"
+FONE = "+551130001234"
+
+
+def empresa(cnpj, nome, porte="03"):
+    return {"cnpj": cnpj, "nome_fantasia": nome, "razao_social": nome + " Ltda",
+            "municipio": "São Paulo", "uf": "SP", "cnae_descricao": "Metalúrgica", "porte": porte}
+
+
+def resposta(dados, erro=False, *, stderr=False):
+    bruto = json.dumps(dados)
+    return subprocess.CompletedProcess([], 2 if erro else 0, "" if stderr else bruto, bruto if stderr else "")
+
+
+class Prospeccao(unittest.TestCase):
+    def setUp(self):
+        temporario = tempfile.TemporaryDirectory()
+        self.addCleanup(temporario.cleanup)
+        self.raiz = Path(temporario.name)
+        ambiente = patch.dict(os.environ, {"XDG_DATA_HOME": str(self.raiz / "data"),
+                                          "XDG_CONFIG_HOME": str(self.raiz / "config")})
+        ambiente.start()
+        self.addCleanup(ambiente.stop)
+        self.pasta = fluxo.pj.dados_orison() / "prospeccao"
+        self.oposicao = self.raiz / "config/orison/prospeccao-optout.json"
+        self.oposicao.parent.mkdir(parents=True)
+        self.chamadas = []
+        self.contas = {}
+        self.cadastros = [empresa(B, "Forja Leste", "05"), empresa(A, "Metal Ágil"),
+                          empresa(C, "Aço Norte")]
+        self.casamentos = [{"cnpj": A, "resultado": "CASADO", "id_overture": "overture-a", "confianca": "alta",
+                            "fonte_fora_do_contrato": "irrelevante", "site": AT, "telefones": [FONE]},
+                           {"cnpj": B, "resultado": "SEM_CASAMENTO"},
+                           {"cnpj": C, "resultado": "SEM_CASAMENTO"}]
+        self.locais = [{"place_id": "google-b", "nome": "Forja Leste", "municipio": "São Paulo",
+                        "uf": "State of São Paulo", "site": BT, "nota_google": 4.9,
+                        "quantidade_avaliacoes": 12}]
+        self.falhas = {}
+        self.apify_status = "RUNNING"
+        dublê = patch.object(fluxo.subprocess, "run", side_effect=self.executar_falso)
+        dublê.start()
+        self.addCleanup(dublê.stop)
+        espera = patch.object(fluxo.time, "sleep")
+        espera.start()
+        self.addCleanup(espera.stop)
+
+    def executar_falso(self, comando, **opcoes):
+        crm = comando[0] == "secret-run"
+        if crm:
+            self.assertEqual(comando[:3], ["secret-run", "NOTION_CRM_API_TOKEN", "--"])
+            comando = comando[3:]
+        etapa, operacao = Path(comando[2]).stem, comando[3]
+        args = comando[4:]
+        self.assertEqual(crm, etapa == "crm")
+        self.assertEqual(opcoes["stdin"], subprocess.DEVNULL)
+        self.chamadas.append((etapa, operacao, args))
+        falha = self.falhas.get((etapa, operacao, tuple(args))) or self.falhas.get((etapa, operacao))
+        if falha:
+            return falha
+        if (etapa, operacao) == ("cnpj", "buscar"):
+            return resposta({"resultado": "CONSULTADO", "empresas": self.cadastros,
+                             "competencia": "2026-11", "truncado": True})
+        if (etapa, operacao) == ("lugares", "casar"):
+            return resposta({"resultado": "OK", "atribuicao": {"licenca": "teste"},
+                             "casamentos": [item for item in self.casamentos if item["cnpj"] in args]})
+        if (etapa, operacao) == ("cnpj", "consultar"):
+            cnpj = args[1]
+            log = [json.loads(linha) for linha in (self.pasta / "auditoria-quadro.jsonl").read_text().splitlines()]
+            self.assertEqual(log[-1]["cnpj"], cnpj, "o audit deve preceder a consulta")
+            return resposta({"resultado": "CONSULTADO", "competencia": "2026-11",
+                             "cadastro": {"cnpj": cnpj},
+                             "socios": [{"nome": SOCIO, "documento": "***123456**"}]})
+        if etapa == "apify":
+            dados = {"resultado": "SUCCEEDED", "run_id": "run-1", "custo_real_usd": 0.009, "reserva_usd": 0.02}
+            if operacao == "buscar-locais":
+                dados["resultado"] = self.apify_status
+                if self.apify_status == "CACHE":
+                    dados["locais"] = self.locais
+                else:
+                    dados["custo_real_usd"] = None
+            elif operacao == "obter-resultados":
+                dados["locais"] = self.locais
+            return resposta(dados)
+        if etapa == "sites":
+            url = args[args.index("--url") + 1]
+            host = fluxo.pj.dominio(url)
+            return resposta({"resultado": "OK", "site": url, "telefones": [FONE] if url == AT else [],
+                             "emails_institucionais": [f"contato@{host}", f"pessoa@{host}", "contato@gmail.com"]})
+        if etapa == "crm":
+            self.assertEqual(operacao, "registrar-conta")
+            cnpj = args[args.index("--cnpj") + 1]
+            estado = "SEM_ALTERACAO" if cnpj in self.contas else "CRIADO"
+            self.contas[cnpj] = args
+            return resposta({"resultado": estado, "cnpj": cnpj, "id": "crm-" + cnpj})
+        self.fail(f"Chamada inesperada {comando}")
+
+    def cli(self, *args, codigo=0):
+        saida = io.StringIO()
+        with redirect_stdout(saida):
+            self.assertEqual(fluxo.main(list(args)), codigo)
+        return json.loads(saida.getvalue())
+
+    def montar(self, *args, codigo=0):
+        recibo = self.cli("montar", "--cnae", "2511000", "--municipio", "7107", "--uf", "sp",
+                          "--limite", "2", *args, codigo=codigo)
+        if codigo:
+            return recibo
+        return recibo, json.loads((self.pasta / (recibo["id"] + ".json")).read_text())
+
+    def fases(self):
+        return [(etapa, operacao) for etapa, operacao, _ in self.chamadas]
+
+    def test_encadeamento_completo_e_truncamentos(self):
+        recibo, shortlist = self.montar("--orcamento-usd", "0.02")
+        self.assertEqual(self.fases(), [("cnpj", "buscar"), ("lugares", "casar"),
+                                        ("apify", "buscar-locais"), ("apify", "consultar-execucao"),
+                                        ("apify", "obter-resultados"), ("sites", "enriquecer"),
+                                        ("sites", "enriquecer"), ("cnpj", "consultar"), ("cnpj", "consultar")])
+        self.assertIn("São Paulo", self.chamadas[2][2])
+        self.assertIn("Metalúrgica", self.chamadas[2][2])
+        self.assertEqual(recibo["apify"]["gasto_usd"], 0.009)
+        self.assertEqual(recibo["contagens"]["quadro_consultados"], 2)
+        self.assertEqual(recibo["truncamentos"], {"cnpj": True, "apify_possivel": False, "shortlist": True})
+        contas = shortlist["candidatos"]
+        self.assertEqual([c["cnpj"] for c in contas], [A, B])
+        self.assertEqual(contas[0]["emails_institucionais"], ["contato@metal-agil.example"])
+        self.assertEqual(contas[1]["apify"]["nota_google"], 4.9)
+        self.assertEqual(contas[0]["quadro"]["socios"][0]["nome"], SOCIO)
+        self.assertEqual((self.pasta / (recibo["id"] + ".json")).stat().st_mode & 0o777, 0o600)
+
+    def test_orcamento_zero_sem_apify(self):
+        recibo, _ = self.montar()
+        self.assertEqual(recibo["apify"]["gasto_usd"], 0)
+        self.assertNotIn("apify", [etapa for etapa, _ in self.fases()])
+
+    def test_cache_apify_e_respeito_ao_orcamento(self):
+        self.apify_status = "CACHE"
+        recibo, _ = self.montar("--orcamento-usd", "0.005")
+        self.assertEqual(recibo["apify"]["gasto_usd"], 0)
+        self.assertTrue(recibo["truncamentos"]["apify_possivel"])
+        self.assertEqual(recibo["apify"]["limite"], 1)
+        self.assertEqual([op for etapa, op in self.fases() if etapa == "apify"], ["buscar-locais"])
+        self.chamadas.clear()
+        erro = self.montar("--orcamento-usd", "0.51", codigo=1)
+        self.assertEqual(erro["erro"], "teto_por_execucao")
+        self.assertEqual(self.chamadas, [])
+
+    def test_ordenacao_porte_nota_e_cnpj(self):
+        comuns = {"site": AT, "emails_institucionais": ["geral@metal-agil.example"], "telefones": [FONE]}
+        a = {**comuns, "cnpj": A, "porte": "03", "apify": {"nota_google": 5}}
+        b = {**comuns, "cnpj": B, "porte": "05", "apify": {"nota_google": 4}}
+        c = {**comuns, "cnpj": C, "porte": "05", "apify": {"nota_google": 4}}
+        x = {**comuns, "cnpj": X, "porte": "05"}
+        self.assertEqual([c["cnpj"] for c in sorted([x, b, a, c], key=fluxo.ordem)], [C, B, X, A])
+
+    def test_apify_ambiguidade_e_uf_divergente(self):
+        self.cadastros.append(empresa(X, "Forja Leste"))
+        self.casamentos.append({"cnpj": X, "resultado": "SEM_CASAMENTO"})
+        self.locais.append({"place_id": "google-a", "nome": "Metal Ágil", "municipio": "São Paulo",
+                            "uf": "Amazonas", "nota_google": 5})
+        _, shortlist = self.montar("--orcamento-usd", "0.02")
+        a, b = shortlist["candidatos"]
+        self.assertNotIn("apify", a)
+        self.assertEqual(b["falhas"]["apify"], "casamento_ambiguo")
+        self.assertNotIn("apify", b)
+
+    def test_oposicao_antes_de_enriquecer_e_antes_do_crm(self):
+        self.cadastros.append(empresa(X, "Empresa omitida pela Overture"))
+        self.oposicao.write_text(json.dumps({"cnpjs": [C]}))
+        recibo, shortlist = self.montar("--orcamento-usd", "0.02")
+        self.assertEqual(recibo["contagens"]["oposicao"], 2)
+        self.assertNotIn(C, self.chamadas[1][2])
+        self.assertNotIn(X, [c["cnpj"] for c in shortlist["candidatos"]])
+        self.oposicao.write_text(json.dumps({"dominios": [BT], "telefones": [FONE]}))
+        crm = self.cli("registrar", recibo["id"])
+        self.assertEqual([c["resultado"] for c in crm["contas"]], ["SUPRIMIDO", "SUPRIMIDO"])
+        self.assertEqual(self.contas, {})
+
+    def test_oposicao_de_dominio_antes_do_site_e_de_telefone_antes_do_quadro(self):
+        self.casamentos.append({"cnpj": X, "resultado": "CASADO", "site": XT})
+        self.cadastros.append(empresa(X, "Empresa excluída"))
+        self.casamentos[0]["telefones"] = []
+        self.oposicao.write_text(json.dumps({"dominios": [XT], "telefones": [FONE]}))
+        recibo, shortlist = self.montar()
+        self.assertEqual(recibo["contagens"]["oposicao"], 2)
+        self.assertEqual([c["cnpj"] for c in shortlist["candidatos"]], [B, C])
+        sites = [args for etapa, _, args in self.chamadas if etapa == "sites"]
+        self.assertEqual(sites, [["--url", AT, "--cnpj", A]])
+
+    def test_falhas_de_site_e_quadro_isoladas(self):
+        self.falhas[("sites", "enriquecer", ("--url", AT, "--cnpj", A))] = resposta(
+            {"erro": "robots_bloqueou", "diagnostico": SOCIO}, erro=True, stderr=True)
+        self.falhas[("cnpj", "consultar", ("--cnpj", A))] = resposta(
+            {"resultado": "FALHOU", "erro": "cnpj_ausente_no_recorte_local"}, erro=True)
+        recibo, shortlist = self.montar()
+        self.assertEqual(recibo["contagens"]["quadro_consultados"], 1)
+        candidato = next(c for c in shortlist["candidatos"] if c["cnpj"] == A)
+        self.assertEqual(candidato["falhas"], {"sites": "robots_bloqueou",
+                                               "quadro": "cnpj_ausente_no_recorte_local"})
+
+    def test_falha_de_base_local_em_stdout(self):
+        self.falhas[("cnpj", "buscar")] = resposta({"resultado": "FALHOU", "erro": "base_local_ausente"}, erro=True)
+        erro = self.montar(codigo=1)
+        self.assertEqual(erro, {"resultado": "FALHOU", "erro": "base_local_ausente", "etapa": "cnpj"})
+        self.assertEqual(self.fases(), [("cnpj", "buscar")])
+
+    def test_falha_de_guarda_em_stderr(self):
+        self.falhas[("apify", "buscar-locais")] = resposta({"erro": "guarda_recusou"}, erro=True, stderr=True)
+        erro = self.montar("--orcamento-usd", "0.02", codigo=1)
+        self.assertEqual(erro, {"resultado": "FALHOU", "erro": "guarda_recusou", "etapa": "apify"})
+        self.assertFalse(self.pasta.exists())
+        self.assertEqual(self.fases()[-1], ("apify", "buscar-locais"))
+
+    def test_crm_idempotente_com_apenas_contas_e_auditoria_sem_socios(self):
+        recibo, _ = self.montar("--orcamento-usd", "0.02")
+        primeiro = self.cli("registrar", recibo["id"])
+        segundo = self.cli("registrar", recibo["id"])
+        self.assertEqual(primeiro["resultado"], "PARCIAL")
+        self.assertEqual([c["resultado"] for c in primeiro["contas"]], ["CRIADO", "CRIADO"])
+        self.assertEqual([c["resultado"] for c in segundo["contas"]], ["SEM_ALTERACAO", "SEM_ALTERACAO"])
+        self.assertEqual(primeiro["contas"][0]["lacunas"], {"telefone": "telefone_crm_nao_suportado"})
+        self.assertEqual(self.contas[A], ["--cnpj", A, "--nome=Metal Ágil", "--site", AT])
+        self.assertEqual(self.contas[B], ["--cnpj", B, "--nome=Forja Leste", "--site", BT,
+                                         "--google-place-id", "google-b"])
+        arquivo = self.pasta / "auditoria-quadro.jsonl"
+        bruto = arquivo.read_text()
+        self.assertEqual(arquivo.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn(SOCIO, bruto)
+        self.assertNotIn("123456**", bruto)
+        for linha in bruto.splitlines():
+            entrada = json.loads(linha)
+            self.assertEqual(set(entrada), {"id", "cnpj", "finalidade", "fonte", "data"})
+            self.assertEqual(entrada["id"], recibo["id"])
+            self.assertEqual(entrada["finalidade"], fluxo.FINALIDADE)
+        self.assertNotIn(SOCIO, json.dumps(self.contas))
+        self.assertNotIn("123456**", json.dumps(self.contas))
+
+    def test_crm_erro_individual_e_falha_de_ambiente(self):
+        recibo, _ = self.montar()
+        args_a = ("--cnpj", A, "--nome=Metal Ágil", "--site", AT)
+        args_seguinte = ("--cnpj", B, "--nome=Forja Leste")
+        self.falhas[("crm", "registrar-conta", args_a)] = resposta(
+            {"resultado": "INDETERMINADO", "erro": "escrita_indeterminada"}, erro=True)
+        resultado = self.cli("registrar", recibo["id"])
+        self.assertEqual(resultado["contas"][0]["erro"], "escrita_indeterminada")
+        self.assertEqual(resultado["contas"][1]["resultado"], "CRIADO")
+        self.falhas[("crm", "registrar-conta", args_seguinte)] = resposta(
+            {"resultado": "FALHOU", "erro": "fonte_fora_do_escopo"}, erro=True)
+        erro = self.cli("registrar", recibo["id"], codigo=1)
+        self.assertEqual(erro["erro"], "fonte_fora_do_escopo")
+        self.assertEqual(len(erro["contas"]), 1)
+
+    def test_contrato_real_crm_nao_aceita_telefone_em_contas(self):
+        with self.assertRaises(fluxo.crm.Failure) as erro:
+            fluxo.crm.cli(["registrar-conta", "--cnpj", A, "--nome", "Metal Ágil", "--telefone", FONE])
+        self.assertEqual(erro.exception.code, "argumentos_invalidos")
+
+
+if __name__ == "__main__":
+    unittest.main()
