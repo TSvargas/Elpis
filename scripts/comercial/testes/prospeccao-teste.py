@@ -253,6 +253,18 @@ class Prospeccao(unittest.TestCase):
         self.assertNotIn(C, por_cnpj)
         self.assertEqual(por_cnpj[A]["telefones_contato"], [{"numero": FONE, "origem": "receita_e_publico"}])
 
+    def test_telefone_do_google_vai_ao_crm_e_a_lista(self):
+        google = "+5511912345678"
+        self.locais[0]["telefones"] = [google]
+        recibo, shortlist = self.montar("--orcamento-usd", "0.02")
+        forja = next(c for c in shortlist["candidatos"] if c["cnpj"] == B)
+        self.assertEqual(forja["telefones_contato"], [{"numero": google, "origem": "google"}])
+        self.assertEqual(forja["telefones_crm"], [google])
+        self.assertEqual(self.cli("registrar", recibo["id"])["resultado"], "REGISTRADO")
+        self.assertEqual(self.contas[B][-2:], ["--telefone", google])
+        self.assertIn("- Ligar: (11) 91234-5678, celular, Google\n",
+                      Path(recibo["lista_ligacao"]["arquivo"]).read_text())
+
     def test_lista_de_ligacao_com_decisores_numeros_e_oposicao(self):
         celular, contador = "+5511987654321", "+551133334444"
         self.cadastros[0]["telefones_receita"] = [

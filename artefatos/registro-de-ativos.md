@@ -2026,3 +2026,25 @@ decisor, gasto zero. A coluna Telefone no Notion passou a citar a Receita, com
 a autorização de esquema do Nobel, e o token Apify fica sem restrição de actor,
 por decisão dele. Testes prospeccao 17, cnpj 15, descoberta 20 e crm 14 OK;
 validar-ativos com 0 erro. — [Claude · 21-11-2026]
+
+## 21-11-2026 · Telefone do Google no CRM e sessões locais das CLIs
+
+O Nobel decidiu que o telefone vindo do Apify (Google Maps) também vai a Contas
+no CRM, para manter o outbound o mais inteligente possível. `prospeccao.py`
+envia o primeiro número de contato que não seja compartilhado, inclusive o do
+Google; a lacuna antiga dá lugar a `so_numero_compartilhado`. A regra da API
+Places, que só deixa persistir o `place_id`, continua. Ajustados as tasks
+`montar-shortlist-outbound` e `registrar-crm`, as quick-references de outbound
+e CRM, o contrato `apify-locais` e o mapa de softwares. As descrições das
+colunas Telefone e Google place_id no Notion esperam nova autorização de
+esquema.
+
+Sessões locais conferidas por chamada de identidade, sem ler credencial:
+vercel (orisoncorp), netlify (Orison AI), gh (orisoncorp), cf, supabase
+(projeto Orison em us-east-1, pausado), testsprite (workspace Orison, owner) e
+hostinger (OAuth; domínio orison.com.br e Starter Business Email até
+16-11-2027, sem renovação automática; nenhuma VPS). A aws está sem credencial
+local. Os contratos `vercel-deployment` e `netlify-deployment` passam a
+identificar a sessão local; o ceiling segue PENDENTE até o teste do guarda. O
+Nobel reclassificou a Hostinger como recurso sobretudo de engenharia. Testes
+prospeccao 18 e crm 14 OK; validar-ativos com 0 erro. — [Claude · 21-11-2026]

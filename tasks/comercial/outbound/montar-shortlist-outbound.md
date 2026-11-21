@@ -62,8 +62,9 @@ conforme [registrar CRM](../crm/registrar-crm.md).
 - **Risk tier:** MEDIUM. Gasto limitado e inscrição de contas no CRM. Quadro
   proprietário armazenado somente na shortlist local.
 - **Writeback externo:** Apify reserva consumo no livro-razão e limita cobrança.
-  `registrar` envia nome, CNPJ, site e telefone comercial confirmados por fonte
-  independente do Google e `place_id` associado, quando disponíveis.
+  `registrar` envia nome, CNPJ, site confirmado pela leitura, o primeiro
+  telefone de contato que não seja compartilhado, inclusive o do Google via
+  Apify, e `place_id` associado, quando disponíveis.
 - **Execução pelo tier:** o Nobel delimita recorte, gasto e delegação. O
   operador chama o mecanismo no recorte autorizado.
 - **Side effects:** leitura pública de sites, cache dos adaptadores, consumo

@@ -231,7 +231,8 @@ softwares:
       termos do Google (risco contratual aceito na decisão 1A). Projeção só com
       dados da pessoa jurídica; avaliações e nomes de avaliadores descartados.
       Na leitura de sites, só e-mails institucionais (contato@, comercial@ e
-      afins); e-mail de decisor vem do Apollo (decisão 2A de 20-11-2026).
+      afins); e-mail de decisor vem do Apollo (decisão 2A de 20-11-2026). O
+      telefone projetado vai a Contas no CRM (decisão do Nobel em 21-11-2026).
     nota: >-
       Decisões 1A e 2A do Nobel em 20-11-2026, depois da pesquisa comparativa
       do handoff 261120-193439-agy. Transporte: adaptador tipado sobre a API v2, com teto por
@@ -239,7 +240,7 @@ softwares:
       leitura local dos sites, sem custo. Outscraper fica como reserva.
       Próximo passo, pedido do Nobel em 21-11-2026: busca dirigida pelo nome
       das contas sem número ligável, para conciliar o telefone do Google na
-      lista de ligação, dentro do teto por execução.
+      lista de ligação e no CRM, dentro do teto por execução.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.
@@ -437,25 +438,35 @@ softwares:
     papel: Deploy técnico e previews de aplicações e mocks.
     areas: [engenharia/deployment, comercial/demos]
     interface:
-      cli: vercel 65.12.1, oficial
+      cli: >-
+        vercel 65.12.1, oficial, pelo guarda escrita-externa-cli; sessão local
+        da conta orisoncorp, conferida por vercel whoami em 21-11-2026
     elpis:
       capacidade: engenharia/deployment
       agente: operador-deploy
       binding: vercel-deployment
     plano: Hobby, sem uso comercial (PLANOS_SERVICOS#vercel).
     estado: abstraido
+    nota: >-
+      A conexão é a sessão local da CLI, sem token no cofre (Nobel, 21-11-2026).
+      Para operacional faltam o teste do guarda e o ceiling no contrato.
 
   netlify:
     papel: Deploy técnico e previews de aplicações e mocks.
     areas: [engenharia/deployment, comercial/demos]
     interface:
-      cli: netlify 27.16.2, oficial
+      cli: >-
+        netlify 27.16.2, oficial, pelo guarda escrita-externa-cli; sessão local
+        da conta Orison AI, conferida por netlify status em 21-11-2026
     elpis:
       capacidade: engenharia/deployment
       agente: operador-deploy
       binding: netlify-deployment
     plano: Free com 300 créditos; ao esgotar, todos os projetos pausam (PLANOS_SERVICOS#netlify).
     estado: abstraido
+    nota: >-
+      A conexão é a sessão local da CLI, sem token no cofre (Nobel, 21-11-2026).
+      Para operacional faltam o teste do guarda e o ceiling no contrato.
 
   cloudflare:
     papel: >-
@@ -466,7 +477,8 @@ softwares:
       cli: >-
         cf 1.0.0-beta.26, oficial em beta, gerada da OpenAPI; descoberta por
         cf cli search; a ajuda grava ~/.config/cloudflare/state.json. Wrangler
-        e cloudflared ausentes.
+        e cloudflared ausentes. Sessão local conferida por cf user get em
+        21-11-2026.
       mcp: oficial, remoto (mcp.cloudflare.com)
     plano: >-
       PENDENTE declarar conta. O Free admite uso comercial: Pages, Workers com
@@ -480,21 +492,26 @@ softwares:
       apontado.
 
   hostinger:
-    papel: 'O que estiver contratado: domínio, DNS, hospedagem, e-mail ou VPS.'
+    papel: >-
+      Todos os recursos da conta pela CLI: VPS, domínios, DNS, hospedagem,
+      deploy, preview público e e-mail. Pelo Nobel em 21-11-2026, o uso é
+      sobretudo de engenharia; o e-mail é a menor parte.
     areas: [engenharia/deployment, comercial/inbound]
     interface:
       cli: >-
-        hostinger, oficial (api-cli), com --format json, --no-input e --dry-run,
-        que imprime a requisição sem enviar
+        hostinger 5.3.0, oficial (api-cli), com --format json, --no-input e
+        --dry-run, que imprime a requisição sem enviar. Grupos vps, domains,
+        dns, hosting, mail, billing, up e preview. Sessão OAuth local
+        (hostinger auth login), conferida em 21-11-2026; sem token no cofre.
       mcp: oficial
       api: >-
-        Hostinger Mail API com CLI própria (hostinger-mail), SDKs, MCP e
-        webhooks, anunciada em todos os planos de e-mail: lê, busca e envia
-        (página da Mail API, consulta de 20-11-2026). Versão e origem da CLI a
-        inventariar.
+        Hostinger Mail API com SDKs, MCP e webhooks, anunciada em todos os
+        planos de e-mail: lê, busca e envia (página da Mail API, consulta de
+        20-11-2026). A CLI oficial já traz o grupo mail.
     plano: >-
-      Sem plano gratuito. Contratado: e-mail profissional do domínio, declarado
-      pelo Nobel em 20-11-2026. Demais produtos a declarar.
+      Sem plano gratuito. Contratado, pelo billing em 21-11-2026: Starter
+      Business Email e o domínio orison.com.br, ambos até 16-11-2027 e sem
+      renovação automática. Nenhuma VPS na conta.
     estado: instalado
     nota: >-
       Sobrepõe-se à Cloudflare em DNS e a Netlify e Vercel em hospedagem; a
@@ -507,7 +524,9 @@ softwares:
     papel: 'Exceções online com dado no Brasil (sa-east-1): S3, SES e Transcribe pt-BR.'
     areas: [engenharia/deployment, engenharia/seguranca, campo/discovery]
     interface:
-      cli: aws 2.37.4, oficial; SSO pelo IAM Identity Center a configurar
+      cli: >-
+        aws 2.37.4, oficial; sem credencial local em 21-11-2026 (NoCredentials):
+        falta aws login ou SSO pelo IAM Identity Center
       mcp: oficial (servidor gerenciado e awslabs)
     plano: >-
       PENDENTE declarar conta. Conta criada desde 15-07-2025 tem até US$ 200 de
@@ -519,11 +538,13 @@ softwares:
     papel: Banco, autenticação e armazenamento hospedados para aplicações da Orison.
     areas: [engenharia/deployment]
     interface:
-      cli: supabase 2.107.0, oficial; a stack local exige Docker, ausente
+      cli: >-
+        supabase 2.107.0, oficial; a stack local exige Docker, ausente. Sessão
+        local conferida por supabase projects list em 21-11-2026
       mcp: oficial, remoto, com read_only e project_ref
     plano: >-
-      Free; projeto Orison pausado (services.md, 06-10-2026). O Free pausa após
-      7 dias sem consulta ao banco; Pro a US$ 25/mês.
+      Free; projeto Orison em us-east-1, inativo (pausado) em 21-11-2026. O
+      Free pausa após 7 dias sem consulta ao banco; Pro a US$ 25/mês.
     estado: instalado
     dados: sa-east-1 disponível. Dado de cliente fica local por padrão; hospedado só por exceção declarada.
 
@@ -561,8 +582,11 @@ softwares:
       das proibições afetadas depois de mudança.
     areas: [engenharia/seguranca]
     interface:
-      cli: testsprite 0.16.0, oficial
-    plano: PENDENTE declarar.
+      cli: >-
+        testsprite 0.16.0, oficial; chave no perfil local, workspace Orison
+        (owner), conferida por testsprite doctor em 21-11-2026. A skill de
+        verificação para agentes não está instalada.
+    plano: PENDENTE declarar (testsprite usage mostra crédito e plano).
     estado: instalado
     nota: Papel e área definidos pelo Nobel em 19-11-2026; na fila desde 21-11-2026.
 

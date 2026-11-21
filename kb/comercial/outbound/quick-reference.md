@@ -24,14 +24,15 @@ CNPJ, finalidade, fonte e data antes da consulta. Sócios ficam na shortlist
 privada. O resumo inclui ID, contagens, gasto e truncamentos.
 
 `prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
-por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site e telefone comercial
-confirmados por fonte independente do Google e `place_id` quando houver. Use
-Apollo para lacunas de decisores e vínculo com a conta.
+por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site confirmado pela
+leitura, telefone comercial e `place_id` quando houver. Use Apollo para lacunas
+de decisores e vínculo com a conta.
 
 Para ligação, a shortlist traz `telefones_contato[]` com a origem de cada
 número, nesta ordem: Receita confirmada por outra fonte, público (Overture ou
 site), Receita, Google e Receita compartilhada (provável contador). O CRM recebe
-o primeiro número dos três primeiros grupos. Telefone em oposição não entra;
+o primeiro número de qualquer grupo menos o compartilhado. O do Google, vindo do
+Apify, entra por decisão do Nobel em 21-11-2026. Telefone em oposição não entra;
 número próprio da empresa em oposição suprime a conta.
 
 Cold calling é manual, cerca de 50 ligações por dia, sem discador (decisão do

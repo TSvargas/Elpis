@@ -338,7 +338,8 @@ def telefones_de_contato(candidato, oposicao):
 
     Ordem: Receita confirmada por outra fonte, público (Overture ou site),
     Receita, Google e Receita compartilhada (provável contador). O CRM recebe
-    só os três primeiros grupos; número em oposição não entra.
+    todos menos o compartilhado; o do Google entra por decisão do Nobel em
+    21-11-2026. Número em oposição não entra.
     """
     publicos = pj.itens(candidato.get("telefones_crm"))
     todos = pj.itens(candidato.get("telefones"))
@@ -356,7 +357,7 @@ def telefones_de_contato(candidato, oposicao):
                 contato.append({"numero": numero, "origem": origem})
     candidato["telefones_contato"] = contato
     candidato["telefones_crm"] = [item["numero"] for item in contato
-                                  if item["origem"] in ("receita_e_publico", "publico", "receita")]
+                                  if item["origem"] != "receita_compartilhado"]
 
 
 def ordem(candidato):
@@ -666,8 +667,8 @@ def registrar_conta(candidato):
     lacunas = {}
     if telefones:
         args += ["--telefone", telefones[0]]
-    elif candidato.get("telefones"):
-        lacunas["telefone"] = "telefone_sem_fonte_independente_do_google"
+    elif candidato.get("telefones_contato"):
+        lacunas["telefone"] = "so_numero_compartilhado"
     dados = executar("crm", *args)
     if (dados.get("cnpj") != cnpj or dados["resultado"] not in
             {"CRIADO", "ATUALIZADO", "SEM_ALTERACAO", "RECONCILIADO"} or not dados.get("id")):

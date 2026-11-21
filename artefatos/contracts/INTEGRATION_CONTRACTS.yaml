@@ -67,8 +67,10 @@ integrations:
   runtime:
   - claude
   - codex
-  identity: 'PENDENTE: principal e conta não verificados; referência candidata VERCEL_TOKEN
-    via secret-run, sem comprovação de existência.'
+  identity: >-
+    Sessão local da CLI (vercel login), conta orisoncorp, conferida por vercel
+    whoami em 21-11-2026; sem token no cofre, por decisão do Nobel no mesmo
+    dia. Chamadas passam pelo guarda escrita-externa-cli.
   scope: 'PENDENTE: conta/equipe e projeto/site a delimitar; somente preview e consultas
     autorizadas após validação.'
   authority: Nobel aprova o uso concreto; aprovação dos ativos em 08-11-2026 não
@@ -100,8 +102,10 @@ integrations:
   runtime:
   - claude
   - codex
-  identity: 'PENDENTE: principal e conta não verificados; referência candidata NETLIFY_AUTH_TOKEN
-    via secret-run, sem comprovação de existência.'
+  identity: >-
+    Sessão local da CLI (netlify login), conta Orison AI, conferida por netlify
+    status em 21-11-2026; sem token no cofre, por decisão do Nobel no mesmo
+    dia. Chamadas passam pelo guarda escrita-externa-cli.
   scope: 'PENDENTE: conta/equipe e projeto/site a delimitar; somente preview e consultas
     autorizadas após validação.'
   authority: Nobel aprova o uso concreto; aprovação dos ativos em 08-11-2026 não
@@ -413,7 +417,9 @@ integrations:
   scope: >-
     Actor compass~crawler-google-places para estabelecimentos brasileiros,
     leitura da própria execução e do seu dataset. Nota e contagem agregada
-    de avaliações, com projeção só de dados da pessoa jurídica.
+    de avaliações, com projeção só de dados da pessoa jurídica. Desde
+    21-11-2026 o telefone projetado vai também a Contas no CRM, por decisão
+    do Nobel.
   authority: >-
     Decisões 1A e 2A de 20-11-2026 e delegação de conta própria 2A de
     19-11-2026. Gasto acima do teto, compra de crédito e mudança de plano

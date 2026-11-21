@@ -64,13 +64,14 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 Use `registrar-conta`, `registrar-contato`, `registrar-oportunidade` ou
 `atualizar-oportunidade` com
 `secret-run NOTION_CRM_API_TOKEN -- python3 scripts/comercial/crm.py`. Use
-`python3 scripts/comercial/crm.py SUBCOMANDO --help` para os parâmetros. Quando a
-task `localizar-empresa-places` confirmar o estabelecimento, passe somente o dado
-do Google `place_id` via `registrar-conta --google-place-id PLACE_ID`, com nome
-e CNPJ de fonte cadastral. Se a conta já existe, preserve o nome registrado.
-Site, telefone e demais atributos de Places ficam transitórios; site e telefone
-entram em Contas (`--site`, `--telefone`) só de fonte independente do Google.
-Preserve o recibo anterior quando corrigir uma linha existente.
+`python3 scripts/comercial/crm.py SUBCOMANDO --help` para os parâmetros. Quando
+a task `localizar-empresa-places` confirmar o estabelecimento, passe somente o
+dado do Google `place_id` via `registrar-conta --google-place-id PLACE_ID`, com
+nome e CNPJ de fonte cadastral. Se a conta já existe, preserve o nome
+registrado. Site, telefone e demais atributos de Places ficam transitórios. Em
+Contas (`--site`, `--telefone`), site vem de fonte independente do Google e
+telefone pode vir também do Google Maps via Apify (decisão do Nobel em
+21-11-2026). Preserve o recibo anterior quando corrigir uma linha existente.
 
 ## Critérios de aceite
 
