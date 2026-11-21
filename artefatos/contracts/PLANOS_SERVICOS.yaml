@@ -27,6 +27,44 @@ services:
     - https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj
     - https://github.com/BrasilAPI/BrasilAPI/blob/main/pages/docs/doc/cnpj.json
 
+  overture-maps:
+    function: comercial/outbound, descoberta de lugares e cruzamento com CNPJ
+    researched-at: '2026-11-20'
+    current-plan: dados abertos gratuitos
+    plan-evidence: Base local aprovada na decisão 1A do Nobel em 20-11-2026.
+    plans:
+      Publico:
+        usd-month: 0
+        coverage: GeoParquet Places por release mensal, sem conta ou chave.
+    rate-limits:
+      local: Uma checagem semanal. Recarga só quando o STAC publicar novo release ou com --forcar.
+    sources:
+    - https://docs.overturemaps.org/getting-data/cloud-sources/
+    - https://docs.overturemaps.org/guides/places/
+    - https://docs.overturemaps.org/attribution/#places
+
+  apify:
+    function: comercial/outbound, descoberta complementar com nota e contagem de avaliações
+    researched-at: '2026-11-20'
+    current-plan: Free, decidido pelo Nobel
+    plan-evidence: Decisão 1A de 20-11-2026 e página pública de preços.
+    observed-balance: PENDENTE de conferência da conta própria e ciclo no Apify.
+    plans:
+      Free:
+        usd-month: 0
+        included-credit-usd-month: 5
+        price-per-1000-places-usd: 4
+        actor-start-usd: 0.00005
+        pricing-model: pay-per-event
+    rate-limits:
+      local: US$ 0,50 por execução e US$ 4,50 em mês UTC e janela móvel de 31 dias.
+      actor: O máximo por busca e o custo são limitados em toda execução. Add-ons desligados.
+    sources:
+    - https://apify.com/pricing
+    - https://apify.com/compass/crawler-google-places/pricing
+    - https://apify.com/compass/crawler-google-places/input-schema
+    - https://docs.apify.com/api/v2/actors-runs-post
+
   google-maps:
     function: comercial/outbound, conferência de localização de conta identificada
     researched-at: '2026-11-20'

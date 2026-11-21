@@ -4,17 +4,21 @@
 >
 > **Fonte**: decisão 1A do Nobel, [adaptador Apollo](references/apollo.md) e
 > [superfície e limites do LinkedIn](references/linkedin-superficie-e-limites.md).
-> Decisões de 20-11-2026 em [Receita CNPJ](references/receita-cnpj.md) e
-> [Google Places](references/google-maps.md).
+> Decisões de 20-11-2026 em [Receita CNPJ](references/receita-cnpj.md),
+> [Overture](references/overture-maps.md), [Apify](references/apify-locais.md) e
+> [sites corporativos](references/sites-empresas.md).
 
 ## Inteligência por conta
 
-Use a base CNPJ para descobrir e qualificar empresas antes de consultar Apollo.
-Só consulte sócios por CNPJ da shortlist, com finalidade registrada. Para
-conferir localização, use Places IDs Only após a ativação e use perfis maiores
-dentro do teto por SKU. Encaminhe só o `place_id` confirmado para eventual
-escrita de atributos Google pelo operador-crm. Use Apollo para lacunas de
-pessoas e vínculo com a conta.
+Descubra com CNPJ e Overture locais. Passe o CNPJ à Overture para casar nome,
+município e CEP ou endereço. Use Apify após ativação, onde nota, contagem de
+avaliações ou cobertura do Google fizerem diferença, com tetos de US$ 0,50 por
+execução e US$ 4,50 mensais no livro-razão. Passe o `site` encontrado ao leitor
+de sites com o CNPJ disponível. O leitor devolve contatos da PJ e aplica a
+oposição local. Use Apollo para lacunas de decisores e vínculo com a conta.
+Consulte sócios por CNPJ da shortlist, com finalidade registrada. O `place_id`
+confirmado pode seguir ao operador-crm quando a escrita estiver autorizada. A
+orquestração completa vem na próxima unidade.
 
 ## Sequência mínima
 

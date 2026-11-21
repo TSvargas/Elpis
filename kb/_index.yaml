@@ -690,10 +690,10 @@ domains:
     name: Outbound
     description: Descoberta cadastral e orientada a sinais, conferência por conta, aquecimento no LinkedIn e enriquecimento seletivo com orçamento.
     path: comercial/outbound
-    version: v4
+    version: v5
     primary_agent: operador-outbound
     validated: '2026-11-20'
-    source: Nobel, ficha 1A de 09-11-2026, nome outbound em 10-11-2026, pesquisa LinkedIn CLI First em 19-11-2026 e fichas Receita CNPJ e Google Places de 20-11-2026; documentação dos provedores e testes offline.
+    source: Nobel, ficha 1A de 09-11-2026, nome outbound em 10-11-2026, pesquisa LinkedIn CLI First em 19-11-2026 e decisões Receita CNPJ, Overture, Apify e contatos PJ de 20-11-2026; documentação dos provedores e testes offline.
     canon: Decisão operacional do Nobel; não altera doutrina comercial.
     artifact-classification:
       role: Tooling/Deployment
@@ -723,6 +723,15 @@ domains:
     - name: receita-cnpj
       path: references/receita-cnpj.md
       note: Competência mensal e quadro por CNPJ; carga completa pendente.
+    - name: overture-maps
+      path: references/overture-maps.md
+      note: Release STAC, consulta local, casamento com CNPJ e atribuição.
+    - name: apify-locais
+      path: references/apify-locais.md
+      note: Descoberta complementar, guarda e tetos; credenciamento pendente.
+    - name: sites-empresas
+      path: references/sites-empresas.md
+      note: Leitura HTTP pública, minimização e oposição local.
     - name: google-maps
       path: references/google-maps.md
       note: Máscaras, contador por SKU e limite de persistência; credenciamento pendente.

@@ -71,8 +71,8 @@ owner: arquiteto-ativos
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 fila:
-- overture-maps # com apify, numa rodada só
-- apify
+- overture-maps # rodada conjunta com apify; carga integral e aceite pendentes
+- apify # ativação da conta própria e orquestração pendentes
 - hostinger
 - github
 - cloudflare
@@ -188,35 +188,39 @@ softwares:
     interface:
       cli: >-
         GeoParquet público do release mensal, recortado para o Brasil e
-        consultado localmente com DuckDB (versão a inventariar)
-    plano: Gratuito, sem conta nem chave.
-    estado: planejado
+        consultado com lugares.py e DuckDB v2.0.1
+    elpis:
+      capacidade: comercial/outbound
+      agente: operador-outbound
+      binding: overture-lugares-publico
+    plano: Dados abertos gratuitos, sem conta ou chave (PLANOS_SERVICOS#overture-maps).
+    estado: abstraido
     dados: >-
-      Local. Licença CDLA Permissive 2.0 ou Apache 2.0 conforme a fonte, com
-      atribuição; guardar e usar comercialmente é permitido. Sem nota nem
-      avaliações. Cobertura no Brasil a medir na rodada.
+      Local. Licenças CDLA Permissive 2.0, Apache 2.0 e CC0 1.0 conforme a
+      fonte, com atribuição. Sem nota nem avaliações. Carga integral pendente.
     nota: >-
       Decisão 1A do Nobel em 20-11-2026 (cartão de descoberta): a base local
       vem primeiro, e o Apify só entra onde nota, avaliações ou cobertura do
-      Google fizerem diferença. Em 09-2026 o campo categories virou taxonomy e
-      basic_category.
+      Google fizerem diferença. O schema usa taxonomy desde a retirada de
+      categories em setembro e basic_category desde outubro de 2026.
 
   apify:
     papel: >-
       Extração de dados públicos da web por actors, em especial locais do
-      Google Maps com nota e avaliações, onde a base local não basta.
+      Google Maps com nota e contagem de avaliações, onde a base local não basta.
     areas: [comercial/market-prior, comercial/outbound]
     interface:
-      cli: apify-cli 1.13.0 oficial, sem flag de teto de custo por chamada
+      cli: apify.py sobre API v2; apify-cli sem flags para os tetos por execução
       api: >-
         api.apify.com/v2, com maxItems e maxTotalChargeUsd por execução e token
         com escopo restrito a actors
       mcp: oficial, remoto (mcp.apify.com) ou local, restringível a actors
-    plano: >-
-      Free com US$ 5 de crédito por mês, sem cartão. O Google Maps Scraper sai
-      a partir de US$ 1,50 por mil lugares nos planos maiores; o preço no Free
-      (relatado em US$ 4 por mil) a confirmar na rodada.
-    estado: planejado
+    elpis:
+      capacidade: comercial/outbound
+      agente: operador-outbound
+      binding: apify-locais
+    plano: Free com US$ 5 de crédito por mês e US$ 4 por mil lugares (PLANOS_SERVICOS#apify).
+    estado: abstraido
     dados: >-
       Raspagem sem login de dado público do Google Maps, em conflito com os
       termos do Google (risco contratual aceito na decisão 1A). Projeção só com

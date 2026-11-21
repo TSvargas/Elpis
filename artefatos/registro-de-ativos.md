@@ -1912,3 +1912,28 @@ referência do Google; o guarda foi corrigido tool a tool (dotfiles 6b03123).
 `list_labels` e `list_calendars` validaram a conexão sem ler mensagem.
 Ceiling DENTRO só no Claude Code; os apps do Codex seguem sem guarda e o
 bloqueio nos Workers fica pendente. — [Claude · 20-11-2026]
+
+## 20-11-2026 · Mecanismos de descoberta e enriquecimento de empresas
+
+Rodada Overture Maps e Apify do abstrair-cli v3, sob as decisões 1A e 2A
+de 20-11-2026 e a 2A de 19-11-2026. Origem da ficha: seção 4 de
+`artefatos/temporarios/apify/bruta/pesquisa-scrapers.md`, schema e preços
+do actor e catálogo STAC público. Escopo: descoberta de pessoas jurídicas
+no Brasil, enriquecimento local e execução complementar em conta própria.
+
+`lugares.py` publica o recorte atômico e cruza nome, município e CEP ou
+endereço com CNPJ em somente leitura. `apify.py` limita o actor fixo por
+orçamento, aplica guarda antes do secret-run, reserva no SQLite e deduplica
+por placeId. `sites.py` lê home e contatos no mesmo domínio sob robots.txt.
+O módulo comum concentra o filtro institucional e a oposição. A KB outbound
+v5, os três bindings, o catálogo de planos e as unidades systemd registram
+as interfaces e os limites.
+
+Evidência: DuckDB v2.0.1 com SHA-256 do asset oficial conferido, httpfs core
+assinado e release Overture `2026-11-18.0` extraído em amostra isolada de
+Santos, com 23.559 IDs distintos. Rechecagem retornou `JA_ATUALIZADA`.
+O casamento com Receita sintética encontrou os dez IDs esperados. Passaram
+16 testes offline dos adaptadores e 24 casos do guarda do dotfiles.
+O inventário de ativos ficou com zero erros. Carga integral, ativação do
+timer, validação de credencial Apify, orquestração e aceite do Chief ficam
+pendentes. — [Codex · 20-11-2026]

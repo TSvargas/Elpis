@@ -359,6 +359,109 @@ integrations:
     method: python3 scripts/controladoria/autentique.py listar-documentos e uso;
       saída só com ids, resultado e contagem.
 
+- id: overture-lugares-publico
+  name: Overture Maps Places — base pública de lugares
+  transport: cli
+  tool_prefix: python3 scripts/comercial/lugares.py
+  runtime: [claude, codex]
+  identity: Leitor anônimo do catálogo STAC e do GeoParquet público, sem conta ou credencial.
+  scope: >-
+    Tema Places no Brasil, pesquisa da cópia local e casamento com a base
+    local de CNPJ da Receita em somente leitura.
+  authority: Decisão 1A do Nobel em 20-11-2026 para descoberta de contas com base local.
+  barrier: >-
+    Catálogo e bucket oficiais fixos, filtro por bbox e país, httpfs assinado
+    e carga atômica do banco com versão e contagens. As consultas reaplicam
+    oposição e devolvem atribuição.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    Catálogo oficial respondeu com release 2026-11-18.0. A amostra de Santos
+    publicou 23.559 IDs distintos por S3 anônimo, sem cadeia de credenciais.
+  validated: null
+  system_owner: Overture Maps Foundation publica o catálogo e o dataset.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: Catálogo STAC oficial e decisão 1A do Nobel em 20-11-2026.
+  kb_domain: outbound
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#overture-maps
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    date: null
+    method: Conferir carga integral e contagens do Brasil e buscar uma amostra na base publicada.
+
+- id: apify-locais
+  name: Apify — Google Maps Scraper para descoberta complementar
+  transport: api
+  tool_prefix: api.apify.com/v2
+  runtime: [claude, codex]
+  identity: >-
+    Conta própria da Orison. APIFY_TOKEN via secret-run no projeto
+    comercial-campo, com titularidade e alcance efetivo a verificar.
+  scope: >-
+    Actor compass~crawler-google-places para estabelecimentos brasileiros,
+    leitura da própria execução e do seu dataset. Nota e contagem agregada
+    de avaliações, com projeção só de dados da pessoa jurídica.
+  authority: >-
+    Decisões 1A e 2A de 20-11-2026 e delegação de conta própria 2A de
+    19-11-2026. Gasto acima do teto, compra de crédito e mudança de plano
+    ficam reservados ao Nobel.
+  barrier: >-
+    scripts/comercial/apify.py chama o guarda apify-locais antes do secret-run.
+    Host e actor fixos, reserva SQLite transacional, US$ 0,50 por execução e
+    US$ 4,50 por mês local, maxItems e maxTotalChargeUsd em todo POST, plano
+    Free com US$ 5 mensais. Enriquecimentos desligados. Sem retry de POST
+    incerto e sem consulta a execuções fora do livro-razão.
+  ceiling: PENDENTE
+  ceiling_evidence: Guarda e adaptador exercitados offline. Credencial e conta própria aguardam validação.
+  validated: null
+  system_owner: Apify opera a API, Compass mantém o actor e Orison é titular prevista da conta.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Publicação do actor Compass no Apify Store e adoção pelo Nobel em
+    20-11-2026. Titularidade da conta própria pendente de conferência.
+  validation: tasks/engenharia/criacao/ativar-binding.md
+  kb_domain: outbound
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#apify
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    date: null
+    method: Conferir conta própria e plano Free, rodar apify.py validar --online e validar leitura sanitizada.
+
+- id: sites-empresas-publicos
+  name: Sites corporativos — leitura de contatos publicados
+  transport: cli
+  tool_prefix: python3 scripts/comercial/sites.py
+  runtime: [claude, codex]
+  identity: Leitor anônimo de sites públicos, User-Agent Orison-Elpis/1.0.
+  scope: Home e até duas páginas de contato no mesmo domínio corporativo.
+  authority: Decisão 2A do Nobel em 20-11-2026 para contatos institucionais da PJ.
+  barrier: >-
+    GET público sem sessão, robots.txt por origem, IP público fixado por
+    conexão, limites por domínio, timeout e tamanho, cache e oposição comuns.
+    Projeção de caixas institucionais no domínio e canais publicados pelo site.
+  ceiling: DENTRO
+  ceiling_evidence: Interface pública sem credencial, validada offline com respostas HTTP sintéticas.
+  validated: null
+  system_owner: Cada empresa mantém o site e publica os próprios canais.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: Decisão 2A do Nobel e domínio corporativo usado como fonte do canal.
+  kb_domain: outbound
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    date: null
+    method: Primeiro uso em site corporativo público da shortlist, com conferência dos canais e de robots.txt.
+
 - id: fireflies-reunioes
   name: Fireflies — reuniões comerciais
   transport: api

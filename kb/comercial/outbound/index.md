@@ -5,7 +5,8 @@
 >
 > **Fonte**: decisão do Nobel, ficha 1A de 09-11-2026; ajuda Apollo 2.1.0,
 > documentação oficial citada no adaptador e pesquisa LinkedIn CLI First de
-> 19-11-2026; decisões sobre Receita CNPJ e Google Places em 20-11-2026.
+> 19-11-2026; decisões sobre Receita CNPJ, Overture, Apify e contatos
+> institucionais em 20-11-2026.
 >
 > **Validado em**: 20-11-2026, documental e offline para Receita CNPJ e Places.
 
@@ -21,6 +22,12 @@
 - [Apollo](references/apollo.md): superfície, efeitos e limitações.
 - [Receita CNPJ](references/receita-cnpj.md): descoberta cadastral local e
   quadro proprietário por CNPJ.
+- [Overture Maps](references/overture-maps.md): pesquisa local por lugar e
+  casamento com CNPJ.
+- [Apify](references/apify-locais.md): descoberta complementar com nota e
+  contagem de avaliações, sob orçamento.
+- [Sites corporativos](references/sites-empresas.md): contatos institucionais,
+  leitura pública e oposição local.
 - [Google Places](references/google-maps.md): conferência de localização,
   franquias e persistência de `place_id`.
 - [LinkedIn — superfície e limites](references/linkedin-superficie-e-limites.md):
