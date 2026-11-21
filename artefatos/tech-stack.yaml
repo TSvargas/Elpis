@@ -446,10 +446,10 @@ softwares:
       agente: operador-deploy
       binding: vercel-deployment
     plano: Hobby, sem uso comercial (PLANOS_SERVICOS#vercel).
-    estado: abstraido
+    estado: operacional
     nota: >-
-      A conexão é a sessão local da CLI, sem token no cofre (Nobel, 21-11-2026).
-      Para operacional faltam o teste do guarda e o ceiling no contrato.
+      Operacional em 21-11-2026: sessão local da CLI, sem token no cofre
+      (Nobel), guarda testado e leitura validada (orisoncorp, um projeto).
 
   netlify:
     papel: Deploy técnico e previews de aplicações e mocks.
@@ -463,10 +463,10 @@ softwares:
       agente: operador-deploy
       binding: netlify-deployment
     plano: Free com 300 créditos; ao esgotar, todos os projetos pausam (PLANOS_SERVICOS#netlify).
-    estado: abstraido
+    estado: operacional
     nota: >-
-      A conexão é a sessão local da CLI, sem token no cofre (Nobel, 21-11-2026).
-      Para operacional faltam o teste do guarda e o ceiling no contrato.
+      Operacional em 21-11-2026: sessão local da CLI, sem token no cofre
+      (Nobel), guarda testado e leitura validada (Orison AI, sem sites).
 
   cloudflare:
     papel: >-

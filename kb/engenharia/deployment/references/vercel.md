@@ -11,8 +11,8 @@
 
 ## Caminho mínimo
 
-Binding: `vercel-deployment`, pendente até confirmar conta, escopo e ceiling.
-Credencial candidata: `VERCEL_TOKEN`, via `secret-run`; existência não testada.
+Binding: `vercel-deployment`, DENTRO desde 21-11-2026, pela sessão local da CLI
+(conta orisoncorp, equipe orison-s-projects). Sem token no cofre.
 
 Antes de operar, conferir versão e ajuda do comando concreto. Validar identidade
 por `vercel whoami` e projeto por

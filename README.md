@@ -99,9 +99,9 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Operador de deploy — `/agente:operador-deploy`
 
-- `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
-- `tasks/engenharia/deployment/publicar-preview.md` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
-- `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
+- `tasks/engenharia/deployment/publicar-preview.md` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
+- `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
 - `tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md` — Validar conexão de infraestrutura · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
 - `tasks/engenharia/infraestrutura/configurar-vps.md` — Configurar VPS · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
 

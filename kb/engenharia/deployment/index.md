@@ -6,7 +6,8 @@
 > **Fonte**: decisão do Nobel de 08-11-2026; ajuda local Vercel 65.12.1 e
 > Netlify 27.16.2; documentação oficial referenciada por adaptador.
 >
-> **Validado em**: 08-11-2026, documentação e ajuda; runtime não validado.
+> **Validado em**: 21-11-2026, identidade e guarda de Vercel e Netlify; deploy
+> real ainda não feito.
 
 ## Navegação
 

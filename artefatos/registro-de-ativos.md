@@ -2093,3 +2093,17 @@ Resultado do encerramento de 21-11-2026 (`fechamento-261121-hostinger`): o
 manifesto conferiu 396 arquivos e 14 destinos; o limpador removeu o dossiê
 inteiro, com destinos preservados, mapa no mesmo SHA-256 e validar-ativos com
 0 erro. — [Claude · 21-11-2026]
+
+## 21-11-2026 · Vercel e Netlify operacionais
+
+Pela decisão do Nobel de 21-11-2026, a conexão das duas CLIs é a sessão local
+aberta por ele, sem token no cofre. Ativação: as seções `[vercel]` e
+`[netlify]` do guarda, de 08-11-2026, passaram em `tests/escrita-externa.sh`
+(24 testes); na sessão de agente, `deploy --prod`, `env pull`, `api` e
+operação desconhecida devolveram 3 sem chamar a CLI. Leitura validada:
+Vercel `whoami` com orisoncorp, equipe orison-s-projects e um projeto
+(design-system); Netlify com a conta Orison AI, equipe Orison e nenhum site.
+`vercel-deployment` e `netlify-deployment` ficaram DENTRO, com validated
+2026-11-21; task `validar-conexao-deploy`, KB de deployment e mapa trocaram a
+credencial por token pela sessão local. O Hobby da Vercel segue sem uso
+comercial. — [Claude · 21-11-2026]

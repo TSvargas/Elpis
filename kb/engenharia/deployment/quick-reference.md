@@ -13,7 +13,7 @@
 - Diagnóstico: `diagnosticar-deployment` entrega evidência e hipótese; não faz
   rerun, rollback, correção ou promoção implícitos.
 - Binding PENDENTE ou VIOLADO: não chamar a conta, inclusive em leitura.
-- Credencial só por nome, injetada no processo via `secret-run`.
+- Identidade: sessão local da CLI aberta pelo Nobel; sem token no cofre.
 - Autenticação válida não prova projeto correto nem autoridade suficiente.
 - Preview/draft é escrita externa e pode ficar público. Exige autorização.
 - Não usar produção, publicação anônima ou criação de projeto como fallback.

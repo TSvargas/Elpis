@@ -11,10 +11,10 @@
 
 ## Caminho mínimo
 
-Binding: `netlify-deployment`, pendente até confirmar conta, escopo e ceiling.
-Credencial candidata: `NETLIFY_AUTH_TOKEN`, via `secret-run`; existência não
-testada. A inicialização tentou escrever configuração local até em `--version`;
-o runtime precisou autorizar esse efeito fora do workspace.
+Binding: `netlify-deployment`, DENTRO desde 21-11-2026, pela sessão local da CLI
+(conta Orison AI, equipe Orison). Sem token no cofre. A inicialização tentou
+escrever configuração local até em `--version`; o runtime precisou autorizar
+esse efeito fora do workspace.
 
 Após o gate de credencial, `netlify status --json` informa estado da sessão e
 vínculo local. Não prova sozinho que a conta tem scope suficiente. Comparar

@@ -70,13 +70,14 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    binding. Confirmar ownership, steward, delegação e ceiling DENTRO por
    evidência antes de qualquer chamada externa. PENDENTE não vira DENTRO apenas
    porque login funciona; atualizar contratos é da camada de criação.
-2. Preparar a injeção por `secret-run` e canal de saída limitado a identidade,
-   projeto e equipe. Não usar debug nem imprimir environment. Confirmar a
-   sintaxe local de `secret-run`; não presumir itens existentes no Bitwarden.
+2. A identidade é a sessão local da CLI aberta pelo Nobel (decisão de
+   21-11-2026), sem token no cofre nem `secret-run`. Limitar o canal de saída a
+   identidade, projeto e equipe. Não usar debug nem imprimir environment.
 3. Vercel: `vercel whoami --json` e
    `vercel project inspect <projeto> --scope <equipe> --json`. Netlify:
-   `netlify status --json`, em diretório autorizado. Não executar login, link,
-   init, status:hooks ou listagem ampla como fallback.
+   `netlify status --json`, em diretório autorizado; fora de pasta vinculada a
+   site, o código de saída é 1, mas a conta e a equipe saem na resposta. Não
+   executar login, link, init, status:hooks ou listagem ampla como fallback.
 4. Comparar principal, conta/equipe, projeto e diretório com a entrada. Se o
    comando não expuser evidência suficiente, devolver PENDENTE e indicar
    exatamente o campo faltante, sem inventar equivalência.

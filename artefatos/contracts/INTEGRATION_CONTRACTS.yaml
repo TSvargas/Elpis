@@ -105,7 +105,7 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
 - id: vercel-deployment
-  name: Vercel — adaptador de deployment (pendente)
+  name: Vercel — adaptador de deployment
   transport: cli
   tool_prefix: vercel
   runtime:
@@ -115,24 +115,34 @@ integrations:
     Sessão local da CLI (vercel login), conta orisoncorp, conferida por vercel
     whoami em 21-11-2026; sem token no cofre, por decisão do Nobel no mesmo
     dia. Chamadas passam pelo guarda escrita-externa-cli.
-  scope: 'PENDENTE: conta/equipe e projeto/site a delimitar; somente preview e consultas
-    autorizadas após validação.'
-  authority: Nobel aprova o uso concreto; aprovação dos ativos em 08-11-2026 não
-    autoriza operar conta.
-  barrier: Tasks recusam chamadas com ceiling diferente de DENTRO; sandbox/permissões
-    do runtime. Não há hook específico instalado; contrato documental não é enforcement.
-  ceiling: PENDENTE
-  ceiling_evidence: Ajuda local comprova disponibilidade, não alcance da credencial
-    nem delegação.
-  system_owner: Vercel como fornecedor; titular da conta e autoridade contratual
-    PENDENTES.
-  binding_steward: 'PENDENTE: manutenção dos ativos pelo arquiteto-ativos não comprova
-    stewardship do binding.'
-  ownership_evidence: SEM EVIDÊNCIA de ownership da conta ou binding; registro declarativo
-    pendente, sem ativação.
+  scope: >-
+    Conta orisoncorp, equipe orison-s-projects, com um projeto (design-system)
+    em 21-11-2026. Preview e consultas; produção, domínio, DNS, env e remoção
+    reservados. O plano Hobby não admite uso comercial: deploy para cliente
+    exige plano elegível.
+  authority: >-
+    Decisão 2A de 19-11-2026 (conta própria, delegação no nível da conta) e
+    decisão do Nobel de 21-11-2026 pela sessão local; concessão por uso no
+    reservado.
+  barrier: >-
+    Shim ~/bin/escrita-externa-cli/vercel antes da CLI no PATH, seção [vercel]
+    do escrita.toml com efeitos de produção, vínculo, segredo e gasto e
+    projeto obrigatório no deploy. Testado em 21-11-2026:
+    tests/escrita-externa.sh com 24 testes OK e, na sessão de agente,
+    deploy --prod, env pull e operação desconhecida devolveram 3; leitura
+    passou.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    A sessão alcança a conta inteira e a delegação 2A é a conta inteira, com o
+    reservado barrado pelo guarda testado.
+  system_owner: Vercel opera a plataforma; Orison, pelo Nobel, é titular da conta.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Nobel declarou em 21-11-2026 que a CLI está autenticada na estação dele;
+    whoami devolveu orisoncorp (nome Orison) no mesmo dia.
   validation: tasks/engenharia/deployment/validar-conexao-deploy.md
   kb_domain: deployment
-  validated: null
+  validated: 2026-11-21
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#vercel
   observed-cli-version: 65.12.1
   artifact-classification:
@@ -140,7 +150,7 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
 - id: netlify-deployment
-  name: Netlify — adaptador de deployment (pendente)
+  name: Netlify — adaptador de deployment
   transport: cli
   tool_prefix: netlify
   runtime:
@@ -150,24 +160,31 @@ integrations:
     Sessão local da CLI (netlify login), conta Orison AI, conferida por netlify
     status em 21-11-2026; sem token no cofre, por decisão do Nobel no mesmo
     dia. Chamadas passam pelo guarda escrita-externa-cli.
-  scope: 'PENDENTE: conta/equipe e projeto/site a delimitar; somente preview e consultas
-    autorizadas após validação.'
-  authority: Nobel aprova o uso concreto; aprovação dos ativos em 08-11-2026 não
-    autoriza operar conta.
-  barrier: Tasks recusam chamadas com ceiling diferente de DENTRO; sandbox/permissões
-    do runtime. Não há hook específico instalado; contrato documental não é enforcement.
-  ceiling: PENDENTE
-  ceiling_evidence: Ajuda local comprova disponibilidade, não alcance da credencial
-    nem delegação.
-  system_owner: Netlify como fornecedor; titular da conta e autoridade contratual
-    PENDENTES.
-  binding_steward: 'PENDENTE: manutenção dos ativos pelo arquiteto-ativos não comprova
-    stewardship do binding.'
-  ownership_evidence: SEM EVIDÊNCIA de ownership da conta ou binding; registro declarativo
-    pendente, sem ativação.
+  scope: >-
+    Conta Orison AI, equipe Orison, sem sites em 21-11-2026. Draft e
+    consultas; produção, criação de site, env, api e vínculo reservados.
+  authority: >-
+    Decisão 2A de 19-11-2026 (conta própria, delegação no nível da conta) e
+    decisão do Nobel de 21-11-2026 pela sessão local; concessão por uso no
+    reservado.
+  barrier: >-
+    Shim ~/bin/escrita-externa-cli/netlify antes da CLI no PATH, seção
+    [netlify] do escrita.toml com efeitos de produção, vínculo, segredo e
+    gasto e site obrigatório no deploy. Testado em 21-11-2026:
+    tests/escrita-externa.sh com 24 testes OK e, na sessão de agente,
+    deploy --prod e api devolveram 3; leitura passou.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    A sessão alcança a conta inteira e a delegação 2A é a conta inteira, com o
+    reservado barrado pelo guarda testado.
+  system_owner: Netlify opera a plataforma; Orison, pelo Nobel, é titular da conta.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Nobel declarou em 21-11-2026 que a CLI está autenticada na estação dele;
+    netlify status devolveu a conta Orison AI e a equipe Orison no mesmo dia.
   validation: tasks/engenharia/deployment/validar-conexao-deploy.md
   kb_domain: deployment
-  validated: null
+  validated: 2026-11-21
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#netlify
   observed-cli-version: 27.16.2
   artifact-classification:
