@@ -534,7 +534,7 @@ softwares:
       fora por ora. Na rodada de 21-11-2026 o Nobel decidiu 1B (subtópico
       engenharia/infraestrutura separado de deployment), 2A (12 escritas
       reversíveis sem concessão) e 3A (ler e enviar e-mail na rodada do Resend).
-      O DNS fica na Hostinger até a rodada da Cloudflare; a sobreposição com
+      Desde 21-11-2026 o DNS está na Cloudflare (decisão 1A); a sobreposição com
       Vercel e Netlify em hospedagem se resolve por produto contratado.
 
   aws:

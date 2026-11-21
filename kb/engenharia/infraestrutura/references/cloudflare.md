@@ -48,6 +48,15 @@ Falha ou divergência interrompe a sequência; reconciliar o estado antes de
 repetir qualquer escrita. A decisão de migrar não executa nem autoriza os
 passos.
 
+Executada em 21-11-2026 com três concessões do Nobel: zona criada (nameservers
+amalia e marvin.ns.cloudflare.com), 11 registros importados de um arquivo BIND
+gerado da zona da Hostinger, sem proxy, e comparação 11 a 11 pela API sem
+diferença. A consulta direta aos servidores da Cloudflare pela porta 53 foi
+recusada pela rede da estação, então a conferência ficou na API. A Hostinger
+aceitou a troca e devolveu os novos nameservers; a zona fica pendente até a
+delegação do .br propagar. Volta, se precisar: nameservers
+helios.dns-parking.com e aster.dns-parking.com, com nova concessão.
+
 ## Túnel
 
 No primeiro túnel, instalar `cloudflared` pelo

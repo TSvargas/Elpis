@@ -7,9 +7,9 @@
 
 ## Gates e limites
 
-- Cloudflare: binding PENDENTE até guarda testado e ceiling DENTRO. DNS, túnel,
-  Access e R2 exigem concessão por operação; confira a
-  [referência](references/cloudflare.md) para migração e limites.
+- Cloudflare: binding DENTRO desde 21-11-2026. DNS, túnel, Access e R2 exigem
+  concessão por operação; confira a [referência](references/cloudflare.md) para
+  migração e limites.
 
 - Binding `hostinger-conta` exige ceiling DENTRO antes de qualquer chamada;
   `validar-conexao-infraestrutura` confere o alvo após a ativação do guarda.
@@ -21,8 +21,9 @@
   de segredos.
 - A API limita a 90 requisições por minuto por usuário. Em 429 respeitar
   `Retry-After`; compra 202 é assíncrona: consultar, nunca repetir.
-- DNS: validar a mudança, listar snapshot, aplicar com concessão e ler de volta.
-  A migração para Cloudflare foi decidida e depende de concessão por passo.
+- DNS: desde 21-11-2026, a zona de orison.com.br está na Cloudflare (registro e
+  e-mail na Hostinger). Mudar registro: conferir, aplicar com concessão e ler de
+  volta pela `cf`.
 - Compra da VPS pelo Nobel; depois setup, acesso, proteção e dados. Deploy de
   software é `engenharia/deployment`; implantação operacional é
   `campo/implantacao`.

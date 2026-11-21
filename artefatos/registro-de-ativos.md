@@ -2182,3 +2182,17 @@ Resultado do encerramento de 21-11-2026 (`fechamento-261121-cloudflare`): o
 manifesto conferiu 1.184 arquivos e 12 destinos; o limpador removeu o dossiê
 inteiro, com destinos preservados, mapa no mesmo SHA-256 e validar-ativos com
 0 erro. — [Claude · 21-11-2026]
+
+## 21-11-2026 · Migração do DNS de orison.com.br para a Cloudflare
+
+Decisão 1A do Nobel, executada no mesmo dia com três concessões dele
+(`cf zones create`, `cf dns records import` e `hostinger domains portfolio
+update-nameservers`), registradas pelo guarda. Zona criada na Cloudflare
+(nameservers amalia e marvin.ns.cloudflare.com); os 11 registros da Hostinger
+(MX, DKIM, SPF, DMARC, autoconfiguração, `www` e A) importados sem proxy e
+comparados pela API, 11 a 11, sem diferença. O domínio não tinha DNSSEC. A
+consulta direta aos servidores da Cloudflare pela porta 53 foi recusada pela
+rede da estação. A Hostinger aceitou a troca e a leitura de volta mostra os
+novos nameservers; a zona da Cloudflare fica pendente até a delegação do .br
+propagar. Registro do domínio e caixa de e-mail seguem na Hostinger. KB de
+infraestrutura e mapa atualizados. — [Claude · 21-11-2026]

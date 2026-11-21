@@ -62,9 +62,9 @@ privacidade, então as duas escritas de domínio não se aplicam a ele. A renova
 está liberada, com carência até 28-02-2028; a API não devolve o preço.
 Entitlement da Mail API e origem do binário Linux de `hostinger-mail` não
 confirmados; fontes divergem sobre o nome da variável. A disponibilidade de
-domínio tem quota separada não publicada. DNS fica na Hostinger até a rodada
-Cloudflare; ler e enviar mensagens fica para Resend. Domínio e e-mail vencem em
-16-11-2027, sem renovação automática.
+domínio tem quota separada não publicada. Desde 21-11-2026 o DNS está na
+Cloudflare e a Hostinger guarda registro e e-mail; ler e enviar mensagens fica
+para Resend. Domínio e e-mail vencem em 16-11-2027, sem renovação automática.
 
 [Documentação de VPS](https://www.hostinger.com/br/hospedagem-vps),
 [e-mail](https://www.hostinger.com/br/email-profissional) e

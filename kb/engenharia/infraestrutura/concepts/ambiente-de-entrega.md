@@ -14,6 +14,7 @@ acesso, proteção e dados seguem após compra e autorização aplicável. Softw
 projetos Docker sobre esse ambiente pertencem a deployment técnico.
 `campo/implantacao` trata atores, adoption e resultado operacional no cliente.
 
-O DNS permanece na Hostinger até a rodada Cloudflare. A administração de e-mail
-em leitura integra a conta, mas leitura e envio de mensagens ficam para a rodada
-Resend. Nenhuma dessas fronteiras concede autoridade ao agente.
+Desde 21-11-2026 o DNS de orison.com.br está na Cloudflare; registro do domínio
+e caixa de e-mail seguem na Hostinger. A administração de e-mail em leitura
+integra a conta, mas leitura e envio de mensagens ficam para a rodada Resend.
+Nenhuma dessas fronteiras concede autoridade ao agente.
