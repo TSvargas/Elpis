@@ -5,9 +5,14 @@
 
 Passe um `site` encontrado na Overture ou no Apify. Inclua o CNPJ quando
 conhecido. A leitura pública consulta o `robots.txt` e visita a home e os dois
-primeiros links de contato do mesmo domínio. O agente HTTP usa
-`Orison-Elpis/1.0`, timeout de até oito segundos por requisição, pausa entre
-requisições, máximo de 2 MB por página e cache de sucesso de 60 dias.
+primeiros links de contato do mesmo domínio. Sob categoria do `.br`, o mesmo
+rótulo conta como mesmo titular (`empresa.com.br` redireciona para
+`empresa.ind.br`); fora disso, redirecionamento para outro host falha. Perfil
+de rede social, vídeo ou link de mensagem não é site: vai para `redes[]` e
+`sites.py` o recusa como URL. O agente HTTP usa `Orison-Elpis/1.0`, timeout de
+até oito segundos por requisição, pausa entre requisições, máximo de 2 MB por
+página e cache de sucesso de 60 dias, reprojetado pelas regras atuais a cada
+leitura. Número 0800 ou 0300 não tem forma E.164 e fica fora de `telefones[]`.
 
 ```bash
 python3 scripts/comercial/sites.py enriquecer --url https://empresa.example --cnpj 12345678000195

@@ -37,6 +37,12 @@ SET autoload_known_extensions=false;
 SET enable_progress_bar=false;
 """
 SUFIXO_SOCIAL = r"( (ltda|limitada|eireli|s a|sa|me|epp|slu))+$"
+# Nome no mesmo município é pré-requisito; CEP de 5 dígitos sozinho só vale
+# com nome exato. Confiança alta a partir de 90.
+PONTOS = {
+    "exato": {"cep_endereco": 100, "cep": 90, "endereco": 85, "cep5": 70},
+    "prefixo": {"cep_endereco": 90, "cep": 80, "endereco": 75},
+}
 
 
 def literal(texto):
@@ -220,7 +226,27 @@ def cadastro(caminho, cnpjs):
         """, cnpjs)}
 
 
+def nomes_cadastrais(estabelecimento):
+    return {re.sub(SUFIXO_SOCIAL, "", pj.normalizar(estabelecimento[campo]))
+            for campo in ("razao_social", "nome_fantasia")} - {""}
+
+
+def tipo_de_nome(nome_lugar, nomes):
+    # Prefixo em palavras inteiras: "localiza" casa "localiza servicos prime";
+    # "estacionamento" não casa "park show estacionamento".
+    if nome_lugar in nomes:
+        return "exato"
+    for nome in nomes:
+        curto, longo = sorted((nome, nome_lugar or ""), key=len)
+        if len(curto) >= 5 and longo.startswith(curto + " "):
+            return "prefixo"
+    return None
+
+
 def nota(lugar, estabelecimento):
+    tipo = tipo_de_nome(lugar["nome_normalizado"], nomes_cadastrais(estabelecimento))
+    if tipo is None:
+        return (0, "")
     cep = re.sub(r"\D", "", estabelecimento["cep"] or "")
     municipio = pj.normalizar(estabelecimento["municipio"])
     rua = pj.normalizar(estabelecimento["logradouro"])
@@ -233,16 +259,24 @@ def nota(lugar, estabelecimento):
         uf = (local["uf"] or "").upper().removeprefix("BR-")
         if uf and uf != estabelecimento["uf"]:
             continue
-        mesmo_cep = len(cep) == 8 and cep == re.sub(r"\D", "", local["cep"] or "")
+        cep_fonte = re.sub(r"\D", "", local["cep"] or "")
+        mesmo_cep = len(cep) == 8 and cep == cep_fonte
         endereco_fonte = re.sub(r"\b(?:n|no|numero) (?=\d)", "", pj.normalizar(local["endereco"]))
         mesmo_endereco = (bool(rua and numero and re.search(r"\d", numero))
                           and endereco in f" {endereco_fonte} ")
         if mesmo_cep and mesmo_endereco:
-            melhor = max(melhor, (100, "nome_municipio_cep_endereco"))
+            prova = "cep_endereco"
         elif mesmo_cep:
-            melhor = max(melhor, (90, "nome_municipio_cep"))
-        elif uf and mesmo_endereco:
-            melhor = max(melhor, (85, "nome_municipio_uf_endereco"))
+            prova = "cep"
+        elif mesmo_endereco:
+            prova = "endereco"
+        elif len(cep) == 8 and cep[:5] == cep_fonte[:5]:
+            prova = "cep5"
+        else:
+            continue
+        pontos = PONTOS[tipo].get(prova, 0)
+        if pontos:
+            melhor = max(melhor, (pontos, f"nome_{tipo}_{prova}"))
     return melhor
 
 
@@ -255,17 +289,24 @@ def casar(banco, receita, cnpjs, oposicao, executar=None):
     alvos = []
     for estabelecimento in ficha.values():
         municipio = pj.normalizar(estabelecimento["municipio"])
-        nomes = {re.sub(SUFIXO_SOCIAL, "", pj.normalizar(estabelecimento[campo]))
-                 for campo in ("razao_social", "nome_fantasia")} - {""}
         if municipio:
-            alvos.extend((estabelecimento["cnpj"], nome, municipio) for nome in sorted(nomes))
+            alvos.extend((estabelecimento["cnpj"], nome, municipio)
+                         for nome in sorted(nomes_cadastrais(estabelecimento)))
     candidatos = defaultdict(list)
     if alvos:
         valores = ", ".join("(" + ", ".join(map(literal, alvo)) + ")" for alvo in alvos)
+        # Junta por município e filtra nome exato ou prefixo em palavras
+        # inteiras; tipo_de_nome repete a regra em Python antes da nota.
         sql = f"""
-            WITH alvos(cnpj, nome, municipio) AS (VALUES {valores})
-            SELECT a.cnpj, l.* FROM lugares l JOIN alvos a ON l.nome_normalizado = a.nome
-            WHERE len(list_filter(l.enderecos, lambda e: e.municipio_normalizado = a.municipio)) > 0;
+            WITH alvos(cnpj, nome, municipio) AS (VALUES {valores}),
+            perto AS (
+                SELECT DISTINCT a.cnpj, l.id
+                FROM (SELECT id, nome_normalizado, unnest(enderecos) AS e FROM lugares) l
+                JOIN alvos a ON l.e.municipio_normalizado = a.municipio
+                WHERE l.nome_normalizado = a.nome
+                   OR (length(a.nome) >= 5 AND starts_with(l.nome_normalizado, a.nome || ' '))
+                   OR (length(l.nome_normalizado) >= 5 AND starts_with(a.nome, l.nome_normalizado || ' ')))
+            SELECT p.cnpj, l.* FROM perto p JOIN lugares l ON l.id = p.id;
         """
         for linha in consultar_lugares(banco, sql, executar):
             candidatos[linha["cnpj"]].append(linha)

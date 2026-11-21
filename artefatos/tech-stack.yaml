@@ -71,8 +71,7 @@ owner: arquiteto-ativos
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 fila:
-- overture-maps # rodada conjunta com apify; carga integral e aceite pendentes
-- apify # ativação da conta própria e orquestração pendentes
+- apify # token com escopo no cofre; falta validar online e ativar (21-11-2026)
 - hostinger
 - github
 - cloudflare
@@ -194,10 +193,12 @@ softwares:
       agente: operador-outbound
       binding: overture-lugares-publico
     plano: Dados abertos gratuitos, sem conta ou chave (PLANOS_SERVICOS#overture-maps).
-    estado: abstraido
+    estado: operacional
     dados: >-
       Local. Licenças CDLA Permissive 2.0, Apache 2.0 e CC0 1.0 conforme a
-      fonte, com atribuição. Sem nota nem avaliações. Carga integral pendente.
+      fonte, com atribuição. Sem nota nem avaliações. Carga integral de
+      20-11-2026 com 5.888.576 lugares, atualizada pelo timer orison-overture
+      (segunda, 06h). Casa 13% dos CNPJs ativos de pequeno e demais porte.
     nota: >-
       Decisão 1A do Nobel em 20-11-2026 (cartão de descoberta): a base local
       vem primeiro, e o Apify só entra onde nota, avaliações ou cobertura do

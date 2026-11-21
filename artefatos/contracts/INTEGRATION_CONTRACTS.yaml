@@ -377,7 +377,9 @@ integrations:
   ceiling_evidence: >-
     Catálogo oficial respondeu com release 2026-11-18.0. A amostra de Santos
     publicou 23.559 IDs distintos por S3 anônimo, sem cadeia de credenciais.
-  validated: null
+    A carga integral do Brasil de 20-11-2026 publicou 5.888.576 lugares
+    distintos, 2.174.664 com site e 218.456 com e-mail institucional.
+  validated: '2026-11-21'
   system_owner: Overture Maps Foundation publica o catálogo e o dataset.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: Catálogo STAC oficial e decisão 1A do Nobel em 20-11-2026.
@@ -388,9 +390,13 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
-    date: null
-    method: Conferir carga integral e contagens do Brasil e buscar uma amostra na base publicada.
+    result: VALIDADA
+    date: '2026-11-21'
+    method: >-
+      Carga integral pelo serviço orison-overture (resultado ATUALIZADA, 16 min).
+      buscar por nome e município em 1,7 s e casar sobre 400 CNPJs ativos de
+      quatro municípios em 1,7 s, com 53 casamentos (13%). Primeiro montar real
+      (embalagens plásticas em Joinville, porte demais) casou 4 de 13 CNPJs.
 
 - id: apify-locais
   name: Apify — Google Maps Scraper para descoberta complementar
@@ -447,8 +453,11 @@ integrations:
     conexão, limites por domínio, timeout e tamanho, cache e oposição comuns.
     Projeção de caixas institucionais no domínio e canais publicados pelo site.
   ceiling: DENTRO
-  ceiling_evidence: Interface pública sem credencial, validada offline com respostas HTTP sintéticas.
-  validated: null
+  ceiling_evidence: >-
+    Interface pública sem credencial, validada offline com respostas HTTP
+    sintéticas e, em 21-11-2026, em três sites corporativos reais de uma
+    shortlist, com robots.txt consultado.
+  validated: '2026-11-21'
   system_owner: Cada empresa mantém o site e publica os próprios canais.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: Decisão 2A do Nobel e domínio corporativo usado como fonte do canal.
@@ -458,9 +467,12 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
-    date: null
-    method: Primeiro uso em site corporativo público da shortlist, com conferência dos canais e de robots.txt.
+    result: VALIDADA
+    date: '2026-11-21'
+    method: >-
+      Primeiro montar real leu três sites corporativos da shortlist (um com
+      redirecionamento de .com.br para .ind.br), com robots.txt por origem,
+      e devolveu duas caixas institucionais e telefones em E.164.
 
 - id: fireflies-reunioes
   name: Fireflies — reuniões comerciais

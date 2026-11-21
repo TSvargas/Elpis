@@ -58,9 +58,8 @@ conforme [registrar CRM](../crm/registrar-crm.md).
 - **Risk tier:** MEDIUM. Gasto limitado e inscrição de contas no CRM. Quadro
   proprietário armazenado somente na shortlist local.
 - **Writeback externo:** Apify reserva consumo no livro-razão e limita cobrança.
-  `registrar` envia nome, CNPJ, site confirmado por fonte independente do Google
-  e `place_id` associado, quando disponíveis. Telefone fica na shortlist
-  enquanto a interface de Contas não o aceitar.
+  `registrar` envia nome, CNPJ, site e telefone comercial confirmados por fonte
+  independente do Google e `place_id` associado, quando disponíveis.
 - **Execução pelo tier:** o Nobel delimita recorte, gasto e delegação. O
   operador chama o mecanismo no recorte autorizado.
 - **Side effects:** leitura pública de sites, cache dos adaptadores, consumo
@@ -85,8 +84,10 @@ python3 scripts/comercial/prospeccao.py registrar ID
 
 `montar` busca até 100 estabelecimentos na Receita, aplica oposição, cruza os
 CNPJs com a Overture e usa Apify somente com orçamento positivo. O cruzamento
-Apify exige nome, município e UF, associação única no recorte e contatos
-compatíveis quando comparáveis. A seguir o mecanismo lê os sites disponíveis,
+Apify usa a régua de pontos da Overture sobre o endereço cadastral, que não
+entra na shortlist; sem prova de endereço, aceita nome exato com município e
+UF. Exige associação única no recorte e contatos compatíveis quando
+comparáveis. A seguir o mecanismo lê os sites disponíveis,
 reaplica oposição e ordena por presença de site, e-mail institucional e
 telefone, depois por porte e nota Google decrescentes, com CNPJ crescente como
 desempate. Consulta e audita o quadro somente dos selecionados. `registrar`

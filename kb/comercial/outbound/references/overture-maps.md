@@ -24,12 +24,18 @@ padrão, e informe `--amostra-municipio` e quatro coordenadas em `--bbox`.
 
 `buscar` devolve `locais[]`. Os filtros informados são cumulativos. A categoria
 usa o identificador do schema. `casar` devolve `casamentos[]` por CNPJ em
-formato de 14 posições, com pontuação removida. O vínculo compara nome
-normalizado com razão social e fantasia, município e evidência de CEP ou de
-logradouro, número e UF. A nota 100 indica CEP e endereço, 90 indica CEP e 85
-indica endereço com UF. Empate retorna `AMBIGUO`. Resultados sem evidência
-voltam como `SEM_CASAMENTO` ou `CNPJ_AUSENTE`. A confiança da origem é separada
-da nota de casamento. Opt-out remove a entrada correspondente.
+formato de 14 posições, com pontuação removida. O vínculo exige o mesmo
+município e nome normalizado igual à razão social ou à fantasia, ou prefixo em
+palavras inteiras com 5 ou mais caracteres ("localiza" casa "localiza servicos
+prime"; "estacionamento" não casa "park show estacionamento"). UF divergente
+descarta o lugar. Nome exato pontua 100 com CEP e endereço, 90 com CEP, 85 com
+endereço e 70 com os 5 primeiros dígitos do CEP. Prefixo pontua 90, 80 e 75,
+sem a regra de 5 dígitos. Confiança alta a partir de 90. Empate retorna
+`AMBIGUO`. Resultados sem evidência voltam como `SEM_CASAMENTO` ou
+`CNPJ_AUSENTE`. A confiança da origem é separada da nota de casamento. Opt-out
+remove a entrada correspondente. Em 21-11-2026, 400 CNPJs ativos de pequeno e
+demais porte de Joinville, Curitiba, Campinas e Goiânia casaram 53 vezes
+(13%), 32 com site; a regra anterior, só de nome exato, casava 32 (8%).
 
 Cada saída bem-sucedida inclui `atribuicao`. Preserve ao exportar. Atribuição à
 Overture Maps Foundation e aos fornecedores da linha, com o aviso de que a

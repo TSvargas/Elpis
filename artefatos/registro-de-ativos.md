@@ -1954,3 +1954,23 @@ pendente de Apify. Commands e espelho Codex gerados. O telefone comercial
 segue local até o CRM aceitar o campo em Contas. Publicação da base
 integral da Overture, ativação do Apify e aceite do Chief pendentes.
 — [Codex · 20-11-2026]
+
+## 21-11-2026 · Ativação da descoberta e telefone em Contas
+
+Decisão 1A do Nobel em 21-11-2026: Contas ganhou a coluna Telefone
+(phone_number) e a descrição do CNPJ passou a citar o formato alfanumérico,
+pelo plugin do Notion com autorização de esquema concedida pelo Nobel.
+`crm.py registrar-conta` aceita `--telefone`; `prospeccao.py registrar` envia
+o telefone comercial de fonte independente do Google. O casamento da Overture
+passou a aceitar prefixo em palavras inteiras e CEP de 5 dígitos com nome
+exato, e o cruzamento Apify usa a mesma régua sobre o endereço cadastral.
+Perfis de rede social deixaram de contar como site, redirecionamento sob o
+mesmo rótulo do `.br` é aceito e números 0800 ficam fora do E.164.
+`overture-lugares-publico` e `sites-empresas-publicos` validados; a Overture
+ficou operacional na tech-stack.
+
+Evidência: carga integral da Overture com 5.888.576 lugares. Em 400 CNPJs
+ativos de quatro municípios, o casamento subiu de 32 para 53 (13%) em 1,7 s.
+O primeiro `montar` real leu três sites corporativos sem falha. Passaram 19
+testes da descoberta, 14 da prospecção e 14 do CRM; validador com zero erros.
+`apify-locais` aguarda a validação online do token. — [Claude · 21-11-2026]

@@ -21,6 +21,12 @@ GRATUITOS = frozenset((
     "mail.com me.com msn.com outlook.com outlook.com.br pm.me proton.me protonmail.com "
     "terra.com.br tutanota.com uol.com.br yahoo.com yahoo.com.br yandex.com zoho.com"
 ).split())
+# Perfil em rede social, vídeo ou link de mensagem não é site da empresa.
+PLATAFORMAS = (
+    "facebook.com fb.com instagram.com linkedin.com linktr.ee tiktok.com twitter.com "
+    "wa.me whatsapp.com x.com youtu.be youtube.com"
+).split()
+CATEGORIAS_BR = frozenset("adv agr arq art com eco emp eng far imb ind inf log med net srv tec".split())
 ROTULO = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOST = rf"(?:{ROTULO}\.)+[a-z]{{2,63}}"
 EMAIL_PJ = rf"(?:{'|'.join(PREFIXOS)})@{HOST}"
@@ -83,6 +89,32 @@ def dominio(valor):
     return urlsplit(url).hostname.removeprefix("www.") if url else None
 
 
+def rotulo_br(host):
+    # Rótulo registrado sob categoria do .br: termotecnica em www.termotecnica.ind.br.
+    partes = (host or "").split(".")
+    if len(partes) >= 3 and partes[-1] == "br" and partes[-2] in CATEGORIAS_BR:
+        return partes[-3]
+    return None
+
+
+def mesmo_titular(host, outro):
+    # Mesmo host, ou mesmo rótulo sob categorias do .br (empresa.com.br e
+    # empresa.ind.br, ou loja.empresa.com.br). Fora do .br, só host igual.
+    if not host or not outro:
+        return False
+    return host == outro or (rotulo_br(host) is not None and rotulo_br(host) == rotulo_br(outro))
+
+
+def plataforma(valor):
+    host = dominio(valor) or ""
+    return any(host == nome or host.endswith("." + nome) for nome in PLATAFORMAS)
+
+
+def site_pj(valor):
+    url = url_publica(valor)
+    return None if url is None or plataforma(url) else url
+
+
 def telefone(valor):
     if not isinstance(valor, str):
         return None
@@ -95,6 +127,9 @@ def telefone(valor):
     if not internacional and len(digitos) in {10, 11}:
         digitos = "55" + digitos
     if not internacional and not (digitos.startswith("55") and len(digitos) in {12, 13}):
+        return None
+    # DDD não começa por 0: 0800 e 0300 não têm forma E.164.
+    if digitos.startswith("55") and len(digitos) in {12, 13} and digitos[2] == "0":
         return None
     return "+" + digitos if re.fullmatch(r"[1-9][0-9]{7,14}", digitos) else None
 
@@ -134,13 +169,15 @@ def rede_pj(valor):
 
 
 def contatos(sites=(), telefones=(), emails=(), redes=()):
-    sites = sorted(set(filter(None, (url_publica(x) for x in itens(sites)))))
+    urls = sorted(set(filter(None, (url_publica(x) for x in itens(sites)))))
+    sites = [url for url in urls if not plataforma(url)]
+    perfis = [url for url in urls if plataforma(url)]
     return {
         "site": sites[0] if sites else None,
         "sites": sites,
         "telefones": sorted(set(filter(None, (telefone(x) for x in itens(telefones))))),
         "emails_institucionais": emails_pj(emails, sites),
-        "redes": sorted(set(filter(None, (rede_pj(x) for x in itens(redes))))),
+        "redes": sorted(set(filter(None, (rede_pj(x) for x in itens(redes) + perfis)))),
     }
 
 

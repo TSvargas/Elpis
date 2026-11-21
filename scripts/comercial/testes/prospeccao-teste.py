@@ -62,12 +62,27 @@ class Prospeccao(unittest.TestCase):
                         "quantidade_avaliacoes": 12}]
         self.falhas = {}
         self.apify_status = "RUNNING"
+        self.enderecos = {}
+        ficha = patch.object(fluxo.lugares, "cadastro", side_effect=self.cadastro_falso)
+        ficha.start()
+        self.addCleanup(ficha.stop)
         dublê = patch.object(fluxo.subprocess, "run", side_effect=self.executar_falso)
         dublê.start()
         self.addCleanup(dublê.stop)
         espera = patch.object(fluxo.time, "sleep")
         espera.start()
         self.addCleanup(espera.stop)
+
+    def cadastro_falso(self, caminho, cnpjs):
+        self.assertEqual(caminho, fluxo.pj.dados_orison() / "cnpj/cnpj.sqlite")
+        fichas = {}
+        for c in self.cadastros:
+            if c["cnpj"] in cnpjs:
+                endereco = self.enderecos.get(c["cnpj"], {"cep": "01010000", "logradouro": "SUL", "numero": "7"})
+                fichas[c["cnpj"]] = {"cnpj": c["cnpj"], "razao_social": c["razao_social"],
+                                     "nome_fantasia": c["nome_fantasia"], "municipio": "SAO PAULO",
+                                     "uf": c["uf"], "tipo_logradouro": "RUA", **endereco}
+        return fichas
 
     def executar_falso(self, comando, **opcoes):
         crm = comando[0] == "secret-run"
@@ -189,6 +204,18 @@ class Prospeccao(unittest.TestCase):
         self.assertEqual(b["falhas"]["apify"], "casamento_ambiguo")
         self.assertNotIn("apify", b)
 
+    def test_apify_casa_por_prefixo_com_endereco_e_exige_prova(self):
+        self.locais += [{"place_id": "google-c", "nome": "Aço Norte Industrial", "municipio": "São Paulo",
+                         "uf": "SP", "cep": "01010-000", "endereco": "Rua Sul, 7 - Centro", "nota_google": 4.1},
+                        {"place_id": "google-x", "nome": "Metal Ágil Usinagem", "municipio": "São Paulo",
+                         "uf": "SP", "cep": "04000-000", "endereco": "Av. Norte, 1", "nota_google": 3.0}]
+        self.enderecos[A] = {"cep": "02020000", "logradouro": "LESTE", "numero": "9"}
+        _, shortlist = self.montar("--orcamento-usd", "0.02", "--limite", "3")
+        por_cnpj = {c["cnpj"]: c for c in shortlist["candidatos"]}
+        self.assertEqual(por_cnpj[C]["apify"]["place_id"], "google-c")
+        self.assertEqual(por_cnpj[B]["apify"]["place_id"], "google-b")
+        self.assertNotIn("apify", por_cnpj[A])
+
     def test_oposicao_antes_de_enriquecer_e_antes_do_crm(self):
         self.cadastros.append(empresa(X, "Empresa omitida pela Overture"))
         self.oposicao.write_text(json.dumps({"cnpjs": [C]}))
@@ -240,11 +267,11 @@ class Prospeccao(unittest.TestCase):
         recibo, _ = self.montar("--orcamento-usd", "0.02")
         primeiro = self.cli("registrar", recibo["id"])
         segundo = self.cli("registrar", recibo["id"])
-        self.assertEqual(primeiro["resultado"], "PARCIAL")
+        self.assertEqual(primeiro["resultado"], "REGISTRADO")
         self.assertEqual([c["resultado"] for c in primeiro["contas"]], ["CRIADO", "CRIADO"])
         self.assertEqual([c["resultado"] for c in segundo["contas"]], ["SEM_ALTERACAO", "SEM_ALTERACAO"])
-        self.assertEqual(primeiro["contas"][0]["lacunas"], {"telefone": "telefone_crm_nao_suportado"})
-        self.assertEqual(self.contas[A], ["--cnpj", A, "--nome=Metal Ágil", "--site", AT])
+        self.assertEqual(primeiro["contas"][0]["lacunas"], {})
+        self.assertEqual(self.contas[A], ["--cnpj", A, "--nome=Metal Ágil", "--site", AT, "--telefone", FONE])
         self.assertEqual(self.contas[B], ["--cnpj", B, "--nome=Forja Leste", "--site", BT,
                                          "--google-place-id", "google-b"])
         arquivo = self.pasta / "auditoria-quadro.jsonl"
@@ -262,7 +289,7 @@ class Prospeccao(unittest.TestCase):
 
     def test_crm_erro_individual_e_falha_de_ambiente(self):
         recibo, _ = self.montar()
-        args_a = ("--cnpj", A, "--nome=Metal Ágil", "--site", AT)
+        args_a = ("--cnpj", A, "--nome=Metal Ágil", "--site", AT, "--telefone", FONE)
         args_seguinte = ("--cnpj", B, "--nome=Forja Leste")
         self.falhas[("crm", "registrar-conta", args_a)] = resposta(
             {"resultado": "INDETERMINADO", "erro": "escrita_indeterminada"}, erro=True)
@@ -275,10 +302,9 @@ class Prospeccao(unittest.TestCase):
         self.assertEqual(erro["erro"], "fonte_fora_do_escopo")
         self.assertEqual(len(erro["contas"]), 1)
 
-    def test_contrato_real_crm_nao_aceita_telefone_em_contas(self):
-        with self.assertRaises(fluxo.crm.Failure) as erro:
-            fluxo.crm.cli(["registrar-conta", "--cnpj", A, "--nome", "Metal Ágil", "--telefone", FONE])
-        self.assertEqual(erro.exception.code, "argumentos_invalidos")
+    def test_contrato_real_crm_aceita_telefone_em_contas(self):
+        args = fluxo.crm.cli(["registrar-conta", "--cnpj", A, "--nome", "Metal Ágil", "--telefone", FONE])
+        self.assertEqual(args.telefone, FONE)
 
 
 if __name__ == "__main__":

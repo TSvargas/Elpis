@@ -27,7 +27,7 @@ Página CRM: `41e78d0d-0859-8111-af69-e62d741dae69`.
 
 | Fonte         | Campos                                                                                                                                                               |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contas        | Nome, CNPJ, razão social, CNAE principal, município/UF, porte, site, Google `place_id`, origem, relação, próximo passo e data.                                       |
+| Contas        | Nome, CNPJ, razão social, CNAE principal, município/UF, porte, site, telefone comercial, Google `place_id`, origem, relação, próximo passo e data.                   |
 | Contatos      | Nome, email, telefone, cargo, papel, LinkedIn, conta, origem e base legal da LGPD.                                                                                   |
 | Oportunidades | Nome, conta, problema, origem, estágio, datas de contato, proposta e caixa, valores inicial e mensal, próxima ação e data, registro no Git e motivo de encerramento. |
 

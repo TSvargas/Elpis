@@ -68,8 +68,9 @@ Use `registrar-conta`, `registrar-contato`, `registrar-oportunidade` ou
 task `localizar-empresa-places` confirmar o estabelecimento, passe somente o dado
 do Google `place_id` via `registrar-conta --google-place-id PLACE_ID`, com nome
 e CNPJ de fonte cadastral. Se a conta já existe, preserve o nome registrado.
-Site, telefone e demais atributos de Places ficam transitórios. Preserve o
-recibo anterior quando corrigir uma linha existente.
+Site, telefone e demais atributos de Places ficam transitórios; site e telefone
+entram em Contas (`--site`, `--telefone`) só de fonte independente do Google.
+Preserve o recibo anterior quando corrigir uma linha existente.
 
 ## Critérios de aceite
 

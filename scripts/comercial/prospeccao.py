@@ -26,6 +26,7 @@ if __name__ == "__main__":
 
 import apify
 import crm
+import lugares
 from lugares import SUFIXO_SOCIAL
 
 
@@ -142,7 +143,7 @@ def combinar_contatos(candidato, fonte):
         pj.itens(candidato.get("emails_institucionais")) + pj.itens(fonte.get("emails_institucionais")),
         pj.itens(candidato.get("redes")) + pj.itens(fonte.get("redes")),
     )
-    dados["site"] = candidato.get("site") or pj.url_publica(fonte.get("site")) or dados["site"]
+    dados["site"] = candidato.get("site") or pj.site_pj(fonte.get("site")) or dados["site"]
     candidato.update(dados)
 
 
@@ -185,32 +186,45 @@ def uf_apify(estado):
     return UF_POR_NOME.get(nome, estado.strip().upper().removeprefix("BR-"))
 
 
+def nota_apify(lugar, estabelecimento):
+    # Mesma régua de lugares.casar. Sem prova de endereço, vale a regra
+    # anterior: nome exato, município e UF, com unicidade nos dois lados.
+    pontos = lugares.nota(lugar, estabelecimento)[0]
+    local = lugar["enderecos"][0]
+    if (not pontos and local["uf"] == estabelecimento["uf"]
+            and local["municipio_normalizado"] == pj.normalizar(estabelecimento["municipio"])
+            and lugares.tipo_de_nome(lugar["nome_normalizado"],
+                                     lugares.nomes_cadastrais(estabelecimento)) == "exato"):
+        return 60
+    return pontos
+
+
 def cruzar_apify(candidatos, locais):
-    # A busca cadastral não devolve endereço. Exige nome exato normalizado,
-    # município/UF e unicidade nos dois lados do recorte para atribuir o local.
-    indice = {}
-    for candidato in candidatos.values():
-        nomes = {nome_comercial(candidato.get(campo)) for campo in ("razao_social", "nome_fantasia")} - {""}
-        municipio, uf = pj.normalizar(candidato.get("municipio")), candidato.get("uf")
-        for nome in nomes:
-            indice.setdefault((nome, municipio, uf), []).append(candidato["cnpj"])
+    # O endereço cadastral serve só ao casamento e não entra na shortlist.
+    ficha = lugares.cadastro(pj.dados_orison() / "cnpj/cnpj.sqlite", list(candidatos))
     por_cnpj = {}
     ambiguos = set()
     for lugar in locais:
         if not all(isinstance(lugar.get(c), str) for c in ("nome", "municipio", "uf", "place_id")):
             continue
-        chave = (nome_comercial(lugar["nome"]), pj.normalizar(lugar["municipio"]), uf_apify(lugar["uf"]))
-        cnpjs = indice.get(chave, [])
+        texto = {campo: lugar[campo] if isinstance(lugar.get(campo), str) else None for campo in ("cep", "endereco")}
+        adaptado = {"nome_normalizado": nome_comercial(lugar["nome"]), "enderecos": [
+            {"municipio_normalizado": pj.normalizar(lugar["municipio"]), "uf": uf_apify(lugar["uf"]), **texto}]}
+        notas = {cnpj: nota_apify(adaptado, ficha[cnpj]) for cnpj in candidatos if cnpj in ficha}
+        maior = max(notas.values(), default=0)
+        cnpjs = [cnpj for cnpj, pontos in notas.items() if maior and pontos == maior]
         if len(cnpjs) == 1:
-            por_cnpj.setdefault(cnpjs[0], {})[lugar["place_id"]] = lugar
+            por_cnpj.setdefault(cnpjs[0], {})[lugar["place_id"]] = (maior, lugar)
         elif cnpjs:
             ambiguos.update(cnpjs)
-    for cnpj, lugares in por_cnpj.items():
-        if len(lugares) != 1:
+    for cnpj, achados in por_cnpj.items():
+        maior = max(pontos for pontos, _ in achados.values())
+        melhores = [lugar for pontos, lugar in achados.values() if pontos == maior]
+        if len(melhores) != 1:
             ambiguos.add(cnpj)
         if cnpj in ambiguos:
             continue
-        lugar = next(iter(lugares.values()))
+        lugar = melhores[0]
         candidato = candidatos[cnpj]
         sites = {pj.dominio(site) for site in pj.itens(lugar.get("sites")) + pj.itens(lugar.get("site"))} - {None}
         telefones = set(pj.itens(lugar.get("telefones")))
@@ -287,7 +301,7 @@ def ler_site(candidato):
         return "FALHOU"
     if dados["resultado"] == "OK":
         combinar_contatos(candidato, dados)
-        candidato["site_crm"] = candidato.get("site_crm") or pj.url_publica(dados.get("site"))
+        candidato["site_crm"] = candidato.get("site_crm") or pj.site_pj(dados.get("site"))
         candidato["telefones_crm"] = sorted(set(pj.itens(candidato.get("telefones_crm"))
                                                   + pj.itens(dados.get("telefones"))))
     elif dados["resultado"] != "SUPRIMIDO":
@@ -407,7 +421,7 @@ def registrar_conta(candidato):
         raise pj.Falha("nome_cadastral_ausente")
     cnpj = candidato["cnpj"]
     args = ["registrar-conta", "--cnpj", cnpj, "--nome=" + nome]
-    site = pj.url_publica(candidato.get("site_crm"))
+    site = pj.site_pj(candidato.get("site_crm"))
     place_id = candidato.get("apify", {}).get("place_id")
     if site:
         args += ["--site", site]
@@ -415,10 +429,8 @@ def registrar_conta(candidato):
         args += ["--google-place-id", apify.atomo(place_id)]
     telefones = candidato.get("telefones_crm", [])
     lacunas = {}
-    if telefones and "telefone" in crm.SCHEMA["conta"]:
+    if telefones:
         args += ["--telefone", telefones[0]]
-    elif telefones:
-        lacunas["telefone"] = "telefone_crm_nao_suportado"
     elif candidato.get("telefones"):
         lacunas["telefone"] = "telefone_sem_fonte_independente_do_google"
     dados = executar("crm", *args)

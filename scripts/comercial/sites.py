@@ -215,7 +215,7 @@ class Visita:
 
     def baixar(self, url, *, robots=False):
         for _ in range(4):
-            if pj.dominio(url) != self.dominio:
+            if not pj.mesmo_titular(pj.dominio(url), self.dominio):
                 raise pj.Falha("redirecionamento_fora_do_dominio")
             partes = urlsplit(url)
             if (re.search(r"%2f|%5c", partes.path, re.I)
@@ -269,7 +269,7 @@ class Visita:
         candidatos = []
         for href in pagina.links:
             link = pj.url_publica(urljoin(final, href))
-            if not link or pj.dominio(link) != self.dominio:
+            if not link or not pj.mesmo_titular(pj.dominio(link), self.dominio):
                 continue
             caminho = urlsplit(link)
             if {p.lower() for p in unquote(caminho.path).split("/")} & CAMINHO_CONTATO:
@@ -316,6 +316,9 @@ def enriquecer(url, cnpj, oposicao, banco, *, visitar=None, agora=time.time):
             if cache[0] is None:
                 return {"resultado": "EM_CURSO"}
             dados = json.loads(cache[0])
+            # O cache guarda a coleta; a projeção segue as regras atuais.
+            dados.update(pj.contatos(dados.get("sites"), dados.get("telefones"),
+                                     dados.get("emails_institucionais"), dados.get("redes")))
             origem = "CACHE"
         else:
             banco.execute("INSERT OR REPLACE INTO sites VALUES (?,NULL,?)", (host, reserva))
@@ -347,7 +350,7 @@ def main(argv=None):
     sub.add_argument("--cnpj")
     args = parser.parse_args(argv)
     try:
-        url = pj.url_publica(args.url)
+        url = pj.site_pj(args.url)
         cnpj = pj.identificador_cnpj(args.cnpj)
         if not url or (args.cnpj is not None and not cnpj):
             raise pj.Falha("url_ou_cnpj_invalido")

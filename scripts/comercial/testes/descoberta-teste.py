@@ -27,7 +27,8 @@ AGORA = datetime(2026, 11, 20, tzinfo=timezone.utc)
 CNPJ = "12345678000195"
 TOKEN_TESTE = "token-sintetico-que-nao-pode-sair"
 LUGAR = {
-    "id": "overture-1", "nome": "Metal Ágil", "categoria": "factory", "taxonomia": "steel_mill",
+    "id": "overture-1", "nome": "Metal Ágil", "nome_normalizado": "metal agil",
+    "categoria": "factory", "taxonomia": "steel_mill",
     "confianca_fonte": 0.85, "fontes": ["meta"],
     "enderecos": [{"municipio": "São Paulo", "municipio_normalizado": "sao paulo",
                    "uf": "BR-SP", "endereco": "Rua Sul, 7 Centro", "cep": "01010-000"}],
@@ -143,6 +144,26 @@ class Lugares(Arquivos):
         self.assertEqual(consultar(), [])
         self.op["cnpjs"].add(CNPJ)
         self.assertEqual(lugares.casar(base, self.dir / "ausente.sqlite", [CNPJ], self.op), [])
+
+    def test_nota_por_prefixo_endereco_sem_uf_e_cep5(self):
+        ficha = {"cnpj": CNPJ, "razao_social": "LOCALIZA SERVICOS PRIME S/A", "nome_fantasia": "",
+                 "municipio": "SAO PAULO", "uf": "SP", "cep": "01010000", "logradouro": "SUL", "numero": "7"}
+        endereco = LUGAR["enderecos"][0]
+
+        def nota(nome, **mudancas):
+            return lugares.nota({"nome_normalizado": nome, "enderecos": [dict(endereco, **mudancas)]}, ficha)
+
+        self.assertEqual(nota("localiza"), (90, "nome_prefixo_cep_endereco"))
+        self.assertEqual(nota("localiza", endereco="Av. Norte, 1"), (80, "nome_prefixo_cep"))
+        self.assertEqual(nota("localiza", cep="01010-999", uf=None), (75, "nome_prefixo_endereco"))
+        self.assertEqual(nota("localiza", cep="01010-999", endereco="Av. Norte, 1"), (0, ""))
+        self.assertEqual(nota("localiza servicos prime", cep="01010-999", endereco="Av. Norte, 1"),
+                         (70, "nome_exato_cep5"))
+        self.assertEqual(nota("localiza servicos prime", uf="BR-PR"), (0, ""))
+        self.assertEqual(nota("prime"), (0, ""))
+        self.assertEqual(nota("local"), (0, ""))
+        self.assertIsNone(lugares.tipo_de_nome("estacionamento", {"park show estacionamento"}))
+        self.assertEqual(lugares.tipo_de_nome("wessler embalagens joinville", {"wessler embalagens"}), "prefixo")
 
 
 class Apify(Arquivos):
@@ -353,6 +374,26 @@ class Sites(Arquivos):
         with patch.object(sites.time, "sleep"), self.assertRaisesRegex(pj.Falha, "fora_do_dominio"):
             sites.Visita("https://empresa.com.br", redirecionar).extrair("https://empresa.com.br")
         self.assertEqual(len(self.chamadas), 2)
+        self.assertTrue(pj.mesmo_titular("termotecnica.com.br", "www.termotecnica.ind.br"))
+        self.assertTrue(pj.mesmo_titular("loja.empresa.com.br", "empresa.com.br"))
+        self.assertFalse(pj.mesmo_titular("empresa.com.br", "outra.com.br"))
+        self.assertFalse(pj.mesmo_titular("empresa.com", "empresa.com.br"))
+        self.assertFalse(pj.mesmo_titular("acme.com.ar", "outra.com.ar"))
+        self.assertFalse(pj.mesmo_titular("empresa.gov.br", "empresa.com.br"))
+        self.assertFalse(pj.mesmo_titular(None, None))
+
+        def redirecionar_ind(url, *args):
+            self.chamadas.append(url)
+            if url.endswith("/robots.txt"):
+                return 404, {}, b""
+            if urlsplit(url).hostname == "empresa.com.br":
+                return 301, {"location": "https://www.empresa.ind.br/"}, b""
+            return 200, {"content-type": "text/html"}, b'<a href="mailto:vendas@empresa.ind.br">Vendas</a>'
+
+        with patch.object(sites.time, "sleep"):
+            dados = sites.Visita("https://empresa.com.br", redirecionar_ind).extrair("https://empresa.com.br")
+        self.assertEqual(dados["site"], "https://www.empresa.ind.br/")
+        self.assertEqual(dados["emails_institucionais"], ["vendas@empresa.ind.br"])
         with patch.object(sites.socket, "getaddrinfo", return_value=[(0, 0, 0, "", ("127.0.0.1", 443))]), \
                 patch.object(sites.http.client, "HTTPSConnection") as conexao:
             with self.assertRaisesRegex(pj.Falha, "endereco_de_rede_nao_publico"):
@@ -385,6 +426,37 @@ class Sites(Arquivos):
         self.assertEqual(pj.emails_pj(["vendas@empresa.com.br", "vendas@outra.com.br",
                                       "joao@empresa.com.br", "contato@gmail.com"],
                                       ["https://www.empresa.com.br", "https://gmail.com"]), ["vendas@empresa.com.br"])
+
+    def test_cache_reaplica_normalizacao_atual(self):
+        payload = {"site": "https://empresa.com.br/", "sites": ["https://empresa.com.br/", "https://youtube.com/@empresa"],
+                   "telefones": ["+5508005126655", "+551130001234"], "emails_institucionais": ["vendas@empresa.com.br"],
+                   "redes": [], "dominio": "empresa.com.br", "paginas_lidas": 1, "whatsapp": []}
+        with self.banco:
+            self.banco.execute("INSERT INTO sites VALUES (?,?,?)", ("empresa.com.br", json.dumps(payload), 2 ** 40))
+        dados = sites.enriquecer("https://empresa.com.br", None, self.op, self.banco, visitar=self.fail)
+        self.assertEqual(dados["origem"], "CACHE")
+        self.assertEqual(dados["sites"], ["https://empresa.com.br/"])
+        self.assertEqual(dados["telefones"], ["+551130001234"])
+        self.assertEqual(dados["redes"], ["https://youtube.com/@empresa"])
+        self.assertEqual(dados["emails_institucionais"], ["vendas@empresa.com.br"])
+
+    def test_perfil_de_plataforma_nao_vira_site(self):
+        dados = pj.contatos(["https://www.youtube.com/channel/UCabc", "https://m.facebook.com/empresa",
+                             "https://www.empresa.com.br"], emails=["contato@empresa.com.br"])
+        self.assertEqual(dados["site"], "https://www.empresa.com.br/")
+        self.assertEqual(dados["sites"], ["https://www.empresa.com.br/"])
+        self.assertEqual(dados["emails_institucionais"], ["contato@empresa.com.br"])
+        self.assertEqual(dados["redes"], ["https://facebook.com/empresa", "https://youtube.com/channel/UCabc"])
+        self.assertIsNone(pj.contatos(["https://wa.me/5547999999999"])["site"])
+        self.assertIsNone(pj.site_pj("https://linktr.ee/empresa"))
+        self.assertIsNone(pj.telefone("0800 512 6655"))
+        self.assertIsNone(pj.telefone("+55 0800 512 6655"))
+        self.assertEqual(pj.telefone("(47) 3227-0885"), "+554732270885")
+        self.assertEqual(pj.site_pj("empresa.com.br"), "https://empresa.com.br/")
+        erro = io.StringIO()
+        with redirect_stderr(erro):
+            self.assertEqual(sites.main(["enriquecer", "--url", "https://www.youtube.com/@empresa"]), 2)
+        self.assertEqual(json.loads(erro.getvalue())["erro"], "url_ou_cnpj_invalido")
 
 
 if __name__ == "__main__":

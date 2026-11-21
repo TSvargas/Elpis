@@ -24,9 +24,9 @@ CNPJ, finalidade, fonte e data antes da consulta. Sócios ficam na shortlist
 privada. O resumo inclui ID, contagens, gasto e truncamentos.
 
 `prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
-por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site confirmado e
-`place_id` quando houver. Telefone comercial fica na shortlist enquanto Contas
-carecer desse campo. Use Apollo para lacunas de decisores e vínculo com a conta.
+por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site e telefone
+comercial confirmados por fonte independente do Google e `place_id` quando
+houver. Use Apollo para lacunas de decisores e vínculo com a conta.
 
 ## Sequência mínima
 
