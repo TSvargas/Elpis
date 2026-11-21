@@ -27,6 +27,10 @@
 
 ## Diferenças de adaptador
 
+- Cloudflare Pages: sites e demos comerciais; `init`, `build` e `dev` locais são
+  livres. Deploy, projeto e `--dry-run` exigem concessão. Binding pendente; veja
+  [Cloudflare](references/cloudflare-pages.md).
+
 - Vercel: `deploy --environment preview` explicita destino; `inspect` oferece
   `--json`, `--wait` e timeout. `--verify` pode criar segredo de bypass: não
   usar como verificação automática nesta capacidade.

@@ -263,6 +263,51 @@ services:
     unknown: [plano efetivo, minutos Actions usados, limite de gasto, Pro pessoal, cobrança de excesso]
     decision: MANTER Free inferido; push é do Nobel e merge reservado.
     refresh-trigger: Segundo colaborador, cliente em repositório da Orison, Actions acima de 1500 minutos por mês ou 403 e 429 recorrentes.
+  cloudflare:
+    function: engenharia/infraestrutura, engenharia/deployment
+    researched-at: '2026-11-21'
+    current-plan: PENDENTE
+    plan-evidence: Nenhuma consulta à conta; plano declarado e observado pendentes.
+    observed-balance: null
+    sources:
+    - https://www.cloudflare.com/plans/
+    - https://developers.cloudflare.com/pages/platform/limits/
+    - https://developers.cloudflare.com/workers/platform/pricing/
+    - https://developers.cloudflare.com/workers/platform/limits/
+    - https://developers.cloudflare.com/r2/pricing/
+    - https://developers.cloudflare.com/r2/buckets/storage-classes/
+    - https://developers.cloudflare.com/fundamentals/api/reference/limits/
+    plans:
+      DNS:
+        Free: {usd-month: 0}
+        Pro: {usd-month: 25, usd-month-annual: 20}
+        Business: {usd-month: 250, usd-month-annual: 200}
+        Contract: sob consulta
+      Pages:
+        Free: {builds-month: 500, concurrent-builds: 1, domains-project: 100}
+        Pro: {builds-month: 5000, concurrent-builds: 5, domains-project: 250}
+        Business: {builds-month: 20000, concurrent-builds: 20, domains-project: 500}
+        Contract: {builds-month: PENDENTE, domains-project: 500}
+        build-minutes-max: 20
+      Workers:
+        Free: {requests-day: 100000, cpu-ms-request: 10}
+        Paid: {usd-month-from: 5, allowance: PENDENTE, overage: PENDENTE}
+      R2-Standard:
+        included: 10 GB-mês, 1 milhão operações A e 10 milhões operações B por mês
+        overage: US$ 0,015/GB-mês, US$ 4,50/milhão A e US$ 0,36/milhão B; saída gratuita sob condições
+      R2-Infrequent-Access:
+        included: sem franquia; retenção mínima cobrada de 30 dias
+        price: US$ 0,01/GB-mês, US$ 9/milhão A, US$ 0,90/milhão B e US$ 0,01/GB recuperado
+      Zero-Trust-Access:
+        Free: até 50 usuários
+        Pay-as-you-go: US$ 7 por usuário/mês
+        Contract: sob consulta anual
+      Tunnel: contratação e quotas específicas PENDENTES
+    terms: Preços anunciados em dólares antes de impostos; compromisso anual DNS Pro US$ 240 e Business US$ 2400. Pages ligado ao plano de zona; aplicação efetiva pendente. R2 sujeito a arredondamento por unidade de cobrança.
+    rate-limits: 1200 requisições por cinco minutos por usuário ou token de conta e 200 por segundo por IP; limite global do usuário agrega dashboard e API; limites específicos podem ser menores. Em 429 respeitar Retry-After.
+    unknown: [plano efetivo, acesso, quota DNS, franquia e excedentes Workers Paid, critério de usuário ativo, franquia Access paga, quotas Tunnel, uso, gastos]
+    decision: MEDIR plano, acesso, builds, requisições, backup, assentos e gasto; sem dados suficientes para ROI factual.
+    refresh-trigger: Mudança de plano, nova tarifa, 403 ou 429, ou custo mensurável.
   hostinger:
     function: engenharia/infraestrutura, engenharia/deployment
     researched-at: '2026-11-21'

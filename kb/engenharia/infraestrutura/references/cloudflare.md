@@ -1,0 +1,65 @@
+# Cloudflare — infraestrutura
+
+> **Propósito**: orientar DNS, Tunnel, Access e R2 na conta própria.
+>
+> **Fonte**: decisões do Nobel de 19-11-2026 e 21-11-2026; ajuda da CLI `cf`
+> 1.0.0-beta.26 e documentação oficial consultadas em 21-11-2026.
+>
+> **Confiança**: 0,85 para documentação; operação e guarda pendentes de
+> validação.
+
+## Identidade e limites
+
+A CLI `cf` usa sessão local aberta pelo Nobel; não há token no cofre. O shim
+previsto remove `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_API_KEY`, `CLOUDFLARE_EMAIL`
+e `CLOUDFLARE_ACCOUNT_ID`. `--profile` é reservado. O binding `cloudflare-conta`
+ficou DENTRO em 21-11-2026, com o guarda testado e a leitura validada (conta
+ativa, sem zonas nem túneis); a conta estava sem autenticação em dois fatores.
+Ler sessão ou valores de segredos é proibido.
+
+Zonas, registros, túneis, conexões, aplicações Access, buckets e objetos são
+leituras previstas após ativação. Criar ou alterar recursos de DNS, Tunnel,
+Access e R2, incluindo upload e exclusão, exige concessão por operação. Comandos
+desconhecidos também são reservados. Email Routing e Registrar ficam fora desta
+capacidade. O desenho de backup R2 ainda está pendente.
+
+A API anuncia 1.200 requisições por cinco minutos por usuário ou token de conta
+e 200 por segundo por IP. A quota do usuário agrega dashboard e API; limites
+específicos podem ser menores. Em 429 respeitar `Retry-After`.
+
+## Migração do DNS de orison.com.br
+
+Decisão 1A de 21-11-2026: operação única, reservada, com concessão do Nobel por
+passo. O registro do domínio e a caixa continuam na Hostinger. Antes da mudança,
+testar envio e recebimento de e-mail e registrar o resultado. Em sequência:
+
+1. Ler os 10 registros atuais com `hostinger dns records list` e preservar os
+   valores para comparação.
+2. Criar a zona na Cloudflare, mediante concessão.
+3. Recriar os registros com os mesmos valores, incluindo MX, SPF e DKIM,
+   mediante concessão para cada passo de escrita.
+4. Comparar as duas zonas e resolver diferenças antes de prosseguir.
+5. Trocar os nameservers na Hostinger com
+   `domains portfolio update-nameservers`, mediante concessão, e ler de volta a
+   delegação.
+6. Testar novamente envio e recebimento de e-mail e registrar o resultado.
+
+Falha ou divergência interrompe a sequência; reconciliar o estado antes de
+repetir qualquer escrita. A decisão de migrar não executa nem autoriza os
+passos.
+
+## Túnel
+
+No primeiro túnel, instalar `cloudflared` pelo
+[repositório oficial](https://pkg.cloudflare.com/), com versão fixada, conforme
+decisão 3A. A criação de túnel, publicação de rota e política do Access são
+reservadas e exigem concessão por operação. Não presumir que a instalação ou a
+configuração conceda acesso público ou autoridade.
+
+## Fontes e lacunas
+
+[Documentação de Tunnel](https://developers.cloudflare.com/tunnel/downloads/),
+[limites da API](https://developers.cloudflare.com/fundamentals/api/reference/limits/)
+e [preços R2](https://developers.cloudflare.com/r2/pricing/). Plano efetivo,
+quotas específicas, acesso e custos da conta não foram verificados. Consulte
+`artefatos/contracts/PLANOS_SERVICOS.yaml#cloudflare` antes de decidir consumo.

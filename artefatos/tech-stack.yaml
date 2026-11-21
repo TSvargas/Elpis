@@ -75,7 +75,6 @@ owner: arquiteto-ativos
 # operacional no mesmo dia, com o subtópico engenharia/infraestrutura (1B), e o
 # github também, com o subtópico engenharia/versionamento.
 fila:
-- cloudflare
 - resend
 - supabase
 - testsprite
@@ -490,12 +489,20 @@ softwares:
         e cloudflared ausentes. Sessão local conferida por cf user get em
         21-11-2026.
       mcp: oficial, remoto (mcp.cloudflare.com)
+    elpis:
+      capacidade: engenharia/infraestrutura
+      agente: operador-deploy
+      binding: cloudflare-conta
     plano: >-
       PENDENTE declarar conta. O Free admite uso comercial: Pages, Workers com
       100 mil requisições/dia, R2 com 10 GB e Zero Trust até 50 usuários.
       Workers Paid a US$ 5/mês.
-    estado: instalado
+    estado: operacional
     nota: >-
+      Decisões de 21-11-2026: 1A migração DNS com concessão por passo; 2A Pages
+      para sites e demos comerciais; 3A cloudflared oficial com versão fixada no
+      primeiro túnel; 4A init, build e dev locais livres. Operacional em
+      21-11-2026: binding DENTRO, guarda testado e leitura validada (sem zonas).
       Tunnel com Access entra nesta rodada (decisão 5B). O Email Routing perdeu
       a função com a caixa do domínio contratada na Hostinger (20-11-2026). O
       Registrar não aceita .br; domínio .br fica no Registro.br com o DNS

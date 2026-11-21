@@ -12,6 +12,7 @@
 - [Referência rápida](quick-reference.md): gates, limites e sequência.
 - [Ambiente de entrega](concepts/ambiente-de-entrega.md): fronteira e estágios.
 - [Hostinger](references/hostinger.md): adaptação, fontes e lacunas.
+- [Cloudflare](references/cloudflare.md): DNS, Tunnel, Access e R2.
 
 ## Uso por agente
 

@@ -11,7 +11,7 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
 - `tasks/engenharia/deployment/publicar-preview.md` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
 - `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
-- `tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md` — Validar conexão de infraestrutura · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
+- `tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md` — Validar conexão de infraestrutura · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria · Cloudflare — borda da conta própria
 - `tasks/engenharia/infraestrutura/configurar-vps.md` — Configurar VPS · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
 - `tasks/engenharia/versionamento/validar-conexao-versionamento.md` — Validar conexão de versionamento · Engenharia › Versionamento · GitHub — versionamento da conta própria
 

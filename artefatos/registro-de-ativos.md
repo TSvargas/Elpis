@@ -2145,3 +2145,40 @@ Resultado do encerramento de 21-11-2026 (`fechamento-261121-github`): o
 manifesto conferiu 217 arquivos e 11 destinos; o limpador removeu o dossiê
 inteiro, com destinos preservados, mapa no mesmo SHA-256 e validar-ativos com
 0 erro. — [Claude · 21-11-2026]
+
+- 21-11-2026 — Cloudflare: referências de infraestrutura e deployment, task de
+  conexão, agente, binding e catálogo de planos atualizados. Origem: ajuda da
+  CLI `cf` 1.0.0-beta.26, documentação oficial e decisões 1A, 2A, 3A e 4A do
+  Nobel de 21-11-2026. Escopo: conta própria; guarda e validação de conexão
+  pendentes. Teste documental: validador de ativos e sincronização de commands.
+
+## 21-11-2026 · Cloudflare operacional e encerramento do dossiê
+
+O inventário, os planos e o rascunho da ficha vieram do handoff
+261121-172446-codex (aceito, com HOME preliminar sem inventário e ajudas fora
+do recorte registradas como desvios). O Chief reescreveu a ficha: sessão local
+como credencial, leituras de `auth` liberadas e variáveis de build
+reservadas. O Nobel decidiu 1A (migrar o DNS de orison.com.br para a
+Cloudflare, com registro e e-mail na Hostinger), 2A (Pages para sites e demos
+comerciais), 3A (`cloudflared` oficial com versão fixada no primeiro túnel) e
+4A (escritas sem concessão só `init`, `build` e `dev`). Construção pelo
+handoff 261121-174908-codex, aceita com gate; o despacho 261121-173947-codex
+saiu sem relatório e voltou. Guarda pelo handoff 261121-173941-codex, aceito:
+profundidade até 5, seção `[cf]` com 264 leituras e o resto reservado
+(dotfiles 2eb9af4). Na sessão de agente, deploy, `zones create`,
+`dns records create`, `auth login` e `--profile` devolveram 3; leitura
+validada: sessão OAuth válida, conta ativa sem dois fatores, nenhuma zona nem
+túnel. `cloudflare-conta` ficou DENTRO, com validated 2026-11-21; a
+Cloudflare ficou operacional e saiu da fila. A migração do DNS segue como
+operação única reservada, descrita na referência da KB.
+
+Marca de encerramento: `fechamento-261121-cloudflare`. Proveniência: `cf`
+1.0.0-beta.26, 1.173 capturas de ajuda com efeito `state.json`, classificação
+de 1.163 identidades e fontes públicas de 21-11-2026. Mapa
+`artefatos/tech-stack.yaml` com SHA-256 `9abc7a201aa8b348990229032aaa59216abce3486a5ec53996910a00bde3afe3` no fechamento; nenhuma entrada
+cita o dossiê. — [Claude · 21-11-2026]
+
+Resultado do encerramento de 21-11-2026 (`fechamento-261121-cloudflare`): o
+manifesto conferiu 1.184 arquivos e 12 destinos; o limpador removeu o dossiê
+inteiro, com destinos preservados, mapa no mesmo SHA-256 e validar-ativos com
+0 erro. — [Claude · 21-11-2026]

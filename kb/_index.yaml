@@ -704,6 +704,9 @@ domains:
     - name: hostinger
       path: references/hostinger.md
       note: Adaptador e limites; conexão e guarda pendentes de validação.
+    - name: cloudflare
+      path: references/cloudflare.md
+      note: DNS, Tunnel, Access e R2; binding pendente.
 
   deployment:
     name: Deployment técnico
@@ -735,6 +738,9 @@ domains:
     - name: netlify
       path: references/netlify.md
       note: Adaptador técnico e limites; não comprova conexão operacional.
+    - name: cloudflare-pages
+      path: references/cloudflare-pages.md
+      note: Pages e Workers; binding pendente.
 
   outbound:
     name: Outbound

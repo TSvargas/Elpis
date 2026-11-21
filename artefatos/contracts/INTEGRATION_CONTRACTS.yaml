@@ -150,6 +150,50 @@ integrations:
     role: Access/Integration
     scope: External Binding
     lifecycle: SEM RESPOSTA
+- id: cloudflare-conta
+  name: Cloudflare — borda da conta própria
+  transport: cli
+  tool_prefix: cf
+  runtime: [claude, codex]
+  identity: >-
+    Sessão OAuth local da cf aberta pelo Nobel; auth whoami em 21-11-2026:
+    autenticada, token válido. Sem item no cofre; o shim remove token, chave,
+    e-mail e account id do ambiente, e --profile cai em reservado.
+  scope: >-
+    Conta própria: DNS, Tunnel, Access, Pages, Workers e R2. Em 21-11-2026,
+    nenhuma zona nem túnel; orison.com.br entra pela migração da decisão 1A.
+    Sem concessão, só leitura e as escritas locais init, build e dev.
+  authority: >-
+    Decisão 2A de 19-11-2026 (conta própria, delegação no nível da conta) e
+    decisões 1A, 2A, 3A e 4A de 21-11-2026; concessão do Nobel por operação
+    reservada, inclusive cada passo da migração do DNS.
+  barrier: >-
+    Shim ~/bin/escrita-externa-cli/cf antes da cf no PATH, seção [cf] do
+    escrita.toml com profundidade 5 (264 leituras, 3 escritas locais, resto
+    reservado por família; dotfiles 2eb9af4). Sete leituras de seis palavras
+    ficam barradas pelo prefixo reservado. Testado em 21-11-2026:
+    tests/escrita-externa.sh OK e, na sessão de agente, deploy, zones create,
+    dns records create, auth login e --profile devolveram 3 sem chamar a cf;
+    leitura passou.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    A sessão alcança a conta inteira e a delegação 2A é a conta inteira, com o
+    reservado barrado pelo guarda testado. Token por zona e permissão fica
+    como endurecimento futuro.
+  system_owner: Cloudflare opera a plataforma; Orison, pelo Nobel, é titular da conta.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Nobel declarou em 21-11-2026 que a cf está autenticada na estação dele;
+    user get devolveu a conta ativa, sem suspensão, no mesmo dia.
+  validation: tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md
+  kb_domain: infraestrutura
+  validated: 2026-11-21
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#cloudflare
+  observed-cli-version: 1.0.0-beta.26
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
 - id: vercel-deployment
   name: Vercel — adaptador de deployment
   transport: cli
