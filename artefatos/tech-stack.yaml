@@ -37,7 +37,7 @@
 # entitlement.
 
 version: v2
-updated: '2026-11-20'
+updated: '2026-11-21'
 owner: arquiteto-ativos
 
 # Ordem das próximas rodadas de abstrair-cli v3, venda e caixa primeiro.
@@ -70,6 +70,7 @@ owner: arquiteto-ativos
 # institucionais); overture-maps e apify saem numa rodada só. A receita-cnpj
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
+# Em 21-11-2026 o Nobel pôs o testsprite na fila, junto dos de engenharia.
 fila:
 - hostinger
 - github
@@ -77,6 +78,7 @@ fila:
 - resend
 - aws
 - supabase
+- testsprite
 
 softwares:
 
@@ -235,6 +237,9 @@ softwares:
       do handoff 261120-193439-agy. Transporte: adaptador tipado sobre a API v2, com teto por
       execução e mensal, livro-razão e cache locais; e-mails e redes saem da
       leitura local dos sites, sem custo. Outscraper fica como reserva.
+      Próximo passo, pedido do Nobel em 21-11-2026: busca dirigida pelo nome
+      das contas sem número ligável, para conciliar o telefone do Google na
+      lista de ligação, dentro do teto por execução.
 
   calcom:
     papel: Disponibilidade e compromissos comerciais.
@@ -559,7 +564,7 @@ softwares:
       cli: testsprite 0.16.0, oficial
     plano: PENDENTE declarar.
     estado: instalado
-    nota: Papel e área definidos pelo Nobel em 19-11-2026; ainda sem rodada na fila.
+    nota: Papel e área definidos pelo Nobel em 19-11-2026; na fila desde 21-11-2026.
 
 # Adiados até haver aplicação entregue a cliente: Sentry (erros), Grafana Cloud
 # (observabilidade com região em São Paulo), Langfuse (rastreio de LLM) e
