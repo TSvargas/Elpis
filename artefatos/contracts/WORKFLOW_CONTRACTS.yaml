@@ -94,7 +94,7 @@ handoffs:
       when: "ficha aprovada pelo Nobel; inventário e mapa funcional disponíveis"
       receiving_agent: arquiteto-ativos
       delivers:
-        required: [ficha-aprovada, mapa-funcional, dossie-temporario, fontes-e-limites, matriz-de-planos, parecer-economico]
+        required: [ficha-aprovada, mapa-funcional, classificacao-completa, dossie-temporario, fontes-e-limites, matriz-de-planos, parecer-economico]
       artifact: "artefatos/temporarios/<id>/anotacoes/ficha.md"
       gate:
         condition: "aprovação registrada e todas as unidades com destino ou decisão explícita"
