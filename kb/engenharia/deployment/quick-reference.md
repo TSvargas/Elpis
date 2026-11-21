@@ -49,3 +49,7 @@
   mas tráfego/compute podem consumir créditos e pausa atinge toda a equipe.
 - Catálogo: `artefatos/contracts/PLANOS_SERVICOS.yaml`; atualização e cálculo:
   `/task:avaliar-plano-servico`. Plano mudado invalida retrato anterior.
+
+- Hostinger: hospedagem e Docker na VPS são adaptadores com produto contratado;
+  `up` sobrescreve o site e é reservado. Ambiente e gates na
+  [referência de infraestrutura](../infraestrutura/references/hostinger.md).

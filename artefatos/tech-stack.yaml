@@ -71,9 +71,9 @@ owner: arquiteto-ativos
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
 # Em 21-11-2026 o Nobel pôs o testsprite na fila, junto dos de engenharia,
-# e tirou a aws: não deve ser necessária nas fases iniciais.
+# e tirou a aws: não deve ser necessária nas fases iniciais. A hostinger ficou
+# operacional no mesmo dia, com o subtópico engenharia/infraestrutura (1B).
 fila:
-- hostinger
 - github
 - cloudflare
 - resend
@@ -494,31 +494,31 @@ softwares:
   hostinger:
     papel: >-
       Todos os recursos da conta pela CLI: VPS, domínios, DNS, hospedagem,
-      deploy, preview público e e-mail. Pelo Nobel em 21-11-2026, o uso é
-      sobretudo de engenharia; o e-mail é a menor parte.
-    areas: [engenharia/deployment, comercial/inbound]
+      deploy, preview e administração de e-mail. Pelo Nobel em 21-11-2026, o uso
+      é sobretudo de engenharia; o e-mail é a menor parte.
+    areas: [engenharia/infraestrutura, engenharia/deployment, comercial/inbound]
     interface:
       cli: >-
-        hostinger 5.3.0, oficial (api-cli), com --format json, --no-input e
-        --dry-run, que imprime a requisição sem enviar. Grupos vps, domains,
-        dns, hosting, mail, billing, up e preview. Sessão OAuth local
-        (hostinger auth login), conferida em 21-11-2026; sem token no cofre.
-      mcp: oficial
-      api: >-
-        Hostinger Mail API com SDKs, MCP e webhooks, anunciada em todos os
-        planos de e-mail: lê, busca e envia (página da Mail API, consulta de
-        20-11-2026). A CLI oficial já traz o grupo mail.
-    plano: >-
-      Sem plano gratuito. Contratado, pelo billing em 21-11-2026: Starter
-      Business Email e o domínio orison.com.br, ambos até 16-11-2027 e sem
-      renovação automática. Nenhuma VPS na conta.
-    estado: instalado
+        hostinger 5.3.0, oficial (api-cli), pelo shim escrita-externa-cli com
+        identidade de três palavras; sessão OAuth local do Nobel, sem token.
+      mcp: oficial, fora do recorte por não ampliar a cobertura da CLI.
+      api: Mail API e hostinger-mail para ler e enviar mensagens ficam para a rodada do Resend.
+    elpis:
+      capacidade: engenharia/infraestrutura
+      agente: operador-deploy
+      binding: hostinger-conta
+    plano: Starter Business Email e domínio até 16-11-2027, sem renovação automática; nenhuma VPS ou hospedagem observada.
+    estado: operacional
     nota: >-
-      Sobrepõe-se à Cloudflare em DNS e a Netlify e Vercel em hospedagem; a
-      rodada decide o papel de cada um. A caixa do domínio na Hostinger tira a
-      função do Email Routing da decisão 5B. Decisão 1B do Nobel em
-      20-11-2026: a caixa fica na Hostinger e a Elpis a alcança pela CLI
-      hostinger-mail, com envio reservado; Google Workspace fica fora por ora.
+      Operacional em 21-11-2026: binding hostinger-conta DENTRO, guarda testado e
+      leitura validada (domínio, DNS, billing e VPS).
+      Decisão 1B do Nobel em 20-11-2026: a caixa do domínio fica na Hostinger,
+      o que tira a função do Email Routing da decisão 5B; Google Workspace fica
+      fora por ora. Na rodada de 21-11-2026 o Nobel decidiu 1B (subtópico
+      engenharia/infraestrutura separado de deployment), 2A (12 escritas
+      reversíveis sem concessão) e 3A (ler e enviar e-mail na rodada do Resend).
+      O DNS fica na Hostinger até a rodada da Cloudflare; a sobreposição com
+      Vercel e Netlify em hospedagem se resolve por produto contratado.
 
   aws:
     papel: 'Exceções online com dado no Brasil (sa-east-1): S3, SES e Transcribe pt-BR.'

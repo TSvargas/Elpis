@@ -2048,3 +2048,48 @@ local. Os contratos `vercel-deployment` e `netlify-deployment` passam a
 identificar a sessão local; o ceiling segue PENDENTE até o teste do guarda. O
 Nobel reclassificou a Hostinger como recurso sobretudo de engenharia. Testes
 prospeccao 18 e crm 14 OK; validar-ativos com 0 erro. — [Claude · 21-11-2026]
+
+
+## 21-11-2026 · Infraestrutura Hostinger
+
+Origem: ficha aprovada pelo Nobel em 21-11-2026, decisões 1B, 2A e 3A,
+inventário e planos Hostinger e ajuda da CLI oficial 5.3.0; agregado da captura
+`b821db74fc1ee59f`. Escopo de validade: conta própria da Orison e versão
+observada; a conexão, o guarda e o primeiro uso permanecem pendentes.
+
+Subtópico infraestrutura e KB definem ambiente e fronteira de deployment; KB
+de deployment recebe o adaptador de hospedagem. Tasks de validação e setup VPS
+e agente operador-deploy cobrem leitura e escrita sob authority delimitada.
+Binding hostinger-conta permanece com ceiling PENDENTE; catálogo de planos e
+tech-stack registram o retrato datado. Teste de todas as unidades:
+`validar-ativos.py` 0 erros e 15 avisos de ceiling;
+`sincronizar-commands.py --verificar` 0 pendências; `md-format --check` nos
+Markdown alterados passou. Projeção Codex gerada; auditoria de paridade falhou
+por espelho ausente `operador-controladoria`, fora do escopo desta unidade.
+Nenhuma chamada à conta ou validação em runtime foi feita.
+
+## 21-11-2026 · Hostinger operacional e encerramento do dossiê
+
+O Chief aceitou a construção do handoff 261121-164633-codex, com gate
+`validar-ativos` registrado, e ajustou a nota do mapa e a observação sobre
+`--yes` na referência. Credenciar: sessão OAuth aberta pelo Nobel e
+titularidade declarada por ele. Ativar: guarda nos dotfiles (4e6d8d0) com
+identidade de três palavras e seção gerada da ajuda 5.3.0;
+`tests/escrita-externa.sh` com 24 testes OK; na sessão de agente, reservado,
+operação desconhecida, `--dry-run` e código EPP devolveram 3 sem chamar a CLI,
+e a leitura passou. Leitura validada: domínio ativo até 16-11-2027,
+nameservers da Hostinger, 10 registros DNS, duas assinaturas sem renovação
+automática e nenhuma VPS. `hostinger-conta` ficou DENTRO, com validated
+2026-11-21; a Hostinger ficou operacional e saiu da fila.
+
+Marca de encerramento: `fechamento-261121-hostinger`. Proveniência: CLI 5.3.0
+(build 2363ccf), 386 capturas de ajuda em HOME e XDG descartáveis, agregado do
+manifesto `b821db74fc1ee59f`, fontes públicas de 21-11-2026 (api-cli, API,
+Mail API, VPS e e-mail no Brasil). Mapa `artefatos/tech-stack.yaml` com
+SHA-256 `edc634c9b7272300d04faa2eb0b27a4de020fe5d9eb6f5aecc5860a564c64b9a` no
+fechamento; nenhuma entrada cita o dossiê. — [Claude · 21-11-2026]
+
+Resultado do encerramento de 21-11-2026 (`fechamento-261121-hostinger`): o
+manifesto conferiu 396 arquivos e 14 destinos; o limpador removeu o dossiê
+inteiro, com destinos preservados, mapa no mesmo SHA-256 e validar-ativos com
+0 erro. — [Claude · 21-11-2026]

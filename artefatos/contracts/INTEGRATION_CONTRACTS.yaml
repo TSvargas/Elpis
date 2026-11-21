@@ -60,6 +60,50 @@ version: v9
 #   validated: AAAA-MM-DD            # data da última validação de conexão
 
 integrations:
+- id: hostinger-conta
+  name: Hostinger — infraestrutura da conta própria
+  transport: cli
+  tool_prefix: hostinger
+  runtime: [claude, codex]
+  identity: >-
+    Sessão OAuth local aberta pelo Nobel (hostinger auth login); auth status em
+    21-11-2026: OAuth válido e nenhum token de API. Sem item no cofre; o shim
+    remove HOSTINGER_API_TOKEN para manter essa identidade.
+  scope: >-
+    Conta inteira: domínio orison.com.br, DNS, administração de e-mail e billing
+    em leitura; VPS e hospedagem quando contratadas. As 12 escritas reversíveis
+    da ficha passam sem concessão; o resto exige concessão do Nobel por uso.
+  authority: >-
+    Decisão 2A de 19-11-2026 (conta própria, delegação no nível da conta) e
+    decisões 1B, 2A e 3A de 21-11-2026. Compra, renovação, pagamento, DNS e
+    demais reservados exigem concessão do Nobel por uso.
+  barrier: >-
+    Shim ~/bin/escrita-externa-cli/hostinger antes da CLI no PATH, seção
+    [hostinger] do escrita.toml com profundidade 3 (118 leitura, 12 escrita,
+    177 reservado, gerada da ajuda 5.3.0) e limpar-env do token. Testado em
+    21-11-2026: tests/escrita-externa.sh com 24 testes OK e, na sessão de
+    agente, reservado, operação desconhecida, --dry-run e EPP devolveram 3 sem
+    chamar a CLI; leitura passou.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    A sessão alcança a conta inteira e a delegação 2A é a conta inteira, com o
+    reservado barrado pelo guarda testado. O token da Hostinger herda todas as
+    permissões do usuário, então não há credencial mais estreita a usar.
+  system_owner: Hostinger opera a API; Orison, pelo Nobel, é titular da conta.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Nobel declarou a titularidade em 21-11-2026 ("o domínio que comprei"); a
+    leitura de 21-11-2026 devolveu orison.com.br ativo até 16-11-2027 e as
+    assinaturas Starter Business Email e domínio .com.br.
+  validation: tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md
+  kb_domain: infraestrutura
+  validated: 2026-11-21
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#hostinger
+  observed-cli-version: 5.3.0
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
 - id: vercel-deployment
   name: Vercel — adaptador de deployment (pendente)
   transport: cli

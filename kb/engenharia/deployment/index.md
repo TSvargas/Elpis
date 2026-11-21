@@ -43,3 +43,8 @@ e documentação técnica permanecem no repositório responsável. Ontologia em
 código segue o piloto em construção; esta KB não a substitui. Dependências: os
 gates de authority em `engenharia/ontologia` e de implantação em
 `campo/implantacao`.
+
+A hospedagem Hostinger (`up`, Git e Node.js) e projetos Docker na VPS são
+adaptadores de deployment quando houver produto contratado. `up` sobrescreve o
+site e é reservado. O ambiente e os gates estão na
+[referência de infraestrutura](../infraestrutura/references/hostinger.md).

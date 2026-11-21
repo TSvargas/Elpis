@@ -11,5 +11,7 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
 - `tasks/engenharia/deployment/publicar-preview.md` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
 - `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment (pendente) · Netlify — adaptador de deployment (pendente)
+- `tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md` — Validar conexão de infraestrutura · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
+- `tasks/engenharia/infraestrutura/configurar-vps.md` — Configurar VPS · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -171,8 +171,12 @@ topicos:
 
       deployment:
         nome: Deployment técnico
-        escopo: "Deploy, alvo, preview e diagnóstico técnico de aplicações Orison; Vercel e Netlify são adaptadores, não domínios. Não substitui o deployment operacional de campo/implantacao. Decisão do Nobel em 08-11-2026."
+        escopo: "Deploy, alvo, preview e diagnóstico técnico de aplicações Orison; Vercel e Netlify são adaptadores, não domínios. Hospedagem Hostinger (up, Git e Node.js) e projetos Docker na VPS são adaptadores quando houver produto contratado. Não substitui o deployment operacional de campo/implantacao. Decisão do Nobel em 08-11-2026."
         fontes: ["Nobel, 08-11-2026", "Vercel CLI 65.12.1", "Netlify CLI 27.16.2"]
+      infraestrutura:
+        nome: Infraestrutura
+        escopo: "Ambiente de entrega da Orison na conta própria: VPS, domínios, DNS e acesso, incluindo chaves, firewall, backups e snapshots. Hostinger é adaptador, não domínio; deploy de software sobre o ambiente fica em engenharia/deployment. Decisão do Nobel em 21-11-2026."
+        fontes: ["Nobel, 21-11-2026", "Hostinger CLI 5.3.0"]
       seguranca:
         nome: Segurança
         escopo: Injeção de segredos, guarda da CLI e validação da credencial no processo consumidor.

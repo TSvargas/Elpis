@@ -245,6 +245,30 @@ services:
     - preços de cobrança mensal
     - entitlements efetivos por endpoint
     decision: MANTER Free por decisão do Nobel; não gastar nem enviar nesta abstração
+  hostinger:
+    function: engenharia/infraestrutura, engenharia/deployment
+    researched-at: '2026-11-21'
+    current-plan: Starter Business Email e domínio orison.com.br; sem VPS ou hospedagem.
+    plan-evidence: Nobel em 20-11-2026 e billing observado em 21-11-2026.
+    expires-at: '2027-11-16'
+    auto-renewal: false
+    sources:
+    - https://www.hostinger.com/br/hospedagem-vps
+    - https://www.hostinger.com/br/email-profissional
+    - https://docs.hostinger.com/api-reference/overview
+    plans:
+      KVM-1: {vcpu: 1, ram-gb: 4, nvme-gb: 50, traffic-tb: 4, promo-brl-month: 29.99, total-24-months-brl: 719.76, renewal-brl-month: 59.99}
+      KVM-2: {vcpu: 2, ram-gb: 8, nvme-gb: 100, traffic-tb: 8, promo-brl-month: 42.99, total-24-months-brl: 1031.76, renewal-brl-month: 77.99}
+      KVM-4: {vcpu: 4, ram-gb: 16, nvme-gb: 200, traffic-tb: 16, promo-brl-month: 59.99, total-24-months-brl: 1439.76, renewal-brl-month: 149.99}
+      KVM-8: {vcpu: 8, ram-gb: 32, nvme-gb: 400, traffic-tb: 32, promo-brl-month: 119.99, total-24-months-brl: 2879.76, renewal-brl-month: 259.99}
+      Starter: {mailbox-gb: 5, promo-brl-month: 2.49, renewal-brl-month: 5.99}
+      Standard: {mailbox-gb: 20, promo-brl-month: 4.99, renewal-brl-month: 9.99}
+      Premium: {mailbox-gb: 50, promo-brl-month: 7.99, renewal-brl-month: 13.99}
+    terms: VPS promocional paga à vista por 24 meses ou até 12 parcelas; e-mail promocional por 48 meses e uma caixa. Preços anunciados, não entitlement.
+    rate-limits: 90 requisições por minuto por usuário; 429 com Retry-After; disponibilidade de domínio tem quota separada não publicada.
+    unknown: [preço de renovação efetivo, acesso à Mail API por plano, custo de preview, hospedagem web, saldo]
+    decision: MANTER vigente; VPS AVALIAR quando houver carga. Compra e renovação são reservadas ao Nobel.
+    refresh-trigger: Compra de VPS ou hospedagem, nova carga, 429 recorrente ou mudança de preço.
   vercel:
     function: engenharia/deployment
     current-plan: Hobby (gratuito declarado)
