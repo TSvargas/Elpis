@@ -491,6 +491,10 @@ def buscar(conexao, args):
         if valor:
             condicoes.append(f"{coluna} = ?")
             valores.append(valor)
+    if args.depois:
+        # Paginação por chave: a ordem por CNPJ continua após o último recebido.
+        condicoes.append("e.cnpj > ?")
+        valores.append(args.depois)
     sql = (f"SELECT {CADASTRO}, {colunas_telefone(conexao)} {ORIGEM_CADASTRO} "
            f"WHERE {' AND '.join(condicoes)} ORDER BY e.cnpj LIMIT ?")
     linhas = conexao.execute(sql, (*valores, args.limite + 1)).fetchall()
@@ -572,6 +576,7 @@ def argumentos(argv):
     busca.add_argument("--uf", type=str.upper, choices=UF)
     busca.add_argument("--porte", choices=PORTES)
     busca.add_argument("--limite", type=int, default=30)
+    busca.add_argument("--depois", type=str.upper, help="continuar após este CNPJ, na ordem da busca")
     consulta = sub.add_parser("consultar", allow_abbrev=False, help="cadastro e sócios de um CNPJ")
     consulta.add_argument("--cnpj", required=True)
     consulta.add_argument("--fresco", action="store_true", help="consultar apenas a BrasilAPI")
@@ -585,6 +590,8 @@ def argumentos(argv):
             raise Falha("informe_um_filtro")
         if not 1 <= args.limite <= 100:
             raise Falha("limite_busca_invalido")
+        if args.depois is not None and not CNPJ.fullmatch(args.depois):
+            raise Falha("cnpj_invalido")
         if args.nome and (not args.nome.isprintable() or not normalizar(args.nome)):
             raise Falha("nome_invalido")
     return args

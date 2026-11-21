@@ -407,7 +407,9 @@ integrations:
     Conta própria da Orison (usuário orison.ltda, plano FREE). APIFY_TOKEN via
     secret-run no projeto comercial-campo. Em 21-11-2026 o token respondeu 200
     em leituras de conta (limites, uso, datasets, actors e tasks): alcance
-    efetivo de conta inteira, não restrito ao actor.
+    efetivo de conta inteira, não restrito ao actor. No mesmo dia o Nobel
+    manteve o token assim: a contenção fica no adaptador, no guarda e no
+    plano FREE.
   scope: >-
     Actor compass~crawler-google-places para estabelecimentos brasileiros,
     leitura da própria execução e do seu dataset. Nota e contagem agregada

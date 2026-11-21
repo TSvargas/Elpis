@@ -224,7 +224,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
 - `scripts/comercial/lugares.py` — Publica e consulta um recorte local de Overture Maps Places.
-- `scripts/comercial/prospeccao.py` — Monta shortlist local e registra contas no CRM da Orison por CNPJ.
+- `scripts/comercial/prospeccao.py` — Monta shortlist e lista de ligação locais e registra contas no CRM por CNPJ.
 - `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fireflies por queries fixas, sem persistir conteúdo.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 - `scripts/comercial/sites.py` — Lê a home e até duas páginas de contato de um site corporativo público.

@@ -1,6 +1,6 @@
 # Outbound — referência rápida
 
-> **Atualizado**: 20-11-2026.
+> **Atualizado**: 21-11-2026.
 >
 > **Fonte**: decisão 1A do Nobel, [adaptador Apollo](references/apollo.md) e
 > [superfície e limites do LinkedIn](references/linkedin-superficie-e-limites.md).
@@ -24,15 +24,26 @@ CNPJ, finalidade, fonte e data antes da consulta. Sócios ficam na shortlist
 privada. O resumo inclui ID, contagens, gasto e truncamentos.
 
 `prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
-por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site e telefone
-comercial confirmados por fonte independente do Google e `place_id` quando
-houver. Use Apollo para lacunas de decisores e vínculo com a conta.
+por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site e telefone comercial
+confirmados por fonte independente do Google e `place_id` quando houver. Use
+Apollo para lacunas de decisores e vínculo com a conta.
 
 Para ligação, a shortlist traz `telefones_contato[]` com a origem de cada
 número, nesta ordem: Receita confirmada por outra fonte, público (Overture ou
-site), Receita, Google e Receita compartilhada (provável contador). O CRM
-recebe o primeiro número dos três primeiros grupos. Telefone em oposição não
-entra; número próprio da empresa em oposição suprime a conta.
+site), Receita, Google e Receita compartilhada (provável contador). O CRM recebe
+o primeiro número dos três primeiros grupos. Telefone em oposição não entra;
+número próprio da empresa em oposição suprime a conta.
+
+Cold calling é manual, cerca de 50 ligações por dia, sem discador (decisão do
+Nobel em 21-11-2026). `montar` grava `<id>-ligacoes.md` ao lado da shortlist:
+números ligáveis e quem pedir, do quadro da Receita. O compartilhado só aparece,
+com a contagem de empresas, em conta sem outro número. Primeiro vêm
+sócio-administrador, administrador, titular e diretoria; menor e incapaz ficam
+fora. A lista tem o mesmo acesso restrito da shortlist e não vai a CRM nem
+planilha. Conta já listada em shortlist anterior fica de fora, e a busca avança
+no recorte; `--repetir` desliga o filtro. Pedido de não contato:
+`prospeccao.py opor --telefone N` (ou `--cnpj`, `--dominio`), depois
+`prospeccao.py ligacoes ID` para regerar a lista.
 
 ## Sequência mínima
 

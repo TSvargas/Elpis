@@ -25,6 +25,14 @@ AT = "https://metal-agil.example/"
 BT = "https://forja-leste.example/"
 XT = "https://empresa-em-oposicao.example/"
 FONE = "+551130001234"
+SOCIOS = [{"tipo": "2", "nome": SOCIO, "documento": "***123456**", "codigo_qualificacao": "22",
+           "qualificacao": "Sócio", "data_entrada": "20100105"},
+          {"tipo": "2", "nome": "GESTORA SINTETICA DA SILVA", "documento": "***654321**",
+           "codigo_qualificacao": "49", "qualificacao": "Sócio-Administrador", "data_entrada": "20150302"},
+          {"tipo": "2", "nome": "HERDEIRO SINTETICO", "documento": None, "codigo_qualificacao": "30",
+           "qualificacao": "Sócio Menor (Assistido/Representado)", "data_entrada": "20200101"},
+          {"tipo": "1", "nome": "HOLDING SINTETICA LTDA", "documento": "11444777000161",
+           "codigo_qualificacao": "22", "qualificacao": "Sócio", "data_entrada": "20100105"}]
 
 
 def empresa(cnpj, nome, porte="03"):
@@ -98,6 +106,11 @@ class Prospeccao(unittest.TestCase):
         if falha:
             return falha
         if (etapa, operacao) == ("cnpj", "buscar"):
+            if "--depois" in args:
+                depois = args[args.index("--depois") + 1]
+                lote = [c for c in sorted(self.cadastros, key=lambda c: c["cnpj"]) if c["cnpj"] > depois]
+                return resposta({"resultado": "CONSULTADO", "empresas": lote,
+                                 "competencia": "2026-11", "truncado": False})
             return resposta({"resultado": "CONSULTADO", "empresas": self.cadastros,
                              "competencia": "2026-11", "truncado": True})
         if (etapa, operacao) == ("lugares", "casar"):
@@ -109,7 +122,7 @@ class Prospeccao(unittest.TestCase):
             self.assertEqual(log[-1]["cnpj"], cnpj, "o audit deve preceder a consulta")
             return resposta({"resultado": "CONSULTADO", "competencia": "2026-11",
                              "cadastro": {"cnpj": cnpj},
-                             "socios": [{"nome": SOCIO, "documento": "***123456**"}]})
+                             "socios": SOCIOS})
         if etapa == "apify":
             dados = {"resultado": "SUCCEEDED", "run_id": "run-1", "custo_real_usd": 0.009, "reserva_usd": 0.02}
             if operacao == "buscar-locais":
@@ -235,10 +248,56 @@ class Prospeccao(unittest.TestCase):
         self.assertNotIn(contador, json.dumps(self.contas))
         # Contador em oposição sai só da lista; número próprio suprime a empresa.
         self.oposicao.write_text(json.dumps({"telefones": [contador, proprio_c]}))
-        _, shortlist = self.montar("--limite", "3")
+        _, shortlist = self.montar("--limite", "3", "--repetir")
         por_cnpj = {c["cnpj"]: c for c in shortlist["candidatos"]}
         self.assertNotIn(C, por_cnpj)
         self.assertEqual(por_cnpj[A]["telefones_contato"], [{"numero": FONE, "origem": "receita_e_publico"}])
+
+    def test_lista_de_ligacao_com_decisores_numeros_e_oposicao(self):
+        celular, contador = "+5511987654321", "+551133334444"
+        self.cadastros[0]["telefones_receita"] = [
+            {"numero": celular, "empresas_no_numero": 1, "compartilhado": False},
+            {"numero": contador, "empresas_no_numero": 7, "compartilhado": True}]
+        self.cadastros[2]["telefones_receita"] = [
+            {"numero": "+551155556666", "empresas_no_numero": 92, "compartilhado": True}]
+        recibo, _ = self.montar("--limite", "3")
+        lista = recibo["lista_ligacao"]
+        arquivo = Path(lista.pop("arquivo"))
+        self.assertEqual(lista, {"contas": 3, "ligaveis": 2, "com_decisor": 2, "oposicao": 0})
+        self.assertEqual((arquivo.parent, arquivo.stat().st_mode & 0o777), (self.pasta, 0o600))
+        texto = arquivo.read_text()
+        self.assertIn("- Ligar: (11) 3000-1234, fixo, site ou Overture\n", texto)
+        self.assertIn("- Ligar: (11) 98765-4321, celular, Receita\n", texto)
+        self.assertIn("- Pedir por: Gestora Sintetica da Silva (Sócio-Administrador desde 2015); "
+                      "Pessoa Sintética do Quadro (Sócio desde 2010)\n", texto)
+        self.assertIn("- Sócia pessoa jurídica: HOLDING SINTETICA LTDA\n", texto)
+        self.assertIn("- Aço Norte, CNPJ 04.252.011/0001-10; só número compartilhado: "
+                      "(11) 5555-6666, fixo, em 92 empresas\n", texto)
+        for ausente in ("HERDEIRO", "Herdeiro", "3333-4444", "***"):
+            self.assertNotIn(ausente, texto)
+        # Pedido de não contato registrado por comando sai da lista regerada.
+        self.assertEqual(self.cli("opor", "--telefone", "(11) 98765-4321"),
+                         {"resultado": "REGISTRADO", "chave": "telefones", "valor": celular})
+        self.assertEqual(self.cli("opor", "--telefone", celular)["resultado"], "JA_CONSTAVA")
+        self.assertEqual(self.cli("opor", "--telefone", "123", codigo=1)["erro"], "valor_de_oposicao_invalido")
+        self.assertEqual(self.oposicao.stat().st_mode & 0o777, 0o600)
+        regerada = self.cli("ligacoes", recibo["id"])
+        self.assertEqual(regerada["contagens"], {"contas": 2, "ligaveis": 1, "com_decisor": 1, "oposicao": 1})
+        self.assertNotIn("98765", arquivo.read_text())
+
+    def test_conta_ja_listada_fica_de_fora_salvo_repetir(self):
+        self.cadastros.sort(key=lambda c: c["cnpj"])
+        _, primeira = self.montar()
+        self.assertEqual([c["cnpj"] for c in primeira["candidatos"]], [A, B])
+        self.chamadas.clear()
+        recibo, segunda = self.montar()
+        self.assertEqual([c["cnpj"] for c in segunda["candidatos"]], [C])
+        self.assertEqual(recibo["contagens"]["ja_listados"], 2)
+        self.assertFalse(recibo["truncamentos"]["cnpj"])
+        buscas = [args for etapa, op, args in self.chamadas if (etapa, op) == ("cnpj", "buscar")]
+        self.assertEqual([busca[-2:] for busca in buscas], [["--uf", "SP"], ["--depois", A]])
+        _, terceira = self.montar("--repetir")
+        self.assertEqual([c["cnpj"] for c in terceira["candidatos"]], [A, B])
 
     def test_oposicao_antes_de_enriquecer_e_antes_do_crm(self):
         self.cadastros.append(empresa(X, "Empresa omitida pela Overture"))

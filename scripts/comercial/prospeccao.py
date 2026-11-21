@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Monta shortlist local e registra contas no CRM da Orison por CNPJ.
+"""Monta shortlist e lista de ligação locais e registra contas no CRM por CNPJ.
 
-Apify só roda com orçamento explícito. Sócios ficam no arquivo local privado.
-As escritas externas passam pelos adaptadores tipados. Em caso de incerteza,
-reconcilie pelo run_id do Apify ou pelo CNPJ no CRM antes de retomar.
+Apify só roda com orçamento explícito. Sócios ficam nos arquivos locais
+privados: a shortlist e a lista de ligação ao lado dela. Conta já listada em
+shortlist anterior fica de fora, salvo com --repetir. As escritas externas
+passam pelos adaptadores tipados. Em caso de incerteza, reconcilie pelo run_id
+do Apify ou pelo CNPJ no CRM antes de retomar.
 """
 
 import argparse
@@ -49,6 +51,16 @@ FALHAS_INDIVIDUAIS = {
 }
 ORDEM_PORTE = {"05": 3, "03": 2, "01": 1}
 FINALIDADE = "Qualificar conta da shortlist para inteligência comercial B2B da Orison."
+PAGINAS_CNPJ = 50
+# Qualificações da Receita com poder de gestão, na ordem de quem pedir na ligação.
+DECISORES = ("49", "05", "65", "50", "16", "10", "28", "74", "70", "73", "72")
+# Sócio menor ou incapaz não é contato comercial.
+FORA_DA_LIGACAO = {"29", "30", "58", "67", "68"}
+# Número compartilhado (provável contador) não entra na lista de ligação.
+ORIGEM_LIGACAO = {"receita_e_publico": "Receita e fonte pública", "publico": "site ou Overture",
+                  "receita": "Receita", "google": "Google"}
+PORTES = {"01": "microempresa", "03": "pequeno porte", "05": "demais portes"}
+PARTICULAS = {"da", "das", "de", "do", "dos", "e"}
 UF_POR_NOME = dict(zip(
     ("acre", "alagoas", "amapa", "amazonas", "bahia", "ceara", "distrito federal",
      "espirito santo", "goias", "maranhao", "mato grosso", "mato grosso do sul",
@@ -77,7 +89,12 @@ def argumentos(argv):
     busca.add_argument("--limite", type=int, default=30)
     busca.add_argument("--orcamento-usd", default="0")
     busca.add_argument("--categoria-apify", type=str.strip)
+    busca.add_argument("--repetir", action="store_true")
     sub.add_parser("registrar", allow_abbrev=False).add_argument("id")
+    sub.add_parser("ligacoes", allow_abbrev=False).add_argument("id")
+    alvo = sub.add_parser("opor", allow_abbrev=False).add_mutually_exclusive_group(required=True)
+    for chave in ("cnpj", "telefone", "dominio"):
+        alvo.add_argument("--" + chave)
     args = parser.parse_args(argv)
     if args.operacao == "montar":
         if not (args.nome or args.cnae) or not 1 <= args.limite <= 100:
@@ -85,6 +102,13 @@ def argumentos(argv):
         args.orcamento = apify.microusd(args.orcamento_usd)
         if args.orcamento > apify.TETO_EXECUCAO:
             raise pj.Falha("teto_por_execucao", etapa="apify")
+    elif args.operacao == "opor":
+        args.chave, valor = next((chave + "s", valor) for chave, valor in
+                                 (("cnpj", args.cnpj), ("telefone", args.telefone), ("dominio", args.dominio))
+                                 if valor is not None)
+        args.valor = pj.CHAVES_OPOSICAO[args.chave](valor)
+        if args.valor is None:
+            raise pj.Falha("valor_de_oposicao_invalido")
     elif not re.fullmatch("[0-9a-f]{32}", args.id):
         raise pj.Falha("id_shortlist_invalido")
     return args
@@ -365,26 +389,206 @@ def consultar_quadro(pasta, identificador, candidato):
         falha_individual(candidato, "quadro", erro)
 
 
-def salvar(pasta, identificador, dados):
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=pasta, delete=False) as arquivo:
+def gravar(caminho, texto):
+    # Arquivo temporário nasce 0600 e substitui o destino de forma atômica.
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=caminho.parent, delete=False) as arquivo:
         temporario = Path(arquivo.name)
         try:
-            json.dump(dados, arquivo, ensure_ascii=True, allow_nan=False, indent=2)
-            arquivo.write("\n")
+            arquivo.write(texto)
             arquivo.flush()
             os.fsync(arquivo.fileno())
-            temporario.replace(pasta / f"{identificador}.json")
+            temporario.replace(caminho)
         finally:
             temporario.unlink(missing_ok=True)
+
+
+def salvar(pasta, identificador, dados):
+    gravar(pasta / f"{identificador}.json", json.dumps(dados, ensure_ascii=True, allow_nan=False, indent=2) + "\n")
+
+
+def ja_listados(pasta):
+    """CNPJs que já entraram em alguma shortlist local."""
+    vistos = set()
+    for arquivo in pasta.glob("*.json"):
+        if re.fullmatch("[0-9a-f]{32}", arquivo.stem):
+            for candidato in objeto(arquivo.read_text(encoding="utf-8")).get("candidatos") or []:
+                if isinstance(candidato, dict) and isinstance(candidato.get("cnpj"), str):
+                    vistos.add(candidato["cnpj"])
+    return vistos
+
+
+def buscar_cnpj(filtros, excluir):
+    """Até 100 cadastros fora de `excluir`, paginando a busca local por CNPJ."""
+    argumentos = [parte for campo, valor in filtros.items() for parte in ("--" + campo, valor)]
+    encontrados, depois, ignorados = [], [], 0
+    for _ in range(PAGINAS_CNPJ):
+        busca = executar("cnpj", "buscar", "--limite", "100", *argumentos, *depois)
+        lote = registros(busca, "empresas", "cnpj")
+        novos = [ficha for ficha in lote if ficha.get("cnpj") not in excluir]
+        ignorados += len(lote) - len(novos)
+        encontrados += novos
+        if len(encontrados) >= 100 or len(novos) == len(lote) or not busca.get("truncado"):
+            break
+        depois = ["--depois", str(lote[-1].get("cnpj"))]
+    truncado = len(encontrados) > 100 or bool(busca.get("truncado"))
+    return busca.get("competencia"), encontrados[:100], truncado, ignorados
+
+
+def nome_proprio(nome):
+    return " ".join(p if p in PARTICULAS else p.capitalize() for p in nome.lower().split())
+
+
+def telefone_nacional(numero):
+    digitos = numero.removeprefix("+55")
+    if digitos == numero or len(digitos) not in (10, 11):
+        return numero
+    tipo = "celular" if len(digitos) == 11 else "fixo"
+    return f"({digitos[:2]}) {digitos[2:-4]}-{digitos[-4:]}, {tipo}"
+
+
+def formatar_cnpj(cnpj):
+    return f"{cnpj[:2]}.{cnpj[2:5]}.{cnpj[5:8]}/{cnpj[8:12]}-{cnpj[12:]}"
+
+
+def ano(data):
+    texto = str(data or "")
+    return texto[:4] if re.fullmatch(r"[12][0-9]{3}(-?[0-9]{2}){2}", texto) else None
+
+
+def codigo_qualificacao(socio):
+    return str(socio.get("codigo_qualificacao") or "").zfill(2)
+
+
+def pessoas_para_ligar(socios):
+    """Sócios pessoa física: quem tem gestão primeiro, depois por antiguidade."""
+    pessoas = [s for s in socios if isinstance(s, dict) and s.get("tipo") in ("2", "3")
+               and isinstance(s.get("nome"), str) and s["nome"].strip()
+               and codigo_qualificacao(s) not in FORA_DA_LIGACAO]
+    return sorted(pessoas, key=lambda s: (
+        DECISORES.index(codigo_qualificacao(s)) if codigo_qualificacao(s) in DECISORES else len(DECISORES),
+        str(s.get("data_entrada") or "9"), s["nome"]))
+
+
+def pessoa(socio):
+    qualificacao = socio.get("qualificacao") if isinstance(socio.get("qualificacao"), str) else None
+    entrada = ano(socio.get("data_entrada"))
+    detalhe = " ".join(filter(None, (qualificacao, f"desde {entrada}" if entrada else None)))
+    return nome_proprio(socio["nome"]) + (f" ({detalhe})" if detalhe else "")
+
+
+def lista_de_ligacao(dados, oposicao):
+    """Projeta a shortlist em lista de ligação, com a oposição corrente reaplicada."""
+    recorte = ", ".join(f"{campo} {valor}" for campo, valor in (dados.get("filtros") or {}).items())
+    linhas = [f"# Lista de ligação {dados['id'][:8]}", "",
+              f"Recorte: {recorte or 'não informado'}. Receita {dados.get('competencia_cnpj')}.",
+              f"Gerada em {datetime.now().strftime('%d-%m-%Y %H:%M')} da shortlist {dados['id']}.",
+              "Nomes do quadro societário da Receita, para prospecção B2B da Orison.",
+              "Não copie a lista para CRM, planilha ou ferramenta de terceiros.", ""]
+    contagens = {"contas": 0, "ligaveis": 0, "com_decisor": 0, "oposicao": 0}
+    sem_numero = []
+    for candidato in registros(dados, "candidatos", "shortlist"):
+        if pj.em_oposicao(candidato, oposicao):
+            contagens["oposicao"] += 1
+            continue
+        contagens["contas"] += 1
+        nome = candidato.get("nome_fantasia") or candidato.get("razao_social") or candidato["cnpj"]
+        numeros = [item for item in candidato.get("telefones_contato") or []
+                   if isinstance(item, dict) and item.get("origem") in ORIGEM_LIGACAO
+                   and isinstance(item.get("numero"), str)
+                   and pj.telefone(item["numero"]) not in oposicao["telefones"]]
+        if not numeros:
+            # Sem outro número, o compartilhado aparece com a contagem: dezenas de
+            # empresas indicam contador; poucas podem ser o grupo da própria conta.
+            compartilhados = [f"{telefone_nacional(item['numero'])}, em {item.get('empresas_no_numero')} empresas"
+                              for item in candidato.get("telefones_receita") or []
+                              if isinstance(item, dict) and item.get("compartilhado")
+                              and isinstance(item.get("numero"), str)
+                              and pj.telefone(item["numero"]) not in oposicao["telefones"]]
+            sem_numero.append(f"- {nome}, CNPJ {formatar_cnpj(candidato['cnpj'])}"
+                              + (f"; só número compartilhado: {'; '.join(compartilhados)}" if compartilhados else ""))
+            continue
+        contagens["ligaveis"] += 1
+        quadro = candidato.get("quadro")
+        socios = quadro.get("socios") if isinstance(quadro, dict) else None
+        pessoas = pessoas_para_ligar(socios or [])
+        contagens["com_decisor"] += bool(pessoas) and codigo_qualificacao(pessoas[0]) in DECISORES
+        local = "/".join(filter(None, (candidato.get("municipio"), candidato.get("uf"))))
+        linhas += [f"## {contagens['ligaveis']}. {nome}" + (f" · {local}" if local else ""), ""]
+        linhas.append("- Ligar: " + "; ".join(
+            f"{telefone_nacional(item['numero'])}, {ORIGEM_LIGACAO[item['origem']]}" for item in numeros))
+        if pessoas:
+            extra = f"; mais {len(pessoas) - 3}" if len(pessoas) > 3 else ""
+            linhas.append("- Pedir por: " + "; ".join(map(pessoa, pessoas[:3])) + extra)
+        else:
+            motivo = "sem sócio pessoa física" if socios is not None else "quadro indisponível"
+            linhas.append(f"- Pedir por: {motivo}; pergunte pelo responsável")
+        empresas = [s["nome"] for s in socios or []
+                    if isinstance(s, dict) and s.get("tipo") == "1" and isinstance(s.get("nome"), str)]
+        if empresas:
+            linhas.append("- Sócia pessoa jurídica: " + "; ".join(empresas[:2]))
+        abertura = ano(candidato.get("data_inicio_atividade"))
+        ficha = (candidato.get("razao_social"), "CNPJ " + formatar_cnpj(candidato["cnpj"]),
+                 PORTES.get(candidato.get("porte")), f"aberta em {abertura}" if abertura else None)
+        linhas.append("- Empresa: " + ", ".join(filter(None, ficha)))
+        if isinstance(candidato.get("cnae_descricao"), str):
+            linhas.append("- Atividade: " + candidato["cnae_descricao"])
+        web = [candidato.get("site") if isinstance(candidato.get("site"), str) else None,
+               *pj.itens(candidato.get("emails_institucionais"))]
+        if any(web):
+            linhas.append("- Site e e-mail: " + " · ".join(filter(None, web)))
+        google = candidato.get("apify") if isinstance(candidato.get("apify"), dict) else {}
+        if type(google.get("nota_google")) in (int, float):
+            avaliacoes = google.get("quantidade_avaliacoes")
+            linhas.append(f"- Google: nota {google['nota_google']}"
+                          + (f", {avaliacoes} avaliações" if type(avaliacoes) is int else ""))
+        linhas.append("")
+    if sem_numero:
+        linhas += ["## Sem telefone ligável", "",
+                   "Número compartilhado costuma ser de contador; com poucas empresas, pode ser do grupo.", "",
+                   *sem_numero, ""]
+    return "\n".join(linhas), contagens
+
+
+def ler_shortlist(identificador, pasta):
+    try:
+        dados = objeto((pasta / f"{identificador}.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise pj.Falha("shortlist_ausente") from None
+    if dados.get("id") != identificador:
+        raise pj.Falha("shortlist_invalida")
+    return dados
+
+
+def ligacoes(identificador, pasta):
+    texto, contagens = lista_de_ligacao(ler_shortlist(identificador, pasta), pj.carregar_oposicao())
+    caminho = pasta / f"{identificador}-ligacoes.md"
+    gravar(caminho, texto)
+    return {"resultado": "GERADA", "id": identificador, "arquivo": str(caminho), "contagens": contagens}
+
+
+def opor(args):
+    caminho = pj.arquivo_oposicao()
+    pj.carregar_oposicao(caminho)  # arquivo inválido interrompe antes da escrita
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        dados = {}
+    recibo = {"chave": args.chave, "valor": args.valor}
+    valores = dados.setdefault(args.chave, [])
+    if args.valor in {pj.CHAVES_OPOSICAO[args.chave](valor) for valor in valores}:
+        return {"resultado": "JA_CONSTAVA", **recibo}
+    valores.append(args.valor)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    gravar(caminho, json.dumps(dados, ensure_ascii=False, indent=2) + "\n")
+    return {"resultado": "REGISTRADO", **recibo}
 
 
 def montar(args, pasta):
     filtros = {campo: getattr(args, campo) for campo in ("nome", "cnae", "municipio", "uf", "porte")
                if getattr(args, campo)}
     op = pj.carregar_oposicao()
-    busca = executar("cnpj", "buscar", "--limite", "100",
-                     *(parte for campo, valor in filtros.items() for parte in ("--" + campo, valor)))
-    encontrados = registros(busca, "empresas", "cnpj")
+    competencia, encontrados, truncado, repetidos = buscar_cnpj(
+        filtros, set() if args.repetir else ja_listados(pasta))
     candidatos = {}
     suprimidos = invalidos = 0
     for ficha in encontrados:
@@ -428,20 +632,22 @@ def montar(args, pasta):
         consultar_quadro(pasta, identificador, candidato)
         selecionados.append(candidato)
 
-    contagens = {"cnpj": len(encontrados), "cnpj_invalidos": invalidos, "oposicao": suprimidos,
+    contagens = {"cnpj": len(encontrados), "ja_listados": repetidos, "cnpj_invalidos": invalidos,
+                 "oposicao": suprimidos,
                  "overture_casados": casados, "apify_casados": sum("apify" in c for c in candidatos.values()),
                  "sites_tentados": sites_tentados, "sites_lidos": sites_ok,
                  "quadro_tentados": len(selecionados), "quadro_consultados": sum("quadro" in c for c in selecionados),
                  "selecionados": len(selecionados), "com_falhas": sum(bool(c["falhas"]) for c in selecionados)}
     resumo = {"resultado": "MONTADO", "id": identificador, "contagens": contagens, "apify": apify_recibo,
-              "truncamentos": {"cnpj": bool(busca.get("truncado")), "apify_possivel": apify_recibo["limite_atingido"],
+              "truncamentos": {"cnpj": truncado, "apify_possivel": apify_recibo["limite_atingido"],
                                "shortlist": bool(fora_do_limite)}}
     salvar(pasta, identificador, {**resumo, "filtros": filtros, "limite_busca_cnpj": 100,
-                                  "competencia_cnpj": busca.get("competencia"),
+                                  "competencia_cnpj": competencia,
                                   "atribuicao_overture": atribuicao, "candidatos": selecionados,
                                   "falhas_fora_da_shortlist": {c["cnpj"]: c["falhas"] for c in fora_do_limite
                                                               if c["falhas"]}})
-    return resumo
+    lista = ligacoes(identificador, pasta)
+    return {**resumo, "lista_ligacao": {"arquivo": lista["arquivo"], **lista["contagens"]}}
 
 
 def registrar_conta(candidato):
@@ -470,12 +676,7 @@ def registrar_conta(candidato):
 
 
 def registrar(identificador, pasta):
-    try:
-        dados = objeto((pasta / f"{identificador}.json").read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        raise pj.Falha("shortlist_ausente") from None
-    if dados.get("id") != identificador:
-        raise pj.Falha("shortlist_invalida")
+    dados = ler_shortlist(identificador, pasta)
     contas, vistos = [], set()
     for candidato in registros(dados, "candidatos", "shortlist"):
         cnpj = pj.identificador_cnpj(candidato.get("cnpj"))
@@ -506,7 +707,14 @@ def main(argv=None):
         pasta = (pj.dados_orison() / "prospeccao").resolve()
         if pasta.is_relative_to(SCRIPTS.parents[1]):
             raise pj.Falha("diretorio_de_dados_dentro_da_elpis")
-        recibo = montar(args, pasta) if args.operacao == "montar" else registrar(args.id, pasta)
+        if args.operacao == "montar":
+            recibo = montar(args, pasta)
+        elif args.operacao == "opor":
+            recibo = opor(args)
+        elif args.operacao == "ligacoes":
+            recibo = ligacoes(args.id, pasta)
+        else:
+            recibo = registrar(args.id, pasta)
     except pj.Falha as erro:
         pj.emitir({"resultado": "FALHOU", **erro.dados})
         return 1

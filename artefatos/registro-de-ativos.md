@@ -2004,3 +2004,25 @@ Resultado do encerramento de 21-11-2026: os seis manifestos conferiram e o
 limpador removeu 92 arquivos (asaas 34, autentique 24, bitwarden 11,
 receita-cnpj 16, google 6, apify 1), com destinos preservados e gates de
 ativos e commands aprovados. — [Claude · 21-11-2026]
+
+## 21-11-2026 · Lista de ligação com sócios e recarga com telefones
+
+O Nobel definiu cold calling manual, cerca de 50 ligações por dia, sem
+discador, pedindo o decisor pelo nome. `prospeccao.py montar` passa a gravar
+`ID-ligacoes.md` (0600) ao lado da shortlist: números ligáveis com tipo e
+origem, até três pessoas físicas do quadro com gestão primeiro e uma seção de
+contas sem número ligável. Conta já listada fica de fora, com paginação
+`cnpj.py buscar --depois`; `--repetir` desliga. `opor` grava pedido de não
+contato e `ligacoes` regera a lista. Ativos: `scripts/comercial/prospeccao.py`,
+`cnpj.py`, `contatos-pj.py`, testes, task `montar-shortlist-outbound` e KB
+outbound (quick-reference, receita-cnpj, overture-maps e sites-empresas).
+
+A competência 2026-11 no esquema 2 foi publicada às 01:21, em 31 minutos com
+os ZIPs em cache: 14.722.110 estabelecimentos, 13.493.567 com telefone e
+175.187 números em 5 ou mais empresas. O casamento Overture com prova por
+telefone chegou a 69 de 400 CNPJs (17%), ante 53 (13%). Primeira lista real
+(CNAE 2222600, Joinville/SC, porte demais): 13 contas, 9 ligáveis, todas com
+decisor, gasto zero. A coluna Telefone no Notion passou a citar a Receita, com
+a autorização de esquema do Nobel, e o token Apify fica sem restrição de actor,
+por decisão dele. Testes prospeccao 17, cnpj 15, descoberta 20 e crm 14 OK;
+validar-ativos com 0 erro. — [Claude · 21-11-2026]

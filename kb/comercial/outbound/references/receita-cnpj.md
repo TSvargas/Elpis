@@ -21,7 +21,8 @@ Use `--diretorio` antes do subcomando para escolher o armazenamento. O padrão �
 fiscal principal, código de município da Receita ou nome e código de porte `00`,
 `01`, `03` ou `05`. A busca por trecho de nome ignora acentos e caixa. Trechos
 de um ou dois caracteres podem custar mais. A resposta inclui a competência e
-indica truncamento quando houver mais resultados que `--limite`.
+indica truncamento quando houver mais resultados que `--limite`. A ordem é por
+CNPJ; `--depois CNPJ` continua a busca após o último recebido.
 
 Por padrão, a carga inclui estabelecimentos ativos (`02`) e exclui MEI pela
 opção `S` em `Simples.zip`. `--incluir-inativas` e `--incluir-mei` mudam o
@@ -45,10 +46,14 @@ Receita grava celular com 8 dígitos: número iniciado por 6 a 9 ganha o nono
 dígito, e fixo começa por 2 a 5. Número fora dessas regras fica de fora.
 `buscar` e `consultar` devolvem `telefones_receita[]` com `numero`,
 `empresas_no_numero` (CNPJs básicos distintos que declaram o mesmo número) e
-`compartilhado`, verdadeiro a partir de 5 empresas. Número compartilhado
-costuma ser de contador ou escritório, não da empresa; não serve de prova de
-casamento nem vai ao CRM. O CNPJ básico agrupa matriz e filiais, que não contam
-como empresas distintas.
+`compartilhado`, verdadeiro a partir de 5 empresas. Número compartilhado costuma
+ser de contador ou escritório, não da empresa; não serve de prova de casamento
+nem vai ao CRM. O CNPJ básico agrupa matriz e filiais, que não contam como
+empresas distintas. Grupo com várias empresas no mesmo número também passa de 5;
+por isso a lista de ligação mostra o compartilhado, com a contagem, quando a
+conta não tem outro número. Na competência 2026-11, 13.493.567 dos 14.722.110
+estabelecimentos (92%) têm telefone válido e 175.187 números aparecem em 5 ou
+mais empresas. Com os ZIPs em cache, a recarga de 21-11-2026 levou 31 minutos.
 
 ## Quadro proprietário
 

@@ -29,13 +29,17 @@ município e nome normalizado igual à razão social ou à fantasia, ou prefixo 
 palavras inteiras com 5 ou mais caracteres ("localiza" casa "localiza servicos
 prime"; "estacionamento" não casa "park show estacionamento"). UF divergente
 descarta o lugar. Nome exato pontua 100 com CEP e endereço, 90 com CEP, 85 com
-endereço e 70 com os 5 primeiros dígitos do CEP. Prefixo pontua 90, 80 e 75,
-sem a regra de 5 dígitos. Confiança alta a partir de 90. Empate retorna
-`AMBIGUO`. Resultados sem evidência voltam como `SEM_CASAMENTO` ou
-`CNPJ_AUSENTE`. A confiança da origem é separada da nota de casamento. Opt-out
-remove a entrada correspondente. Em 21-11-2026, 400 CNPJs ativos de pequeno e
-demais porte de Joinville, Curitiba, Campinas e Goiânia casaram 53 vezes
-(13%), 32 com site; a regra anterior, só de nome exato, casava 32 (8%).
+endereço e 70 com os 5 primeiros dígitos do CEP. Prefixo pontua 90, 80 e 75, sem
+a regra de 5 dígitos. Confiança alta a partir de 90. Empate retorna `AMBIGUO`.
+Resultados sem evidência voltam como `SEM_CASAMENTO` ou `CNPJ_AUSENTE`. A
+confiança da origem é separada da nota de casamento. Opt-out remove a entrada
+correspondente. Telefone da Receita no mesmo município também prova: 100 com
+nome exato, 95 com prefixo e 85 sem nome. Com nome, o número precisa ser de
+menos de 5 empresas; sem nome, exclusivo da empresa. Em 21-11-2026, 400 CNPJs
+ativos de pequeno e demais porte de Joinville, Curitiba, Campinas e Goiânia
+casaram 69 vezes (17%), 42 com site e 38 com prova por telefone. Sem o telefone
+eram 53 (13%); só com nome exato, 32 (8%). Em 20 casamentos só por telefone, 17
+eram a mesma empresa ou sua marca e 3 pareciam outro negócio do mesmo número.
 
 Cada saída bem-sucedida inclui `atribuicao`. Preserve ao exportar. Atribuição à
 Overture Maps Foundation e aos fornecedores da linha, com o aviso de que a

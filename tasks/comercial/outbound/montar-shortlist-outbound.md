@@ -31,7 +31,10 @@ Nome ou CNAE fiscal principal, filtros opcionais de município, UF e porte,
 limite da shortlist de 1 a 100 e orçamento Apify em USD. Para Apify, delimite
 uma cidade e UF no resultado do CNPJ. Quando o nome ou a descrição do CNAE não
 representar o recorte comercial, informe `--categoria-apify`. O valor padrão de
-`--orcamento-usd` é zero. `registrar` recebe o ID de uma shortlist local.
+`--orcamento-usd` é zero. `--repetir` aceita contas já listadas em shortlist
+anterior. `registrar` e `ligacoes` recebem o ID de uma shortlist local. `opor`
+recebe um `--cnpj`, `--telefone` ou `--dominio` de quem pediu para não ser
+contatado.
 
 ## Pré-condições
 
@@ -49,8 +52,9 @@ conforme [registrar CRM](../crm/registrar-crm.md).
 - **Natureza:** escrita de engenharia local em `montar`, execução externa
   onerosa quando Apify for solicitado e escrita externa de Contas em
   `registrar`.
-- **Alvo e mudança:** shortlist e log locais, execução e cache Apify
-  delimitados, e upsert por CNPJ no data source Contas do CRM Orison.
+- **Alvo e mudança:** shortlist, lista de ligação e log locais, lista local de
+  oposição em `opor`, execução e cache Apify delimitados, e upsert por CNPJ no
+  data source Contas do CRM Orison.
 - **Execution principal:** operador local da Orison, conta própria no Apify e
   bot Elpis CRM no Notion, conforme cada binding.
 - **Right exigido:** READ nas fontes públicas e EXECUTE no orçamento Apify e nas
@@ -63,7 +67,8 @@ conforme [registrar CRM](../crm/registrar-crm.md).
 - **Execução pelo tier:** o Nobel delimita recorte, gasto e delegação. O
   operador chama o mecanismo no recorte autorizado.
 - **Side effects:** leitura pública de sites, cache dos adaptadores, consumo
-  opcional de Apify e criação ou atualização de Contas em `registrar`.
+  opcional de Apify, criação ou atualização de Contas em `registrar` e gravação
+  na lista local de oposição em `opor`.
 - **Postcondition:** shortlist e auditoria privadas, oposição reaplicada e
   recibos do CRM conferidos pelo adaptador com leitura de volta por CNPJ.
 - **Audit:** registre ID, competência, contagens, gasto e truncamentos. Cada
@@ -78,22 +83,36 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 ## Execução
 
 ```sh
-python3 scripts/comercial/prospeccao.py montar --cnae CNAE --municipio MUNICIPIO --uf UF --limite 30
+python3 scripts/comercial/prospeccao.py montar --cnae CNAE --municipio MUNICIPIO --uf UF --limite 50
 python3 scripts/comercial/prospeccao.py registrar ID
+python3 scripts/comercial/prospeccao.py opor --telefone NUMERO
+python3 scripts/comercial/prospeccao.py ligacoes ID
 ```
+
+A busca na Receita descarta contas já listadas em shortlist local anterior e
+avança no recorte por CNPJ até reunir 100 candidatos novos. Ao final, `montar`
+grava `ID-ligacoes.md` ao lado da shortlist. Para cada conta, a lista traz os
+números ligáveis com tipo e origem, sem o compartilhado, e até três pessoas
+físicas do quadro. Vêm primeiro as qualificações com gestão, como
+sócio-administrador, administrador, titular, presidente e diretor. Sócio menor
+ou incapaz não entra. Conta sem número ligável vai para uma seção própria, com o
+número compartilhado e a quantidade de empresas que o declaram. A cada pedido de
+não contato, `opor` grava o valor normalizado na lista de oposição, e `ligacoes`
+regera a lista com a oposição corrente.
 
 `montar` busca até 100 estabelecimentos na Receita, aplica oposição, cruza os
 CNPJs com a Overture e usa Apify somente com orçamento positivo. O cruzamento
 Apify usa a régua de pontos da Overture sobre o endereço cadastral, que não
-entra na shortlist; sem prova de endereço, aceita nome exato com município e
-UF. Exige associação única no recorte e contatos compatíveis quando
-comparáveis. Telefone da Receita que não é de contador também prova o
-casamento, com a Overture e com o Apify. A seguir o mecanismo lê os sites
-disponíveis, monta `telefones_contato[]` por origem, reaplica oposição e ordena
-por presença de site, e-mail institucional e telefone ligável, depois por porte
-e nota Google decrescentes, com CNPJ crescente como desempate. Consulta e audita o quadro somente dos selecionados. `registrar`
-reaplica a oposição corrente e chama o adaptador tipado do CRM via `secret-run`
-para cada CNPJ. Tratamento de contatos de pessoas segue as tasks de Apollo.
+entra na shortlist; sem prova de endereço, aceita nome exato com município e UF.
+Exige associação única no recorte e contatos compatíveis quando comparáveis.
+Telefone da Receita que não é de contador também prova o casamento, com a
+Overture e com o Apify. A seguir o mecanismo lê os sites disponíveis, monta
+`telefones_contato[]` por origem, reaplica oposição e ordena por presença de
+site, e-mail institucional e telefone ligável, depois por porte e nota Google
+decrescentes, com CNPJ crescente como desempate. Consulta e audita o quadro
+somente dos selecionados. `registrar` reaplica a oposição corrente e chama o
+adaptador tipado do CRM via `secret-run` para cada CNPJ. Tratamento de contatos
+de pessoas segue as tasks de Apollo.
 
 ## Critérios de aceite
 
@@ -103,9 +122,11 @@ para cada CNPJ. Tratamento de contatos de pessoas segue as tasks de Apollo.
 - [ ] Sócios restritos à shortlist local e só e-mails institucionais retidos.
 - [ ] Falhas de candidato constam do resultado e falhas de ambiente interrompem.
 - [ ] `registrar` entrega recibo por CNPJ e explicita lacunas.
+- [ ] Lista de ligação com permissão 0600, sem conta ou número em oposição.
 
 ## Saída
 
-Resumo JSON com ID e contagens. A shortlist e `auditoria-quadro.jsonl` ficam em
-`~/.local/share/orison/prospeccao/`, sob `XDG_DATA_HOME` quando definido.
-`registrar` devolve JSON com recibos de Contas.
+Resumo JSON com ID, contagens e o caminho da lista de ligação. A shortlist, a
+lista e `auditoria-quadro.jsonl` ficam em `~/.local/share/orison/prospeccao/`,
+sob `XDG_DATA_HOME` quando definido. `registrar` devolve JSON com recibos de
+Contas; `opor` devolve REGISTRADO ou JA_CONSTAVA.

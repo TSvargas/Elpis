@@ -196,7 +196,13 @@ class CnpjTeste(unittest.TestCase):
         self.atualizar(ativos=False, incluir_mei=True)
         self.assertTrue(self.executar("consultar", "--cnpj", MEI)["cadastro"]["opcao_pelo_mei"])
         self.assertEqual(self.executar("consultar", "--cnpj", INATIVA)["cadastro"]["situacao_cadastral"], "08")
-        self.assertTrue(self.executar("buscar", "--uf", "SP", "--limite", "1")["truncado"])
+        primeira = self.executar("buscar", "--uf", "SP", "--limite", "1")
+        self.assertTrue(primeira["truncado"])
+        seguinte = self.executar("buscar", "--uf", "SP", "--limite", "1",
+                                 "--depois", primeira["empresas"][0]["cnpj"].lower())
+        self.assertGreater(seguinte["empresas"][0]["cnpj"], primeira["empresas"][0]["cnpj"])
+        with self.assertRaises(cnpj.Falha):
+            self.executar("buscar", "--uf", "SP", "--depois", "123")
 
     def test_poucos_estabelecimentos_sem_empresa_entram_pelo_nome_fantasia(self):
         documentos = [f"{10_000_000 + i:08d}000100" for i in range(1, 200)]

@@ -181,11 +181,17 @@ def contatos(sites=(), telefones=(), emails=(), redes=()):
     }
 
 
+CHAVES_OPOSICAO = {"dominios": dominio, "telefones": telefone, "cnpjs": identificador_cnpj}
+
+
+def arquivo_oposicao():
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return config / "orison/prospeccao-optout.json"
+
+
 def carregar_oposicao(caminho=None):
-    if caminho is None:
-        config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-        caminho = config / "orison/prospeccao-optout.json"
-    funcoes = {"dominios": dominio, "telefones": telefone, "cnpjs": identificador_cnpj}
+    caminho = caminho or arquivo_oposicao()
+    funcoes = CHAVES_OPOSICAO
     try:
         bruto = caminho.read_text(encoding="utf-8")
     except FileNotFoundError:

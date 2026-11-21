@@ -7,8 +7,8 @@ Passe um `site` encontrado na Overture ou no Apify. Inclua o CNPJ quando
 conhecido. A leitura pública consulta o `robots.txt` e visita a home e os dois
 primeiros links de contato do mesmo domínio. Sob categoria do `.br`, o mesmo
 rótulo conta como mesmo titular (`empresa.com.br` redireciona para
-`empresa.ind.br`); fora disso, redirecionamento para outro host falha. Perfil
-de rede social, vídeo ou link de mensagem não é site: vai para `redes[]` e
+`empresa.ind.br`); fora disso, redirecionamento para outro host falha. Perfil de
+rede social, vídeo ou link de mensagem não é site: vai para `redes[]` e
 `sites.py` o recusa como URL. O agente HTTP usa `Orison-Elpis/1.0`, timeout de
 até oito segundos por requisição, pausa entre requisições, máximo de 2 MB por
 página e cache de sucesso de 60 dias, reprojetado pelas regras atuais a cada
@@ -38,6 +38,9 @@ subdomínios. Telefones usam forma internacional na comparação. CNPJ suprime o
 fluxos em que o identificador está disponível, incluindo `lugares.py casar` e
 `sites.py enriquecer --cnpj`. Ao registrar oposição também para descoberta sem
 CNPJ, inclua o domínio ou o telefone conhecido. Um arquivo inválido interrompe
-as consultas.
+as consultas. Para registrar um pedido de não contato, use
+`prospeccao.py opor --cnpj X`, `--telefone N` ou `--dominio D`: o comando
+normaliza o valor, confere o arquivo atual e grava de forma atômica, com
+permissão 0600.
 
 Fonte técnica: [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html).
