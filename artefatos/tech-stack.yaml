@@ -70,13 +70,13 @@ owner: arquiteto-ativos
 # institucionais); overture-maps e apify saem numa rodada só. A receita-cnpj
 # ficou operacional em 20-11-2026. No mesmo dia o Nobel trocou o Fathom pelo
 # Fireflies Free (1A): o cadastro do Fathom exige o app desktop, sem Linux.
-# Em 21-11-2026 o Nobel pôs o testsprite na fila, junto dos de engenharia.
+# Em 21-11-2026 o Nobel pôs o testsprite na fila, junto dos de engenharia,
+# e tirou a aws: não deve ser necessária nas fases iniciais.
 fila:
 - hostinger
 - github
 - cloudflare
 - resend
-- aws
 - supabase
 - testsprite
 
@@ -532,7 +532,10 @@ softwares:
       PENDENTE declarar conta. Conta criada desde 15-07-2025 tem até US$ 200 de
       créditos por 6 meses; depois, pagamento por uso.
     estado: instalado
-    nota: Claude no Bedrock em sa-east-1 só por inferência entre regiões, com processamento fora do Brasil.
+    nota: >-
+      Claude no Bedrock em sa-east-1 só por inferência entre regiões, com
+      processamento fora do Brasil. Adiada pelo Nobel em 21-11-2026: fora das
+      fases iniciais, sai da fila.
 
   supabase:
     papel: Banco, autenticação e armazenamento hospedados para aplicações da Orison.
