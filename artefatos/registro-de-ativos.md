@@ -2695,3 +2695,9 @@ teste dele na INBOX, UID 3, sem flags e com um anexo PNG. `consultar-mensagem`,
 conferidos nos arquivos locais (2, 66905 e 43221 bytes). As flags seguiram
 vazias depois de cada operação, sem `\Seen`. Conteúdo liberado no escopo do
 atestado; as exportações do ensaio foram apagadas. — [Claude · 23-11-2026]
+
+`abstrair-cli` v8, passo `inventariar`: perfil `padrao` para `profundo` (piece
+p-261123-05, arc-261123-181309-w1). Os inventários 261123-163048 e
+261123-181605 voltaram parciais em terra/medium; o reenvio com profundo
+completou. validar-ativos com 0 erro e `wf plano` com perfil profundo.
+— [Claude · 23-11-2026]

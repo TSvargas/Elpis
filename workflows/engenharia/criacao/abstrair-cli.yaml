@@ -11,7 +11,7 @@ mode: interactive
 steps:
   - id: inventariar
     executor: worker
-    perfil: padrao
+    perfil: profundo
     agent: arquiteto-ativos
     inline: true
     escopo: ["artefatos/temporarios/{dossie}"]
