@@ -1081,15 +1081,15 @@ integrations:
     reservas e operação desconhecida; binário raiz dono em
     /opt/orison/cli/resend/2.29.0, SHA-256 39637e8c…; atestado raiz dono em
     /etc/orison/comercial/resend-orison.toml. Pela decisão 1A de
-    23-11-2026, DENTRO sem a prova de principal separado; a fronteira de
-    isolamento (2A) é a próxima unidade e condiciona envio.
+    23-11-2026, DENTRO sem a prova de principal separado. No mesmo dia o
+    Nobel adiou a fronteira de isolamento e retirou-a como condição de uso.
   ceiling: DENTRO
   ceiling_evidence: >-
     Decisão 1A do Nobel em 23-11-2026: DENTRO no escopo atual, só leitura
     de metadados (domínio, chave, envios, webhooks e estado por ID). A
     chave full_access alcança a conta inteira e um agente com shell ainda
-    chega a ela por secret-run fora do script; o risco ficou aceito até a
-    fronteira de isolamento (2A). Envio e administração seguem reservados.
+    chega a ela por secret-run fora do script; o Nobel aceitou o risco e
+    adiou a fronteira de isolamento. Envio e administração seguem reservados.
   validated: '2026-11-23'
   system_owner: Resend, fornecedor. Conta própria da Orison declarada pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos. Operação delegada ao operador-crm.
@@ -1146,17 +1146,18 @@ integrations:
     Seção [hostinger-mail-orison] nos dotfiles (1ad16d4), com teste de
     leituras, escritas, reservas e operação desconhecida; atestado raiz dono
     em /etc/orison/comercial/hostinger-mail-orison.toml. Pela decisão 1A de
-    23-11-2026, DENTRO sem a prova de principal separado; a fronteira de
-    isolamento (2A) é a próxima unidade e condiciona leitura de conteúdo e
-    envio.
+    23-11-2026, DENTRO sem a prova de principal separado. No mesmo dia o
+    Nobel adiou a fronteira de isolamento e liberou a leitura de conteúdo
+    sem ela, após o ensaio de efeitos incidentais.
   ceiling: DENTRO
   ceiling_evidence: >-
     Decisão 1A do Nobel em 23-11-2026: DENTRO no escopo atual: listar e
     buscar mensagens só com uid, data, flags, hash e anexos, marcar Seen e
-    Flagged e mover entre pastas do atestado. Leitura de conteúdo e envio
-    ficam fechados até a fronteira de isolamento (2A). O token alcança a
-    caixa inteira, inclusive envio, e um agente com shell ainda chega a ele
-    por secret-run fora do script; o risco ficou aceito com esse limite.
+    Flagged e mover entre pastas do atestado. Em 23-11-2026 o Nobel adiou a
+    fronteira de isolamento e liberou a leitura de conteúdo sem ela, depois
+    do ensaio de efeitos incidentais; envio segue com ele, por uso. O token
+    alcança a caixa inteira, inclusive envio, e um agente com shell ainda
+    chega a ele por secret-run fora do script; o Nobel aceitou esse risco.
   validated: '2026-11-23'
   system_owner: Hostinger, fornecedor. Titularidade da Orison a atestar pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos. Operação delegada ao operador-crm.

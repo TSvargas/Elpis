@@ -74,9 +74,9 @@ owner: arquiteto-ativos
 # e tirou a aws: não deve ser necessária nas fases iniciais. A hostinger ficou
 # operacional no mesmo dia, com o subtópico engenharia/infraestrutura (1B), e o
 # github também, com o subtópico engenharia/versionamento. Em 23-11-2026 o
-# resend e a caixa hostinger-mail ficaram operacionais com teto DENTRO só no
-# escopo validado (1A); a fronteira de isolamento das chaves (2A) é a próxima
-# unidade de engenharia e condiciona leitura de conteúdo e envio.
+# resend e a caixa hostinger-mail ficaram operacionais com teto DENTRO; no
+# mesmo dia o Nobel adiou a fronteira de isolamento das chaves e liberou a
+# leitura de conteúdo da caixa sem ela, depois do ensaio de efeitos incidentais.
 fila:
 - supabase
 - testsprite
@@ -338,8 +338,8 @@ softwares:
       resend-orison DENTRO pela decisão 1A, só leitura de metadados no claude.
       Domínio envio.orison.com.br verificado em sa-east-1, registros aplicados
       pelo Nobel via Domain Connect. Envio por sistema exige implantação e
-      chave sending_access próprias, com Reply-To na caixa profissional; a
-      fronteira de isolamento (2A) vem antes de qualquer envio.
+      chave sending_access próprias, com Reply-To na caixa profissional, e
+      concessão do Nobel. A fronteira de isolamento das chaves foi adiada.
 
   hostinger-mail:
     papel: Caixa profissional, leitura, organização e correspondência comercial individual.
@@ -357,8 +357,9 @@ softwares:
       Operacional em 23-11-2026: binding hostinger-mail-orison DENTRO pela
       decisão 1A, no claude, para listar e buscar sem conteúdo, marcar e mover
       entre pastas do atestado. Token orison-mail só da caixa
-      nobel@orison.com.br. Leitura de conteúdo e envio esperam a fronteira de
-      isolamento (2A); envio comercial também espera a rota da nota de
+      nobel@orison.com.br. O Nobel adiou a fronteira de isolamento e liberou a
+      leitura de conteúdo sem ela, após o ensaio de efeitos incidentais; o
+      envio segue com ele e o comercial espera a rota da nota de
       consentimento (1B). A entrada hostinger mantém a infraestrutura e a
       administração pelo binding hostinger-conta.
 

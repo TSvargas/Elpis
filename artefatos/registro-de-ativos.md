@@ -2677,3 +2677,12 @@ Atestados em estado DENTRO instalados pelo Nobel em 23-11-2026
 (`root:root 644`; SHA-256 `50e362ef…` do Resend e `e45d7f07…` da caixa):
 consulta por ID no Resend e busca e marcação na INBOX liberadas; conteúdo segue
 fechado. Leituras de conferência repetidas com sucesso. — [Claude · 23-11-2026]
+
+Decisão do Nobel em 23-11-2026, depois da ativação: adiar a fronteira de
+isolamento das chaves e retirá-la como condição de uso ("funcionar sem o
+isolamento ainda"). A leitura de conteúdo da caixa (`consultar-mensagem`,
+`ler-texto`, `ler-fonte`, `baixar-anexo`) entra no atestado e é conferida por
+ensaio de flags antes e depois numa mensagem de teste do Nobel; o envio segue
+com ele, por uso, e o comercial espera a rota da nota de consentimento (1B).
+Bindings e mapa atualizados; o risco de `secret-run` alcançável pelo agente
+segue aceito. — [Claude · 23-11-2026]
