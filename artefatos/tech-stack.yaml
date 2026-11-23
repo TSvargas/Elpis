@@ -503,6 +503,8 @@ softwares:
       para sites e demos comerciais; 3A cloudflared oficial com versão fixada no
       primeiro túnel; 4A init, build e dev locais livres. Operacional em
       21-11-2026: binding DENTRO, guarda testado e leitura validada (sem zonas).
+      DNS de orison.com.br migrado no mesmo dia, com a zona ativa às 18:00; o
+      Nobel testou o e-mail do domínio em 23-11-2026, com sucesso.
       Tunnel com Access entra nesta rodada (decisão 5B). O Email Routing perdeu
       a função com a caixa do domínio contratada na Hostinger (20-11-2026). O
       Registrar não aceita .br; domínio .br fica no Registro.br com o DNS

@@ -3,10 +3,11 @@
 > **Propósito**: orientar DNS, Tunnel, Access e R2 na conta própria.
 >
 > **Fonte**: decisões do Nobel de 19-11-2026 e 21-11-2026; ajuda da CLI `cf`
-> 1.0.0-beta.26 e documentação oficial consultadas em 21-11-2026.
+> 1.0.0-beta.26 e documentação oficial consultadas em 21-11-2026; leitura da
+> zona e teste de e-mail do Nobel em 23-11-2026.
 >
-> **Confiança**: 0,85 para documentação; operação e guarda pendentes de
-> validação.
+> **Confiança**: 0,85 para documentação; guarda testado em 21-11-2026 e DNS de
+> orison.com.br validado em 23-11-2026.
 
 ## Identidade e limites
 
@@ -14,8 +15,8 @@ A CLI `cf` usa sessão local aberta pelo Nobel; não há token no cofre. O shim
 previsto remove `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_API_KEY`, `CLOUDFLARE_EMAIL`
 e `CLOUDFLARE_ACCOUNT_ID`. `--profile` é reservado. O binding `cloudflare-conta`
 ficou DENTRO em 21-11-2026, com o guarda testado e a leitura validada (conta
-ativa, sem zonas nem túneis); a conta estava sem autenticação em dois fatores.
-Ler sessão ou valores de segredos é proibido.
+ativa, ainda sem zonas nem túneis). Em 23-11-2026 a conta seguia sem
+autenticação em dois fatores. Ler sessão ou valores de segredos é proibido.
 
 Zonas, registros, túneis, conexões, aplicações Access, buckets e objetos são
 leituras previstas após ativação. Criar ou alterar recursos de DNS, Tunnel,
@@ -53,9 +54,11 @@ amalia e marvin.ns.cloudflare.com), 11 registros importados de um arquivo BIND
 gerado da zona da Hostinger, sem proxy, e comparação 11 a 11 pela API sem
 diferença. A consulta direta aos servidores da Cloudflare pela porta 53 foi
 recusada pela rede da estação, então a conferência ficou na API. A Hostinger
-aceitou a troca e devolveu os novos nameservers; a zona fica pendente até a
-delegação do .br propagar. Volta, se precisar: nameservers
-helios.dns-parking.com e aster.dns-parking.com, com nova concessão.
+aceitou a troca e devolveu os novos nameservers; a zona ficou ativa às 18:00
+(Brasília) do mesmo dia, segundo `cf zones get`. Em 23-11-2026, o Nobel testou
+recebimento e resposta de e-mail no domínio, com sucesso; migração encerrada.
+Volta, se precisar: nameservers helios.dns-parking.com e aster.dns-parking.com,
+com nova concessão.
 
 ## Túnel
 

@@ -2197,6 +2197,11 @@ novos nameservers; a zona da Cloudflare fica pendente até a delegação do .br
 propagar. Registro do domínio e caixa de e-mail seguem na Hostinger. KB de
 infraestrutura e mapa atualizados. — [Claude · 21-11-2026]
 
+Resultado de 23-11-2026: a zona da Cloudflare ficou ativa em 21-11-2026 às
+18:00 (Brasília), segundo `cf zones get`, e o Nobel testou recebimento e
+resposta de e-mail no domínio, com sucesso. Migração encerrada; KB, mapa e
+binding atualizados. — [Claude · 23-11-2026]
+
 ## 22-11-2026 · Aceite do parecer de planos na abstração de CLI
 
 Em `abstrair-cli` v3, o executor global chamava a calculadora sem o JSON

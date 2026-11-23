@@ -160,9 +160,9 @@ integrations:
     autenticada, token válido. Sem item no cofre; o shim remove token, chave,
     e-mail e account id do ambiente, e --profile cai em reservado.
   scope: >-
-    Conta própria: DNS, Tunnel, Access, Pages, Workers e R2. Em 21-11-2026,
-    nenhuma zona nem túnel; orison.com.br entra pela migração da decisão 1A.
-    Sem concessão, só leitura e as escritas locais init, build e dev.
+    Conta própria: DNS, Tunnel, Access, Pages, Workers e R2. Zona orison.com.br
+    ativa desde 21-11-2026, pela migração da decisão 1A; nenhum túnel. Sem
+    concessão, só leitura e as escritas locais init, build e dev.
   authority: >-
     Decisão 2A de 19-11-2026 (conta própria, delegação no nível da conta) e
     decisões 1A, 2A, 3A e 4A de 21-11-2026; concessão do Nobel por operação
