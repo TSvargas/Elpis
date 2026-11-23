@@ -335,6 +335,11 @@ services:
     - https://www.hostinger.com/br/hospedagem-vps
     - https://www.hostinger.com/br/email-profissional
     - https://docs.hostinger.com/api-reference/overview
+    - https://www.hostinger.com/support/4625828-parameters-and-limits-of-hostinger-email/
+    - https://www.hostinger.com/mail-api
+    - https://docs.hostinger.com/emails/mail-api.md
+    - https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/
+    - https://www.hostinger.com/legal/universal-terms-of-service-agreement
     plans:
       KVM-1: {vcpu: 1, ram-gb: 4, nvme-gb: 50, traffic-tb: 4, promo-brl-month: 29.99, total-24-months-brl: 719.76, renewal-brl-month: 59.99}
       KVM-2: {vcpu: 2, ram-gb: 8, nvme-gb: 100, traffic-tb: 8, promo-brl-month: 42.99, total-24-months-brl: 1031.76, renewal-brl-month: 77.99}
@@ -344,10 +349,33 @@ services:
       Standard: {mailbox-gb: 20, promo-brl-month: 4.99, renewal-brl-month: 9.99}
       Premium: {mailbox-gb: 50, promo-brl-month: 7.99, renewal-brl-month: 13.99}
     terms: VPS promocional paga à vista por 24 meses ou até 12 parcelas; e-mail promocional por 48 meses e uma caixa. Preços anunciados, não entitlement.
-    rate-limits: 90 requisições por minuto por usuário; 429 com Retry-After; disponibilidade de domínio tem quota separada não publicada.
-    unknown: [preço de renovação efetivo, acesso à Mail API por plano, custo de preview, hospedagem web, saldo]
+    rate-limits: API de hospedagem, 90 requisições por minuto por usuário; 429 com Retry-After; disponibilidade de domínio tem quota separada não publicada.
+    unknown: [preço de renovação efetivo, acesso efetivo à Mail API na caixa Starter, custo de preview, hospedagem web, saldo]
     decision: MANTER vigente; VPS AVALIAR quando houver carga. Compra e renovação são reservadas ao Nobel.
     refresh-trigger: Compra de VPS ou hospedagem, nova carga, 429 recorrente ou mudança de preço.
+    mailbox:
+      researched-at: '2026-11-23'
+      plan-evidence: Starter Business Email declarado em 2026-11-20 e billing observado em 2026-11-21.
+      observed-usage: PENDENTE
+      trial-and-legacy-messages-24h-per-direction: 100
+      window: 24 horas móveis por caixa e por sentido
+      plans:
+        Starter: {outbound-messages-24h: 1000, inbound-messages-24h: 1000, outbound-messages-hour: PENDENTE, mailbox-gb-announced: 5, mail-api-announced: incluída}
+        Standard: {outbound-messages-24h: 3000, inbound-messages-24h: 3000, outbound-messages-hour: PENDENTE, mailbox-gb-announced: 20, mail-api-announced: incluída}
+        Premium: {outbound-messages-24h: 3000, inbound-messages-24h: 3000, outbound-messages-hour: PENDENTE, mailbox-gb-announced: 50, mail-api-announced: incluída}
+      recipients-per-message: 100
+      outbound-attachment-mb: 25
+      outbound-message-mb: 35
+      inbound-message-mb: 50
+      imap: imap.hostinger.com:993 TLS
+      smtp: smtp.hostinger.com:465 TLS ou 587 STARTTLS
+      mail-api: SDK, CLI e webhooks incluídos na oferta atual dos três planos. Acesso efetivo no Starter da Orison PENDENTE. Token da Mail API é separado da API de hospedagem.
+      api-rate-limit: PENDENTE. HTTP 429 exige espera antes de nova tentativa.
+      family-usage: API, CLI, leitura, organização e armazenamento usam a caixa contratada. Envio usa quota por destinatário; rascunho remoto pela API PENDENTE.
+      terms: Comunicação comercial não solicitada sem consentimento prévio é spam segundo a seção 12 dos termos.
+      unknown: [limite horário, rate limit da Mail API, uso e limites efetivos, acesso Mail API, rascunho persistido pela Mail API, valor da renovação efetiva]
+      decision: MANTER Starter. Confirmar acesso e limites no gate autorizado. Envio depende de aprovação do Nobel.
+      refresh-trigger: Uso próximo ao limite, 403 ou 429 recorrente, mudança de preço ou acesso, ou antes do vencimento em 2027-11-16.
   vercel:
     function: engenharia/deployment
     current-plan: Hobby (gratuito declarado)
@@ -643,3 +671,33 @@ services:
       Enterprise exige 36 min/mês.'
     decision: Adotar Free. Reavaliar Teams no primeiro segredo de cliente ou
       com necessidade de auditoria, conforme tech-stack.
+
+  resend:
+    function: envio transacional por sistemas e eventos de entrega para CRM
+    researched-at: '2026-11-23'
+    current-plan: PENDENTE
+    plan-evidence: Rodada aberta pelo Nobel em 23-11-2026. Plano declarado e efetivo PENDENTES.
+    observed-balance: null
+    plans:
+      transactional:
+        Free: {usd-month: 0, emails-month: 3000, emails-day-utc: 100, domains: 3, retention-days: 30, webhook-endpoints: 1}
+        Pro: {usd-month-and-email-tiers: [[20, 50000], [35, 100000]], overage-usd-per-1000: 0.90, emails-day: sem teto diário, domains: 10, retention-days: 30, webhook-endpoints: 5}
+        Scale: {usd-month-and-email-tiers: [[90, 100000], [160, 200000], [350, 500000], [650, 1000000], [825, 1500000], [1150, 2500000]], overage-usd-per-1000-by-tier: [0.90, 0.80, 0.70, 0.65, 0.52, 0.46], emails-day: sem teto diário, domains: 1000, retention-days: 30, webhook-endpoints: 10}
+        Enterprise: {price-and-quota: PENDENTE, emails-day: sem teto diário anunciado, retention: flexível com prazo PENDENTE}
+      marketing:
+        Free: {usd-month: 0, contacts: 1000, domains: 3, segments: 3}
+        Pro-Marketing: {usd-month-and-contact-tiers: [[40, 5000], [80, 10000], [120, 15000], [180, 25000], [250, 50000], [450, 100000], [650, 150000]]}
+        Enterprise: {price-and-contacts: PENDENTE}
+    terms: Self-service mensal em USD. Inbound e cada destinatário de envio contam na quota transacional. Broadcast usa quota de contatos. Excedente transacional pago por bloco de 1000 mediante habilitação. Uso comercial requer opt-in explícito e veda contato não solicitado. Quatro regiões de envio, inclusive sa-east-1, com armazenamento nos EUA.
+    rate-limits: Padrão REST de 10 requisições por segundo por equipe, compartilhado entre chaves. Valor Enterprise contratado PENDENTE.
+    unknown: [plano e ciclo efetivos, quota e uso reais, escopos e rate limit efetivos, membros por plano atual, tarifas separadas, encargos, margem e tempo poupado]
+    decision: MEDIR. Usar Free como referência transacional. O cenário de follow-up é contrafactual; contato comercial individual usa a caixa Hostinger.
+    family-usage: Envio, lote e agenda consomem quota por destinatário. Consultas usam retenção e rate limit REST; domínios e webhooks têm franquias próprias. Tarifa separada de criação de chave, cancelamento e reentrega PENDENTE.
+    refresh-trigger: 80 envios por dia UTC recorrentes ou 2400 no mês projetados, 403 ou 429 recorrente, nova política, plano ou tarifa.
+    sources:
+      - https://resend.com/pricing.md
+      - https://resend.com/docs/api-reference/rate-limit
+      - https://resend.com/docs/knowledge-base/account-quotas-and-limits
+      - https://resend.com/docs/dashboard/domains/regions
+      - https://resend.com/security/gdpr
+      - https://resend.com/legal/acceptable-use

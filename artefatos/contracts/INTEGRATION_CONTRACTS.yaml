@@ -1046,3 +1046,109 @@ integrations:
     role: Access/Integration
     scope: External Binding
     lifecycle: SEM RESPOSTA
+
+- id: resend-orison
+  name: Resend — estado de envio da Orison
+  transport: cli
+  tool_prefix: resend
+  runtime: [claude]
+  identity: >-
+    RESEND_API_KEY por secret-run em principal protegido. Chave dedicada
+    full_access do time próprio, projeto comercial-campo proposto. Domínio
+    e metadado da chave conferidos a partir do atestado do Nobel.
+  capabilities: >-
+    scripts/comercial/resend.py lista domínios, chaves, envios e webhooks
+    com projeção sanitizada. Consulta estado por ID, limitado ao remetente
+    do domínio atestado.
+  scope: >-
+    Time próprio da Orison e envios de envio.orison.com.br, sa-east-1.
+    Leitura administrativa mínima para comprovar identidade e acesso.
+  authority: >-
+    Decisão 2A de 19-11-2026 para conta própria e 2A de 23-11-2026 para
+    ativação inicial só leitura no claude. A 4A fixa a consulta por ID.
+    Envio de sistema e administração exigem autoridade própria.
+  barrier: >-
+    Guarda [resend-orison] por operação antes de injetar, adaptador fechado,
+    caminho absoluto, digest do executável, versão 2.29.0, ambiente mínimo
+    sem proxy, HOME e XDG privados. O fetch do Node 24 descartou Authorization
+    entre origens no ensaio de 23-11-2026. O seguimento interno permanece como
+    risco residual, inclusive em redireção na mesma origem. A ativação tem de
+    provar principal separado, consumidor e binário protegidos e ausência de
+    acesso direto a secret-run, cofre, consumidor, CLI, REST ou MCP com essa
+    chave pelo agente. PATH, TOML e hook sozinhos não provam isolamento.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Chave administrativa, escopo e caminho real ainda aguardam evidência
+    do titular e prova de isolamento. Ensaios offline não validam conexão.
+  validated: null
+  system_owner: Resend, fornecedor. Conta própria da Orison declarada pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos. Operação delegada ao operador-crm.
+  ownership_evidence: >-
+    Em 23-11-2026 o Nobel cadastrou conta e domínio, aplicou DNS pela UI
+    e confirmou o domínio verificado. Alcance efetivo da credencial pendente.
+  validation: tasks/comercial/crm/validar-conexao-resend.md
+  kb_domain: crm
+  api-version: CLI Resend 2.29.0, OpenAPI 1.5.1
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#resend
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    method: >-
+      Conferir domínio e chave atestados e listar envios e webhooks, com
+      recibo sanitizado de quatro leituras do claude no mesmo principal.
+
+- id: hostinger-mail-orison
+  name: Hostinger Mail API — caixa comercial da Orison
+  transport: api
+  tool_prefix: caixa-comercial.py
+  runtime: [claude]
+  identity: >-
+    HOSTINGER_MAIL_API_TOKEN por secret-run em principal protegido.
+    Token Bearer da Mail API para a ordem atestada, com uma caixa
+    profissional selecionada. Projeto comercial-campo a confirmar.
+  capabilities: >-
+    scripts/comercial/caixa-comercial.py identifica a caixa, lista pastas,
+    lista e busca mensagens, lê detalhe e mídia após gate de efeito
+    incidental, marca Seen e Flagged e move UIDs em pastas atestadas.
+  scope: >-
+    Única ordem e caixa profissional da Orison. Organização entre pastas
+    ordinárias aprovadas, sem lixeira, spam, exclusão ou mudança de caixa.
+  authority: >-
+    Decisão 2A de 19-11-2026 para conta própria, 2A de 23-11-2026 para
+    leitura e organização no claude e 1A do mesmo dia para HTTPS direto.
+    Pela 3A, rascunho local e Webmail pelo Nobel. Envio fica com o Nobel,
+    após 1B do consentimento persistido e aprovação por mensagem.
+  barrier: >-
+    Guarda [hostinger-mail-orison] por operação antes de injetar. Cliente
+    HTTPS direto em https://api.mail.hostinger.com, sem proxy, com rejeição
+    de 3xx, métodos fixos e leitura de volta. /me confere ordem e caixa
+    única. Ativação deve provar principal separado, consumidor e atestado
+    protegidos e ausência de acesso direto do agente a secret-run, cofre,
+    consumidor, CLI, REST ou MCP com esse token. PATH, TOML e hook sozinhos
+    não provam isolamento.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Entitlement efetivo, alcance por ordem e caixa, efeitos incidentais
+    de leitura, mapeamento e isolamento do token aguardam validação.
+  validated: null
+  system_owner: Hostinger, fornecedor. Titularidade da Orison a atestar pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos. Operação delegada ao operador-crm.
+  ownership_evidence: >-
+    Starter Business Email declarado pelo Nobel em 20-11-2026.
+    Atestado sanitizado da ordem, endereço e caixa única pendente.
+  validation: tasks/comercial/crm/validar-conexao-caixa-comercial.md
+  kb_domain: crm
+  api-version: Mail API v1, OpenAPI 4f0ab15c3c07b1250c414157a4ccc32d3d4b50b9
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#hostinger
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: PENDENTE
+    method: >-
+      /me compara ordem e única caixa atestadas, lista pastas e lê INBOX.
+      O recibo sanitizado do claude tem três leituras.

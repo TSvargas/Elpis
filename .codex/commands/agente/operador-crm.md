@@ -1,5 +1,5 @@
 ---
-description: "Valida as conexões do CRM comercial e de reuniões, consulta pipeline e reuniões para follow-up e registra contas, contatos e oportunidades autorizados da…"
+description: "Valida conexões do CRM, de reuniões, do Resend e da caixa comercial."
 argument-hint: "[pedido]"
 ---
 
@@ -13,5 +13,11 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fireflies — reuniões comerciais
 - `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fireflies — reuniões comerciais
+- `tasks/comercial/crm/consultar-estado-de-envio.md` — Consultar estado de envio · Comercial › CRM · Resend — estado de envio da Orison
+- `tasks/comercial/crm/validar-conexao-resend.md` — Validar conexão Resend · Comercial › CRM · Resend — estado de envio da Orison
+- `tasks/comercial/crm/validar-conexao-caixa-comercial.md` — Validar conexão da caixa comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
+- `tasks/comercial/crm/consultar-caixa-comercial.md` — Consultar caixa comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
+- `tasks/comercial/crm/organizar-caixa-comercial.md` — Organizar caixa comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
+- `tasks/comercial/crm/enviar-mensagem-comercial.md` — Enviar mensagem comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

@@ -152,7 +152,7 @@ domains:
       note: Ajuda, teste sintético e consultas autenticadas parciais; escrita não validada.
   crm:
     name: CRM comercial
-    description: Contas, contatos, oportunidades e próximas ações no CRM da Orison.
+    description: CRM da Orison, estado de envio por ID e caixa comercial própria.
     path: comercial/crm
     version: v1
     primary_agent: operador-crm
@@ -167,11 +167,25 @@ domains:
       index: index.md
       quick_reference: quick-reference.md
     concepts: []
-    patterns: []
+    patterns:
+    - name: estado-de-envio-orison
+      path: patterns/estado-de-envio-orison.md
+      confidence: 0.9
+    - name: caixa-comercial-orison
+      path: patterns/caixa-comercial-orison.md
+      confidence: 0.9
     references:
     - name: notion-crm
       path: references/notion-crm.md
       note: Documentação e teste offline. Validação autenticada pendente.
+    - name: resend
+      path: references/resend.md
+      confidence: 0.9
+      note: Documental em 23-11-2026. Ativação pendente.
+    - name: hostinger-mail
+      path: references/hostinger-mail.md
+      confidence: 0.9
+      note: Documental em 23-11-2026. Entitlement e ativação pendentes.
   reunioes:
     name: Reuniões comerciais
     description: Registros de reuniões próprias no Fireflies para follow-up comercial, com a regra contratual de IA.

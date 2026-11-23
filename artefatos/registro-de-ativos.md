@@ -2384,3 +2384,106 @@ atualizar 2eb72c07f18491b30aacd0a1395fb5e31f6c4fcc4407c87e0381ad1569fd382e .code
 atualizar cc7eebc2498b781f7b967fbfcf7ac0231bf2e25dbfb138ac3d00eaa7586e675f .codex/commands/agente/operador-controladoria.md
 atualizar 33eb617bfdfc2926c77eea6decffe7ea4569a77fe17eddcf3a8a18daca742b0b README.md
 ```
+
+## 23-11-2026 · Construção Resend e caixa comercial Hostinger
+
+Rodada `abstrair-cli-resend-261123`, passo `construir` de `abstrair-cli` v5, via
+`HC-ABSTRAIR-CRIAR` e `criar-capacidade`. Origem na ficha revisada
+`artefatos/temporarios/resend/anotacoes/ficha-rodada.md` e nos dossiês Resend e
+Hostinger Mail. Base conferida antes da edição com os 12 hashes e as 12
+ausências da ficha. Dossiês retidos para ativação e aceite.
+
+Handoffs da rodada: `261123-163048-codex` inventário preliminar,
+`261123-163510-codex` inventário Resend, `261123-163525-codex` inventário
+Hostinger Mail, `261123-163058-codex` planos, `261123-165407-codex` ficha única.
+Briefings de construção `261123-171605-codex` e `261123-172026-codex`
+antecederam a revisão de transporte. Construção desta ficha em
+`261123-172753-codex`.
+
+Nobel em 23-11-2026: 1B fixa a nota persistida de consentimento na página da
+Conta ou Oportunidade, sem alterar o esquema. A rota será construída depois e o
+envio segue bloqueado até validação. 2A fixa a ativação inicial no `claude`, com
+Resend só leitura e caixa com leitura, `\Seen`, `\Flagged` e movimento entre
+pastas ordinárias aprovadas. 3A fixa rascunho local, salvo pelo Nobel no Webmail
+quando necessário. 4A escolhe estado por consulta de ID. 5A aprova a ficha, com
+novo hash ratificado na revisão 1A. Essa revisão escolheu HTTPS direto para a
+caixa após o ensaio de redirecionamento da CLI Go. O Nobel confirmou
+`envio.orison.com.br` verificado em `sa-east-1` após Domain Connect. Os três
+registros novos e a preservação dos 11 anteriores constam na referência
+Cloudflare.
+
+Os scripts `resend.py` e `caixa-comercial.py` são Tooling/Deployment × Shared
+Orison Mechanism × Orison Shared Lifecycle. `arquiteto-ativos` mantém os
+adaptadores e `operador-crm` opera o recorte após ativação. Foi definido um
+atestado local protegido por binding e uma área privada de exportação da caixa.
+O teto e a data ficam `PENDENTE` e `null` nos dois bindings. A fila conserva
+`resend` na cabeça. Plano Resend MEDIR e Hostinger MANTER Starter. Os três pares
+Resend conferiram com `calcular-valor-plano.py --conferir`. Saldos de cenário de
+−R$ 50, −R$ 50 e −R$ 171, sem uso, custo ou entitlement observados nesta
+execução.
+
+Ensaios locais em `/tmp/elpis-resend-offline-0i2a4bdg`, sem conta, rede ou
+credencial real. Ensaio manual anterior aos scripts e suíte executada pelo
+mecanismo de verificação:
+
+```sh
+python3 /tmp/elpis-resend-offline-0i2a4bdg/manual.py
+env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 /home/nobelhenrique/bin/verificar suite /tmp/elpis-resend-offline-0i2a4bdg/test-offline.py
+```
+
+Manual OK. Suíte passou 17 testes, uma suíte com zero falhas. Dublês de CLI,
+guarda e injetor conferiram paginação, ID, isolamento do ambiente da CLI,
+versão, digest, alvo divergente, erros HTTP e JSON, lista vazia vinculada,
+recusa das reservas e omissão de corpo, destinatários, URL e segredo. O
+transporte HTTPS simulado conferiu ordem e caixa única, páginas e mídia exata,
+efeito incidental em flags, lote 207, movimento 204 sem stdout,
+redirecionamento, 429 e timeout. O roteiro humano simulado reteve falta de
+consentimento, rota bloqueada e alteração da mensagem aprovada.
+
+Os geradores alteraram só os destinos previstos. A projeção de commands Codex
+retornou EROFS no sandbox e foi concluída pelo conversor com a regra de execução
+autorizada. A auditoria de paridade passou. O `md-format` diverge dos bytes
+emitidos para README e os dois commands gerados. A verificação integral deve ser
+devolvida ao Chief, preservando os gerados e o histórico append-only.
+
+Dependem da etapa de ativação: guarda nos dotfiles, binário Resend e digest
+conferidos, mapeamento de credenciais, atestados, isolamento e prova de negação
+de bypass na sessão `claude`, entitlement, efeitos incidentais em leitura real
+da caixa e as sete leituras do recibo sanitizado da rodada. O seguimento interno
+de redirecionamento pelo Node 24 permanece no barrier. Aceite e integração ficam
+com o Chief.
+
+```elpis-recibo-v1
+ficha-sha256 ee0dfc66ef090d2822a860f3797d7c4a4ad1ef933aca68e42488217efe318bae
+criar 911567b682c3768c9624e11ca0d3e45704a7bdc07d5c47f908dc22dd45651919 kb/comercial/crm/references/resend.md
+criar 7fd6db1f232f9c7881bc8b455ec30b0a4597595ede266036f44db6e13e14f3f0 kb/comercial/crm/patterns/estado-de-envio-orison.md
+criar 544730cbd0691dfae41da948fea4d5bcbfbb96806d9e6bc7d3c32d11d0f758d8 kb/comercial/crm/references/hostinger-mail.md
+criar 6f733a4865e9cd53ba6251cc9fd6d4b67f816ab497a67e25549b577a0a1f2469 kb/comercial/crm/patterns/caixa-comercial-orison.md
+atualizar 9ee71140322a58b5e4bda2d52e6fd5e080dcd100cbe3e69848dc8eb2db3800df kb/comercial/crm/index.md
+atualizar c574db34603fea1eb8415170605e8873462d8cbdc23a91d23b4121b7156d7eac kb/_index.yaml
+atualizar 2b118228137a952b7ff64080a5fdd0aff1d88906782424c01eaa4295cdf1241e kb/engenharia/infraestrutura/references/hostinger.md
+atualizar 55cc2ea0220f34228427795a97f4e31b89f4ecd599574cf69e6189109f1aad2c kb/engenharia/infraestrutura/references/cloudflare.md
+criar de6c99c6d6e88b384b8a984acaf5fa375d69e282513e4d95af365b76715cb1c4 scripts/comercial/resend.py
+criar 57aba86ed38487f0d39998157e320ca7ea409a89fb4e4a84e1169256d67b0d43 scripts/comercial/caixa-comercial.py
+criar f7a76dfc1ed9a2d2aba14f43af5dd7b4639a577434afc08ce1428d2423ee4d74 tasks/comercial/crm/consultar-estado-de-envio.md
+criar a1ab24890fba21115aaf8678e5e4e1a96337543d34c0810a1e61c348dbb45e6a tasks/comercial/crm/validar-conexao-resend.md
+criar 548756f4b53417ef2e3ab25c58ea80ee0a9b9e7e687fca4e889ea000f89b98a9 tasks/comercial/crm/validar-conexao-caixa-comercial.md
+criar 005fd6cc8999d64a424a63f9439736d83aad6efe2446061d70dfabb0e5510f35 tasks/comercial/crm/consultar-caixa-comercial.md
+criar 8fe22030141e407fc2fd5ec51e5d114edba415e71720d8b51c866455f64edc16 tasks/comercial/crm/organizar-caixa-comercial.md
+criar 4e7b1912ee33553e191499a28221d6e28b7d84f648c374cdbc4ad63854ecfc4d tasks/comercial/crm/enviar-mensagem-comercial.md
+atualizar a95cde3e48c4274aaec57d1a7deb3dedd34e1c4999f06fe98a0dccc59995b0d0 .claude/agents/operador-crm.md
+atualizar cf812a33d3bfa49d38afcacc232c6c38b331db9592cea9235c1888c59b1ff997 artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+atualizar f756de3ddf82a828ae6c334b78003a08f1c520ba3d3a55ea212298b72c658916 artefatos/contracts/PLANOS_SERVICOS.yaml
+atualizar 9f381e172076a524fbb80ede67ebfddd53b7e6d0240aaeb08667f5d7a4690125 artefatos/tech-stack.yaml
+atualizar 770183bbca645dc1a7ecf876647d5fc224cb2a00710896a553a814eb442a945c .claude/commands/agente/operador-crm.md
+atualizar 85d768c891016e6ae80a1cc1f18a8207de5e5a3043964f43477e1a531fb9b8f9 .codex/agents/operador-crm.toml
+atualizar 770183bbca645dc1a7ecf876647d5fc224cb2a00710896a553a814eb442a945c .codex/commands/agente/operador-crm.md
+atualizar d733997d1809a5f0dfc4f7f010c76b25c0e81f7d749a7014961807b62e355e4e README.md
+```
+
+— [Codex · 23-11-2026]
+
+Recibo regenerado pelo Chief em 23-11-2026 após integrar o worktree ao checkout
+principal: `kb/_index.yaml`, `INTEGRATION_CONTRACTS.yaml`,
+`PLANOS_SERVICOS.yaml`, `tech-stack.yaml` e `README.md` mesclados com o commit
+78cbb36 de outra sessão, sem conflito. — [Claude · 23-11-2026]

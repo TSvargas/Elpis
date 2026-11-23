@@ -37,7 +37,7 @@
 # entitlement.
 
 version: v2
-updated: '2026-11-21'
+updated: '2026-11-23'
 owner: arquiteto-ativos
 
 # Ordem das próximas rodadas de abstrair-cli v3, venda e caixa primeiro.
@@ -320,16 +320,42 @@ softwares:
       canal com prospect e cliente; Slack e Trello saíram (Nobel, 19-11-2026).
 
   resend:
-    papel: Envio de e-mail do domínio da Orison por CLI.
-    areas: [comercial/outbound, comercial/vendas]
+    papel: Envio transacional por sistemas da Orison e consulta de estado por ID.
+    areas: [comercial/crm, comercial/vendas]
     interface:
-      cli: resend, oficial
-      mcp: oficial
-    plano: Free com 3.000 e-mails/mês e até 100 por dia; Pro US$ 20/mês.
-    estado: planejado
+      cli: Resend 2.29.0 fixada por scripts/comercial/resend.py; só leitura na ativação inicial.
+      mcp: oficial, fora do recorte inicial.
+    elpis:
+      capacidade: comercial/crm
+      agente: operador-crm
+      binding: resend-orison
+    plano: Efetivo PENDENTE. MEDIR com Free como referência transacional.
+    estado: abstraido
     nota: >-
-      Envio transacional do domínio. A entrada vem da caixa profissional do
-      domínio (Hostinger hoje), não mais do Email Routing.
+      Rodada aberta abstrair-cli-resend-261123, junto de hostinger-mail.
+      Ficha de 23-11-2026. Envio transacional em envio.orison.com.br,
+      sa-east-1, exige implantação própria. Binding inicial só leitura
+      no claude, com Reply-To na caixa profissional. Permanece na cabeça
+      da fila até encerramento.
+
+  hostinger-mail:
+    papel: Caixa profissional, leitura, organização e correspondência comercial individual.
+    areas: [comercial/crm, comercial/vendas, comercial/inbound]
+    interface:
+      api: Mail API v1 por HTTPS direto em scripts/comercial/caixa-comercial.py.
+      app: Webmail do Nobel para salvar rascunho remoto e, após os gates, enviar.
+    elpis:
+      capacidade: comercial/crm
+      agente: operador-crm
+      binding: hostinger-mail-orison
+    plano: MANTER Starter Business Email. Entitlement efetivo pendente.
+    estado: abstraido
+    nota: >-
+      Rodada abstrair-cli-resend-261123, em conjunto com resend, cabeça da
+      fila. Decisões de 23-11-2026 liberam primeira ativação só no claude
+      e cliente HTTPS direto. Consentimento em nota da Conta ou Oportunidade,
+      com rota ainda pendente. A entrada hostinger mantém a infraestrutura
+      e administração pelo binding hostinger-conta.
 
   whatsapp:
     papel: Conversa com prospect após interação e com cliente.
@@ -550,7 +576,7 @@ softwares:
         hostinger 5.3.0, oficial (api-cli), pelo shim escrita-externa-cli com
         identidade de três palavras; sessão OAuth local do Nobel, sem token.
       mcp: oficial, fora do recorte por não ampliar a cobertura da CLI.
-      api: Mail API e hostinger-mail para ler e enviar mensagens ficam para a rodada do Resend.
+      api: Administração desta entrada. A Mail API da caixa está na entrada hostinger-mail.
     elpis:
       capacidade: engenharia/infraestrutura
       agente: operador-deploy

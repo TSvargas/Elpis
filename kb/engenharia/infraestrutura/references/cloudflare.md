@@ -63,6 +63,25 @@ recebimento e resposta de e-mail no domínio, com sucesso; migração encerrada.
 Volta, se precisar: nameservers helios.dns-parking.com e aster.dns-parking.com,
 com nova concessão.
 
+## DNS de envio transacional
+
+Em 23-11-2026, o Nobel conectou `envio.orison.com.br` pelo Domain Connect. A
+leitura de volta por `cf` observou 14 registros na zona. Os 11 importados
+permaneceram intactos, inclusive MX e SPF da raiz na Hostinger. Os três novos
+registros, sem proxy, foram criados às 19:41:54 UTC.
+
+| Tipo  | Nome na zona              | Destino ou finalidade       |
+| ----- | ------------------------- | --------------------------- |
+| TXT   | `resend._domainkey.envio` | DKIM                        |
+| CNAME | `send.envio`              | `send.forge.rmta.net`       |
+| CNAME | `rsend.envio`             | `rsend-sae1.forge.rmta.net` |
+
+O audit log registrou três `create` de `dns.record` pela UI, sem criação de
+token, conforme a ficha da rodada `abstrair-cli-resend-261123`. O Nobel
+confirmou o domínio verificado no Resend em `sa-east-1`. O gate de e-mail
+reutiliza essa evidência. Nova escrita de DNS segue a concessão do binding de
+infraestrutura.
+
 ## Túnel
 
 No primeiro túnel, instalar `cloudflared` pelo

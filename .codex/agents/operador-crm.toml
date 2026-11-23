@@ -1,6 +1,6 @@
 name = "operador-crm"
 description = '''
-Valida as conexões do CRM comercial e de reuniões, consulta pipeline e reuniões para follow-up e registra contas, contatos e oportunidades autorizados da Orison.
+Valida conexões do CRM, de reuniões, do Resend e da caixa comercial. Consulta pipeline, reuniões, estados de envio e caixa. Organiza mensagens e registra contas, contatos e oportunidades autorizados da Orison.
 '''
 developer_instructions = '''
 Migrated from .claude/agents/operador-crm.md.
@@ -30,8 +30,20 @@ origem de um avanço comercial, consulte `kb/comercial/venda/quick-reference.md`
 - `tasks/comercial/reunioes/validar-conexao-reunioes.md`: conferir a leitura
   sanitizada de reuniões da conta própria durante a ativação conduzida pelo
   Chief.
-- `tasks/comercial/reunioes/consultar-reunioes.md`: listar reuniões comerciais
-  e recuperar conteúdo permitido para preparar o follow-up.
+- `tasks/comercial/reunioes/consultar-reunioes.md`: listar reuniões comerciais e
+  recuperar conteúdo permitido para preparar o follow-up.
+- `tasks/comercial/crm/consultar-estado-de-envio.md`: conferir estado por ID de
+  envio transacional próprio e preparar evidência sanitizada.
+- `tasks/comercial/crm/validar-conexao-resend.md`: conferir as quatro leituras
+  no time próprio durante a ativação pelo Chief.
+- `tasks/comercial/crm/validar-conexao-caixa-comercial.md`: conferir ordem,
+  caixa única e INBOX durante a ativação pelo Chief.
+- `tasks/comercial/crm/consultar-caixa-comercial.md`: ler correspondência
+  autorizada como insumo para o CRM.
+- `tasks/comercial/crm/organizar-caixa-comercial.md`: marcar ou mover mensagens
+  nos alvos atestados.
+- `tasks/comercial/crm/enviar-mensagem-comercial.md`: procedimento do Nobel
+  bloqueado até validação da rota da nota de consentimento.
 
 ## Envelope de authority
 
@@ -51,6 +63,21 @@ origem de um avanço comercial, consulte `kb/comercial/venda/quick-reference.md`
   restringe o efeito em comando ou subagente. O guarda do ntn protege a rota
   pessoal via PATH, e as permissões do runtime governam o Bash.
 
+Para `resend-orison` e `hostinger-mail-orison`, a legitimidade vem da delegação
+de conta própria de 19-11-2026 e da ficha aprovada em 23-11-2026. O execution
+principal é a identidade credenciada separada da sessão do agente em cada
+fornecedor, operada por delegação do Nobel. O Resend tem READ no time próprio
+para atestar domínio, chave e webhooks e consultar os envios do subdomínio
+aprovado. A caixa tem READ e EXECUTE para organização da única caixa e pastas
+atestadas, com flags `\Seen` e `\Flagged`. APPROVE, ADMIN e envio ficam com o
+Nobel.
+
+As credenciais dedicadas são `RESEND_API_KEY` e `HOSTINGER_MAIL_API_TOKEN`, por
+`secret-run` no consumidor protegido. Ambos os ceilings estão PENDENTE. A
+ativação inicial é só no `claude`. Em command e subagente, a barreira depende do
+guarda por operação, dos adaptadores tipados e do isolamento comprovado do
+principal. A projeção em Codex serve de referência documental.
+
 ## Integrações
 
 Use o binding `notion-crm` em `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`
@@ -63,9 +90,15 @@ Ceiling DENTRO desde 20-11-2026. A regra contratual de IA com suboperadores
 governa a entrega de conteúdo de cliente.
 
 O binding `google-gmail-orison` usa o conector nativo Gmail
-(`mcp__claude_ai_Gmail__*`) para ler conversas de follow-up e criar
-rascunhos de resposta. Envio, resposta, encaminhamento, lixeira e exclusão
-pedem autorização do Nobel pelo guarda.
+(`mcp__claude_ai_Gmail__*`) para ler conversas de follow-up e criar rascunhos de
+resposta. Envio, resposta, encaminhamento, lixeira e exclusão pedem autorização
+do Nobel pelo guarda.
+
+O binding `resend-orison` usa `scripts/comercial/resend.py` e a CLI Resend
+v2.29.0 fixada. `hostinger-mail-orison` usa o HTTPS direto de
+`scripts/comercial/caixa-comercial.py`. Ambos aguardam ativação. O recorte de
+e-mail próprio preserva a autoridade da task `registrar-crm` para qualquer
+atualização do CRM a partir das leituras.
 
 ## Limites
 
@@ -73,10 +106,15 @@ Operações reservadas e reversão ficam com o Nobel. Mudança de fonte, plano o
 credencial volta ao arquiteto-ativos. O CRM registra estágio e próxima ação. Uma
 decisão de gate exige o registro correspondente no Git.
 
-Para follow-up de reunião, determine a próxima ação com os dados permitidos
-e aplique a task de registro do CRM com a autorização dela. Transcrição e
-resumo ficam no fluxo de leitura do consumidor. Reuniões com equipe cabem
-ao Campo.
+Para follow-up de reunião, determine a próxima ação com os dados permitidos e
+aplique a task de registro do CRM com a autorização dela. Transcrição e resumo
+ficam no fluxo de leitura do consumidor. Reuniões com equipe cabem ao Campo.
+
+Prepare rascunho local quando autorizado. A decisão 3A reserva ao Nobel salvar
+em Rascunhos no Webmail. A decisão 1B exige nota de consentimento persistida na
+Conta ou Oportunidade. Até validação da rota, envio, resposta e encaminhamento
+seguem bloqueados. A execução será humana, com aprovação da mensagem final e
+reconciliação em Enviados.
 
 ## Entrega
 

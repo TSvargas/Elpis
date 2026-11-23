@@ -98,6 +98,12 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/comercial/crm/registrar-crm.md` — Registrar CRM · Comercial › CRM · Notion — CRM comercial
 - `tasks/comercial/reunioes/validar-conexao-reunioes.md` — Validar conexão de reuniões · Comercial › Reuniões · Fireflies — reuniões comerciais
 - `tasks/comercial/reunioes/consultar-reunioes.md` — Consultar reuniões comerciais · Comercial › Reuniões · Fireflies — reuniões comerciais
+- `tasks/comercial/crm/consultar-estado-de-envio.md` — Consultar estado de envio · Comercial › CRM · Resend — estado de envio da Orison
+- `tasks/comercial/crm/validar-conexao-resend.md` — Validar conexão Resend · Comercial › CRM · Resend — estado de envio da Orison
+- `tasks/comercial/crm/validar-conexao-caixa-comercial.md` — Validar conexão da caixa comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
+- `tasks/comercial/crm/consultar-caixa-comercial.md` — Consultar caixa comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
+- `tasks/comercial/crm/organizar-caixa-comercial.md` — Organizar caixa comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
+- `tasks/comercial/crm/enviar-mensagem-comercial.md` — Enviar mensagem comercial · Comercial › CRM · Hostinger Mail API — caixa comercial da Orison
 
 ### Operador de deploy — `/agente:operador-deploy`
 
@@ -227,12 +233,14 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Comercial
 
 - `scripts/comercial/apify.py` — Descoberta complementar de estabelecimentos no Apify, com teto em USD.
+- `scripts/comercial/caixa-comercial.py` — Lê e organiza uma caixa própria na origem https://api.mail.hostinger.com.
 - `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
 - `scripts/comercial/cnpj.py` — Inteligência comercial B2B e quadro proprietário de contas-alvo.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.
 - `scripts/comercial/lugares.py` — Publica e consulta um recorte local de Overture Maps Places.
 - `scripts/comercial/prospeccao.py` — Monta shortlist e lista de ligação locais e registra contas no CRM por CNPJ.
+- `scripts/comercial/resend.py` — Lê metadados do Resend no domínio aprovado, sem persistir conteúdo.
 - `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fireflies por queries fixas, sem persistir conteúdo.
 - `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
 - `scripts/comercial/sites.py` — Lê a home e até duas páginas de contato de um site corporativo público.

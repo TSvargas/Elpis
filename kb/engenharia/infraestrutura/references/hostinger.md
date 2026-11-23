@@ -59,12 +59,20 @@ Leitura de 21-11-2026: nenhuma VPS nem hospedagem; orison.com.br usa os
 nameservers de DNS da Hostinger, com 10 registros (MX da Hostinger, um A, seis
 CNAME e dois TXT); o .com.br não aceita trava e está sem proteção de
 privacidade, então as duas escritas de domínio não se aplicam a ele. A renovação
-está liberada, com carência até 28-02-2028; a API não devolve o preço.
-Entitlement da Mail API e origem do binário Linux de `hostinger-mail` não
-confirmados; fontes divergem sobre o nome da variável. A disponibilidade de
-domínio tem quota separada não publicada. Desde 21-11-2026 o DNS está na
-Cloudflare e a Hostinger guarda registro e e-mail; ler e enviar mensagens fica
-para Resend. Domínio e e-mail vencem em 16-11-2027, sem renovação automática.
+está liberada, com carência até 28-02-2028; a API não devolve o preço. A
+disponibilidade de domínio tem quota separada não publicada. Desde 21-11-2026 o
+DNS está na Cloudflare e a Hostinger mantém registro e e-mail. Domínio e e-mail
+vencem em 16-11-2027, sem renovação automática.
+
+Em 23-11-2026, a ficha da rodada Resend atribuiu leitura e organização à Mail
+API pelo binding `hostinger-mail-orison`. O entitlement efetivo no Starter
+permanece pendente.
+
+O envio comercial individual aprovado usa a caixa e é executado pelo Nobel.
+
+Resend não lê a caixa. Seu recorte é envio transacional por sistemas e consulta
+de estado.
+[Hostinger Mail API](../../../comercial/crm/references/hostinger-mail.md).
 
 [Documentação de VPS](https://www.hostinger.com/br/hospedagem-vps),
 [e-mail](https://www.hostinger.com/br/email-profissional) e
