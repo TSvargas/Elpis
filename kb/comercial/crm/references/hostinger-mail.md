@@ -27,9 +27,11 @@ Sob `/api/v1/mailboxes/{mailboxResourceId}`, `GET /folders` lista caminhos e
 `specialUse`. Na pasta, `GET /messages` e `POST /messages/search` paginam
 metadados. `GET /messages/{uid}` devolve detalhe. Sufixos `/text`, `/source` e
 `/attachments/{attachmentId}` entregam, respectivamente, JSON, RFC822 e bytes.
-Conferir efeitos incidentais nas flags antes de liberar detalhe, texto, fonte ou
-anexo como leitura. Preservar mídia bruta byte a byte e verificar tamanho e hash
-no arquivo local.
+Detalhe, texto, fonte e anexo só entram como leitura com efeito incidental
+conferido nas flags. Ensaio de 23-11-2026, numa mensagem de teste não lida e com
+anexo: as quatro operações devolveram OK e não gravaram `\Seen` nem outra flag.
+Repetir o ensaio quando a revisão da OpenAPI mudar. Preservar mídia bruta byte a
+byte e verificar tamanho e hash no arquivo local.
 
 - Marcação unitária usa PATCH por UID. Lote usa POST em `/messages/flags` e 207
   significa resultado misto. Conferir resultado de cada UID.

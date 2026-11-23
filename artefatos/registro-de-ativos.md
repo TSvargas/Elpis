@@ -2686,3 +2686,12 @@ ensaio de flags antes e depois numa mensagem de teste do Nobel; o envio segue
 com ele, por uso, e o comercial espera a rota da nota de consentimento (1B).
 Bindings e mapa atualizados; o risco de `secret-run` alcançável pelo agente
 segue aceito. — [Claude · 23-11-2026]
+
+Ensaio de efeitos incidentais da caixa comercial em 23-11-2026, com o atestado
+`dbfd4358…` (quatro leituras de conteúdo em `leituras-conferidas`) e a pasta
+`/var/lib/orison/caixa-comercial/exports` instalados pelo Nobel. Mensagem de
+teste dele na INBOX, UID 3, sem flags e com um anexo PNG. `consultar-mensagem`,
+`ler-texto`, `ler-fonte` e `baixar-anexo` devolveram OK, com tamanho e SHA-256
+conferidos nos arquivos locais (2, 66905 e 43221 bytes). As flags seguiram
+vazias depois de cada operação, sem `\Seen`. Conteúdo liberado no escopo do
+atestado; as exportações do ensaio foram apagadas. — [Claude · 23-11-2026]
