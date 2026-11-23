@@ -96,6 +96,149 @@ def conferir_ativacao(integracoes: list, rodada: str, ficha: Path, recibo: Path)
         raise ValueError("as leituras observadas divergem da ficha aprovada")
 
 
+REGISTRO = "artefatos/registro-de-ativos.md"
+SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def campos_unicos(pares):
+    dados = dict(pares)
+    if len(dados) != len(pares):
+        raise ValueError("campo JSON repetido na ficha")
+    return dados
+
+
+def unidades_da_ficha(bruto: bytes) -> list[dict]:
+    """A lista aprovada é o denominador da conferência, inclusive descartes."""
+    linhas = bruto.decode("utf-8").splitlines()
+    abertura = [i for i, linha in enumerate(linhas) if linha == "```elpis-entrega-v1"]
+    if len(abertura) != 1:
+        raise ValueError("esperado um bloco elpis-entrega-v1 na ficha")
+    inicio = abertura[0] + 1
+    if "```" not in linhas[inicio:]:
+        raise ValueError("bloco elpis-entrega-v1 sem fechamento")
+    valor = json.loads("\n".join(linhas[inicio:linhas.index("```", inicio)]),
+                       object_pairs_hook=campos_unicos)
+    if not isinstance(valor, list) or not valor:
+        raise ValueError("a ficha precisa enumerar as unidades")
+    destinos = set()
+    for i, un in enumerate(valor, 1):
+        if not isinstance(un, dict) or not texto(un.get("path")):
+            raise ValueError(f"unidade {i}: path ausente")
+        path = un["path"]
+        rel = Path(path)
+        if (rel.is_absolute() or rel.as_posix() != path or not rel.parts
+                or ".." in rel.parts or ".git" in rel.parts or not path.isprintable()
+                or path != path.strip() or path == REGISTRO):
+            raise ValueError(f"unidade {i}: caminho inválido ou reservado: {path!r}")
+        if path in destinos:
+            raise ValueError(f"{path}: unidade repetida")
+        destinos.add(path)
+        if un.get("acao") == "descartar":
+            if (set(un) != {"acao", "path", "motivo", "antes"} or not texto(un["motivo"])
+                    or (un["antes"] is not None and not (isinstance(un["antes"], str)
+                            and SHA256.fullmatch(un["antes"])))):
+                raise ValueError(f"{path}: descarte exige motivo e versão anterior ou null")
+            continue
+        campos = {"acao", "path"}
+        if un.get("acao") == "atualizar":
+            campos.add("antes")
+            if not isinstance(un.get("antes"), str) or not SHA256.fullmatch(un["antes"]):
+                raise ValueError(f"{path}: SHA-256 anterior inválido")
+        elif un.get("acao") != "criar":
+            raise ValueError(f"{path}: ação desconhecida")
+        if set(un) == campos | {"contem"}:
+            trechos = un["contem"]
+            if isinstance(trechos, list) and trechos and all(texto(t) for t in trechos):
+                continue
+        if (set(un) == campos | {"sha256"} and isinstance(un["sha256"], str)
+                and SHA256.fullmatch(un["sha256"])):
+            continue
+        raise ValueError(f"{path}: declarar um SHA-256 final ou trechos obrigatórios")
+    return valor
+
+
+def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = None) -> str:
+    if not ficha.is_file():
+        raise ValueError("ficha ausente ou não é arquivo regular")
+    bruto = ficha.read_bytes()
+    digest = hashlib.sha256(bruto).hexdigest()
+    if esperado == "@wf":
+        estado = estado_do_wf(raiz, "criar-capacidade")
+        try:
+            produtor = estado["steps"]["classificar"]
+            evidencia = produtor["historico"][-1]["arquivos"]["ficha"]
+            passo = {"base": "conferir-base", "entrega": "conferir-entrega"}[fase]
+            if (estado["raiz"] != str(raiz.resolve()) or estado["atual"] != passo
+                    or estado["estado"] != "rodando" or produtor["estado"] != "cumprido"
+                    or produtor["resposta"] != "1A" or evidencia["arquivo"] != str(ficha.resolve())):
+                raise ValueError("ficha fora da decisão ou do passo corrente")
+            esperado = evidencia["sha256"]
+            if not isinstance(esperado, str):
+                raise ValueError("decisão sem SHA-256 da ficha")
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ValueError("estado da decisão incompleto") from exc
+    if esperado is not None and esperado != digest:
+        raise ValueError("o conteúdo lido diverge do SHA-256 aprovado da ficha")
+    unidades = unidades_da_ficha(bruto)
+    recibo = ["```elpis-recibo-v1", f"ficha-sha256 {digest}"]
+    erros = []
+    for un in unidades:
+        path, acao = un["path"], un["acao"]
+        try:
+            destino = caminho_local(raiz, path)
+            if destino != raiz.resolve() / path:
+                raise ValueError("link simbólico não identifica o arquivo próprio da unidade")
+            if acao == "descartar":
+                if un["antes"] is None:
+                    preservado = not destino.exists()
+                else:
+                    preservado = (destino.is_file()
+                                  and hashlib.sha256(destino.read_bytes()).hexdigest() == un["antes"])
+                if not preservado:
+                    raise ValueError("destino descartado diverge da versão a preservar")
+                motivo = json.dumps(un["motivo"], ensure_ascii=False)
+                recibo.append(f"descartar {un['antes'] or 'ausente'} {path} — {motivo}")
+                continue
+            if fase == "base" and acao == "criar":
+                if destino.exists():
+                    raise ValueError("criação já existe antes da construção")
+                continue
+            if not destino.is_file():
+                raise ValueError("arquivo regular ausente")
+            dados = destino.read_bytes()
+            atual = hashlib.sha256(dados).hexdigest()
+            if fase == "base":
+                if atual != un["antes"]:
+                    raise ValueError("versão anterior diverge da ficha")
+                if ("contem" in un and all(t.encode("utf-8") in dados for t in un["contem"])
+                        or atual == un.get("sha256")):
+                    raise ValueError("o estado anterior já satisfaz todos os critérios da atualização")
+                continue
+            if not dados or atual == un.get("antes"):
+                raise ValueError("entrega vazia ou atualização sem mudança")
+            if "sha256" in un and atual != un["sha256"]:
+                raise ValueError("SHA-256 final divergente")
+            for i, trecho in enumerate(un.get("contem", []), 1):
+                if trecho.encode("utf-8") not in dados:
+                    raise ValueError(f"critério de conteúdo {i} ausente")
+            recibo.append(f"{acao} {atual} {path}")
+        except (OSError, RuntimeError, ValueError) as exc:
+            erros.append(f"{path}: {exc}")
+    if erros:
+        raise ValueError("\n".join(erros))
+    if fase == "base":
+        return f"base da ficha {digest} conferida ({len(unidades)} unidades)"
+    recibo.append("```")
+    bloco = "\n".join(recibo)
+    if fase == "entrega":
+        registro = caminho_local(raiz, REGISTRO).read_text(encoding="utf-8")
+        linhas = registro.splitlines()
+        if (linhas.count(recibo[1]) != 1
+                or "\n" + bloco + "\n" not in "\n" + registro + "\n"):
+            raise ValueError(f"{REGISTRO}: recibo ausente, repetido ou divergente da ficha {digest}")
+    return bloco
+
+
 def efetivo(corpo: str) -> str:
     """Markdown que vale: comentários HTML e blocos de código viram linhas vazias."""
     sem_comentarios = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), corpo, flags=re.S)
@@ -557,9 +700,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raiz", type=Path, default=RAIZ)
     parser.add_argument("--listar", action="store_true")
-    parser.add_argument("--conferir-ativacao", nargs=3, metavar=("RODADA", "FICHA", "RECIBO"),
+    fases = parser.add_mutually_exclusive_group()
+    fases.add_argument("--conferir-ativacao", nargs=3, metavar=("RODADA", "FICHA", "RECIBO"),
                         help="confere o recibo de leitura sanitizado com a ficha e o binding canônico")
+    parser.add_argument("--sha256-ficha", help="SHA-256 aprovado ou @wf para ler a decisão corrente")
+    for flag in ("conferir-base", "emitir-recibo", "conferir-entrega"):
+        fases.add_argument("--" + flag, metavar="FICHA", type=Path)
     args = parser.parse_args()
+    if args.conferir_base or args.emitir_recibo:
+        try:
+            print(conferir_ficha(args.raiz, args.conferir_base or args.emitir_recibo,
+                                 "base" if args.conferir_base else "recibo", args.sha256_ficha))
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"erro: {exc}")
+            return 1
+        return 0
     inv = carregar(args.raiz)
     if args.listar:
         listar(inv)
@@ -574,6 +729,11 @@ def main() -> int:
             erros.append(f"ativação: {exc}")
         else:
             print("ativação: recibo do operador reconciliado com a ficha e o registro")
+    if args.conferir_entrega:
+        try:
+            print(conferir_ficha(inv.raiz, args.conferir_entrega, "entrega", args.sha256_ficha))
+        except (OSError, RuntimeError, ValueError) as exc:
+            erros.append(f"entrega: {exc}")
     for aviso in avisos:
         print(f"aviso: {aviso}")
     for erro in erros:

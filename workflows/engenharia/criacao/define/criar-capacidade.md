@@ -43,6 +43,12 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 - [ ] `python3 scripts/engenharia/validar-ativos.py` termina com 0 erro.
 - [ ] Toda unidade da ficha tem um ativo criado, atualizado ou descartado com
       motivo.
+- [ ] No executor `wf`, os passos de criação recebem o arquivo cuja versão foi
+      apresentada no cartão de classificação. Uma troca interrompe o despacho
+      antes de o próximo Worker receber a ficha.
+- [ ] `conferir-base` verifica o estado anterior. `conferir-entrega` exige
+      correspondência entre todas as unidades da ficha, destinos e recibo.
+      Uma unidade omitida impede o fechamento mesmo com o inventário válido.
 - [ ] Entrada em `artefatos/registro-de-ativos.md` com a origem de cada unidade
       promovida.
 

@@ -2251,3 +2251,57 @@ dois bindings passou. Rodada anterior, principal diferente, recibo ausente
 e omissão de uma leitura bloquearam o fluxo antes de encerrar. A suíte da
 camada de criação verificou também recusa de consulta, hash divergente,
 leitura extra ou duplicada e teto pendente. O teste foi local.
+
+## 22-11-2026 · Ficha aprovada no executor de workflows
+
+Em `criar-capacidade` v2 e `classificar-ativo` v6, o Chief fornece o caminho
+da ficha antes da decisão do Founder. O executor `wf` dos dotfiles registra o
+caminho, o tamanho e o SHA-256 da versão apresentada. Os passos de KB, script,
+task, workflow e agente recebem esse caminho após nova leitura de integridade.
+O molde de workflow documenta o contrato opcional para outros produtores.
+
+O ensaio independente passou de 1/10 para 10/10 cenários. Incluiu ficha
+ausente, vazia, removida ou trocada por outra do mesmo tamanho, tentativas de
+substituir a entrada, recusa e retomada. O cartão e o executor foram reais.
+A resposta do Founder e os Workers consumidores foram simulados. Os cinco
+briefings receberam a ficha vinculada ao cartão. Em uma execução separada,
+o mecanismo verificou o patch real do handoff Codex `261122-214112-codex`
+antes da integração. A avaliação funcional dos ativos produzidos segue aberta.
+
+## 23-11-2026 · Conferência da entrega por unidade e reconciliação histórica
+
+`criar-capacidade` v3 e `classificar-ativo` v7 vinculam a lista de destinos e
+critérios ao arquivo aprovado. O validador confere a base antes da construção.
+No fechamento, relê os arquivos, testa as pós-condições declaradas e exige o
+recibo por unidade no registro. O Worker de fechamento recebe escopo de escrita
+no registro. O último passo é determinístico. A diretriz e o contrato
+HC-ABSTRAIR-CRIAR v6 (versão do catálogo) remetem ao mesmo fechamento.
+A conferência por conteúdo mede os bytes ou os trechos declarados. O ensaio
+funcional e o julgamento sobre o uso continuam distintos.
+
+Teste diferencial no executor instalado, com cartão real, decisão e Workers
+simulados. Após emitir o recibo de duas unidades, o ensaio removeu a segunda.
+O validador estrutural deu zero erro. A v2 concluiu e a v3 reteve a entrega,
+identificando o arquivo ausente. Com ambas as unidades, a v3 concluiu. Os dez
+cenários de integridade da ficha passaram. Seis suítes de engenharia passaram.
+
+A revisão Codex `261123-111647-codex` e a reprodução do Chief abrangeram o
+registro anterior a esta entrada. Dos 66 blocos (65 entradas mais a subseção
+de construção do GitHub), havia 13 entregas com ficha ou mapa identificável,
+17 deltas internos de método e estrutura e 36 blocos de operações, inventários
+ou auditorias de fornecedores, adiados pelo Founder.
+
+- As 11 conversões (DR-00.1 a DR-07, DR-09, DR-10 e Closure Check) passaram
+  contra fontes e mapas históricos, usando a normalização da DR-00.1 em
+  `38325b6`. A DR-09 foi sucedida pelo Design System. Dos dez mapas atuais,
+  nove passaram contra a fonte atual. A observação no mapa da DR-07 documenta
+  a divergência de DC-GC-07-026 entre as revisões Palantir.
+- As fichas do piloto de 27 e 29 de outubro documentam pedidos explícitos.
+  A conferência reproduziu 14 destinos identificáveis entre a base e o commit
+  conjunto `aeb8f20`. Os 14 têm caminho atual. A verificação dos 17 deltas
+  adjacentes localizou ao menos um ativo ou mecanismo por entrada.
+- Nos 13 casos, as fontes consultadas não deram o par completo entre a versão
+  integral apresentada e uma decisão vinculada a ela. Aprovações pontuais,
+  autorizações do piloto e revisões existentes conservam seu alcance.
+  A reconciliação de 23-11 atesta os destinos e critérios reproduzidos. Não foi
+  lançado recibo de aprovação retroativa.

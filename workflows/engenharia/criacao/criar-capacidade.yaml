@@ -1,6 +1,6 @@
 id: "criar-capacidade"
 name: "Criar capacidade"
-version: v1
+version: v3
 description: >-
   Transforma uma necessidade de trabalho, ou material de outra filebase, em
   ativos de inteligência (KB, script, task, workflow, agente e commands),
@@ -23,9 +23,19 @@ steps:
     does: "Decompõe a necessidade em unidades classificadas, com dono, efeito, integrações e origem."
     inputs:
       necessidade: "{entrada do command}"
-    outputs: ["ficha"]
+    outputs:
+      ficha: {arquivo: "{caminho-ficha}"}
     gate: "Nobel aprova a ficha; toda unidade cita o critério da diretriz e a origem"
     on_fail: return_to:classificar
+
+  - id: conferir-base
+    executor: mecanismo
+    mecanismo: [scripts/engenharia/validar-ativos.py, --conferir-base, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
+    agent: arquiteto-ativos
+    inline: true
+    does: "Confere as unidades, os critérios e o estado inicial antes de despachar a construção."
+    gate: "A base dos destinos coincide com a versão da ficha aprovada."
+    on_fail: escalate
 
   - id: kb
     executor: worker
@@ -92,26 +102,40 @@ steps:
     on_fail: escalate
 
   - id: fechar
+    escopo: [artefatos/registro-de-ativos.md]
     executor: worker
     perfil: padrao
     mecanismo: scripts/engenharia/validar-ativos.py
     agent: "arquiteto-ativos"
     inline: true
+    inputs:
+      ficha: "{steps.classificar.outputs.ficha}"
     does: >-
       Roda python3 scripts/engenharia/sincronizar-commands.py (commands, greeting
       dos agentes e índice do README), a projeção Codex dos agentes
       novos ou alterados (node .codex/tools/convert-claude-agents.cjs) e
-      python3 scripts/engenharia/validar-ativos.py, corrige o que o validador acusar e anexa
+      python3 scripts/engenharia/validar-ativos.py, devolve ao Chief correções fora de seu escopo e anexa
       a entrada da capacidade em artefatos/registro-de-ativos.md, com origem,
-      escopo de validade e teste de cada unidade promovida.
+      escopo de validade e teste de cada unidade promovida. Inclui na entrada
+      o bloco gerado por validar-ativos.py --emitir-recibo FICHA. Se o comando
+      recusar a entrega, relata as unidades pendentes ao condutor.
     outputs: [".claude/commands/", ".codex/agents/", "artefatos/registro-de-ativos.md"]
     gate: "validar-ativos com 0 erro e entrada da capacidade no registro"
     on_fail: return_to:tasks
 
+  - id: conferir-entrega
+    executor: mecanismo
+    mecanismo: [scripts/engenharia/validar-ativos.py, --conferir-entrega, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
+    agent: arquiteto-ativos
+    inline: true
+    does: "Relê os destinos e compara cada unidade da ficha aprovada com o recibo no registro."
+    gate: "Validador em zero erro, critérios por unidade cumpridos e recibo íntegro."
+    on_fail: escalate
+
 handoffs: []
 
 completion:
-  condition: "validar-ativos com 0 erro e entrada da capacidade no registro de ativos"
+  condition: "conferir-entrega cumprido para a ficha aprovada, com recibo no registro de ativos"
   artifacts: ["ativos da ficha", "artefatos/registro-de-ativos.md"]
   next_steps: ["Usar o ativo num caso real e ajustar pela falha observada"]
 

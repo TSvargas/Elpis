@@ -45,6 +45,8 @@ steps:
     inputs:
       "{campo}": "{literal ou {steps.<step-id>.outputs.<campo>}}"
     outputs: ["{artefato}"]
+    # Para entregar um arquivo verificável, declare, por exemplo:
+    # outputs: {ficha: {arquivo: "{caminho-ficha}"}}
     gate: "{condição verificável para seguir}"   # obrigatório em todo step
     on_fail: escalate                              # obrigatório em todo step
     # retry (refaz o step, até 2 vezes) | return_to:<step-id> | escalate (decisão do operador) | halt

@@ -5,7 +5,7 @@
 # Seções novas (fases canônicas, transições de status) entram quando houver
 # workflows reais que as exijam.
 
-version: v5
+version: v6
 
 # =============================================================================
 # RESOLUÇÃO DE AGENTES
@@ -97,10 +97,11 @@ handoffs:
         required: [ficha-aprovada, mapa-funcional, classificacao-completa, dossie-temporario, fontes-e-limites, matriz-de-planos, parecer-economico]
       artifact: "artefatos/temporarios/<id>/anotacoes/ficha.md"
       gate:
-        condition: "aprovação registrada e todas as unidades com destino ou decisão explícita"
+        condition: "a versão aprovada inclui as unidades técnicas de criar-capacidade, com destino e critério ou descarte motivado"
         on_fail: "return_to:classificar"
       return_to: "abstrair-cli:credenciar"
       returns: [ativos-duraveis, registro, evidencias-de-validacao]
+      return_gate: "criar-capacidade:conferir-entrega passou para a mesma ficha e o registro contém o recibo por unidade"
       retention: "origem preservada até retorno aceito; encerrar-abstracao-cli limpa depois"
 
   # Exemplo — closing → faturamento:

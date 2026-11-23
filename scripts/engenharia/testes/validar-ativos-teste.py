@@ -165,6 +165,61 @@ class AtivosTeste(unittest.TestCase):
         self.assertEqual(self.validar(), ([], []))
         self.assertEqual(self.gerar(verificar=True), 0)
 
+    def test_entrega_por_unidade_na_ficha_aprovada(self):
+        antes = self.escrever("scripts/engenharia/ajustar.py", "antigo")
+        novo = "artefatos/saida.md"
+        atualizado = antes.relative_to(self.raiz).as_posix()
+        unidades = [
+            {"acao": "criar", "path": novo, "sha256": hashlib.sha256(b"pronto").hexdigest()},
+            {"acao": "atualizar", "path": atualizado, "antes": hashlib.sha256(b"antigo").hexdigest(),
+             "contem": ["resultado exigido"]},
+            {"acao": "descartar", "path": "artefatos/dispensado.md", "antes": None, "motivo": "Já coberto."},
+        ]
+        ficha = self.escrever("ficha.md", "```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```\n")
+
+        def conferir(fase):
+            return validador.conferir_ficha(self.raiz, ficha, fase)
+
+        conferir("base")
+        with self.assertRaisesRegex(ValueError, "SHA-256 aprovado"):
+            validador.conferir_ficha(self.raiz, ficha, "base", "0" * 64)
+        with self.assertRaisesRegex(ValueError, novo):
+            conferir("entrega")
+        self.escrever(novo, "pronto")
+        with self.assertRaisesRegex(ValueError, "atualização sem mudança"):
+            conferir("recibo")
+        antes.write_text("mudança sem o critério")
+        with self.assertRaisesRegex(ValueError, "critério de conteúdo 1 ausente"):
+            conferir("recibo")
+        antes.write_text("resultado exigido")
+        recibo = conferir("recibo")
+        self.assertIn(unidades[0]["sha256"], recibo)
+        registro = self.escrever(validador.REGISTRO, recibo + "\n")
+        self.assertEqual(conferir("entrega"), recibo)
+        registro.write_text(recibo + "\n" + recibo)
+        with self.assertRaisesRegex(ValueError, "recibo"):
+            conferir("entrega")
+        registro.write_text(recibo)
+        antes.write_text("resultado exigido mas alterado depois do recibo")
+        with self.assertRaisesRegex(ValueError, "divergente"):
+            conferir("entrega")
+        self.escrever("artefatos/dispensado.md", "fora do recorte")
+        with self.assertRaisesRegex(ValueError, "descartado"):
+            conferir("entrega")
+
+    def test_ficha_recusa_linhas_ambiguas_ou_fora_da_raiz(self):
+        un = {"acao": "criar", "path": "artefatos/nova.md", "contem": ["novo"]}
+        def documento(unidades):
+            return ("```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```").encode()
+
+        for bruto in [b"ficha anterior em prosa", documento([]), documento([un, un]),
+                      documento([dict(un, path="../fora")]), documento([dict(un, contem=[])]),
+                      documento([dict(un, acao="atualizar", antes="incerto")]),
+                      documento([dict(un, path=validador.REGISTRO)]), documento([un])*2,
+                      documento([un]).replace(b'"acao":', b'"acao":"descartar","acao":')]:
+            with self.subTest(bruto=bruto), self.assertRaises(ValueError):
+                validador.unidades_da_ficha(bruto)
+
     def test_conferencia_da_ativacao_por_rodada(self):
         esperada = dict(binding="servico-conta", principal="operador", alvo="conta",
                         runtime="codex", operacao="listar")

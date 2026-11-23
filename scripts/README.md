@@ -13,7 +13,12 @@ Todo script novo entra no inventário, com a task que o chama
 ### Validador
 
 `scripts/engenharia/validar-ativos.py` confere contratos e referências dos
-ativos. Chamado no fechamento e pelas tasks `criar-*`.
+ativos. Chamado no fechamento e pelas tasks `criar-*`. Em `criar-capacidade`,
+`--conferir-base FICHA` verifica os destinos antes da construção.
+`--emitir-recibo FICHA` imprime o bloco por unidade para o registro de ativos.
+`--conferir-entrega FICHA` relê a entrega e exige o mesmo bloco no registro. Na
+condução manual, passe `--sha256-ficha HASH-APROVADO`. O executor lê esse hash
+da decisão via `@wf`.
 
 ### Gerador de commands
 

@@ -336,8 +336,15 @@ fechamento:
    fechamento.
 3. **Fechamento**: commands por `scripts/engenharia/sincronizar-commands.py`,
    projeção Codex dos agentes (`node .codex/tools/convert-claude-agents.cjs`),
-   `scripts/engenharia/validar-ativos.py` com 0 erro e entrada no registro de
-   ativos.
+   recibo por unidade em `artefatos/registro-de-ativos.md` e
+   `scripts/engenharia/validar-ativos.py --conferir-entrega FICHA` com zero
+   erro. O mesmo verificador confere a base antes da construção. A ficha
+   aprovada fixa destinos, descartes e pós-condições no formato de
+   `classificar-ativo`. O condutor usa esses dois gates também na condução por
+   command ou ao receber outro workflow. Uma ficha herdada sem o bloco exige
+   correspondência com o escopo original e decisão sobre a versão completada
+   antes de iniciar uma nova construção. Entregas encerradas recebem nota
+   retroativa com a evidência disponível e suas lacunas.
 
 O workflow `workflows/engenharia/criacao/criar-capacidade.yaml` conduz essa
 sequência; cada camada tem sua task (`tasks/engenharia/criar-*.md`). Validador

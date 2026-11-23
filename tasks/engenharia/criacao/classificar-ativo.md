@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v5
+version: v7
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -111,6 +111,45 @@ unidade, na ordem de criação:
 
 Depois das linhas: dependências entre unidades, premissas assumidas e o que
 ficou de fora, com o motivo.
+
+No workflow `criar-capacidade`, o Chief grava a ficha em Markdown no workspace
+autorizado e passa `--entrada caminho-ficha=ARQUIVO`. Antes da decisão, inclua
+na mesma ficha um bloco `elpis-entrega-v1` com a lista completa dos arquivos das
+unidades acima. Expanda diretórios em arquivos concretos. Inclua os gerados
+exigidos pela mudança. O registro de ativos é conferido separadamente.
+
+```elpis-entrega-v1
+[
+  {"acao":"criar","path":"kb/engenharia/criacao/concepts/exemplo.md","contem":["Condição de aceite observável"]},
+  {"acao":"descartar","path":"scripts/engenharia/exemplo.py","antes":null,"motivo":"O mecanismo existente atende."}
+]
+```
+
+Para `atualizar`, informe também `antes` com o SHA-256 dos bytes atuais. Para
+`descartar`, informe o motivo e a versão a preservar em `antes`, ou `null` para
+um arquivo ausente. Para criação e atualização, escolha trechos literais em
+`contem` ou o hash final exato em `sha256`. Uma atualização precisa de ao menos
+um critério que a versão anterior ainda não cumpra. Use caminhos relativos à
+raiz da Elpis. Para comportamento executável, declare também na ficha o cenário
+e o resultado esperado e registre seu teste no fechamento. A presença de texto
+demonstra apenas o critério de conteúdo.
+
+O cartão identifica a versão apresentada. Antes de construir, execute
+`validar-ativos.py --conferir-base FICHA --sha256-ficha HASH-APROVADO`. O `wf`
+faz isso no primeiro passo após a decisão. Os construtores recebem
+`{steps.classificar.outputs.ficha}`. Uma revisão dos requisitos exige apresentar
+a nova versão. Uma ficha histórica em prosa conserva a decisão original. Na
+reconciliação retroativa, identifique a fonte, sua revisão e a evidência por
+unidade no registro. Ausência de base, critério ou aceite fica expressa como
+lacuna.
+
+Se o fechamento parar depois de uma escrita, o Chief consulta o erro por path no
+log da execução, preserva os ativos entregues e corrige a unidade no escopo
+original. Para reconciliação manual, confira de novo a ficha pelo hash do
+cartão, atualize o recibo e rode
+`--conferir-entrega FICHA --sha256-ficha HASH-APROVADO`. Registre a falha
+original, a correção e o resultado datado. A saída do mecanismo só verifica os
+critérios codificados no bloco.
 
 ## Falhas conhecidas
 
