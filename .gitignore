@@ -32,3 +32,6 @@ workflows/.estado/*
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Cache local da CLI cf da Cloudflare, gravado na pasta onde ela roda
+.cloudflare/
