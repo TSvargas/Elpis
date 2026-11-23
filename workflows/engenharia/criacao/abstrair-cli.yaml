@@ -1,6 +1,6 @@
 id: abstrair-cli
 name: Abstrair CLI
-version: v6
+version: v7
 description: >-
   Incorpora um software à capacidade funcional da Orison e entrega seu binding
   com guarda de escrita testado e conexão validada.
@@ -26,7 +26,10 @@ steps:
       não cobrir a função ou não servir ao uso; para API, consulta os endpoints
       do recorte via OpenAPI ou llms.txt. Captura no dossiê em bruta/ e registra
       invocações, fontes, hashes, aliases, divergências e limites. Sem chamadas
-      operacionais nem acesso a credenciais.
+      operacionais nem acesso a credenciais. Transporte que leva credencial em
+      cabeçalho passa por ensaio offline, com dublê: a ficha só propõe a pilha
+      HTTP que descarta Authorization em redirecionamento para outra origem
+      (subdomínio, porta ou esquema).
     outputs: [recorte, dossie, inventario, manifesto-de-captura]
     gate: "Recorte declarado antes da captura; cobertura reconciliada com fontes e artefatos, com versão ou revisão, erros e lacunas explícitos"
     on_fail: escalate

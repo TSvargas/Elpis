@@ -2,7 +2,7 @@
 
 Data: 23-11-2026.
 
-Estado: v6. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
+Estado: v7. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
 
 | Campo         | Valor            |
 | ------------- | ---------------- |
@@ -100,6 +100,9 @@ Claude Code/Codex; respeitar cópia canônica compartilhada da Orison.
     antes da construção.
 12. A validação retorna 401 ou 403. Registrar o impedimento. O binding pendente
     não passa a DENTRO e `validated` não recebe data.
+13. A pilha HTTP do transporte encaminha a credencial em redirecionamento para
+    outra origem, como o Go da `hostinger-mail` v1.6.0 em 23-11-2026. O ensaio
+    do inventário detecta, e a ficha troca o transporte antes da aprovação.
 
 ## Clarity Score
 
