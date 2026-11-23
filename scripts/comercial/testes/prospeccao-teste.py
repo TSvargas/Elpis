@@ -205,6 +205,37 @@ class Prospeccao(unittest.TestCase):
         c = {**comuns, "cnpj": C, "porte": "05", "apify": {"nota_google": 4}}
         x = {**comuns, "cnpj": X, "porte": "05"}
         self.assertEqual([c["cnpj"] for c in sorted([x, b, a, c], key=fluxo.ordem)], [C, B, X, A])
+        # Desempate por capital_social numérico antes do CNPJ
+        b_cap = {**b, "capital_social": 500000.0}
+        c_cap = {**c, "capital_social": 100000.0}
+        self.assertEqual([item["cnpj"] for item in sorted([c_cap, b_cap], key=fluxo.ordem)], [B, C])
+
+    def test_filtros_v3_faixa_etaria_menor_e_ficha_na_lista_de_ligacao(self):
+        self.cadastros[1].update({
+            "opcao_pelo_simples": True,
+            "capital_social": 250000.0,
+            "estabelecimentos_ativos": 3,
+        })
+        socios_com_menor_faixa = [
+            *SOCIOS,
+            {"tipo": "2", "nome": "MENOR POR FAIXA ETARIA", "documento": "***999999**",
+             "codigo_qualificacao": "22", "qualificacao": "Sócio", "data_entrada": "20210101",
+             "faixa_etaria": "1"},
+        ]
+        self.assertNotIn("MENOR POR FAIXA ETARIA", [s["nome"] for s in fluxo.pessoas_para_ligar(socios_com_menor_faixa)])
+        recibo, _ = self.montar(
+            "--simples", "s",
+            "--capital-min", "100000",
+            "--somente-matriz",
+            "--incluir-cnae-secundario",
+            "--natureza-juridica", "2062",
+        )
+        busca_args = self.chamadas[0][2]
+        for esperado in ("--simples", "s", "--capital-min", "100000", "--somente-matriz",
+                         "--incluir-cnae-secundario", "--natureza-juridica", "2062"):
+            self.assertIn(esperado, busca_args)
+        texto = Path(recibo["lista_ligacao"]["arquivo"]).read_text()
+        self.assertIn("Simples Nacional, capital R$ 250.000,00, 3 estabelecimentos ativos", texto)
 
     def test_apify_ambiguidade_e_uf_divergente(self):
         self.cadastros.append(empresa(X, "Forja Leste"))

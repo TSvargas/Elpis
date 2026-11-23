@@ -2310,3 +2310,77 @@ ou auditorias de fornecedores, adiados pelo Founder.
   autorizações do piloto e revisões existentes conservam seu alcance.
   A reconciliação de 23-11 atesta os destinos e critérios reproduzidos. Não foi
   lançado recibo de aprovação retroativa.
+
+## 23-11-2026 · Reforma Tributária (RTC) em `controladoria/fiscal` e Dados Públicos CNPJ v3 em `comercial/outbound`
+
+- Necessidade: mapear e incorporar na Elpis os repositórios oficiais da Receita
+  Federal (`calculadora-rtc-regime-regular` 1.7.2,
+  `calculadora-rtc-simples-nacional` 1.0.2 e `calculadora-rtc-gerador-danfse`,
+  com as issues da comunidade) em `controladoria/fiscal` (decisões 1A e 1B do
+  Nobel em 23-11-2026) e os incrementos de inteligência cadastral B2B de
+  `aphonsoar/Receita_Federal_do_Brasil_-_Dados_Publicos_CNPJ` em
+  `comercial/outbound` sem alterar o esquema do Notion CRM (decisão 2 do Nobel).
+  Ficha em `artefatos/temporarios/receita-federal/ficha-rtc-e-cnpj-v3.md`.
+- Ativos criados:
+  - subtópico `controladoria/fiscal` (`artefatos/topicos.yaml` v1.15);
+  - KB `kb/controladoria/fiscal/` (`index.md`, `quick-reference.md` e
+    `references/reforma-tributaria-rtc.md`);
+  - mecanismo determinístico `scripts/controladoria/rtc.py` e suíte offline
+    `scripts/controladoria/testes/rtc-teste.py`;
+  - tasks `tasks/controladoria/fiscal/atualizar-base-rtc.md` e
+    `tasks/controladoria/fiscal/simular-tributacao-rtc.md`;
+  - binding público `receita-rtc-publico` (`ceiling: DENTRO`, validado em
+    23-11-2026 com compilação integral da base `V0073`, 5,53 MB, 55 tabelas, 74
+    scripts aplicados, 80 vínculos de `NBS_APLICAVEL` corrigidos e 0 erro de
+    FK), entrada `receita-rtc` em `PLANOS_SERVICOS.yaml` e `tech-stack.yaml`.
+- Ativos atualizados:
+  - `scripts/comercial/cnpj.py` (`VERSAO_ESQUEMA = 3`: decodificação `cp1252`
+    com remoção de caracteres de controle C0/C1 da Issue `#68`, tabela `simples`
+    com opção e datas do Simples Nacional, `capital_social` numérico,
+    `faixa_etaria` em `socio`, descrições de `Naturezas`, `Motivos` e `Paises`,
+    `cnaes_secundarios_detalhados`, `estabelecimentos_ativos` e filtros
+    `--simples`, `--capital-min`, `--incluir-cnae-secundario`,
+    `--somente-matriz` e `--natureza-juridica`);
+  - `scripts/comercial/prospeccao.py` (repasse dos novos filtros em `montar`,
+    desempate por `capital_social`, exclusão de `faixa_etaria == "1"` em
+    `pessoas_para_ligar` e exibição de regime, capital e estabelecimentos ativos
+    em `<id>-ligacoes.md`, mantendo `crm.py` e o Notion CRM intactos);
+  - suítes `scripts/comercial/testes/cnpj-teste.py` e
+    `scripts/comercial/testes/prospeccao-teste.py`, tasks e referências de
+    `comercial/outbound`, `operador-controladoria` v2, commands, projeções Codex
+    e `README.md`.
+- Testes e gates: 87 testes unitários aprovados offline (`rtc-teste` 4,
+  `cnpj-teste` 16, `prospeccao-teste` 19, `descoberta-teste` 20, `crm-teste` 14,
+  `asaas-teste` 7, `autentique-teste` 7); `sincronizar-commands.py --verificar`
+  com 0 pendência; `audit-codex-parity.cjs` OK; `validar-ativos.py` com 0 erro.
+
+```elpis-recibo-v1
+ficha-sha256 e3f1d9d963da260612c19e1061075ffd1b7baa3650cb5f2d2b62b34b6023ab3f
+atualizar a48c71994166f71bbf326a752bf0347ab1e8fca0e8e336a26b2016308d6bdc76 artefatos/topicos.yaml
+criar 94f831f15a22d8bde28ca6cb1ed09123c09b3d370cbb28de74423737941c5aee kb/controladoria/fiscal/index.md
+criar d06ca38b8602a53550781c9d3152b918504b537b4b56990c30087f9077852e04 kb/controladoria/fiscal/quick-reference.md
+criar a9c0dff48ebd4de8c6a55ef1d64f8cf925c43ac15d6fededa16a925b68a7a26e kb/controladoria/fiscal/references/reforma-tributaria-rtc.md
+atualizar 9a2df75313976b8067cdd4cf3c7d441007a10d08afb0c7cec4921d215706f390 kb/comercial/outbound/quick-reference.md
+atualizar 20a1594bfb93ad86f5d75a6b1be14b9350218e08decaaa83059b1c5d2f1c5e6e kb/comercial/outbound/references/receita-cnpj.md
+atualizar e94cc54ca71853e3a93a4978934f1d8762d425f2e6dea5c1889932d366851d51 kb/_index.yaml
+criar ab614c42cf2bf7386451a9b5c02214f1d734fdd658f303ff2f09f967b15d0e7e scripts/controladoria/rtc.py
+criar 281492ea3303ddab75af8a7aad3d5c4dc4ddbcc7e54dced7ed82e73d44cffecb scripts/controladoria/testes/rtc-teste.py
+atualizar a3e808b4254d5b1615efa74a2577c484d74597c3cd001e56aa76c7cd41e5b405 scripts/comercial/cnpj.py
+atualizar 3e57e3d3550706681e03198f39f39995d5cd6993d3cabd338d51622e695d3b80 scripts/comercial/prospeccao.py
+atualizar 8f7cea3dfb05f678b4aabfcb005e7a0b5b713f077e846444c192117118e24973 scripts/comercial/testes/cnpj-teste.py
+atualizar c110100a7f8aa936b95e06fb26ab4f354f02eef37fa22d83bd0597c93d59e141 scripts/comercial/testes/prospeccao-teste.py
+criar 966a9658d0614626eb9f60ff85d38033cf8188f6591d23bbdca8f69ab5200ebe tasks/controladoria/fiscal/atualizar-base-rtc.md
+criar fb36fb5d439276729145959762d397a465cbe43d5b49ef7ddd752089802c5a46 tasks/controladoria/fiscal/simular-tributacao-rtc.md
+atualizar bc9a9980e61caf878f6d968a2439a1b60166daa4880ce9ea0e58f732222ebdce tasks/comercial/outbound/atualizar-base-cnpj.md
+atualizar e82b4dfc173e51548c502a2b2d9e113b9a80198e1e476d42c736e7abfb0c62ab tasks/comercial/outbound/buscar-empresas-cnpj.md
+atualizar 189cf895fcec5de7a6332e4b8011a74a27bd935b1a5b80ca417eb55a93aacdda tasks/comercial/outbound/consultar-quadro-proprietario.md
+atualizar e62714c72d2ef5fc8e6d12cd6b5fa924180ca2148261973d6e86c048a6f29330 tasks/comercial/outbound/montar-shortlist-outbound.md
+atualizar 09ce65da4c8ddc61e09a8cb71d8fc509ef7d8ebb95cf203c89ce0bcc2c03785c .claude/agents/operador-controladoria.md
+atualizar d60417876f3901bf2e1de5ab3d74cab11bf0aad0ff6f7a3909150a56d4f5d3cf artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+atualizar 8e1a40a6a36bfdefb786639c580371c995e1eb1c07df118ac4139924f03f9e8b artefatos/contracts/PLANOS_SERVICOS.yaml
+atualizar 7ce9ab2170fc08eadc33f04bce14d0e229b289831134fe9149ce24f2324bb63b artefatos/tech-stack.yaml
+atualizar cc7eebc2498b781f7b967fbfcf7ac0231bf2e25dbfb138ac3d00eaa7586e675f .claude/commands/agente/operador-controladoria.md
+atualizar 2eb72c07f18491b30aacd0a1395fb5e31f6c4fcc4407c87e0381ad1569fd382e .codex/agents/operador-controladoria.toml
+atualizar cc7eebc2498b781f7b967fbfcf7ac0231bf2e25dbfb138ac3d00eaa7586e675f .codex/commands/agente/operador-controladoria.md
+atualizar 33eb617bfdfc2926c77eea6decffe7ea4569a77fe17eddcf3a8a18daca742b0b README.md
+```

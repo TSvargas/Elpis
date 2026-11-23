@@ -83,9 +83,14 @@ def argumentos(argv):
     busca = sub.add_parser("montar", allow_abbrev=False)
     busca.add_argument("--nome", type=str.strip)
     busca.add_argument("--cnae")
+    busca.add_argument("--incluir-cnae-secundario", action="store_true")
     busca.add_argument("--municipio", type=str.strip)
     busca.add_argument("--uf", type=str.upper)
     busca.add_argument("--porte")
+    busca.add_argument("--simples", type=str.lower, choices=("s", "n"))
+    busca.add_argument("--capital-min")
+    busca.add_argument("--somente-matriz", action="store_true")
+    busca.add_argument("--natureza-juridica")
     busca.add_argument("--limite", type=int, default=30)
     busca.add_argument("--orcamento-usd", default="0")
     busca.add_argument("--categoria-apify", type=str.strip)
@@ -362,11 +367,14 @@ def telefones_de_contato(candidato, oposicao):
 
 def ordem(candidato):
     nota = candidato.get("apify", {}).get("nota_google")
+    capital = candidato.get("capital_social")
     ligavel = candidato.get("telefones") or [item for item in candidato.get("telefones_contato", [])
                                              if item["origem"] != "receita_compartilhado"]
     return (not candidato.get("site"), not candidato.get("emails_institucionais"),
             not ligavel, -ORDEM_PORTE.get(candidato.get("porte"), 0),
-            -nota if type(nota) in (int, float) and 0 <= nota <= 5 else 1, candidato["cnpj"])
+            -nota if type(nota) in (int, float) and 0 <= nota <= 5 else 1,
+            -float(capital) if type(capital) in (int, float) and capital >= 0 else 0.0,
+            candidato["cnpj"])
 
 
 def consultar_quadro(pasta, identificador, candidato):
@@ -420,7 +428,13 @@ def ja_listados(pasta):
 
 def buscar_cnpj(filtros, excluir):
     """Até 100 cadastros fora de `excluir`, paginando a busca local por CNPJ."""
-    argumentos = [parte for campo, valor in filtros.items() for parte in ("--" + campo, valor)]
+    argumentos = []
+    for campo, valor in filtros.items():
+        flag = "--" + campo.replace("_", "-")
+        if valor is True:
+            argumentos.append(flag)
+        elif valor is not None and valor is not False:
+            argumentos.extend((flag, str(valor)))
     encontrados, depois, ignorados = [], [], 0
     for _ in range(PAGINAS_CNPJ):
         busca = executar("cnpj", "buscar", "--limite", "100", *argumentos, *depois)
@@ -460,11 +474,19 @@ def codigo_qualificacao(socio):
     return str(socio.get("codigo_qualificacao") or "").zfill(2)
 
 
+def formatar_capital(valor):
+    if type(valor) not in (int, float) or valor <= 0:
+        return None
+    inteiro, centavos = f"{valor:,.2f}".split(".")
+    return f"capital R$ {inteiro.replace(',', '.')},{centavos}"
+
+
 def pessoas_para_ligar(socios):
     """Sócios pessoa física: quem tem gestão primeiro, depois por antiguidade."""
     pessoas = [s for s in socios if isinstance(s, dict) and s.get("tipo") in ("2", "3")
                and isinstance(s.get("nome"), str) and s["nome"].strip()
-               and codigo_qualificacao(s) not in FORA_DA_LIGACAO]
+               and codigo_qualificacao(s) not in FORA_DA_LIGACAO
+               and str(s.get("faixa_etaria") or "") != "1"]
     return sorted(pessoas, key=lambda s: (
         DECISORES.index(codigo_qualificacao(s)) if codigo_qualificacao(s) in DECISORES else len(DECISORES),
         str(s.get("data_entrada") or "9"), s["nome"]))
@@ -528,8 +550,13 @@ def lista_de_ligacao(dados, oposicao):
         if empresas:
             linhas.append("- Sócia pessoa jurídica: " + "; ".join(empresas[:2]))
         abertura = ano(candidato.get("data_inicio_atividade"))
+        simples = candidato.get("opcao_pelo_simples")
+        regime = "Simples Nacional" if simples is True else ("regime regular" if simples is False else None)
+        ativos = candidato.get("estabelecimentos_ativos")
+        filiais = f"{ativos} estabelecimentos ativos" if type(ativos) is int and ativos > 1 else None
         ficha = (candidato.get("razao_social"), "CNPJ " + formatar_cnpj(candidato["cnpj"]),
-                 PORTES.get(candidato.get("porte")), f"aberta em {abertura}" if abertura else None)
+                 PORTES.get(candidato.get("porte")), regime, formatar_capital(candidato.get("capital_social")),
+                 filiais, f"aberta em {abertura}" if abertura else None)
         linhas.append("- Empresa: " + ", ".join(filter(None, ficha)))
         if isinstance(candidato.get("cnae_descricao"), str):
             linhas.append("- Atividade: " + candidato["cnae_descricao"])
@@ -585,8 +612,12 @@ def opor(args):
 
 
 def montar(args, pasta):
-    filtros = {campo: getattr(args, campo) for campo in ("nome", "cnae", "municipio", "uf", "porte")
-               if getattr(args, campo)}
+    campos_filtro = (
+        "nome", "cnae", "incluir_cnae_secundario", "municipio", "uf", "porte",
+        "simples", "capital_min", "somente_matriz", "natureza_juridica",
+    )
+    filtros = {campo: getattr(args, campo) for campo in campos_filtro
+               if getattr(args, campo) not in (None, False, "")}
     op = pj.carregar_oposicao()
     competencia, encontrados, truncado, repetidos = buscar_cnpj(
         filtros, set() if args.repetir else ja_listados(pasta))

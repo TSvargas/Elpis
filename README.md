@@ -88,6 +88,8 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/controladoria/contratos/validar-conexao-contratos.md` — Validar conexão do Autentique · Controladoria › Contratos · Autentique — assinatura eletrônica
 - `tasks/controladoria/contratos/consultar-contratos.md` — Consultar contratos · Controladoria › Contratos · Autentique — assinatura eletrônica
 - `tasks/controladoria/contratos/operar-contratos.md` — Operar contratos sob concessão · Controladoria › Contratos · Autentique — assinatura eletrônica
+- `tasks/controladoria/fiscal/atualizar-base-rtc.md` — Atualizar base normativa da Reforma Tributária (RTC) · Controladoria › Fiscal · Receita Federal RTC — base normativa e cálculo de CBS e IBS
+- `tasks/controladoria/fiscal/simular-tributacao-rtc.md` — Consultar enquadramento e simular tributação RTC na NFS-e · Controladoria › Fiscal · Receita Federal RTC — base normativa e cálculo de CBS e IBS
 
 ### Operador de CRM — `/agente:operador-crm`
 
@@ -208,6 +210,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 - `kb/controladoria/financeiro/` — Asaas na Controladoria
 - `kb/controladoria/contratos/` — Autentique na Controladoria
+- `kb/controladoria/fiscal/` — Reforma Tributária (RTC) na Controladoria
 
 ### Engenharia
 
@@ -238,6 +241,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 - `scripts/controladoria/asaas.py` — Consulta a conta própria no Asaas e executa cobranças, recorrência e NFS-e.
 - `scripts/controladoria/autentique.py` — Consulta documentos e signatários e prepara envios por e-mail no Autentique.
+- `scripts/controladoria/rtc.py` — Enquadramento e simulação de CBS e IBS da Reforma Tributária (RTC) na NFS-e.
 
 ### Engenharia
 

@@ -1,6 +1,6 @@
 ---
 id: montar-shortlist-outbound
-version: v1
+version: v2
 executor: worker
 perfil: padrao
 mecanismo: scripts/comercial/prospeccao.py
@@ -27,14 +27,16 @@ Grava as contas no CRM quando a operação `registrar` estiver autorizada.
 
 ## Entradas
 
-Nome ou CNAE fiscal principal, filtros opcionais de município, UF e porte,
-limite da shortlist de 1 a 100 e orçamento Apify em USD. Para Apify, delimite
-uma cidade e UF no resultado do CNPJ. Quando o nome ou a descrição do CNAE não
-representar o recorte comercial, informe `--categoria-apify`. O valor padrão de
-`--orcamento-usd` é zero. `--repetir` aceita contas já listadas em shortlist
-anterior. `registrar` e `ligacoes` recebem o ID de uma shortlist local. `opor`
-recebe um `--cnpj`, `--telefone` ou `--dominio` de quem pediu para não ser
-contatado.
+Nome ou CNAE fiscal principal (com `--incluir-cnae-secundario` opcional),
+filtros opcionais de município, UF, porte, Simples Nacional (`--simples s` ou
+`n`), capital social mínimo (`--capital-min`), matriz (`--somente-matriz`) e
+natureza jurídica (`--natureza-juridica`), limite da shortlist de 1 a 100 e
+orçamento Apify em USD. Para Apify, delimite uma cidade e UF no resultado do
+CNPJ. Quando o nome ou a descrição do CNAE não representar o recorte comercial,
+informe `--categoria-apify`. O valor padrão de `--orcamento-usd` é zero.
+`--repetir` aceita contas já listadas em shortlist anterior. `registrar` e
+`ligacoes` recebem o ID de uma shortlist local. `opor` recebe um `--cnpj`,
+`--telefone` ou `--dominio` de quem pediu para não ser contatado.
 
 ## Pré-condições
 
@@ -96,7 +98,10 @@ grava `ID-ligacoes.md` ao lado da shortlist. Para cada conta, a lista traz os
 números ligáveis com tipo e origem, sem o compartilhado, e até três pessoas
 físicas do quadro. Vêm primeiro as qualificações com gestão, como
 sócio-administrador, administrador, titular, presidente e diretor. Sócio menor
-ou incapaz não entra. Conta sem número ligável vai para uma seção própria, com o
+(por qualificação ou `faixa_etaria` 1, de 0 a 12 anos) ou incapaz não entra. Na
+ficha da empresa, a lista exibe regime tributário (Simples Nacional ou regime
+regular), capital social e contagem de estabelecimentos ativos quando houver
+filiais. Conta sem número ligável vai para uma seção própria, com o
 número compartilhado e a quantidade de empresas que o declaram. A cada pedido de
 não contato, `opor` grava o valor normalizado na lista de oposição, e `ligacoes`
 regera a lista com a oposição corrente.
@@ -109,8 +114,8 @@ Exige associação única no recorte e contatos compatíveis quando comparáveis
 Telefone da Receita que não é de contador também prova o casamento, com a
 Overture e com o Apify. A seguir o mecanismo lê os sites disponíveis, monta
 `telefones_contato[]` por origem, reaplica oposição e ordena por presença de
-site, e-mail institucional e telefone ligável, depois por porte e nota Google
-decrescentes, com CNPJ crescente como desempate. Consulta e audita o quadro
+site, e-mail institucional e telefone ligável, depois por porte, nota Google e
+capital social decrescentes, com CNPJ crescente como desempate. Consulta e audita o quadro
 somente dos selecionados. `registrar` reaplica a oposição corrente e chama o
 adaptador tipado do CRM via `secret-run` para cada CNPJ. Tratamento de contatos
 de pessoas segue as tasks de Apollo.

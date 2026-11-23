@@ -1,6 +1,6 @@
 ---
 id: atualizar-base-cnpj
-version: v1
+version: v2
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -58,7 +58,10 @@ fica no fim de `~/.local/state/orison/cnpj-carga.log`.
 
 Para rodar fora da rotina, execute `python3 scripts/comercial/cnpj.py
 atualizar`, com `--forcar` para recarregar a mesma competência. Escolha
-`--incluir-mei` ou `--incluir-inativas` apenas quando o recorte pedir.
+`--incluir-mei` ou `--incluir-inativas` apenas quando o recorte pedir. No
+esquema v3, a carga decodifica os CSVs em `cp1252` com remoção de caracteres de
+controle C0/C1, grava a tabela `simples` (opção e datas do Simples Nacional),
+converte `capital_social` para número e armazena `faixa_etaria` em `socio`.
 Confira a competência em uma busca por CNAE e município da amostra de uso.
 
 ## Critérios de aceite

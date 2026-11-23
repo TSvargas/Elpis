@@ -51,9 +51,22 @@ PORTES = ("00", "01", "03", "05")
 DAV = "{DAV:}"
 PROPFIND = b'<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/></prop></propfind>'
 # Versão do esquema publicado: mudança de colunas recarrega a mesma competência.
-VERSAO_ESQUEMA = 2
+VERSAO_ESQUEMA = 3
 # Número presente em 5 ou mais empresas distintas: provável contador ou escritório.
 COMPARTILHADO = 5
+CONTROLE_CSV = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+FAIXAS_ETARIAS = {
+    "0": "Não se aplica",
+    "1": "0 a 12 anos",
+    "2": "13 a 20 anos",
+    "3": "21 a 30 anos",
+    "4": "31 a 40 anos",
+    "5": "41 a 50 anos",
+    "6": "51 a 60 anos",
+    "7": "61 a 70 anos",
+    "8": "71 a 80 anos",
+    "9": "Maiores de 80 anos",
+}
 # DDDs válidos da Anatel. A Receita guarda celular com 8 dígitos; o nono
 # dígito volta pela regra da migração (número iniciado por 6 a 9).
 DDDS = frozenset((
@@ -66,6 +79,10 @@ CREATE TABLE metadados (competencia TEXT NOT NULL, est_ativos INTEGER, inclui_me
     versao INTEGER NOT NULL);
 CREATE TABLE dominio (tipo TEXT, codigo TEXT, descricao TEXT, PRIMARY KEY (tipo, codigo)) WITHOUT ROWID;
 CREATE TABLE mei (cnpj_basico TEXT PRIMARY KEY) WITHOUT ROWID;
+CREATE TABLE simples (
+    cnpj_basico TEXT PRIMARY KEY, opcao_simples TEXT, data_opcao_simples TEXT,
+    data_exclusao_simples TEXT, opcao_mei TEXT
+) WITHOUT ROWID;
 CREATE TABLE estabelecimento (
     cnpj TEXT NOT NULL UNIQUE, cnpj_basico TEXT NOT NULL, matriz_filial TEXT,
     nome_fantasia TEXT, situacao_cadastral TEXT, data_situacao_cadastral TEXT,
@@ -77,24 +94,29 @@ CREATE TABLE estabelecimento (
 CREATE TABLE telefone_uso (telefone TEXT PRIMARY KEY, empresas INTEGER NOT NULL) WITHOUT ROWID;
 CREATE TABLE empresa (
     cnpj_basico TEXT PRIMARY KEY, razao_social TEXT NOT NULL, codigo_natureza_juridica TEXT,
-    capital_social TEXT, porte TEXT
+    capital_social REAL, porte TEXT
 ) WITHOUT ROWID;
 CREATE TABLE socio (
     cnpj_basico TEXT NOT NULL, tipo TEXT, nome TEXT, documento TEXT,
-    codigo_qualificacao TEXT, data_entrada TEXT, codigo_pais TEXT
+    codigo_qualificacao TEXT, data_entrada TEXT, codigo_pais TEXT, faixa_etaria TEXT
 );
 CREATE VIRTUAL TABLE nomes USING fts5(razao_social, nome_fantasia, tokenize='trigram', content='');
 """
-CADASTRO = """e.cnpj, p.razao_social, e.nome_fantasia, e.cnae_principal,
+CADASTRO = """e.cnpj, e.matriz_filial, p.razao_social, e.nome_fantasia, e.cnae_principal,
     cnae.descricao AS cnae_descricao, e.codigo_municipio, m.descricao AS municipio,
-    e.uf, p.porte, e.situacao_cadastral, e.data_inicio_atividade"""
+    e.uf, p.porte, p.codigo_natureza_juridica, nat.descricao AS natureza_juridica_descricao,
+    p.capital_social, e.situacao_cadastral, e.data_inicio_atividade,
+    (SELECT count(*) FROM estabelecimento e2 WHERE e2.cnpj_basico = e.cnpj_basico) AS estabelecimentos_ativos"""
 ORIGEM_CADASTRO = """FROM estabelecimento e JOIN empresa p USING (cnpj_basico)
     LEFT JOIN dominio m ON m.tipo = 'Municipios' AND m.codigo = e.codigo_municipio
-    LEFT JOIN dominio cnae ON cnae.tipo = 'Cnaes' AND cnae.codigo = e.cnae_principal"""
-DETALHES = """e.matriz_filial, e.data_situacao_cadastral, e.motivo_situacao_cadastral,
-    e.cidade_exterior, e.codigo_pais, e.cnaes_secundarios, e.tipo_logradouro,
-    e.logradouro, e.numero, e.complemento, e.bairro, e.cep,
-    p.codigo_natureza_juridica, p.capital_social"""
+    LEFT JOIN dominio cnae ON cnae.tipo = 'Cnaes' AND cnae.codigo = e.cnae_principal
+    LEFT JOIN dominio nat ON nat.tipo = 'Naturezas' AND nat.codigo = p.codigo_natureza_juridica"""
+DETALHES = """e.data_situacao_cadastral, e.motivo_situacao_cadastral,
+    mot.descricao AS motivo_situacao_descricao, e.cidade_exterior, e.codigo_pais,
+    pais.descricao AS pais_descricao, e.cnaes_secundarios, e.tipo_logradouro,
+    e.logradouro, e.numero, e.complemento, e.bairro, e.cep"""
+ORIGEM_DETALHES = """LEFT JOIN dominio mot ON mot.tipo = 'Motivos' AND mot.codigo = e.motivo_situacao_cadastral
+    LEFT JOIN dominio pais ON pais.tipo = 'Paises' AND pais.codigo = e.codigo_pais"""
 FRESCO = {
     "cnpj": "cnpj", "razao_social": "razao_social", "nome_fantasia": "nome_fantasia",
     "cnae_fiscal": "cnae_principal", "cnae_fiscal_descricao": "cnae_descricao",
@@ -102,11 +124,17 @@ FRESCO = {
     "codigo_porte": "porte", "situacao_cadastral": "situacao_cadastral",
     "data_inicio_atividade": "data_inicio_atividade", "identificador_matriz_filial": "matriz_filial",
     "data_situacao_cadastral": "data_situacao_cadastral", "motivo_situacao_cadastral": "motivo_situacao_cadastral",
+    "descricao_motivo_situacao_cadastral": "motivo_situacao_descricao",
     "nome_cidade_no_exterior": "cidade_exterior", "codigo_pais": "codigo_pais",
+    "pais": "pais_descricao",
     "descricao_tipo_de_logradouro": "tipo_logradouro", "logradouro": "logradouro",
     "numero": "numero", "complemento": "complemento", "bairro": "bairro", "cep": "cep",
-    "codigo_natureza_juridica": "codigo_natureza_juridica", "capital_social": "capital_social",
+    "codigo_natureza_juridica": "codigo_natureza_juridica", "natureza_juridica": "natureza_juridica_descricao",
+    "capital_social": "capital_social",
     "opcao_pelo_mei": "opcao_pelo_mei",
+    "opcao_pelo_simples": "opcao_pelo_simples",
+    "data_opcao_pelo_simples": "data_opcao_simples",
+    "data_exclusao_do_simples": "data_exclusao_simples",
 }
 
 
@@ -256,11 +284,31 @@ def linhas_zip(arquivo, nome, colunas):
         membros = zip_file.infolist()
         if len(membros) != 1 or membros[0].is_dir():
             raise Falha("layout_zip_invalido", arquivo=nome)
-        with zip_file.open(membros[0]) as bruto, io.TextIOWrapper(bruto, encoding="latin-1", newline="") as texto:
+        # cp1252 com ignore e limpeza de C0/C1 descarta bytes indefinidos como 0x8F
+        # (issue #68 de aphonsoar) preservando todos os acentos latinos.
+        with zip_file.open(membros[0]) as bruto, io.TextIOWrapper(bruto, encoding="cp1252", errors="ignore", newline="") as texto:
             for numero, linha in enumerate(csv.reader(texto, delimiter=";", strict=True), 1):
                 if len(linha) != colunas:
                     raise Falha("layout_csv_invalido", arquivo=nome, linha=numero, colunas=len(linha))
-                yield linha
+                yield [CONTROLE_CSV.sub("", campo) for campo in linha]
+
+
+def capital_numero(valor):
+    if isinstance(valor, (int, float)) and not isinstance(valor, bool):
+        return round(float(valor), 2)
+    texto = str(valor or "").strip()
+    if "," in texto:
+        texto = texto.replace(".", "").replace(",", ".")
+    try:
+        numero = round(float(texto), 2)
+    except ValueError:
+        return 0.0
+    return numero if numero >= 0 else 0.0
+
+
+def data_cadastro(valor):
+    texto = str(valor or "").strip()
+    return texto if texto and set(texto) != {"0"} else None
 
 
 def documento_socio(tipo, documento):
@@ -298,12 +346,14 @@ def estabelecimentos(linhas, ativos):
 
 def empresas(linhas):
     for linha in linhas:
-        yield (linha[0], linha[1], linha[2], linha[4], linha[5])
+        yield (linha[0], linha[1], linha[2], capital_numero(linha[4]), linha[5])
 
 
 def socios(linhas):
-    for base, tipo, nome, documento, qualificacao, entrada, pais, *_ in linhas:
-        yield (base, tipo, nome, documento_socio(tipo, documento), qualificacao, entrada, pais)
+    for linha in linhas:
+        base, tipo, nome, documento, qualificacao, entrada, pais = linha[:7]
+        faixa_etaria = linha[10] if len(linha) > 10 else None
+        yield (base, tipo, nome, documento_socio(tipo, documento), qualificacao, entrada, pais, faixa_etaria)
 
 
 def carregar_zip(conexao, receita, mes, nome, tamanho, pasta, carregar, colunas):
@@ -329,8 +379,16 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
         importar(f"{tipo}.zip", 2, "INSERT INTO dominio VALUES (?, ?, ?)",
                  lambda linhas: ((tipo, *linha) for linha in linhas))
 
-    importar("Simples.zip", 7, "INSERT INTO mei VALUES (?)",
-             lambda linhas: ((linha[0],) for linha in linhas if linha[4] == "S"))
+    def importar_simples(db, linhas):
+        lote_simples, lote_mei = [], []
+        for linha in linhas:
+            lote_simples.append((linha[0], linha[1], linha[2], linha[3], linha[4]))
+            if linha[4] == "S":
+                lote_mei.append((linha[0],))
+        db.executemany("INSERT OR REPLACE INTO simples VALUES (?, ?, ?, ?, ?)", lote_simples)
+        db.executemany("INSERT OR REPLACE INTO mei VALUES (?)", lote_mei)
+
+    carregar_zip(conexao, receita, mes, "Simples.zip", arquivos["Simples.zip"], pasta, importar_simples, 7)
     marcadores = ", ".join("?" for _ in range(22))
     filtro_mei = "" if incluir_mei else " WHERE NOT EXISTS (SELECT 1 FROM mei WHERE cnpj_basico = ?2)"
     for nome in (n for n in arquivos if n.startswith("Estabelecimentos")):
@@ -338,6 +396,7 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
                  lambda linhas: estabelecimentos(linhas, ativos))
     conexao.execute("CREATE INDEX estabelecimento_base ON estabelecimento(cnpj_basico)")
     conexao.execute("DELETE FROM mei WHERE cnpj_basico NOT IN (SELECT cnpj_basico FROM estabelecimento)")
+    conexao.execute("DELETE FROM simples WHERE cnpj_basico NOT IN (SELECT cnpj_basico FROM estabelecimento)")
 
     existe = " WHERE EXISTS (SELECT 1 FROM estabelecimento WHERE cnpj_basico = ?1)"
     # A Receita publica cnpj_basico repetido entre arquivos de Empresas
@@ -345,7 +404,7 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
     for nome in (n for n in arquivos if n.startswith("Empresas")):
         importar(nome, 7, "INSERT OR IGNORE INTO empresa SELECT ?, ?, ?, ?, ?" + existe, empresas)
     for nome in (n for n in arquivos if n.startswith("Socios")):
-        importar(nome, 11, "INSERT INTO socio SELECT ?, ?, ?, ?, ?, ?, ?" + existe, socios)
+        importar(nome, 11, "INSERT INTO socio SELECT ?, ?, ?, ?, ?, ?, ?, ?" + existe, socios)
 
     print(f"{mes} índices e integridade", file=sys.stderr, flush=True)
     conexao.executescript("""
@@ -448,6 +507,10 @@ def ler_banco(diretorio):
         yield conexao
 
 
+def tem_tabela(conexao, nome):
+    return bool(conexao.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (nome,)).fetchone())
+
+
 def colunas_telefone(conexao):
     colunas = {linha[1] for linha in conexao.execute("PRAGMA table_info(estabelecimento)")}
     if not {"telefone_1", "telefone_2"} <= colunas:
@@ -455,6 +518,14 @@ def colunas_telefone(conexao):
         return "NULL AS telefone_1, NULL AS empresas_1, NULL AS telefone_2, NULL AS empresas_2"
     return """e.telefone_1, (SELECT empresas FROM telefone_uso WHERE telefone = e.telefone_1) AS empresas_1,
         e.telefone_2, (SELECT empresas FROM telefone_uso WHERE telefone = e.telefone_2) AS empresas_2"""
+
+
+def colunas_simples(conexao):
+    if not tem_tabela(conexao, "simples"):
+        return "NULL AS opcao_simples, NULL AS data_opcao_simples, NULL AS data_exclusao_simples"
+    return """(SELECT opcao_simples FROM simples WHERE cnpj_basico = e.cnpj_basico) AS opcao_simples,
+        (SELECT data_opcao_simples FROM simples WHERE cnpj_basico = e.cnpj_basico) AS data_opcao_simples,
+        (SELECT data_exclusao_simples FROM simples WHERE cnpj_basico = e.cnpj_basico) AS data_exclusao_simples"""
 
 
 def com_telefones(linha):
@@ -466,6 +537,13 @@ def com_telefones(linha):
             telefones.append({"numero": numero, "empresas_no_numero": empresas or 1,
                               "compartilhado": (empresas or 1) >= COMPARTILHADO})
     dados["telefones_receita"] = telefones
+    if "capital_social" in dados:
+        dados["capital_social"] = capital_numero(dados["capital_social"])
+    if "opcao_simples" in dados:
+        opcao = dados.pop("opcao_simples")
+        dados["opcao_pelo_simples"] = opcao == "S"
+        dados["data_opcao_simples"] = data_cadastro(dados.get("data_opcao_simples"))
+        dados["data_exclusao_simples"] = data_cadastro(dados.get("data_exclusao_simples"))
     return dados
 
 
@@ -487,15 +565,35 @@ def buscar(conexao, args):
             condicoes.append("""e.codigo_municipio IN (SELECT codigo FROM dominio
                                WHERE tipo = 'Municipios' AND normalizar(descricao) = ?)""")
             valores.append(normalizar(args.municipio))
-    for valor, coluna in ((args.cnae, "e.cnae_principal"), (args.uf, "e.uf"), (args.porte, "p.porte")):
+    if args.cnae:
+        if args.incluir_cnae_secundario:
+            condicoes.append("(e.cnae_principal = ? OR ',' || coalesce(e.cnaes_secundarios, '') || ',' LIKE '%,' || ? || ',%')")
+            valores.extend((args.cnae, args.cnae))
+        else:
+            condicoes.append("e.cnae_principal = ?")
+            valores.append(args.cnae)
+    for valor, coluna in ((args.uf, "e.uf"), (args.porte, "p.porte"),
+                          (args.natureza_juridica, "p.codigo_natureza_juridica")):
         if valor:
             condicoes.append(f"{coluna} = ?")
             valores.append(valor)
+    if args.somente_matriz:
+        condicoes.append("e.matriz_filial = '1'")
+    if args.capital_min is not None:
+        condicoes.append("CAST(replace(coalesce(p.capital_social, '0'), ',', '.') AS REAL) >= ?")
+        valores.append(args.capital_min)
+    if args.simples:
+        if not tem_tabela(conexao, "simples"):
+            raise Falha("esquema_simples_ausente_recarregue_a_base")
+        if args.simples == "s":
+            condicoes.append("EXISTS (SELECT 1 FROM simples sm WHERE sm.cnpj_basico = e.cnpj_basico AND sm.opcao_simples = 'S')")
+        else:
+            condicoes.append("NOT EXISTS (SELECT 1 FROM simples sm WHERE sm.cnpj_basico = e.cnpj_basico AND sm.opcao_simples = 'S')")
     if args.depois:
         # Paginação por chave: a ordem por CNPJ continua após o último recebido.
         condicoes.append("e.cnpj > ?")
         valores.append(args.depois)
-    sql = (f"SELECT {CADASTRO}, {colunas_telefone(conexao)} {ORIGEM_CADASTRO} "
+    sql = (f"SELECT {CADASTRO}, {colunas_telefone(conexao)}, {colunas_simples(conexao)} {ORIGEM_CADASTRO} "
            f"WHERE {' AND '.join(condicoes)} ORDER BY e.cnpj LIMIT ?")
     linhas = conexao.execute(sql, (*valores, args.limite + 1)).fetchall()
     return {"resultado": "CONSULTADO", "fonte": "Receita Federal (base local)",
@@ -506,20 +604,40 @@ def buscar(conexao, args):
 
 def consultar(conexao, documento):
     cadastro = conexao.execute(f"""SELECT {CADASTRO}, {DETALHES}, {colunas_telefone(conexao)},
+        {colunas_simples(conexao)},
         EXISTS (SELECT 1 FROM mei WHERE cnpj_basico = e.cnpj_basico) AS opcao_pelo_mei
-        {ORIGEM_CADASTRO} WHERE e.cnpj = ?""", (documento,)).fetchone()
+        {ORIGEM_CADASTRO} {ORIGEM_DETALHES} WHERE e.cnpj = ?""", (documento,)).fetchone()
     if cadastro is None:
         raise Falha("cnpj_ausente_no_recorte_local")
-    quadro = conexao.execute("""SELECT s.tipo, s.nome, s.documento, s.codigo_qualificacao,
-        q.descricao AS qualificacao, s.data_entrada, s.codigo_pais FROM socio s
+    colunas_socio = {linha[1] for linha in conexao.execute("PRAGMA table_info(socio)")}
+    campo_faixa = "s.faixa_etaria" if "faixa_etaria" in colunas_socio else "NULL AS faixa_etaria"
+    quadro = conexao.execute(f"""SELECT s.tipo, s.nome, s.documento, s.codigo_qualificacao,
+        q.descricao AS qualificacao, s.data_entrada, s.codigo_pais,
+        pais.descricao AS pais_descricao, {campo_faixa} FROM socio s
         LEFT JOIN dominio q ON q.tipo = 'Qualificacoes' AND q.codigo = s.codigo_qualificacao
+        LEFT JOIN dominio pais ON pais.tipo = 'Paises' AND pais.codigo = s.codigo_pais
         WHERE s.cnpj_basico = ? ORDER BY s.nome, s.documento, s.codigo_qualificacao""", (documento[:8],))
     dados = com_telefones(cadastro)
     dados["opcao_pelo_mei"] = bool(dados["opcao_pelo_mei"])
-    dados["cnaes_secundarios"] = [cnae for cnae in dados["cnaes_secundarios"].split(",") if cnae]
+    codigos_sec = [cnae for cnae in (dados["cnaes_secundarios"] or "").split(",") if cnae]
+    dados["cnaes_secundarios"] = codigos_sec
+    if codigos_sec:
+        marcadores = ", ".join("?" for _ in codigos_sec)
+        mapa_cnae = dict(conexao.execute(
+            f"SELECT codigo, descricao FROM dominio WHERE tipo = 'Cnaes' AND codigo IN ({marcadores})",
+            codigos_sec).fetchall())
+        dados["cnaes_secundarios_detalhados"] = [{"codigo": c, "descricao": mapa_cnae.get(c)} for c in codigos_sec]
+    else:
+        dados["cnaes_secundarios_detalhados"] = []
+    lista_socios = []
+    for socio in quadro:
+        item = dict(socio)
+        faixa = item.get("faixa_etaria")
+        item["faixa_etaria_descricao"] = FAIXAS_ETARIAS.get(str(faixa)) if faixa is not None else None
+        lista_socios.append(item)
     return {"resultado": "CONSULTADO", "fonte": "Receita Federal (base local)",
             "competencia": conexao.execute("SELECT competencia FROM metadados").fetchone()[0],
-            "cadastro": dados, "socios": [dict(socio) for socio in quadro]}
+            "cadastro": dados, "socios": lista_socios}
 
 
 def escalar(valor):
@@ -543,21 +661,30 @@ def consultar_fresco(diretorio, documento, url=BRASILAPI_URL):
     if not isinstance(corpo, dict) or corpo.get("cnpj") != documento or not isinstance(corpo.get("qsa"), list):
         raise Falha("resposta_brasilapi_invalida")
     cadastro = {destino: escalar(corpo.get(campo)) for campo, destino in FRESCO.items()}
+    cadastro["capital_social"] = capital_numero(cadastro.get("capital_social"))
     secundarios = corpo.get("cnaes_secundarios") or []
     if not isinstance(secundarios, list) or any(not isinstance(item, dict) for item in secundarios):
         raise Falha("resposta_brasilapi_invalida")
     cadastro["cnaes_secundarios"] = [escalar(item.get("codigo")) for item in secundarios]
+    cadastro["cnaes_secundarios_detalhados"] = [
+        {"codigo": escalar(item.get("codigo")), "descricao": escalar(item.get("descricao"))}
+        for item in secundarios
+    ]
     quadro = []
     for socio in corpo["qsa"]:
         if not isinstance(socio, dict):
             raise Falha("resposta_brasilapi_invalida")
         tipo = str(escalar(socio.get("identificador_de_socio")))
+        faixa = escalar(socio.get("codigo_faixa_etaria") if "codigo_faixa_etaria" in socio else socio.get("faixa_etaria"))
         quadro.append({"tipo": tipo, "nome": escalar(socio.get("nome_socio")),
                        "documento": documento_socio(tipo, socio.get("cnpj_cpf_do_socio")),
                        "codigo_qualificacao": escalar(socio.get("codigo_qualificacao_socio")),
                        "qualificacao": escalar(socio.get("qualificacao_socio")),
                        "data_entrada": escalar(socio.get("data_entrada_sociedade")),
-                       "codigo_pais": escalar(socio.get("codigo_pais"))})
+                       "codigo_pais": escalar(socio.get("codigo_pais")),
+                       "pais_descricao": escalar(socio.get("pais")),
+                       "faixa_etaria": str(faixa) if faixa is not None else None,
+                       "faixa_etaria_descricao": FAIXAS_ETARIAS.get(str(faixa)) if faixa is not None else None})
     return {"resultado": "CONSULTADO", "fonte": "BrasilAPI", "cadastro": cadastro, "socios": quadro}
 
 
@@ -571,10 +698,15 @@ def argumentos(argv):
     carga.add_argument("--forcar", action="store_true", help="recarregar mesmo com a competência já publicada")
     busca = sub.add_parser("buscar", allow_abbrev=False, help="filtrar cadastros locais, sem quadro de sócios")
     busca.add_argument("--nome", type=str.strip)
-    busca.add_argument("--cnae", help="CNAE fiscal principal")
+    busca.add_argument("--cnae", help="CNAE fiscal principal (ou também secundário com --incluir-cnae-secundario)")
+    busca.add_argument("--incluir-cnae-secundario", action="store_true", help="buscar também em CNAEs secundários")
     busca.add_argument("--municipio", type=str.strip, help="nome ou código da tabela da Receita Federal")
     busca.add_argument("--uf", type=str.upper, choices=UF)
     busca.add_argument("--porte", choices=PORTES)
+    busca.add_argument("--simples", type=str.lower, choices=("s", "n"), help="filtrar optantes (s) ou não optantes (n) pelo Simples Nacional")
+    busca.add_argument("--capital-min", help="capital social mínimo em BRL")
+    busca.add_argument("--somente-matriz", action="store_true", help="retornar apenas estabelecimentos matriz (matriz_filial = 1)")
+    busca.add_argument("--natureza-juridica", help="código de natureza jurídica de 4 dígitos (ex.: 2062)")
     busca.add_argument("--limite", type=int, default=30)
     busca.add_argument("--depois", type=str.upper, help="continuar após este CNPJ, na ordem da busca")
     consulta = sub.add_parser("consultar", allow_abbrev=False, help="cadastro e sócios de um CNPJ")
@@ -586,7 +718,20 @@ def argumentos(argv):
             if not re.fullmatch(r"[0-9]{7}|[0-9]{4}-[0-9]/[0-9]{2}", args.cnae):
                 raise Falha("cnae_invalido")
             args.cnae = re.sub(r"[-/]", "", args.cnae)
-        if not any((args.nome, args.cnae, args.municipio, args.uf, args.porte)):
+        elif args.incluir_cnae_secundario:
+            raise Falha("cnae_obrigatorio_para_secundario")
+        if args.natureza_juridica:
+            limpa = re.sub(r"[-.]", "", args.natureza_juridica.strip())
+            if not re.fullmatch(r"[0-9]{4}", limpa):
+                raise Falha("natureza_juridica_invalida")
+            args.natureza_juridica = limpa
+        if args.capital_min is not None:
+            texto_cap = str(args.capital_min).strip().replace(",", ".")
+            if not re.fullmatch(r"[0-9]+(\.[0-9]{1,2})?", texto_cap):
+                raise Falha("capital_min_invalido")
+            args.capital_min = float(texto_cap)
+        if not any((args.nome, args.cnae, args.municipio, args.uf, args.porte,
+                    args.simples, args.capital_min is not None, args.somente_matriz, args.natureza_juridica)):
             raise Falha("informe_um_filtro")
         if not 1 <= args.limite <= 100:
             raise Falha("limite_busca_invalido")

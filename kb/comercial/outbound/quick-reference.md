@@ -1,10 +1,10 @@
 # Outbound — referência rápida
 
-> **Atualizado**: 21-11-2026.
+> **Atualizado**: 23-11-2026.
 >
 > **Fonte**: decisão 1A do Nobel, [adaptador Apollo](references/apollo.md) e
 > [superfície e limites do LinkedIn](references/linkedin-superficie-e-limites.md).
-> Decisões de 20-11-2026 em [Receita CNPJ](references/receita-cnpj.md),
+> Decisões de 20 e 23-11-2026 em [Receita CNPJ](references/receita-cnpj.md),
 > [Overture](references/overture-maps.md), [Apify](references/apify-locais.md) e
 > [sites corporativos](references/sites-empresas.md).
 
@@ -12,16 +12,18 @@
 
 Use a task
 [`montar-shortlist-outbound`](../../../tasks/comercial/outbound/montar-shortlist-outbound.md).
-`prospeccao.py montar` busca na Receita, aplica oposição, casa por CNPJ na
-Overture e complementa com Apify quando houver orçamento positivo e binding
-ativo. Use Apify onde nota, avaliações ou cobertura do Google fizerem diferença.
-O adaptador limita a US$ 0,50 por execução e US$ 4,50 por mês no livro-razão.
+`prospeccao.py montar` busca na Receita (com filtros opcionais `--simples`,
+`--capital-min`, `--incluir-cnae-secundario`, `--somente-matriz` e
+`--natureza-juridica`), aplica oposição, casa por CNPJ na Overture e complementa
+com Apify quando houver orçamento positivo e binding ativo. Use Apify onde nota,
+avaliações ou cobertura do Google fizerem diferença. O adaptador limita a
+US$ 0,50 por execução e US$ 4,50 por mês no livro-razão.
 
 O mecanismo lê os sites públicos, preserva só e-mail institucional e ordena as
-contas por presença de site, e-mail e telefone, depois por porte e nota
-decrescentes e CNPJ crescente. Consulta o quadro só dos selecionados. Registra
-CNPJ, finalidade, fonte e data antes da consulta. Sócios ficam na shortlist
-privada. O resumo inclui ID, contagens, gasto e truncamentos.
+contas por presença de site, e-mail e telefone, depois por porte, nota Google e
+capital social decrescentes e CNPJ crescente. Consulta o quadro só dos
+selecionados. Registra CNPJ, finalidade, fonte e data antes da consulta. Sócios
+ficam na shortlist privada. O resumo inclui ID, contagens, gasto e truncamentos.
 
 `prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
 por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site confirmado pela

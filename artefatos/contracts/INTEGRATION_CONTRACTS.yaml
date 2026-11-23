@@ -514,6 +514,53 @@ integrations:
     method: python3 scripts/controladoria/autentique.py listar-documentos e uso;
       saída só com ids, resultado e contagem.
 
+- id: receita-rtc-publico
+  name: Receita Federal RTC — base normativa e cálculo de CBS e IBS
+  transport: cli
+  tool_prefix: python3 scripts/controladoria/rtc.py
+  runtime: [claude, codex]
+  identity: >-
+    Leitor anônimo dos scripts SQL públicos (MIT) da Receita Federal e executor
+    SQLite local, sem conta ou credencial.
+  scope: >-
+    Base normativa SQLite da Reforma Tributária do Consumo (B0001 a V0073+ e
+    afterMigrate.sql), enquadramento LC 116, NBS 2.0, CST, cClassTrib e cIndOp e
+    simulação determinística de Base de Cálculo Unificada, CBS e IBS na NFS-e
+    (Regime Regular e Simples Nacional).
+  authority: >-
+    Decisões 1A e 1B do Nobel em 23-11-2026 para enquadramento e simulação
+    fiscal em controladoria/fiscal na conta própria.
+  barrier: >-
+    scripts/controladoria/rtc.py fixa a origem pública oficial, compila o SQLite
+    em diretório externo à filebase por troca atômica após PRAGMA
+    foreign_key_check e quick_check, corrige o deslocamento de NBSA_ANXO_ID
+    (Issue #19) e executa cálculos puros sem escrita externa.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    Fonte pública sob licença MIT sem credencial e banco SQLite local somente
+    leitura nas consultas e simulações. Compilação integral da versão V0073 (55
+    tabelas, 5,5 MB, 0 erro de FK) e suíte offline aprovadas em 23-11-2026.
+  validated: '2026-11-23'
+  system_owner: Receita Federal do Brasil e SERPRO publicam os repositórios oficiais.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Repositórios públicos oficiais em github.com/ReceitaFederal e decisões 1A e
+    1B do Nobel em 23-11-2026.
+  validation: tasks/controladoria/fiscal/atualizar-base-rtc.md
+  kb_domain: fiscal
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#receita-rtc
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: VALIDADA
+    date: '2026-11-23'
+    method: >-
+      Compilação integral da base V0073 por rtc.py atualizar (resultado
+      ATUALIZADA, 74 scripts aplicados, 81 vínculos de NBS_APLICAVEL corrigidos)
+      e consultas de enquadramento LC 116 1.01..1.09 e cálculo ADR003 da NFS-e.
+
 - id: overture-lugares-publico
   name: Overture Maps Places — base pública de lugares
   transport: cli

@@ -1,6 +1,6 @@
 ---
 id: consultar-quadro-proprietario
-version: v2
+version: v3
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -54,8 +54,12 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 ## Execução
 
 Use `python3 scripts/comercial/cnpj.py consultar --cnpj CNPJ`. Com justificativa,
-use `--fresco`. A consulta retorna o quadro da fonte para a conta, sem exportar
-listas de pessoas nem escrever no CRM. Preserve a ligação com o CNPJ da conta.
+use `--fresco`. A consulta retorna o cadastro enriquecido (`capital_social`
+numérico, `opcao_pelo_simples`, datas de opção/exclusão do Simples,
+`natureza_juridica_descricao`, `motivo_situacao_descricao`, `pais_descricao`,
+`cnaes_secundarios_detalhados` e `estabelecimentos_ativos`) e o quadro da fonte
+para a conta (incluindo `faixa_etaria` e `pais_descricao`), sem exportar listas
+de pessoas nem escrever no CRM. Preserve a ligação com o CNPJ da conta.
 
 ## Critérios de aceite
 

@@ -1,6 +1,6 @@
 ---
 id: buscar-empresas-cnpj
-version: v2
+version: v3
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -21,8 +21,12 @@ Busca pontual de cadastros. Para montar uma shortlist de contas, use
 
 ## Entradas
 
-Nome, CNAE fiscal principal, município/UF ou porte. Aplique os filtros do ICP
-já autorizado, o limite de resultados e a competência necessária.
+Nome, CNAE fiscal principal (ou também secundário com
+`--incluir-cnae-secundario`), município/UF, porte, opção pelo Simples Nacional
+(`--simples s` ou `n`), capital social mínimo (`--capital-min`), filtro de
+matriz (`--somente-matriz`) ou código de natureza jurídica
+(`--natureza-juridica`). Aplique os filtros do ICP já autorizado, o limite de
+resultados e a competência necessária.
 
 ## Pré-condições
 

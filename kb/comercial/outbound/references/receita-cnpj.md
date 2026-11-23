@@ -11,15 +11,18 @@ Na raiz da Elpis, em Linux com Python 3 e SQLite com FTS5/trigram:
 
 ```sh
 python3 scripts/comercial/cnpj.py atualizar
-python3 scripts/comercial/cnpj.py buscar --nome 'COMPANHIA' --cnae 6201-5/01 --municipio 'São Paulo' --uf SP --porte 03
+python3 scripts/comercial/cnpj.py buscar --nome 'COMPANHIA' --cnae 6201-5/01 --municipio 'São Paulo' --uf SP --porte 03 --simples n --capital-min 100000 --somente-matriz --incluir-cnae-secundario
 python3 scripts/comercial/cnpj.py consultar --cnpj CNPJ
 python3 scripts/comercial/cnpj.py consultar --cnpj CNPJ --fresco
 ```
 
 Use `--diretorio` antes do subcomando para escolher o armazenamento. O padrão é
 `$XDG_DATA_HOME/orison/cnpj` ou `~/.local/share/orison/cnpj`. A busca usa CNAE
-fiscal principal, código de município da Receita ou nome e código de porte `00`,
-`01`, `03` ou `05`. A busca por trecho de nome ignora acentos e caixa. Trechos
+fiscal principal (ou também secundário com `--incluir-cnae-secundario`), código
+de município da Receita ou nome, código de porte `00`, `01`, `03` ou `05`,
+opção pelo Simples Nacional (`--simples s` ou `n`), capital social mínimo em BRL
+(`--capital-min`), natureza jurídica (`--natureza-juridica`) e filtro de matriz
+(`--somente-matriz`). A busca por trecho de nome ignora acentos e caixa. Trechos
 de um ou dois caracteres podem custar mais. A resposta inclui a competência e
 indica truncamento quando houver mais resultados que `--limite`. A ordem é por
 CNPJ; `--depois CNPJ` continua a busca após o último recebido.
@@ -27,16 +30,27 @@ CNPJ; `--depois CNPJ` continua a busca após o último recebido.
 Por padrão, a carga inclui estabelecimentos ativos (`02`) e exclui MEI pela
 opção `S` em `Simples.zip`. `--incluir-inativas` e `--incluir-mei` mudam o
 recorte de forma independente. Natureza jurídica não substitui a opção MEI. A
-atualização lê o índice WebDAV, exige as famílias e domínios esperados, confere
-bytes e lê cada ZIP até o CRC. A base nova e os índices são construídos em
-diretório temporário. A publicação ocorre após conferência do índice,
-integridade e contagem dos estabelecimentos e do FTS. Uma carga concorrente para
-com `operacao_em_andamento`. Corrija a causa antes de repetir a carga. O banco
-anterior segue consultável até a publicação. A competência 2026-11 somou 7,87 GB
-de ZIPs (medição de 20-11-2026). Reserve espaço para o maior ZIP incompleto ou
-em leitura, a cópia SQLite nova, a anterior e os arquivos temporários do SQLite.
-A tabela `metadados` guarda a versão do esquema; versão nova recarrega a mesma
-competência na próxima `atualizar`, sem novo download quando o cache existe.
+partir da versão 3 do esquema (23-11-2026), a carga decodifica os CSVs com
+`cp1252` e remove caracteres de controle C0/C1 (como o byte `0x8F` presente em
+arquivos brutos da RFB), converte `capital_social` para número (`REAL`), guarda
+a tabela `simples` (`opcao_simples`, `data_opcao_simples`,
+`data_exclusao_simples`) além de `mei`, e grava `faixa_etaria` em `socio`.
+`buscar` e `consultar` devolvem `capital_social` numérico, `opcao_pelo_simples`,
+datas de opção/exclusão do Simples, `natureza_juridica_descricao`,
+`matriz_filial` e `estabelecimentos_ativos` (total de estabelecimentos no recorte
+com o mesmo `cnpj_basico`). `consultar` devolve ainda
+`motivo_situacao_descricao`, `pais_descricao`, `cnaes_secundarios_detalhados` e
+`faixa_etaria` por sócio. A atualização lê o índice WebDAV, exige as famílias e
+domínios esperados, confere bytes e lê cada ZIP até o CRC. A base nova e os
+índices são construídos em diretório temporário. A publicação ocorre após
+conferência do índice, integridade e contagem dos estabelecimentos e do FTS. Uma
+carga concorrente para com `operacao_em_andamento`. Corrija a causa antes de
+repetir a carga. O banco anterior segue consultável até a publicação. A
+competência 2026-11 somou 7,87 GB de ZIPs (medição de 20-11-2026). Reserve
+espaço para o maior ZIP incompleto ou em leitura, a cópia SQLite nova, a
+anterior e os arquivos temporários do SQLite. A tabela `metadados` guarda a
+versão do esquema; versão nova recarrega a mesma competência na próxima
+`atualizar`, sem novo download quando o cache existe.
 
 ## Telefones
 

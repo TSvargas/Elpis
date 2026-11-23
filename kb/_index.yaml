@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-20"
+last_updated: "2026-11-23"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -232,6 +232,28 @@ domains:
     concepts: []
     patterns: []
     references: []
+  fiscal:
+    name: Reforma Tributária (RTC) na Controladoria
+    description: Enquadramento LC 116, NBS, CST, cClassTrib e cIndOp, base de cálculo unificada e simulação de CBS e IBS da Reforma Tributária na conta própria.
+    path: controladoria/fiscal
+    version: v1
+    primary_agent: operador-controladoria
+    validated: '2026-11-23'
+    source: Decisões 1A e 1B do Nobel em 23-11-2026; repositórios oficiais ReceitaFederal (calculadora-rtc-regime-regular 1.7.2, calculadora-rtc-simples-nacional 1.0.2 e calculadora-rtc-gerador-danfse), LC 214/2025, LC 227/2026 e NT 2026.005.
+    canon: Decisão operacional do Nobel para a conta própria.
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts: []
+    patterns: []
+    references:
+    - name: reforma-tributaria-rtc
+      path: references/reforma-tributaria-rtc.md
+      note: Tabelas normativas SQLite (V0073), enquadramento de serviços de TI, política numérica ADR003, cálculo unificado da NFS-e (Regime Regular e Simples Nacional) e correções das issues da comunidade.
   constituicao:
     name: Constituição
     description: "Constituição causal e metodológica da Orison (DR-00.1 do Gate A) e a arquitetura transversal do Closure Check: loop causal, quatro lentes, três unidades, gates, método do Gate, mapa mestre e invariantes transversais"
@@ -778,7 +800,7 @@ domains:
       note: Superfície Desktop PWA no Ubuntu/Wayland, API oficial rest/posts versus Voyager/CDP e limites contratuais.
     - name: receita-cnpj
       path: references/receita-cnpj.md
-      note: Competência mensal e quadro por CNPJ; carga completa pendente.
+      note: Competência mensal, esquema v3 (Simples, capital social, CNAEs secundários, matriz/filiais e faixa etária) e quadro por CNPJ.
     - name: overture-maps
       path: references/overture-maps.md
       note: Release STAC, consulta local, casamento com CNPJ e atribuição.

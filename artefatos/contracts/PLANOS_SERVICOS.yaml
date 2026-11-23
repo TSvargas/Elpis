@@ -27,6 +27,22 @@ services:
     - https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj
     - https://github.com/BrasilAPI/BrasilAPI/blob/main/pages/docs/doc/cnpj.json
 
+  receita-rtc:
+    function: controladoria/fiscal, enquadramento e simulação de CBS e IBS na NFS-e
+    researched-at: '2026-11-23'
+    current-plan: código e base normativa públicos gratuitos (MIT)
+    plan-evidence: Nobel aprovou a incorporação em controladoria/fiscal (decisões 1A e 1B) em 23-11-2026.
+    plans:
+      Publico:
+        brl-month: 0
+        coverage: Migrações SQLite oficiais (B0001..V0073+) e regras de cálculo do Regime Regular e do Simples Nacional, sem conta ou chave.
+    rate-limits:
+      local: Compilação SQLite local sob demanda; recarga apenas quando houver nova versão Vxxxx publicada ou com --forcar.
+    sources:
+    - https://github.com/ReceitaFederal/calculadora-rtc-regime-regular
+    - https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional
+    - https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse
+
   overture-maps:
     function: comercial/outbound, descoberta de lugares e cruzamento com CNPJ
     researched-at: '2026-11-20'

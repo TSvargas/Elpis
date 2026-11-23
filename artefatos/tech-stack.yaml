@@ -159,6 +159,11 @@ softwares:
       Desde 21-11-2026 (esquema 2) guarda até dois telefones por
       estabelecimento em E.164 e marca o número declarado por 5 ou mais
       empresas como compartilhado (provável contador), para cold calling.
+      Desde 23-11-2026 (esquema 3, decisão 2 do Nobel) decodifica em cp1252 com
+      limpeza de C0/C1, guarda a tabela simples (opção e datas do Simples
+      Nacional), converte capital_social para número, resolve domínios, expõe
+      estabelecimentos_ativos e faixa_etaria e filtra por --simples,
+      --capital-min, --incluir-cnae-secundario e --somente-matriz.
 
   google-maps:
     papel: >-
@@ -370,6 +375,30 @@ softwares:
       Ativado em 20-11-2026 com a pasta Contratos Orison. Leitura livre;
       envio, reenvio e bloqueio de assinaturas com concessão por uso, até a
       cota do Free.
+
+  receita-rtc:
+    papel: >-
+      Base normativa SQLite (LC 116, NBS 2.0, CST, cClassTrib e cIndOp) e motor
+      de cálculo da Base de Cálculo Unificada, CBS e IBS da Reforma Tributária
+      na NFS-e (Regime Regular e Simples Nacional).
+    areas: [controladoria/fiscal]
+    interface:
+      cli: scripts/controladoria/rtc.py sobre SQLite local compilado das migrações oficiais da Receita Federal
+    elpis:
+      capacidade: controladoria/fiscal
+      agente: operador-controladoria
+      binding: receita-rtc-publico
+    plano: Gratuito, código aberto MIT (PLANOS_SERVICOS#receita-rtc).
+    estado: operacional
+    dados: >-
+      Local. Base normativa pública compilada em ~/.local/share/orison/controladoria/rtc.sqlite;
+      nenhuma transmissão de dado fiscal da Orison ou de cliente.
+    nota: >-
+      Decisões 1A e 1B do Nobel em 23-11-2026: compilação SQLite local em Python
+      sem dependência de Java 25/Maven, correção das issues #7, #11, #12, #19 e
+      #20 da comunidade e cálculo determinístico ADR003 (ROUND_HALF_EVEN único
+      por campo publicado). O gerador Go de DANFSE fica adiado (decisão 1A),
+      documentado na KB.
 
   # Campo --------------------------------------------------------------------
 

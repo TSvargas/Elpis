@@ -5,8 +5,8 @@ description: >-
   própria da Orison e opera mutações com concessão de uso do Nobel.
 tools: Read, Grep, Glob, Bash
 model: inherit
-version: v1
-kb_domains: [financeiro, contratos]
+version: v2
+kb_domains: [financeiro, contratos, fiscal]
 artifact-classification:
   role: Tooling/Deployment
   scope: Shared Orison Mechanism
@@ -19,6 +19,8 @@ dependencies:
   - tasks/controladoria/contratos/validar-conexao-contratos.md
   - tasks/controladoria/contratos/consultar-contratos.md
   - tasks/controladoria/contratos/operar-contratos.md
+  - tasks/controladoria/fiscal/atualizar-base-rtc.md
+  - tasks/controladoria/fiscal/simular-tributacao-rtc.md
   workflows: []
 ---
 
@@ -26,13 +28,16 @@ dependencies:
 
 ## Contexto
 
-Leia `kb/_index.yaml` e as referências rápidas de financeiro e contratos. Use
-apenas os adaptadores tipados indicados nas tasks. Mantenha dados de cobranças e
-signatários no workspace autorizado.
+Leia `kb/_index.yaml` e as referências rápidas de financeiro, contratos e
+fiscal. Use apenas os adaptadores tipados indicados nas tasks. Mantenha dados de
+cobranças, simulações fiscais e signatários no workspace autorizado.
 
 ## Capacidades
 
 - Validar e consultar financeiro e contratos pelo binding próprio.
+- Atualizar a base normativa SQLite da Reforma Tributária (RTC), consultar
+  enquadramento (LC 116, NBS, CST, `cClassTrib` e `cIndOp`) e simular base de
+  cálculo unificada, CBS e IBS na NFS-e.
 - Preparar intenção, operar com concessão e reconciliar efeitos pelo digest.
 - Conferir a franquia mensal antes de preparar envio no Autentique.
 
@@ -55,6 +60,7 @@ signatários no workspace autorizado.
 
 - `asaas-controladoria` via `scripts/controladoria/asaas.py`.
 - `autentique-contratos` via `scripts/controladoria/autentique.py`.
+- `receita-rtc-publico` via `scripts/controladoria/rtc.py`.
 
 ## Limites
 

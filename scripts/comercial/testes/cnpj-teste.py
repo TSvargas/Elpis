@@ -142,7 +142,13 @@ class CnpjTeste(unittest.TestCase):
             self.servidor.arquivos[nome] = amostra.read_bytes() if amostra.is_file() else zip_csv(dominio)
         self.servidor.arquivos.update({
             "Qualificacoes.zip": zip_csv([("49", "Sócio-administrador")]),
-            "Simples.zip": zip_csv([(MEI[:8], "S", "20200101", "0", "S", "20200101", "0")]),
+            "Naturezas.zip": zip_csv([("2062", "Sociedade Empresária Limitada")]),
+            "Motivos.zip": zip_csv([("00", "Sem motivo")]),
+            "Paises.zip": zip_csv([("105", "Brasil")]),
+            "Simples.zip": zip_csv([
+                (MEI[:8], "S", "20200101", "00000000", "S", "20200101", "00000000"),
+                (BASE[:8], "N", "20190101", "20231231", "N", "00000000", "00000000"),
+            ]),
             "Estabelecimentos0.zip": zip_csv([
                 estabelecimento(BASE, 'Árvore Azul "Norte"', "02"),
                 estabelecimento(INATIVA, "Conta inativa", "08"),
@@ -153,8 +159,8 @@ class CnpjTeste(unittest.TestCase):
                 for doc, nome in ((BASE, "Companhia Áurea"), (INATIVA, "Inativa S.A."), (MEI, "MEI Ltda."))
             ]),
             "Socios0.zip": zip_csv([
-                (BASE[:8], "2", "Sócia Sintética", "***123456**", "49", "20220301", "", "***123456**", "R", "00", "0"),
-                (BASE[:8], "2", "Dado fora do padrão", "11122233344", "49", "20220301", "", "", "", "00", "0"),
+                (BASE[:8], "2", "Sócia Sintética", "***123456**", "49", "20220301", "105", "***123456**", "R", "00", "4"),
+                (BASE[:8], "2", "Dado fora do padrão", "11122233344", "49", "20220301", "", "", "", "00", "1"),
                 (MEI[:8], "2", "Sócio fora do recorte", "***000000**", "49", "20220301", "", "", "", "00", "0"),
             ]),
         })
@@ -355,6 +361,66 @@ class CnpjTeste(unittest.TestCase):
             with self.assertRaises(cnpj.CnpjInvalido):
                 self.executar("consultar", "--cnpj", entrada, "--fresco")
         self.assertFalse(self.servidor.gets)
+
+    def test_esquema_v3_simples_capital_cnae_secundario_dominios_matriz_e_byte_0x8f(self):
+        # Injeta byte 0x8F (issue #68 de aphonsoar) e filial no mesmo CNPJ básico
+        filial = BASE[:8] + "000216"
+        est_filial = estabelecimento(filial, "Filial Árvore", "02")
+        est_filial[3] = "2"
+        self.servidor.arquivos["Estabelecimentos0.zip"] = zip_csv([
+            estabelecimento(BASE, 'Árvore Azul "Norte"', "02"),
+            est_filial,
+        ])
+        bruto_emp = io.BytesIO()
+        with ZipFile(bruto_emp, "w", compression=ZIP_DEFLATED) as zf:
+            zf.writestr(
+                "fixture.csv",
+                f'"{BASE[:8]}";"Companhia\x8f Áurea";"2062";"49";"150.000,50";"03";""\r\n'.encode("latin-1"),
+            )
+        self.servidor.arquivos["Empresas0.zip"] = bruto_emp.getvalue()
+        self.servidor.arquivos["Cnaes.zip"] = zip_csv([
+            ("6201501", "Desenvolvimento de software"),
+            ("6202300", "Consultoria em software"),
+        ])
+        self.atualizar()
+
+        # Busca por CNAE secundário, somente matriz, capital mínimo, natureza jurídica e Simples=n
+        busca = self.executar(
+            "buscar",
+            "--cnae",
+            "6202-3/00",
+            "--incluir-cnae-secundario",
+            "--somente-matriz",
+            "--simples",
+            "n",
+            "--capital-min",
+            "100000",
+            "--natureza-juridica",
+            "2062",
+        )
+        self.assertEqual([e["cnpj"] for e in busca["empresas"]], [BASE])
+        emp = busca["empresas"][0]
+        self.assertEqual(emp["razao_social"], "Companhia Áurea")
+        self.assertEqual(emp["capital_social"], 150000.5)
+        self.assertFalse(emp["opcao_pelo_simples"])
+        self.assertEqual(emp["data_opcao_simples"], "20190101")
+        self.assertEqual(emp["data_exclusao_simples"], "20231231")
+        self.assertEqual(emp["estabelecimentos_ativos"], 2)
+        self.assertEqual(emp["natureza_juridica_descricao"], "Sociedade Empresária Limitada")
+        self.assertEqual(self.executar("buscar", "--simples", "s")["empresas"], [])
+        self.assertEqual(self.executar("buscar", "--capital-min", "200000")["empresas"], [])
+
+        # Consulta detalhada traz descrições de domínio, CNAE secundário detalhado e faixa etária
+        detalhe = self.executar("consultar", "--cnpj", BASE)
+        cad = detalhe["cadastro"]
+        self.assertEqual(cad["motivo_situacao_descricao"], "Sem motivo")
+        self.assertEqual(cad["cnaes_secundarios"], ["6202300"])
+        self.assertEqual(cad["cnaes_secundarios_detalhados"], [{"codigo": "6202300", "descricao": "Consultoria em software"}])
+        self.assertEqual(cad["estabelecimentos_ativos"], 2)
+        socios_por_nome = {s["nome"]: s for s in detalhe["socios"]}
+        self.assertEqual(socios_por_nome["Sócia Sintética"]["faixa_etaria"], "4")
+        self.assertEqual(socios_por_nome["Sócia Sintética"]["faixa_etaria_descricao"], "31 a 40 anos")
+        self.assertEqual(socios_por_nome["Sócia Sintética"]["pais_descricao"], "Brasil")
 
 
 if __name__ == "__main__":

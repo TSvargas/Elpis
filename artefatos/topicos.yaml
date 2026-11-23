@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.14"
-last_updated: "2026-11-20"
+version: "1.15"
+last_updated: "2026-11-23"
 
 topicos:
   conselho:
@@ -142,6 +142,13 @@ topicos:
         nome: Contratos
         escopo: Formalização de contratos próprios por assinatura eletrônica.
         fontes: ["Nobel, 20-11-2026", "Autentique GraphQL v2"]
+      fiscal:
+        nome: Fiscal
+        escopo: >-
+          Enquadramento LC 116, NBS, CST, cClassTrib e cIndOp, base de cálculo
+          unificada e simulação de CBS e IBS da Reforma Tributária (LC 214/2025,
+          LC 227/2026 e NT 2026.005) na conta própria.
+        fontes: ["Nobel, 23-11-2026", "ReceitaFederal/calculadora-rtc-regime-regular 1.7.2", "ReceitaFederal/calculadora-rtc-simples-nacional 1.0.2"]
 
   engenharia:
     nome: Engenharia

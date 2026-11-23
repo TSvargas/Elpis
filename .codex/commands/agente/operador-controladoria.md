@@ -14,5 +14,7 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/controladoria/contratos/validar-conexao-contratos.md` — Validar conexão do Autentique · Controladoria › Contratos · Autentique — assinatura eletrônica
 - `tasks/controladoria/contratos/consultar-contratos.md` — Consultar contratos · Controladoria › Contratos · Autentique — assinatura eletrônica
 - `tasks/controladoria/contratos/operar-contratos.md` — Operar contratos sob concessão · Controladoria › Contratos · Autentique — assinatura eletrônica
+- `tasks/controladoria/fiscal/atualizar-base-rtc.md` — Atualizar base normativa da Reforma Tributária (RTC) · Controladoria › Fiscal · Receita Federal RTC — base normativa e cálculo de CBS e IBS
+- `tasks/controladoria/fiscal/simular-tributacao-rtc.md` — Consultar enquadramento e simular tributação RTC na NFS-e · Controladoria › Fiscal · Receita Federal RTC — base normativa e cálculo de CBS e IBS
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->
