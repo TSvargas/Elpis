@@ -12,11 +12,14 @@
 ## Identidade e limites
 
 A CLI `cf` usa sessão local aberta pelo Nobel; não há token no cofre. O shim
-previsto remove `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_API_KEY`, `CLOUDFLARE_EMAIL`
-e `CLOUDFLARE_ACCOUNT_ID`. `--profile` é reservado. O binding `cloudflare-conta`
+remove `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_API_KEY`, `CLOUDFLARE_EMAIL` e
+`CLOUDFLARE_ACCOUNT_ID`. `--profile` é reservado. O binding `cloudflare-conta`
 ficou DENTRO em 21-11-2026, com o guarda testado e a leitura validada (conta
-ativa, ainda sem zonas nem túneis). Em 23-11-2026 a conta seguia sem
-autenticação em dois fatores. Ler sessão ou valores de segredos é proibido.
+ativa, ainda sem zonas nem túneis). Em 23-11-2026, o Nobel ativou a autenticação
+em dois fatores por e-mail, confirmada pela leitura da conta; os códigos de
+recuperação ficam com ele no Bitwarden. O e-mail da conta fica fora de
+orison.com.br, o que evita depender da zona que a própria conta gere. Ler sessão
+ou valores de segredos é proibido.
 
 Zonas, registros, túneis, conexões, aplicações Access, buckets e objetos são
 leituras previstas após ativação. Criar ou alterar recursos de DNS, Tunnel,
