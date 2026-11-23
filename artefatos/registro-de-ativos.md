@@ -2487,3 +2487,188 @@ Recibo regenerado pelo Chief em 23-11-2026 após integrar o worktree ao checkout
 principal: `kb/_index.yaml`, `INTEGRATION_CONTRACTS.yaml`,
 `PLANOS_SERVICOS.yaml`, `tech-stack.yaml` e `README.md` mesclados com o commit
 78cbb36 de outra sessão, sem conflito. — [Claude · 23-11-2026]
+
+## 23-11-2026 · Resend e caixa da Hostinger operacionais e encerramento dos dossiês
+
+Rodada `abstrair-cli-resend-261123`, aberta ao sinal do Nobel. A política do
+Resend e os termos da Hostinger vedam comercial sem consentimento prévio; o
+contato comercial individual passou à caixa, com consentimento registrado e
+aprovação por envio. Decisões do Nobel no mesmo dia: subdomínio
+`envio.orison.com.br` em sa-east-1, sem caixa no Resend, consentimento em nota
+na página da Conta ou Oportunidade (1B), ativação só no `claude` (2A), rascunho
+local e Webmail (3A), estado por ID (4A) e, depois do ensaio que mostrou o Go da
+CLI `hostinger-mail` v1.6.0 encaminhando `Authorization` em redirecionamento,
+cliente HTTPS direto na caixa (1A), com a ficha revisada aprovada no SHA-256
+`ee0dfc66ef090d2822a860f3797d7c4a4ad1ef933aca68e42488217efe318bae`. Inventário,
+planos e ficha pelos handoffs 261123-163510, 163525, 163058 e 165407 (Codex),
+todos aceitos; construção no 261123-172753, num worktree em HEAD, integrada em
+2bb2ac0.
+
+Ativação: chaves `RESEND_API_KEY` e `HOSTINGER_MAIL_API_TOKEN` criadas pelo
+Nobel em `comercial-campo` (nomes auditados, sem valor) e mapeadas em
+`segredos.toml` (dotfiles 28c5b95); guarda `[resend-orison]` e
+`[hostinger-mail-orison]` com testes (dotfiles 1ad16d4); CLI do Resend v2.29.0
+instalada pelo Nobel em `/opt/orison/cli/resend/2.29.0/bin/resend` (raiz dona,
+SHA-256 `39637e8c31f2b8af7f361bbc8c45fa33531dddf1fc5c1beec2489ef4871d11d6`);
+atestados raiz donos em `/etc/orison/comercial/`, com a ordem, a caixa e o token
+da caixa única lidos pela `hostinger-conta` e os IDs do domínio e da chave do
+Resend informados pelo Nobel. Sete leituras no `claude` passaram e
+`--conferir-ativacao` reconciliou ficha, recibo e registro. Pela decisão 1A do
+teto, os dois bindings ficaram DENTRO só no escopo validado, com o risco de
+`secret-run` alcançável pelo agente aceito; pela 2A, a fronteira de isolamento
+das chaves (usuário próprio para os processos com chave, sudo só para os
+scripts, token do cofre fora do alcance do agente) é a próxima unidade, cobrindo
+também Apify, Notion, Fireflies e Asaas, e condiciona leitura de conteúdo e
+envio.
+
+Ficha de leituras e recibo sanitizado (SHA-256
+`f08f9f0ebc2634f6b43d8b986a604cb2a3cfbfe2b5d06e6b1f4d560d18a0cd83`), nos bytes
+conferidos:
+
+```json
+{
+  "rodada": "abstrair-cli-resend-261123",
+  "leituras": [
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "envio.orison.com.br",
+      "operacao": "listar-dominios"
+    },
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "chave-resend:resend-orison-leitura",
+      "operacao": "listar-chaves"
+    },
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "envio.orison.com.br",
+      "operacao": "listar-envios"
+    },
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "time-resend:orison",
+      "operacao": "listar-webhooks"
+    },
+    {
+      "binding": "hostinger-mail-orison",
+      "runtime": "claude",
+      "principal": "ordem-hostinger:orison-email",
+      "alvo": "caixa-hostinger:profissional-orison",
+      "operacao": "identificar-caixa"
+    },
+    {
+      "binding": "hostinger-mail-orison",
+      "runtime": "claude",
+      "principal": "ordem-hostinger:orison-email",
+      "alvo": "caixa-hostinger:profissional-orison",
+      "operacao": "listar-pastas"
+    },
+    {
+      "binding": "hostinger-mail-orison",
+      "runtime": "claude",
+      "principal": "ordem-hostinger:orison-email",
+      "alvo": "caixa-hostinger:profissional-orison/INBOX",
+      "operacao": "listar-mensagens"
+    }
+  ]
+}
+```
+
+```json
+{
+  "rodada": "abstrair-cli-resend-261123",
+  "leituras": [
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "envio.orison.com.br",
+      "operacao": "listar-dominios",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    },
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "chave-resend:resend-orison-leitura",
+      "operacao": "listar-chaves",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    },
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "envio.orison.com.br",
+      "operacao": "listar-envios",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    },
+    {
+      "binding": "resend-orison",
+      "runtime": "claude",
+      "principal": "time-resend:orison",
+      "alvo": "time-resend:orison",
+      "operacao": "listar-webhooks",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    },
+    {
+      "binding": "hostinger-mail-orison",
+      "runtime": "claude",
+      "principal": "ordem-hostinger:orison-email",
+      "alvo": "caixa-hostinger:profissional-orison",
+      "operacao": "identificar-caixa",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    },
+    {
+      "binding": "hostinger-mail-orison",
+      "runtime": "claude",
+      "principal": "ordem-hostinger:orison-email",
+      "alvo": "caixa-hostinger:profissional-orison",
+      "operacao": "listar-pastas",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    },
+    {
+      "binding": "hostinger-mail-orison",
+      "runtime": "claude",
+      "principal": "ordem-hostinger:orison-email",
+      "alvo": "caixa-hostinger:profissional-orison/INBOX",
+      "operacao": "listar-mensagens",
+      "data": "2026-11-23",
+      "resultado": "VALIDADA"
+    }
+  ]
+}
+```
+
+Pendências: atestados em estado DENTRO, a instalar pelo Nobel, para consulta
+por ID, busca e organização na INBOX; pastas de organização além da INBOX;
+fixture de efeitos incidentais antes de liberar conteúdo; rota da nota de
+consentimento (1B); testes persistidos dos dois scripts.
+
+Marcas de encerramento: `fechamento-261123-resend` e
+`fechamento-261123-hostinger-mail`. Proveniência: CLI do Resend v2.29.0 (commit
+`af316ae`) e OpenAPI 1.5.1, 29 capturas, agregado
+`a676bed6fe6d30c33c0c4bcd0361674800904e269dba887744098c1025b153d7`; Mail API na
+OpenAPI `4f0ab15c3c07b1250c414157a4ccc32d3d4b50b9` e CLI `hostinger-mail`
+v1.6.0 avaliada e não adotada, 23 capturas, agregado
+`ee7d9f16422349eb975bd48b1de9187eacc7e8e82ba98c79a923fc7091a61a3a`. Mapa
+`artefatos/tech-stack.yaml` com SHA-256 `97c4c2767962885cd2d26f2b61db30af829960d8c2d62b224864eaa74d87b4cc` no fechamento; nenhuma entrada
+cita o dossiê. — [Claude · 23-11-2026]
+
+Resultado do encerramento de 23-11-2026 (`fechamento-261123-resend` e
+`fechamento-261123-hostinger-mail`): os manifestos conferiram 44 e 29 arquivos;
+o limpador removeu os dois dossiês, com destinos preservados, mapa no mesmo
+SHA-256 e validar-ativos com 0 erro. — [Claude · 23-11-2026]

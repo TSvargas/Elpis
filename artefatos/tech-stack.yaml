@@ -73,9 +73,11 @@ owner: arquiteto-ativos
 # Em 21-11-2026 o Nobel pôs o testsprite na fila, junto dos de engenharia,
 # e tirou a aws: não deve ser necessária nas fases iniciais. A hostinger ficou
 # operacional no mesmo dia, com o subtópico engenharia/infraestrutura (1B), e o
-# github também, com o subtópico engenharia/versionamento.
+# github também, com o subtópico engenharia/versionamento. Em 23-11-2026 o
+# resend e a caixa hostinger-mail ficaram operacionais com teto DENTRO só no
+# escopo validado (1A); a fronteira de isolamento das chaves (2A) é a próxima
+# unidade de engenharia e condiciona leitura de conteúdo e envio.
 fila:
-- resend
 - supabase
 - testsprite
 
@@ -329,14 +331,15 @@ softwares:
       capacidade: comercial/crm
       agente: operador-crm
       binding: resend-orison
-    plano: Efetivo PENDENTE. MEDIR com Free como referência transacional.
-    estado: abstraido
+    plano: Free, conta criada pelo Nobel em 23-11-2026. MEDIR.
+    estado: operacional
     nota: >-
-      Rodada aberta abstrair-cli-resend-261123, junto de hostinger-mail.
-      Ficha de 23-11-2026. Envio transacional em envio.orison.com.br,
-      sa-east-1, exige implantação própria. Binding inicial só leitura
-      no claude, com Reply-To na caixa profissional. Permanece na cabeça
-      da fila até encerramento.
+      Operacional em 23-11-2026 (rodada abstrair-cli-resend-261123): binding
+      resend-orison DENTRO pela decisão 1A, só leitura de metadados no claude.
+      Domínio envio.orison.com.br verificado em sa-east-1, registros aplicados
+      pelo Nobel via Domain Connect. Envio por sistema exige implantação e
+      chave sending_access próprias, com Reply-To na caixa profissional; a
+      fronteira de isolamento (2A) vem antes de qualquer envio.
 
   hostinger-mail:
     papel: Caixa profissional, leitura, organização e correspondência comercial individual.
@@ -348,14 +351,16 @@ softwares:
       capacidade: comercial/crm
       agente: operador-crm
       binding: hostinger-mail-orison
-    plano: MANTER Starter Business Email. Entitlement efetivo pendente.
-    estado: abstraido
+    plano: MANTER Starter Business Email; Mail API confirmada pelo uso em 23-11-2026.
+    estado: operacional
     nota: >-
-      Rodada abstrair-cli-resend-261123, em conjunto com resend, cabeça da
-      fila. Decisões de 23-11-2026 liberam primeira ativação só no claude
-      e cliente HTTPS direto. Consentimento em nota da Conta ou Oportunidade,
-      com rota ainda pendente. A entrada hostinger mantém a infraestrutura
-      e administração pelo binding hostinger-conta.
+      Operacional em 23-11-2026: binding hostinger-mail-orison DENTRO pela
+      decisão 1A, no claude, para listar e buscar sem conteúdo, marcar e mover
+      entre pastas do atestado. Token orison-mail só da caixa
+      nobel@orison.com.br. Leitura de conteúdo e envio esperam a fronteira de
+      isolamento (2A); envio comercial também espera a rota da nota de
+      consentimento (1B). A entrada hostinger mantém a infraestrutura e a
+      administração pelo binding hostinger-conta.
 
   whatsapp:
     papel: Conversa com prospect após interação e com cliente.

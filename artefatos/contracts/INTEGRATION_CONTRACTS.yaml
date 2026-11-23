@@ -1054,7 +1054,8 @@ integrations:
   runtime: [claude]
   identity: >-
     RESEND_API_KEY por secret-run em principal protegido. Chave dedicada
-    full_access do time próprio, projeto comercial-campo proposto. Domínio
+    full_access do time próprio, projeto comercial-campo (nome auditado em
+    23-11-2026, sem valor). Domínio
     e metadado da chave conferidos a partir do atestado do Nobel.
   capabilities: >-
     scripts/comercial/resend.py lista domínios, chaves, envios e webhooks
@@ -1076,16 +1077,26 @@ integrations:
     provar principal separado, consumidor e binário protegidos e ausência de
     acesso direto a secret-run, cofre, consumidor, CLI, REST ou MCP com essa
     chave pelo agente. PATH, TOML e hook sozinhos não provam isolamento.
-  ceiling: PENDENTE
+    Seção [resend-orison] nos dotfiles (1ad16d4), com teste de leituras,
+    reservas e operação desconhecida; binário raiz dono em
+    /opt/orison/cli/resend/2.29.0, SHA-256 39637e8c…; atestado raiz dono em
+    /etc/orison/comercial/resend-orison.toml. Pela decisão 1A de
+    23-11-2026, DENTRO sem a prova de principal separado; a fronteira de
+    isolamento (2A) é a próxima unidade e condiciona envio.
+  ceiling: DENTRO
   ceiling_evidence: >-
-    Chave administrativa, escopo e caminho real ainda aguardam evidência
-    do titular e prova de isolamento. Ensaios offline não validam conexão.
-  validated: null
+    Decisão 1A do Nobel em 23-11-2026: DENTRO no escopo atual, só leitura
+    de metadados (domínio, chave, envios, webhooks e estado por ID). A
+    chave full_access alcança a conta inteira e um agente com shell ainda
+    chega a ela por secret-run fora do script; o risco ficou aceito até a
+    fronteira de isolamento (2A). Envio e administração seguem reservados.
+  validated: '2026-11-23'
   system_owner: Resend, fornecedor. Conta própria da Orison declarada pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos. Operação delegada ao operador-crm.
   ownership_evidence: >-
-    Em 23-11-2026 o Nobel cadastrou conta e domínio, aplicou DNS pela UI
-    e confirmou o domínio verificado. Alcance efetivo da credencial pendente.
+    Em 23-11-2026 o Nobel cadastrou conta e domínio, aplicou DNS pela UI,
+    criou a chave elpis-leitura e informou os IDs do domínio e da chave,
+    gravados no atestado protegido; a leitura confirmou os dois.
   validation: tasks/comercial/crm/validar-conexao-resend.md
   kb_domain: crm
   api-version: CLI Resend 2.29.0, OpenAPI 1.5.1
@@ -1095,7 +1106,9 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
+    result: VALIDADA
+    date: '2026-11-23'
+    receipt-sha256: f08f9f0ebc2634f6b43d8b986a604cb2a3cfbfe2b5d06e6b1f4d560d18a0cd83
     method: >-
       Conferir domínio e chave atestados e listar envios e webhooks, com
       recibo sanitizado de quatro leituras do claude no mesmo principal.
@@ -1108,7 +1121,8 @@ integrations:
   identity: >-
     HOSTINGER_MAIL_API_TOKEN por secret-run em principal protegido.
     Token Bearer da Mail API para a ordem atestada, com uma caixa
-    profissional selecionada. Projeto comercial-campo a confirmar.
+    profissional selecionada. Projeto comercial-campo (nome auditado em
+    23-11-2026, sem valor).
   capabilities: >-
     scripts/comercial/caixa-comercial.py identifica a caixa, lista pastas,
     lista e busca mensagens, lê detalhe e mídia após gate de efeito
@@ -1129,16 +1143,28 @@ integrations:
     protegidos e ausência de acesso direto do agente a secret-run, cofre,
     consumidor, CLI, REST ou MCP com esse token. PATH, TOML e hook sozinhos
     não provam isolamento.
-  ceiling: PENDENTE
+    Seção [hostinger-mail-orison] nos dotfiles (1ad16d4), com teste de
+    leituras, escritas, reservas e operação desconhecida; atestado raiz dono
+    em /etc/orison/comercial/hostinger-mail-orison.toml. Pela decisão 1A de
+    23-11-2026, DENTRO sem a prova de principal separado; a fronteira de
+    isolamento (2A) é a próxima unidade e condiciona leitura de conteúdo e
+    envio.
+  ceiling: DENTRO
   ceiling_evidence: >-
-    Entitlement efetivo, alcance por ordem e caixa, efeitos incidentais
-    de leitura, mapeamento e isolamento do token aguardam validação.
-  validated: null
+    Decisão 1A do Nobel em 23-11-2026: DENTRO no escopo atual: listar e
+    buscar mensagens só com uid, data, flags, hash e anexos, marcar Seen e
+    Flagged e mover entre pastas do atestado. Leitura de conteúdo e envio
+    ficam fechados até a fronteira de isolamento (2A). O token alcança a
+    caixa inteira, inclusive envio, e um agente com shell ainda chega a ele
+    por secret-run fora do script; o risco ficou aceito com esse limite.
+  validated: '2026-11-23'
   system_owner: Hostinger, fornecedor. Titularidade da Orison a atestar pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos. Operação delegada ao operador-crm.
   ownership_evidence: >-
-    Starter Business Email declarado pelo Nobel em 20-11-2026.
-    Atestado sanitizado da ordem, endereço e caixa única pendente.
+    Starter Business Email declarado pelo Nobel em 20-11-2026. Em
+    23-11-2026, a leitura pela hostinger-conta mostrou a ordem
+    OR89653a6722f4af5fcb580d621919, a caixa única AC880c6e91c56968d360d3d679a3be
+    e o token orison-mail restrito a ela; o Nobel instalou o atestado.
   validation: tasks/comercial/crm/validar-conexao-caixa-comercial.md
   kb_domain: crm
   api-version: Mail API v1, OpenAPI 4f0ab15c3c07b1250c414157a4ccc32d3d4b50b9
@@ -1148,7 +1174,9 @@ integrations:
     scope: External Binding
     lifecycle: SEM RESPOSTA
   connection-check:
-    result: PENDENTE
+    result: VALIDADA
+    date: '2026-11-23'
+    receipt-sha256: f08f9f0ebc2634f6b43d8b986a604cb2a3cfbfe2b5d06e6b1f4d560d18a0cd83
     method: >-
       /me compara ordem e única caixa atestadas, lista pastas e lê INBOX.
       O recibo sanitizado do claude tem três leituras.
