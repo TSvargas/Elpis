@@ -1,6 +1,6 @@
 id: abstrair-cli
 name: Abstrair CLI
-version: v5
+version: v6
 description: >-
   Incorpora um software à capacidade funcional da Orison e entrega seu binding
   com guarda de escrita testado e conexão validada.
@@ -14,7 +14,10 @@ steps:
     perfil: padrao
     agent: arquiteto-ativos
     inline: true
+    escopo: ["artefatos/temporarios/{dossie}"]
     does: >-
+      Um dossiê e um handoff por software: rodada com mais de um abre um
+      inventário para cada. No wf, --entrada dossie=ID dá escrita só ao dossiê.
       Antes de capturar, declara a função e o recorte de famílias, endpoints ou
       tools. Prioriza CLI que cubra a função: confere executável, versão e
       efeitos, captura ajuda com HOME e diretórios XDG temporários, respeitando

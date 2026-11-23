@@ -1,8 +1,8 @@
 # DEFINE: Abstrair CLI
 
-Data: 22-11-2026.
+Data: 23-11-2026.
 
-Estado: v5. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
+Estado: v6. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
 
 | Campo         | Valor            |
 | ------------- | ---------------- |
@@ -46,10 +46,13 @@ a concessão do Nobel por operação reservada, conforme o contrato de integraç
 A conta de cliente segue a delegação comprovada do cliente.
 
 O dossiê vive exclusivamente em `artefatos/temporarios/<id>/`, separando
-`bruta/` e `anotacoes/`. Estado de retomada registra caminhos e último gate.
-Fontes brutas podem ser removidas somente depois de preservar a síntese, origem,
-versão, limites e hash agregado no registro. Não manter arquivo por CLI
-abstraída. Uma interrupção antes da incorporação conserva o dossiê.
+`bruta/` e `anotacoes/`. Cada software tem dossiê e inventário próprios, num
+handoff cada; em 23-11-2026, dois softwares num só handoff voltaram parciais. No
+`wf`, `--entrada dossie=ID` resolve o escopo de escrita do inventário. Estado de
+retomada registra caminhos e último gate. Fontes brutas podem ser removidas
+somente depois de preservar a síntese, origem, versão, limites e hash agregado
+no registro. Não manter arquivo por CLI abstraída. Uma interrupção antes da
+incorporação conserva o dossiê.
 
 ## Fora do escopo
 
