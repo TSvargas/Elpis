@@ -1,6 +1,6 @@
 ---
 id: ativar-binding
-version: v1
+version: v2
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -82,15 +82,47 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    resultado inconclusivo, registre a falha e mantenha a ativação pendente.
 4. Após sucesso, grave no registro canônico a entrada conferida, com
    `ceiling: DENTRO`, `ceiling_evidence` e a data da consulta em `validated`
-   (AAAA-MM-DD). Atualize a referência ao binding na entrada do software e rode
-   o validador. Se houver falha na finalização, reconcilie os deltas locais
-   antes de liberar o uso ou avançar para `encerrar`.
+   (AAAA-MM-DD). Em `connection-check`, preserve o método da consulta e grave
+   `result: VALIDADA`, `date` e `receipt-sha256` dos bytes do recibo sanitizado.
+   Atualize a referência ao binding na entrada do software e rode o validador.
+   Se houver falha na finalização, reconcilie os deltas locais antes de liberar
+   o uso ou avançar para `encerrar`.
+
+### Comprovante de leitura
+
+Antes da consulta, o condutor extrai da ficha aprovada as leituras esperadas em
+um JSON com `rodada` e `leituras`. Cada leitura identifica `binding`, `runtime`,
+`principal`, `alvo` e `operacao` por strings. Para um serviço com vários
+bindings, inclua todo o recorte da ficha. Use identificadores sanitizados e
+estáveis que a resposta da consulta permita conferir. Para fonte pública,
+identifique o principal sem credencial e o alvo público.
+
+O operador entrega separadamente a projeção de suas leituras efetivas. Usa o
+mesmo formato, com `data` (AAAA-MM-DD) e `resultado` em cada leitura. Só
+registre `VALIDADA` quando a task de leitura observar identidade, alvo e acesso
+esperados. Uma consulta sem registros pode confirmar acesso quando a identidade
+e o alvo forem observáveis. Um erro, um teste sintético ou uma declaração do
+executor não serve como recibo operacional.
+
+O condutor recolhe a projeção diretamente da execução do operador, confere sua
+origem e mantém a ficha e o recibo fora do escopo de escrita do executor de
+ativação. Preserve esses arquivos sanitizados com a evidência de aceite. No
+`wf`, use o identificador `execucao` da rodada corrente como `rodada`. Na
+condução interativa, use o identificador único da rodada no briefing. Ao retomar
+após o aceite de `ativar`, forneça `--entrada ficha-leituras=CAMINHO` e
+`--entrada recibo-leituras=CAMINHO`. O verificador lê o ID do estado corrente. O
+mesmo gate local está disponível na condução interativa:
+
+```sh
+python3 scripts/engenharia/validar-ativos.py --conferir-ativacao ID FICHA.json RECIBO.json
+```
 
 ## Critérios de aceite
 
 - [ ] Delegação, alcance e titularidade sustentam o teto.
 - [ ] Guarda registrado e testado no caminho do binding.
 - [ ] Consulta do operador confirma conexão e alvo, com recibo sanitizado.
+- [ ] A conferência reproduz a ficha da rodada inteira e o hash do recibo.
 - [ ] Entrada canônica tem DENTRO, evidência e data de validação. Mapa aponta
       para o binding e o validador retorna 0 erro.
 

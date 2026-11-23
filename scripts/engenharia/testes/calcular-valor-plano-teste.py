@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Confere cálculo econômico e recusa de entradas ambíguas."""
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 spec = importlib.util.spec_from_file_location(
@@ -21,6 +25,22 @@ class ValorTest(unittest.TestCase):
         self.assertEqual((r['custo-incremental'], r['beneficio'], r['saldo']),
                          ('300', '400', '100'))
         self.assertEqual(r['horas-equilibrio-sem-outros-beneficios'], '3')
+
+    def test_conferencia_do_resultado_entregue(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            entrada = Path(diretorio) / 'entrada do cenário.json'
+            saida = Path(diretorio) / 'resultado.json'
+            entrada.write_text(json.dumps(self.caso()))
+            comando = [sys.executable, mod.__file__, str(entrada)]
+            original = subprocess.check_output(comando, text=True)
+            conferir = [*comando, '--conferir', str(saida)]
+            for conteudo, codigo in [(original, 0),
+                                     (json.dumps(dict(json.loads(original), saldo='101')), 1),
+                                     ('{}', 1), ('{', 1)]:
+                with self.subTest(conteudo=conteudo):
+                    saida.write_text(conteudo)
+                    processo = subprocess.run(conferir, capture_output=True)
+                    self.assertEqual(processo.returncode, codigo, processo.stderr)
 
     def test_reserva_e_piso(self):
         for custo, esperado in [(1, 60), (9, 6), (100, 0)]:

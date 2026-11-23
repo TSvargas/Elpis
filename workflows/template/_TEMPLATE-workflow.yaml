@@ -35,6 +35,7 @@ steps:
     executor: worker        # mecanismo | worker | chief | human
     perfil: padrao            # só worker/chief: rapido | padrao | profundo | macro
     # mecanismo: scripts/{topico}/{verbo-objeto}.py # arquivo existente da unidade ou gate
+    # Com argumentos, use uma lista: [scripts/topico/verificar.py, "{entrada}"].
     # Critérios: ~/dotfiles/docs/execution-hierarchy.md, "Chain of command por ativo de codebase".
     # Mecanismo exige o path do script; human/mecanismo não declaram perfil.
     agent: "{agente}"

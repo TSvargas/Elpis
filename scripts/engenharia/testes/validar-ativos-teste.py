@@ -6,7 +6,9 @@ from __future__ import annotations
 import contextlib
 import argparse
 import importlib.util
+import hashlib
 import io
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -162,6 +164,47 @@ class AtivosTeste(unittest.TestCase):
         self.valido()
         self.assertEqual(self.validar(), ([], []))
         self.assertEqual(self.gerar(verificar=True), 0)
+
+    def test_conferencia_da_ativacao_por_rodada(self):
+        esperada = dict(binding="servico-conta", principal="operador", alvo="conta",
+                        runtime="codex", operacao="listar")
+        observada = dict(esperada, resultado="VALIDADA", data="2026-01-10")
+        ficha = self.escrever("ficha.json", json.dumps({"rodada": "a", "leituras": [esperada]}))
+        recibo = self.raiz / "recibo.json"
+        check = {"date": observada["data"], "result": "VALIDADA", "method": "leitura da conta"}
+        binding = dict(id=esperada["binding"], ceiling="DENTRO", runtime=["codex"],
+                       validated=observada["data"])
+        binding["connection-check"] = check
+
+        def registrar(linhas):
+            recibo.write_text(json.dumps({"rodada": "a", "leituras": linhas}))
+            check["receipt-sha256"] = hashlib.sha256(recibo.read_bytes()).hexdigest()
+
+        def conferir(rodada="a"):
+            validador.conferir_ativacao([binding], rodada, ficha, recibo)
+
+        registrar([observada])
+        conferir()
+        with self.assertRaisesRegex(ValueError, "rodada"):
+            conferir("b")
+        recibo.write_bytes(recibo.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "hash"):
+            conferir()
+        for campo, valor in (("binding", "outro"), ("principal", "outro"), ("alvo", "outro"),
+                             ("runtime", "outro"), ("operacao", "outra"), ("resultado", "RECUSADA"),
+                             ("data", "2099-01-01")):
+            with self.subTest(campo=campo):
+                registrar([dict(observada, **{campo: valor})])
+                with self.assertRaises(ValueError):
+                    conferir()
+        for linhas in ([], [observada, observada], [observada, dict(observada, alvo="extra")]):
+            registrar(linhas)
+            with self.assertRaises(ValueError):
+                conferir()
+        registrar([observada])
+        binding["ceiling"] = "PENDENTE"
+        with self.assertRaisesRegex(ValueError, "teto"):
+            conferir()
 
     def test_capacidade_so_kb(self):
         self.kb()

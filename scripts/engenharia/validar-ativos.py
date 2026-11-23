@@ -4,7 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import os
 import re
+from datetime import date
 from pathlib import Path
 
 from ativos import ID, NAMESPACE, RAIZ, Inventario, carregar, caminho_local, command_gerado, commands_existentes
@@ -21,6 +25,75 @@ ENVELOPE_VALORES = {"Ceiling": ("DENTRO", "VIOLADO", "PENDENTE")}
 
 def texto(valor: object) -> bool:
     return isinstance(valor, str) and bool(valor.strip())
+
+
+def rodada_do_wf(raiz: Path) -> str:
+    """Lê a execução que o wf mantém sob lock enquanto este gate roda."""
+    estado = estado_do_wf(raiz, "abstrair-cli")
+    if (not isinstance(estado, dict) or estado.get("raiz") != str(raiz.resolve())
+            or estado.get("atual") != "conferir-ativacao" or estado.get("estado") != "rodando"
+            or not texto(estado.get("execucao"))):
+        raise ValueError("execução corrente do wf ausente ou divergente")
+    return estado["execucao"]
+
+
+def estado_do_wf(raiz: Path, fluxo: str) -> dict:
+    estado_home = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    base = Path(os.environ.get("WF_ESTADO") or estado_home / "orison-wf")
+    return json.loads((base / raiz.name / f"{fluxo}.json").read_text())
+
+
+def conferir_ativacao(integracoes: list, rodada: str, ficha: Path, recibo: Path) -> None:
+    """Reconcilia a ficha aprovada, a projeção do operador e o registro publicado."""
+    campos = ("binding", "runtime", "principal", "alvo", "operacao")
+    registro = {item["id"]: item for item in integracoes}
+    bruto = recibo.read_bytes()
+    digest = hashlib.sha256(bruto).hexdigest()
+
+    def objeto_unico(pares):
+        objeto = dict(pares)
+        if len(objeto) != len(pares):
+            raise ValueError("campo JSON repetido na ativação")
+        return objeto
+
+    def leituras(documento, observadas):
+        if (not isinstance(documento, dict) or set(documento) != {"rodada", "leituras"}
+                or not texto(rodada) or documento["rodada"] != rodada):
+            raise ValueError("documento inválido ou de outra rodada")
+        linhas = documento["leituras"]
+        if not isinstance(linhas, list) or not linhas:
+            raise ValueError("ao menos uma leitura é necessária")
+        chaves = set(campos) | ({"data", "resultado"} if observadas else set())
+        conjunto = set()
+        for linha in linhas:
+            if (not isinstance(linha, dict) or set(linha) != chaves
+                    or not all(texto(linha[c]) for c in chaves)):
+                raise ValueError("campos da leitura inválidos")
+            chave = tuple(linha[c] for c in campos)
+            if chave in conjunto:
+                raise ValueError("leitura duplicada")
+            conjunto.add(chave)
+            if observadas:
+                binding = registro.get(linha["binding"], {})
+                check = binding.get("connection-check")
+                dia = date.fromisoformat(linha["data"])
+                if (linha["resultado"] != "VALIDADA" or dia > date.today()
+                        or dia.isoformat() != linha["data"]):
+                    raise ValueError("leitura sem sucesso confirmado ou data inválida")
+                runtimes = binding.get("runtime")
+                if (binding.get("ceiling") != "DENTRO" or not isinstance(runtimes, list)
+                        or linha["runtime"] not in runtimes
+                        or str(binding.get("validated")) != linha["data"] or not isinstance(check, dict)
+                        or check.get("result") != "VALIDADA" or str(check.get("date")) != linha["data"]
+                        or not texto(check.get("method"))
+                        or check.get("receipt-sha256") != digest):
+                    raise ValueError("binding, runtime, teto, data ou hash diverge do registro")
+        return conjunto
+
+    esperadas = leituras(json.loads(ficha.read_bytes(), object_pairs_hook=objeto_unico), False)
+    observadas = leituras(json.loads(bruto, object_pairs_hook=objeto_unico), True)
+    if esperadas != observadas:
+        raise ValueError("as leituras observadas divergem da ficha aprovada")
 
 
 def efetivo(corpo: str) -> str:
@@ -125,7 +198,7 @@ class Validador:
         if isinstance(valor, bool) or not isinstance(valor, (str, int, float)) or not str(valor).strip():
             self.erro(origem, "version ausente ou inválida")
 
-    def executor(self, meta: dict, origem: str) -> None:
+    def executor(self, meta: dict, origem: str, *, passo: bool = False) -> None:
         papel = meta.get("executor")
         if papel not in ("mecanismo", "worker", "chief", "human"):
             self.erro(origem, "executor deve ser mecanismo, worker, chief ou human")
@@ -137,7 +210,10 @@ class Validador:
         if papel == "mecanismo" and "mecanismo" not in meta:
             self.erro(origem, "executor mecanismo exige mecanismo com caminho do arquivo")
         if "mecanismo" in meta:
-            self.caminho(meta["mecanismo"], origem, "mecanismo")
+            comando = meta["mecanismo"]
+            if passo and isinstance(comando, list) and comando and all(texto(arg) for arg in comando):
+                comando = comando[0]
+            self.caminho(comando, origem, "mecanismo")
 
     def classificacao(self, meta: dict, origem: str) -> None:
         """Valida a forma da classificação individual, sem inferir os eixos.
@@ -414,7 +490,7 @@ class Validador:
                 if not isinstance(step, dict):
                     continue
                 campo = f"steps[{i}]"
-                self.executor(step, f"{origem}:{campo}")
+                self.executor(step, f"{origem}:{campo}", passo=True)
                 agente(step.get("agent"), origem, f"{campo}.agent")
                 if "task" in step:
                     self.referencia(step["task"], origem, f"{campo}.task", "task")
@@ -481,11 +557,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raiz", type=Path, default=RAIZ)
     parser.add_argument("--listar", action="store_true")
+    parser.add_argument("--conferir-ativacao", nargs=3, metavar=("RODADA", "FICHA", "RECIBO"),
+                        help="confere o recibo de leitura sanitizado com a ficha e o binding canônico")
     args = parser.parse_args()
     inv = carregar(args.raiz)
     if args.listar:
         listar(inv)
     erros, avisos = Validador(inv).executar()
+    if args.conferir_ativacao and not erros:
+        rodada, ficha, recibo = args.conferir_ativacao
+        try:
+            if rodada == "@wf":
+                rodada = rodada_do_wf(inv.raiz)
+            conferir_ativacao(inv.integracoes["integrations"], rodada, Path(ficha), Path(recibo))
+        except (OSError, ValueError) as exc:
+            erros.append(f"ativação: {exc}")
+        else:
+            print("ativação: recibo do operador reconciliado com a ficha e o registro")
     for aviso in avisos:
         print(f"aviso: {aviso}")
     for erro in erros:

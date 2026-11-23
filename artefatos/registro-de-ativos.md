@@ -2196,3 +2196,58 @@ rede da estação. A Hostinger aceitou a troca e a leitura de volta mostra os
 novos nameservers; a zona da Cloudflare fica pendente até a delegação do .br
 propagar. Registro do domínio e caixa de e-mail seguem na Hostinger. KB de
 infraestrutura e mapa atualizados. — [Claude · 21-11-2026]
+
+## 22-11-2026 · Aceite do parecer de planos na abstração de CLI
+
+Em `abstrair-cli` v3, o executor global chamava a calculadora sem o JSON
+obrigatório como gate do parecer econômico. A v4 encaminha o parecer para
+revisão do Chief condutor. A task `avaliar-plano-servico` v2 conserva o
+cálculo em script e pede a comparação reproduzível de cada resultado entregue
+com a opção `--conferir`. Dados insuficientes exigem lacuna explícita.
+
+A suíte da calculadora cobriu cálculo, recusa de dados inválidos e conferência
+de resultado correto, divergente, incompleto ou ilegível. No executor real com
+handoff e cartão simulados, a retomada aguardou revisão. Uma devolução reteve o
+passo em `planos`; o aceite levou a `classificar` e à espera da decisão humana.
+
+## 22-11-2026 · Cobertura retroativa do parecer de planos
+
+O handoff Codex 261122-213055-codex reconciliou 18 serviços em 12 blocos
+históricos. O Chief repetiu a conferência contra os JSONs originais e os
+hashes dos manifestos das entregas arquivadas. Os aceites de cada época
+continuam datados pela versão então vigente. A auditoria de hoje encontrou:
+
+- Notion (4 cenários), Google Maps Places (2), Bitwarden (2), Receita CNPJ
+  (1), Asaas (1) e Autentique (2). Os 12 pares passaram em `--conferir`.
+- Cal.com e Meta Ads. Quatro cenários tiveram as métricas publicadas
+  reproduzidas usando as premissas do catálogo. Para Cloudflare, a entrada
+  original reproduziu os dois valores publicados em prosa. Faltam os JSONs
+  originais de saída nesses três serviços.
+- Vercel e Netlify receberam avaliação retroativa na rodada do Apollo. Há
+  registro de avaliação do próprio Apollo e decisões no catálogo para GitHub
+  e Hostinger. A auditoria localizou documentação, sem os pares originais.
+- Fathom e Google tiveram pareceres com lacunas e aceite documental no
+  despacho 261120-030729-codex. O parecer Google cobre REST/gws. A adoção
+  posterior de conectores nativos exige avaliação própria desse transporte.
+- Overture Maps e Apify têm pesquisa e condições de uso registradas. Falta
+  evidência do parecer econômico completo para os dois.
+
+A segunda rodada do Notion para projetos continua aberta. Places foi adiado.
+Resend, Supabase e TestSprite permanecem na fila. Fireflies ficou fora por
+decisão do Nobel. A conferência usou o catálogo e os registros históricos,
+sem consulta de saldo, teste em conta ou atualização de preços.
+
+## 22-11-2026 · Reconciliação de leitura antes do encerramento
+
+Em `abstrair-cli` v5, o condutor revisa o guarda, a delegação, o mapa e a
+origem do recibo de leitura do operador. Antes de encerrar, o executor
+confere a ficha aprovada contra todas as leituras da execução corrente. Cada
+binding precisa ter teto DENTRO, runtime compatível, data e registro do hash
+do recibo. A task `ativar-binding` v2 descreve o formato e a conferência.
+O contrato se aplica às novas ativações e revalidações.
+
+No executor real, com registro temporário e handoff simulado, uma ficha de
+dois bindings passou. Rodada anterior, principal diferente, recibo ausente
+e omissão de uma leitura bloquearam o fluxo antes de encerrar. A suíte da
+camada de criação verificou também recusa de consulta, hash divergente,
+leitura extra ou duplicada e teto pendente. O teste foi local.

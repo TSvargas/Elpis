@@ -1,6 +1,6 @@
 ---
 id: avaliar-plano-servico
-version: v1
+version: v2
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/calcular-valor-plano.py
@@ -70,6 +70,14 @@ ceiling.
    limites operacionais automaticamente porque o plano passou a permitir mais.
 
 ## Critérios de aceite
+
+O Chief condutor lê o parecer e confere cada par de JSONs com
+`python3 scripts/engenharia/calcular-valor-plano.py ENTRADA.json --conferir RESULTADO.json`.
+O código zero confirma a reprodução do cálculo. A revisão também confere fontes,
+datas, premissas e conclusão. Se faltarem dados para calcular, registre quais
+faltam, sua influência na decisão e a conclusão pendente. Resultado divergente
+volta para correção. Em handoff somente leitura, os JSONs podem vir no relatório
+para o condutor conferir em arquivos temporários.
 
 - [ ] Plano anunciado, declarado e observado distinguidos; lacunas explícitas.
 - [ ] Acesso, quota, rate limits, efeito e custo separados.

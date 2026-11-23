@@ -1,6 +1,6 @@
 id: abstrair-cli
 name: Abstrair CLI
-version: v3
+version: v5
 description: >-
   Incorpora um software à capacidade funcional da Orison e entrega seu binding
   com guarda de escrita testado e conexão validada.
@@ -30,15 +30,16 @@ steps:
   - id: planos
     executor: chief
     perfil: padrao
-    mecanismo: scripts/engenharia/calcular-valor-plano.py
     agent: arquiteto-ativos
     task: tasks/engenharia/criacao/avaliar-plano-servico.md
     does: >-
       Pesquisa limites de todos os planos, distingue plano anunciado, declarado
       e observado, mapeia acesso e custo por família e calcula cenários.
       Prioriza otimização do plano vigente. Não consulta conta nem compra.
+      Entrega fontes, datas e os JSONs de entrada e resultado de cada cenário,
+      ou identifica os dados ausentes e as conclusões que continuam pendentes.
     outputs: [matriz-de-planos, limites-e-lacunas, parecer-economico]
-    gate: "Fontes e datas explícitas; plano vigente, acesso, quota e custo separados; cálculo reproduzível ou ausência de entradas declarada"
+    gate: "O Chief condutor confere fontes, datas, plano vigente, acesso, quota e custo. Recalcula cada cenário pela task e compara o resultado entregue, ou verifica a lacuna declarada. Registra aceite ou devolução antes de classificar."
     on_fail: escalate
   - id: classificar
     executor: human
@@ -91,12 +92,28 @@ steps:
   - id: ativar
     executor: chief
     perfil: padrao
-    mecanismo: scripts/engenharia/validar-ativos.py
+    escopo: [artefatos/contracts/INTEGRATION_CONTRACTS.yaml, artefatos/tech-stack.yaml]
     agent: arquiteto-ativos
     task: tasks/engenharia/criacao/ativar-binding.md
     outputs: [binding-ativado, guarda-testado, conexao-validada]
-    gate: "Guarda por binding instalado e testado, DENTRO comprovado, conexão validada pela task do operador com data em validated e validador com 0 erro"
+    gate: "O condutor revisa delegação, guarda testado, mapa e proveniência do recibo de leitura do operador para a rodada e os alvos aprovados."
     on_fail: escalate
+  - id: conferir-ativacao
+    executor: mecanismo
+    mecanismo:
+      - scripts/engenharia/validar-ativos.py
+      - --conferir-ativacao
+      - "@wf"
+      - "{ficha-leituras}"
+      - "{recibo-leituras}"
+    agent: arquiteto-ativos
+    inline: true
+    does: >-
+      Reconcilia as leituras previstas na ficha com o recibo sanitizado da
+      rodada e com os bindings no registro canônico antes de liberar o encerramento.
+    outputs: [ativacao-reconciliada]
+    gate: "O verificador retorna zero para a rodada, a ficha e o recibo entregues pelo condutor."
+    on_fail: halt
   - id: encerrar
     executor: chief
     perfil: padrao

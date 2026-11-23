@@ -1,8 +1,8 @@
 # DEFINE: Abstrair CLI
 
-Data: 19-11-2026.
+Data: 22-11-2026.
 
-Estado: v3. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
+Estado: v5. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
 
 | Campo         | Valor            |
 | ------------- | ---------------- |
@@ -35,6 +35,11 @@ prioriza CLI adequada, com MCP ou API como alternativas. A ficha aprovada segue
 para `criar-capacidade` e retorna para `credenciar`, onde o Nobel confirma a
 credencial ou faz o login nativo. O condutor ativa o guarda e obtém a validação
 de leitura pela task do operador.
+
+O passo `conferir-ativacao` compara a ficha aprovada, o recibo do operador para
+a mesma rodada e o registro canônico. Falta de leitura prevista, identidade
+divergente ou alteração do recibo interrompe o fluxo antes do encerramento. O
+condutor fornece os arquivos descritos em `ativar-binding`.
 
 Pela decisão 2A, a conta própria da Orison segue a delegação no nível da conta e
 a concessão do Nobel por operação reservada, conforme o contrato de integrações.
@@ -90,7 +95,7 @@ Claude Code/Codex; respeitar cópia canônica compartilhada da Orison.
 11. Fornecedor novo cujo cadastro não fecha na estação, como o Fathom em
     20-11-2026, que exigia app desktop sem versão para Linux. A ficha volta
     antes da construção.
-11. A validação retorna 401 ou 403. Registrar o impedimento. O binding pendente
+12. A validação retorna 401 ou 403. Registrar o impedimento. O binding pendente
     não passa a DENTRO e `validated` não recebe data.
 
 ## Clarity Score
@@ -105,6 +110,11 @@ Decisão do Nobel em 09-11-2026: toda abstração pesquisa os limites dos planos
 avalia upgrade pelo valor incremental. O caso Apollo prioriza extrair valor do
 Free; Vercel e Netlify recebem revisão retroativa. `avaliar-plano-servico`
 separa acesso, quota, saldo, rate limits e efeito, com cenários reproduzíveis.
+
+Em `planos`, o condutor confere os cenários pela calculadora da task e revisa
+fontes, limites e lacunas. O executor aguarda o aceite do handoff antes de abrir
+a classificação da ficha. A falta de dados pode fundamentar um parecer
+inconclusivo se a lacuna e seu efeito estiverem explícitos.
 
 O catálogo datado vive em `artefatos/contracts/PLANOS_SERVICOS.yaml`; não é
 telemetria nem prova de entitlement. Mudança de plano comunicada, reset de
