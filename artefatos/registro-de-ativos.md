@@ -2672,3 +2672,8 @@ Resultado do encerramento de 23-11-2026 (`fechamento-261123-resend` e
 `fechamento-261123-hostinger-mail`): os manifestos conferiram 44 e 29 arquivos;
 o limpador removeu os dois dossiês, com destinos preservados, mapa no mesmo
 SHA-256 e validar-ativos com 0 erro. — [Claude · 23-11-2026]
+
+Atestados em estado DENTRO instalados pelo Nobel em 23-11-2026
+(`root:root 644`; SHA-256 `50e362ef…` do Resend e `e45d7f07…` da caixa):
+consulta por ID no Resend e busca e marcação na INBOX liberadas; conteúdo segue
+fechado. Leituras de conferência repetidas com sucesso. — [Claude · 23-11-2026]
