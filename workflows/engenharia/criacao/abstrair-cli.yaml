@@ -1,6 +1,6 @@
 id: abstrair-cli
 name: Abstrair CLI
-version: v7
+version: v8
 description: >-
   Incorpora um software à capacidade funcional da Orison e entrega seu binding
   com guarda de escrita testado e conexão validada.
@@ -77,7 +77,10 @@ steps:
     does: >-
       Entrega a ficha aprovada ao Execution Workflow criar-capacidade pelo
       contrato HC-ABSTRAIR-CRIAR. Conduz suas tasks nativas e aguarda retorno;
-      a aprovação já registrada não se repete. Antes de avançar para credenciar,
+      a aprovação já registrada não se repete. A construção roda num worktree
+      em HEAD, com cópia do dossiê; na integração, arquivo alterado também no
+      checkout principal entra por git merge-file, projeções e recibo são
+      regenerados e --conferir-entrega roda no principal. Antes de credenciar,
       o condutor incorpora o retorno e atualiza a entrada do software e a fila
       em artefatos/tech-stack.yaml, com estado abstraido para binding pendente.
     outputs: [ativos-duraveis, registro, evidencias-de-validacao, entrada-tech-stack]

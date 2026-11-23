@@ -2,7 +2,7 @@
 
 Data: 23-11-2026.
 
-Estado: v7. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
+Estado: v8. Executa as decisões 1A e 2A do Nobel de 19-11-2026.
 
 | Campo         | Valor            |
 | ------------- | ---------------- |
@@ -103,6 +103,9 @@ Claude Code/Codex; respeitar cópia canônica compartilhada da Orison.
 13. A pilha HTTP do transporte encaminha a credencial em redirecionamento para
     outra origem, como o Go da `hostinger-mail` v1.6.0 em 23-11-2026. O ensaio
     do inventário detecta, e a ficha troca o transporte antes da aprovação.
+14. Outra sessão altera um arquivo da ficha durante a rodada, como
+    `kb/_index.yaml` em 23-11-2026. A construção no worktree em HEAD preserva a
+    base aprovada; a integração mescla os dois lados e regenera o recibo.
 
 ## Clarity Score
 
