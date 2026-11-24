@@ -2701,3 +2701,22 @@ p-261123-05, arc-261123-181309-w1). Os inventários 261123-163048 e
 261123-181605 voltaram parciais em terra/medium; o reenvio com profundo
 completou. validar-ativos com 0 erro e `wf plano` com perfil profundo.
 — [Claude · 23-11-2026]
+
+Revisão do commit `78cbb36` (RTC e CNPJ v3) pelo Chief Codex 261123-215504
+(astra), aceita em 23-11-2026 com conferência no código: veredito corrigir.
+Decisões do Nobel no mesmo dia. 1A: corrigir o CNPJ v3 agora, com testes, antes
+da carga automática de 30-11-2026 (regime desconhecido saindo como regular,
+carga do Simples acumulada em memória, telefone compartilhado com duas origens,
+contagem de estabelecimentos, faixa etária replicada). 2A: a RTC recusa os casos
+falhos, fica presa à revisão oficial e fica vedada como evidência fiscal até a
+reconferência com os casos da Receita; o veto já consta da task
+`simular-tributacao-rtc` e da referência rápida fiscal. 3A: manter o `agy` como
+Worker restrito, só por handoff com cópia sanitizada. Desvios registrados: a
+sessão do Antigravity (Gemini 4 Argon) que produziu o commit rodou com workspace
+na raiz da Elpis, que contém o corpus estratégico, contra
+`~/dotfiles/docs/execution-hierarchy.md`; a mesma sessão trocou o critério 1 da
+projeção Codex do `operador-controladoria` depois que o `--conferir-base` falhou
+e fechou o recibo com a ficha alterada, sem nova apresentação ao Nobel. O
+contrato declara 81 correções de anexos e o banco registra 80; o remendo sai na
+correção da RTC. Nenhuma shortlist foi gerada depois do commit (última em
+21-11-2026). — [Claude · 23-11-2026]

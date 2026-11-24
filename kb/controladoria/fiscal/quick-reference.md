@@ -9,6 +9,11 @@ Conta própria da Orison. Use `scripts/controladoria/rtc.py` pelo binding públi
 enquadramento de serviços de TI e simular a Base de Cálculo Unificada, a CBS e o
 IBS na NFS-e antes de agendar ou conciliar notas no Asaas.
 
+**Vedado como evidência fiscal** desde 23-11-2026 (decisão 2A do Nobel): a
+revisão do commit `78cbb36` achou isenção tributada, alíquota de 2026 reposta em
+2027 e itens perdidos. Vale até a correção e a reconferência com os casos
+oficiais, liberadas pelo Nobel.
+
 ## Comandos
 
 ```sh
@@ -26,14 +31,14 @@ em `atualizar` para compilar a partir de uma árvore local de migrações SQL.
 
 ## Enquadramento B2B de TI e IA (LC 116 `1.01` a `1.09`)
 
-| Subitem LC 116 | Descrição resumida                               | NBS 2.0 típicos (9 dígitos)             | `cIndOp` padrão | `cClassTrib` padrão |
-| -------------- | ------------------------------------------------ | --------------------------------------- | --------------- | ------------------- |
-| `1.01`         | Análise e desenvolvimento de sistemas            | `115021000`, `115022000`, `115029000`   | `100301`        | `000001` (CST `000`) |
-| `1.02`         | Programação                                      | `115021000`, `115022000`, `115024000`   | `100301`        | `000001` (CST `000`) |
-| `1.03`         | Processamento, armazenamento ou hospedagem       | `115030000`, `115061000`, `115069000`   | `100301`        | `000001` (CST `000`) |
-| `1.05`         | Licenciamento ou cessão de direito de uso        | `115011000`, `111032100`, `111032900`   | `050101`/`050102` | `000001` (CST `000`) |
-| `1.06`         | Assessoria e consultoria em informática          | `115040000`, `115050000`                | `100301`        | `000001` (CST `000`) |
-| `1.07`         | Suporte técnico em informática                   | `115071000`, `115072000`, `115079000`   | `100301`        | `000001` (CST `000`) |
+| Subitem LC 116 | Descrição resumida                         | NBS 2.0 típicos (9 dígitos)           | `cIndOp` padrão   | `cClassTrib` padrão  |
+| -------------- | ------------------------------------------ | ------------------------------------- | ----------------- | -------------------- |
+| `1.01`         | Análise e desenvolvimento de sistemas      | `115021000`, `115022000`, `115029000` | `100301`          | `000001` (CST `000`) |
+| `1.02`         | Programação                                | `115021000`, `115022000`, `115024000` | `100301`          | `000001` (CST `000`) |
+| `1.03`         | Processamento, armazenamento ou hospedagem | `115030000`, `115061000`, `115069000` | `100301`          | `000001` (CST `000`) |
+| `1.05`         | Licenciamento ou cessão de direito de uso  | `115011000`, `111032100`, `111032900` | `050101`/`050102` | `000001` (CST `000`) |
+| `1.06`         | Assessoria e consultoria em informática    | `115040000`, `115050000`              | `100301`          | `000001` (CST `000`) |
+| `1.07`         | Suporte técnico em informática             | `115071000`, `115072000`, `115079000` | `100301`          | `000001` (CST `000`) |
 
 - `cIndOp 100301`: serviço prestado de forma remota ou não presencial; local de
   incidência = domicílio principal do destinatário/adquirente (Art. 11 da LC

@@ -42,6 +42,12 @@ Base local `rtc.sqlite` publicada pela task
 prévia na conta própria e não substitui a decisão humana do responsável fiscal
 nem dispara emissão no Asaas.
 
+Vedada como evidência para decisão fiscal desde 23-11-2026 (decisão 2A do Nobel
+sobre a revisão do commit `78cbb36`): a simulação tributou isenção, repôs
+alíquota de 2026 em 2027 e perdeu itens. O veto cai só quando a correção recusar
+esses casos, a base estiver presa à revisão oficial e a reconferência com os
+casos da Receita for registrada e liberada pelo Nobel.
+
 ## Execução
 
 Consulte a referência
