@@ -856,7 +856,8 @@ integrations:
     comercial-campo, via secret-run.
   capabilities: >-
     Read, Insert e Update content, declaradas pelo Nobel ao criar a conexão.
-    Comentários e dados de usuários fora da concessão.
+    Comentários e dados de usuários fora da concessão. Conteúdo de página só
+    por anotar-conta, que anexa blocos na página da Conta.
   scope: >-
     Página CRM (hoje sob a página Orison) e data sources Contas, Contatos e
     Oportunidades. A conexão está compartilhada só com a página CRM; a busca
@@ -866,7 +867,9 @@ integrations:
     20-11-2026. Uso operacional após ativação, sem authority sobre gate de venda.
   barrier: >-
     Adaptador scripts/comercial/crm.py com lista positiva de operações e
-    propriedades e verificação dos parents. Shim ntn e seção [ntn] em
+    propriedades e verificação dos parents. A operação anotar-conta (decisão
+    3B de 24-11-2026) só anexa blocos de texto na página da Conta, recusa CPF
+    e Markdown fora do formato antes da rede e relê pela chave CNPJ × título. Shim ntn e seção [ntn] em
     escrita.toml limitam a CLI pessoal em sessões de agente. Testes offline
     do adaptador aprovados; validação autenticada pela rota em uso.
   ceiling: DENTRO

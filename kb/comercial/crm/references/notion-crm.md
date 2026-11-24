@@ -54,6 +54,7 @@ secret-run NOTION_CRM_API_TOKEN -- python3 scripts/comercial/crm.py
 | `pipeline`               | `--estagio ESTAGIO`.                                       |
 | `proximas-acoes`         | Opcional `--ate AAAA-MM-DD`, com prazo inclusivo.          |
 | `registrar-conta`        | `--nome NOME --cnpj CNPJ`.                                 |
+| `anotar-conta`           | `--cnpj CNPJ --titulo TITULO --arquivo ARQUIVO.md`.        |
 | `registrar-contato`      | `--nome NOME --email EMAIL --cnpj CNPJ --base-legal BASE`. |
 | `registrar-oportunidade` | `--nome NOME --problema PROBLEMA --cnpj CNPJ`.             |
 | `atualizar-oportunidade` | `--id ID` e um ou mais campos permitidos.                  |
@@ -62,6 +63,14 @@ Use `--help` no subcomando para o contrato completo. Valores monetários são em
 reais, com até duas casas decimais. Próximas ações incluem texto operacional e
 data. Demais consultas emitem apenas IDs, chave consultada e estado ou estágio.
 Ao preencher campos de texto, use dados pertinentes ao CRM.
+
+`anotar-conta` aceita apenas conteúdo institucional livre de dados pessoais,
+inclusive nomes de pessoas físicas, documentos, faixas etárias e dados de
+sócios. O arquivo UTF-8 aceita títulos de nível 1 a 3, itens `- ` e parágrafos
+em texto simples. Cada anexo admite até 100 blocos, incluindo o título da nota,
+com até 2.000 caracteres por bloco e 500 KB no total. A operação lista [blocos
+filhos][list-blocks] e usa [anexo de blocos][append-blocks] na página de uma
+conta existente. A chave de reconciliação na página é o título.
 
 ## Limites e reconciliação
 
@@ -93,5 +102,7 @@ Fontes oficiais: [versões da API][version], [objeto data source][object],
 [query]: https://developers.notion.com/reference/query-a-data-source
 [search]: https://developers.notion.com/reference/post-search
 [limits]: https://developers.notion.com/reference/request-limits
+[list-blocks]: https://developers.notion.com/reference/get-block-children
+[append-blocks]: https://developers.notion.com/reference/patch-block-children
 [cnpj]:
   https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj

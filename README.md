@@ -126,6 +126,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Operador de outbound — `/agente:operador-outbound`
 
 - `tasks/comercial/outbound/montar-shortlist-outbound.md` — Montar shortlist de contas para outbound · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro · Overture Maps Places — base pública de lugares · Apify — Google Maps Scraper para descoberta complementar · Sites corporativos — leitura de contatos publicados · Notion — CRM comercial
+- `tasks/comercial/outbound/pesquisar-conta-pre-reuniao.md` — Pesquisar conta antes da reunião · Comercial › Outbound · Receita CNPJ e BrasilAPI — fontes públicas de cadastro · Overture Maps Places — base pública de lugares · Sites corporativos — leitura de contatos publicados · Notion — CRM comercial · Apify — Google Maps Scraper para descoberta complementar · Google Places API (New) — localização comercial (pendente) · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/validar-conexao-outbound.md` — Validar conexão de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/pesquisar-prospects-outbound.md` — Pesquisar prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)
 - `tasks/comercial/outbound/enriquecer-prospects-outbound.md` — Enriquecer prospects de outbound · Comercial › Outbound · Apollo — adaptador de outbound (operacional)

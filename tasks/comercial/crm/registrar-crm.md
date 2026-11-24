@@ -16,14 +16,16 @@ artifact-classification:
 
 # Registrar CRM
 
-Grava uma conta, um contato ou uma oportunidade no CRM da Orison e comprova a
-pós-condição por leitura de volta.
+Grava uma conta, um contato ou uma oportunidade no CRM da Orison, ou anexa uma
+nota à página de uma conta. Comprova a pós-condição por leitura de volta.
 
 ## Entradas
 
 - Conta com nome e CNPJ. Contato com nome, email, CNPJ da conta e base legal.
 - Oportunidade nova com nome, problema e CNPJ da conta. Atualização com ID da
   oportunidade e ao menos um campo da lista permitida.
+- Nota com CNPJ de conta existente, título e arquivo Markdown em UTF-8. O
+  conteúdo é institucional, livre de dado pessoal ou de sócio.
 - Origem do dado e, quando o estágio registra uma decisão comercial, a
   referência canônica correspondente no Git.
 
@@ -40,17 +42,20 @@ e informe o registro no Git.
 - **Natureza:** escrita externa de operação comercial.
 - **Alvo e mudança:** uma linha em Contas, Contatos ou Oportunidades do CRM da
   Orison. Chaves CNPJ, email, conta × problema na criação da oportunidade e ID
-  na atualização. Relação do contato e da oportunidade usa o CNPJ da conta.
+  na atualização. Relação do contato e da oportunidade usa o CNPJ da conta. Nota
+  acrescenta blocos à página de Contas, com chave CNPJ × título.
 - **Execution principal:** bot Elpis CRM, delegado pelo Nobel em conta própria.
 - **Right exigido:** EXECUTE dentro da 2A e da ficha aprovada, após ativação.
 - **Risk tier:** MEDIUM. Efeito externo de escopo estreito e reversão manual.
-- **Writeback externo:** sim. Grava propriedades permitidas no Notion.
+- **Writeback externo:** sim. Grava propriedades permitidas ou anexa os blocos
+  da nota no Notion.
 - **Execução pelo tier:** Nobel aprova o binding e a delegação. A operação
   delimitada segue a 2A no guarda ativo e testado.
 - **Side effects:** relações bidirecionais autorizadas e consumo de quota da
   integração. O adaptador serializa seus processos locais.
 - **Postcondition:** leitura de volta confere ID, parent, chave e propriedades
-  enviadas. Nenhum sucesso inferido de HTTP 2xx isolado.
+  enviadas. No anexo, confere o título e os blocos enviados. Nenhum sucesso
+  inferido de HTTP 2xx isolado.
 - **Audit:** registre intenção, hora, alvo, delegação e recibo sanitizado no
   workspace autorizado. Preserve a referência do Git para decisões de venda.
 - **Reconciliação:** o adaptador relê pela chave antes de repetir e após
@@ -73,10 +78,22 @@ Contas (`--site`, `--telefone`), site vem de fonte independente do Google e
 telefone pode vir também do Google Maps via Apify (decisão do Nobel em
 21-11-2026). Preserve o recibo anterior quando corrigir uma linha existente.
 
+Para anexar uma nota, use
+`anotar-conta --cnpj CNPJ --titulo TITULO --arquivo ARQUIVO.md` com o mesmo
+prefixo. Use títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto simples.
+Revise título e arquivo para retirar nomes de pessoas físicas, documentos,
+faixas etárias e dados de sócios. O título conta no limite de 100 blocos. Cada
+bloco admite até 2.000 caracteres. A conta deve existir em Contas. `ANOTADA`
+informa os IDs da conta e do bloco de título e a contagem de blocos conferidos.
+`JA_ANOTADA` informa os IDs da conta e do título existente. Em resultado
+incerto, preserve a mesma chave para reconciliação.
+
 ## Critérios de aceite
 
 - [ ] Chave normalizada, conta relacionada conferida e alvo dentro do recorte.
 - [ ] O recibo prova a leitura de volta, o estado já existente ou a pendência.
+- [ ] Nota livre de dados pessoais. Anexo único por título na conta, com
+      contagem conferida no anexo novo ou referência ao título existente.
 - [ ] Mudança de estágio tem interpretação compatível com a evidência no Git.
 
 ## Saída

@@ -3,6 +3,7 @@
 
 Cada escrita começa pela chave e termina por leitura de volta. Uma resposta
 incerta é reconciliada pela mesma chave, sem reenviar a mutação às cegas.
+anotar-conta anexa apenas blocos na página da Conta identificada por CNPJ.
 """
 
 import argparse
@@ -87,6 +88,22 @@ OPTIONS = {
 THROTTLED = (429, 529)
 ATTEMPTS = 3
 MAX_RETRY_AFTER = 30
+NOTE_MAX_BLOCKS = 100
+NOTE_MAX_BYTES = 500_000
+NOTE_HEADINGS = ("heading_1", "heading_2", "heading_3", "heading_4")
+CPF_PATTERN = re.compile(
+    r"(?<![0-9])(?:[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}"
+    r"|\*{3}\.?[0-9]{3}\.?[0-9]{3}-?\*{2})(?![0-9])"
+)
+UNSUPPORTED_NOTE_LINE = re.compile(
+    r"^(?:#|>|\||[+*](?:\s|$)|[0-9]+[.)](?:\s|$)|[-=]+$|"
+    r"(?:[-*_]\s*){3,}$|:?-+:?(?: *\| *:?-+:?)+\|?$|"
+    r"\[.*?\]:|\[[ xX]\](?:\s|$))"
+)
+UNSUPPORTED_NOTE_INLINE = re.compile(
+    r"`|\[[^]]+\]\s*[\[(]|!\[|<[/!?a-zA-Z][^>]*>|\*\*|~~|"
+    r"(?<!\w)(?:\*\S[^*]*\*|_\S[^_]*_|__\S.*?__)(?!\w)"
+)
 
 
 class Failure(Exception):
@@ -208,14 +225,17 @@ class Notion:
                 if error.retry_at is None or attempt == ATTEMPTS - 1:
                     raise
 
-    def listing(self, path, *, size=100, one_page=False, **body):
+    def listing(self, path, *, size=100, one_page=False, method="POST", **body):
         cursor = None
         seen = set()
         while True:
             data = {"page_size": size, **body}
             if cursor is not None:
                 data["start_cursor"] = cursor
-            result = self.read("POST", path, data)
+            if method == "GET":
+                result = self.read(method, f"{path}?{urlencode(data)}")
+            else:
+                result = self.read(method, path, data)
             if (result.get("object") != "list" or not isinstance(result.get("results"), list)
                     or len(result["results"]) > size or type(result.get("has_more")) is not bool):
                 raise Failure("resposta_invalida")
@@ -271,6 +291,52 @@ def clean_input(key, kind, value):
         except ValueError:
             raise Failure("url_invalida", field=key) from None
     return value
+
+
+def note_blocks(title, path):
+    title = clean_input("titulo", "rich_text", title)
+    if "\n" in title or "\t" in title:
+        raise Failure("campo_invalido", field="titulo")
+    if CPF_PATTERN.search(title):
+        raise Failure("cpf_na_nota", field="titulo")
+    try:
+        markdown = Path(path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError, ValueError):
+        raise Failure("arquivo_nota_invalido", field="arquivo") from None
+    if CPF_PATTERN.search(markdown):
+        raise Failure("cpf_na_nota", field="arquivo")
+
+    blocks = [(NOTE_HEADINGS[0], title)]
+    paragraph = []
+    for raw_line in [*markdown.split("\n"), ""]:
+        line = raw_line.strip()
+        marker = re.fullmatch(r"(#{1,3}|-) +(.+)", line)
+        content = marker[2] if marker else line
+        bullet = marker is not None and marker[1] == "-"
+        if line and (raw_line.startswith(("    ", "\t"))
+                     or (marker and raw_line.startswith(" "))
+                     or (not marker and UNSUPPORTED_NOTE_LINE.match(line))
+                     or (bullet and (UNSUPPORTED_NOTE_LINE.match(content) or content.startswith("- ")))
+                     or UNSUPPORTED_NOTE_INLINE.search(content)):
+            raise Failure("markdown_nota_invalido", field="arquivo")
+        if line and not marker:
+            paragraph.append(clean_input("arquivo", "rich_text", line))
+            continue
+        if paragraph:
+            blocks.append(("paragraph", clean_input("arquivo", "rich_text", " ".join(paragraph))))
+            paragraph.clear()
+        if marker:
+            kind = "bulleted_list_item" if bullet else NOTE_HEADINGS[len(marker[1]) - 1]
+            blocks.append((kind, clean_input("arquivo", "rich_text", content)))
+        if len(blocks) > NOTE_MAX_BLOCKS:
+            raise Failure("limite_blocos_nota", field="arquivo")
+    if len(blocks) == 1:
+        raise Failure("markdown_nota_invalido", field="arquivo")
+    return blocks
+
+
+def block_text(block):
+    return "".join(item["plain_text"] for item in block[block["type"]]["rich_text"])
 
 
 def property_value(page, name, kind):
@@ -402,6 +468,56 @@ class CRMAdapter:
         if page_id(page, source) != identifier:
             raise Failure("id_divergente", source=source)
         return page
+
+    def find_note(self, path, title):
+        blocks = list(self.notion.listing(path, method="GET"))
+        for index, block in enumerate(blocks):
+            if block.get("object") != "block" or not isinstance(block.get("type"), str):
+                raise Failure("resposta_invalida", source="conta")
+            if block.get("in_trash") is True:
+                continue
+            if block["type"] in NOTE_HEADINGS and block_text(block) == title:
+                return uuid(block.get("id"), "resposta_invalida"), blocks[index:]
+        return None, []
+
+    def annotate_account(self, key, expected):
+        body = {"children": [
+            {"object": "block", "type": kind,
+             kind: {"rich_text": [{"type": "text", "text": {"content": value}}]}}
+            for kind, value in expected
+        ], "notifications": {"mode": "silent"}}
+        if len(json.dumps(body, ensure_ascii=False).encode()) > NOTE_MAX_BYTES:
+            raise Failure("limite_payload_nota", field="arquivo")
+
+        account = self.account_id(key)
+        if self.value(self.read_page("conta", account), "conta", "cnpj") != key:
+            raise Failure("chave_divergente", source="conta")
+        path = f"/blocks/{account}/children"
+        title = expected[0][1]
+        identifier, _ = self.find_note(path, title)
+        if identifier is not None:
+            return {"resultado": "JA_ANOTADA", "conta_id": account, "bloco_id": identifier}
+
+        for attempt in range(ATTEMPTS):
+            status, retry = None, False
+            try:
+                self.notion.once("PATCH", path, body, attempt)
+            except Failure as error:
+                if error.code == "retry_after_acima_do_teto":
+                    raise
+                if error.status is not None and error.status < 500 and error.status not in (409, 429):
+                    raise
+                status, retry = error.status, error.retry_at is not None
+            try:
+                identifier, observed = self.find_note(path, title)
+                found = [(block["type"], block_text(block)) for block in observed[:len(expected)]]
+            except (Failure, KeyError, TypeError, AttributeError):
+                raise Failure("escrita_indeterminada", status=status, source="conta") from None
+            if identifier is not None and found == expected:
+                return {"resultado": "ANOTADA", "conta_id": account, "bloco_id": identifier,
+                        "blocos": len(found)}
+            if identifier is not None or not retry or attempt == ATTEMPTS - 1:
+                raise Failure("escrita_indeterminada", status=status, source="conta")
 
     def validate(self):
         user = self.notion.read("GET", "/users/me")
@@ -597,6 +713,7 @@ def cli(argv):
 
     for command, fields, required in (
         ("registrar-conta", SCHEMA["conta"], ("nome", "cnpj")),
+        ("anotar-conta", ("cnpj", "titulo", "arquivo"), ("cnpj", "titulo", "arquivo")),
         ("registrar-contato", (*SCHEMA["contato"], "cnpj"), ("nome", "email", "cnpj", "base_legal")),
         ("registrar-oportunidade", ("nome", "problema", "cnpj", "origem"), ("nome", "problema", "cnpj")),
         ("atualizar-oportunidade", ("id", *OPPORTUNITY_CHANGES), ("id",)),
@@ -615,6 +732,8 @@ def cli(argv):
         args.id = uuid(args.id)
     if getattr(args, "ate", None) is not None:
         args.ate = clean_input("ate", "date", args.ate)
+    if args.command == "anotar-conta":
+        args.blocos = note_blocks(args.titulo, args.arquivo)
     return args
 
 
@@ -628,6 +747,8 @@ def dispatch(adapter, args):
         return adapter.read_key("conta", "cnpj", args.cnpj)
     if command == "contato":
         return adapter.read_key("contato", "email", args.email)
+    if command == "anotar-conta":
+        return adapter.annotate_account(args.cnpj, args.blocos)
     values = {key: value for key, value in vars(args).items()
               if key not in ("command", "id", "cnpj", "email") and value is not None}
     if command == "registrar-conta":

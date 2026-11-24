@@ -7,10 +7,11 @@ import http.client
 import importlib.util
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import threading
 import time
 import unittest
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from uuid import UUID
 
 
@@ -21,6 +22,9 @@ CNPJ = "12ABC34501DE35"
 EMAIL = "contato@example.test"
 BOT = str(UUID(int=100))
 OUTSIDE = str(UUID(int=999))
+NOTE_TITLE = "Pesquisa pré-reunião · 2026-11-24"
+NOTE_MARKDOWN = ("# Setor\n## Sinais\n### Fonte\n- Site institucional\n\n"
+                 "Parágrafo de pesquisa\ncom segunda linha.\n")
 
 
 def list_response(results, cursor=None):
@@ -54,10 +58,11 @@ class Handler(BaseHTTPRequestHandler):
         body = json.loads(data) if data else None
         api.assertEqual(self.headers["Authorization"], "Bearer fixture")
         api.assertEqual(self.headers["Notion-Version"], "2026-03-11")
-        path = urlsplit(self.path).path
+        url = urlsplit(self.path)
+        path = url.path
         api.calls.append((self.command, path, body))
         api.call_times.append(time.monotonic())
-        status, headers, output = api.respond(self.command, path, body)
+        status, headers, output = api.respond(self.command, path, body, parse_qs(url.query))
         if status is None:
             self.close_connection = True
             return
@@ -77,6 +82,9 @@ class CRMTest(unittest.TestCase):
         self.schemas = {src: schema(src) for src in crm.SOURCES}
         self.sources = {obj["id"]: src for src, obj in self.schemas.items()}
         self.pages = {}
+        self.blocks = {}
+        self.block_cursors = []
+        self.page_parent_override = None
         self.replies = deque()
         self.search_extra = []
         self.crm_parent = {"type": "workspace", "workspace": True}
@@ -90,7 +98,7 @@ class CRMTest(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
 
-    def respond(self, method, path, body):
+    def respond(self, method, path, body, query):
         if path == "/v1/users/me":
             return 200, {}, {"object": "user", "type": "bot", "id": BOT, "name": "Elpis CRM",
                              "private": "informação que não deve sair"}
@@ -116,6 +124,9 @@ class CRMTest(unittest.TestCase):
             offset = int(body.get("start_cursor", 0))
             stop = offset + body["page_size"]
             return 200, {}, list_response(rows[offset:stop], str(stop) if stop < len(rows) else None)
+        if path.startswith("/v1/blocks/"):
+            self.assertTrue(path.endswith("/children"))
+            return self.block_children(method, path.split("/")[3], body, query)
         if method in ("POST", "PATCH"):
             mode = self.replies.popleft() if self.replies else "ok"
             if mode == "429":
@@ -136,7 +147,41 @@ class CRMTest(unittest.TestCase):
             self.readback_failure = False
             return 404, {}, {"message": "privado"}
         page = self.pages.get(path.split("/")[-1])
+        if page is not None and self.page_parent_override is not None:
+            page = {**page, "parent": self.page_parent_override}
         return (200, {}, page) if page is not None else (404, {}, {"message": "privado"})
+
+    def block_children(self, method, account_id, body, query):
+        self.assertIn(account_id, self.pages)
+        blocks = self.blocks.setdefault(account_id, [])
+        if method == "GET":
+            self.assertIsNone(body)
+            cursor = query.get("start_cursor", [None])[0]
+            self.block_cursors.append(cursor)
+            offset = int(cursor.removeprefix("página / ")) if cursor else 0
+            stop = offset + int(query["page_size"][0])
+            return 200, {}, list_response(blocks[offset:stop], f"página / {stop}" if stop < len(blocks) else None)
+        self.assertEqual(method, "PATCH")
+        self.assertEqual(body["notifications"], {"mode": "silent"})
+        mode = self.replies.popleft() if self.replies else "ok"
+        if mode == "429":
+            return 429, {"Retry-After": "0"}, {"message": "privado"}
+        if mode == "503":
+            return 503, {}, {"message": "privado"}
+        created = []
+        for payload in body["children"]:
+            kind = payload["type"]
+            text = payload[kind]["rich_text"][0]["text"]["content"]
+            identifier = str(UUID(int=10_000 + len(blocks)))
+            block = {"object": "block", "id": identifier, "type": kind, "in_trash": False,
+                     kind: {"rich_text": [{"type": "text", "plain_text": text}]}}
+            blocks.append(block)
+            created.append(block)
+        if mode == "desconexao":
+            return None, {}, {}
+        if mode == "incompleta":
+            blocks.pop()
+        return 200, {}, list_response(created)
 
     def matches_filter(self, page, condition):
         if "and" in condition:
@@ -196,6 +241,101 @@ class CRMTest(unittest.TestCase):
 
     def mutations(self):
         return [call for call in self.calls if call[1].startswith("/v1/pages") and call[0] != "GET"]
+
+    def annotate_account(self, markdown=NOTE_MARKDOWN, title=NOTE_TITLE):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "nota.md"
+            path.write_text(markdown, encoding="utf-8")
+            return self.run_crm("anotar-conta", "--cnpj", CNPJ, "--titulo", title, "--arquivo", str(path))
+
+    def appends(self):
+        return [call for call in self.calls if call[0] == "PATCH" and call[1].startswith("/v1/blocks/")]
+
+    def test_anotar_conta_anexa_e_rele(self):
+        account = self.register_account()["id"]
+        path = f"/v1/blocks/{account}/children"
+        receipt = self.annotate_account()
+        self.assertEqual(receipt, {"resultado": "ANOTADA", "conta_id": account,
+                                   "bloco_id": self.blocks[account][0]["id"], "blocos": 6})
+        self.assertEqual([call[:2] for call in self.calls if call[1] == path],
+                         [("GET", path), ("PATCH", path), ("GET", path)])
+        self.assertEqual([block["type"] for block in self.blocks[account]],
+                         ["heading_1", "heading_1", "heading_2", "heading_3", "bulleted_list_item", "paragraph"])
+        self.assertEqual(self.blocks[account][-1]["paragraph"]["rich_text"][0]["plain_text"],
+                         "Parágrafo de pesquisa com segunda linha.")
+        self.assertEqual(len(self.mutations()), 1)
+
+    def test_anotar_conta_mesmo_titulo_na_segunda_pagina(self):
+        account = self.register_account()["id"]
+        self.annotate_account("- Sinal\n" * 99, title="Nota anterior")
+        first = self.annotate_account()
+        second = self.annotate_account("Texto diferente.")
+        self.assertEqual(second, {"resultado": "JA_ANOTADA", "conta_id": account,
+                                  "bloco_id": first["bloco_id"]})
+        self.assertIn("página / 100", self.block_cursors)
+        self.assertEqual(len(self.appends()), 2)
+
+    def test_anotar_conta_reconcilia_resposta_incerta(self):
+        self.register_account()
+        self.replies.append("desconexao")
+        self.assertEqual(self.annotate_account()["resultado"], "ANOTADA")
+        self.assertEqual(len(self.appends()), 1)
+        self.assertEqual(self.calls[-1][:2], ("GET", self.appends()[0][1]))
+        for mode in ("503", "incompleta"):
+            with self.subTest(mode=mode):
+                before = len(self.appends())
+                self.replies.append(mode)
+                with self.assertRaisesRegex(crm.Failure, "escrita_indeterminada") as error:
+                    self.annotate_account(title=f"Pesquisa · {mode}")
+                self.assertEqual(error.exception.receipt()["resultado"], "INDETERMINADO")
+                self.assertEqual(len(self.appends()), before + 1)
+                self.assertEqual(self.calls[-1][:2], ("GET", self.appends()[-1][1]))
+        self.replies.append("429")
+        self.assertEqual(self.annotate_account(title="Pesquisa · limite temporário")["resultado"], "ANOTADA")
+        self.assertEqual([method for method, _, _ in self.calls[-4:]], ["PATCH", "GET", "PATCH", "GET"])
+
+    def test_anotar_conta_recusa_cpf_antes_da_rede(self):
+        for cpf in ("123.456.789-00", "12345678900", "***456789**", "***.456.789-**"):
+            with self.subTest(cpf=cpf):
+                with self.assertRaisesRegex(crm.Failure, "cpf_na_nota") as error:
+                    self.annotate_account(f"- Documento {cpf}\n")
+                self.assertEqual(error.exception.receipt(),
+                                 {"resultado": "FALHOU", "erro": "cpf_na_nota", "campo": "arquivo"})
+        with self.assertRaisesRegex(crm.Failure, "cpf_na_nota"):
+            self.annotate_account(title="Pesquisa · 123.456.789-00")
+        self.assertEqual(self.calls, [])
+
+    def test_anotar_conta_ausente_tem_erro_tipado(self):
+        with self.assertRaisesRegex(crm.Failure, "conta_ausente") as error:
+            self.annotate_account()
+        self.assertEqual(error.exception.receipt(), {"resultado": "FALHOU", "erro": "conta_ausente"})
+        self.assertFalse(any("/blocks/" in path for _, path, _ in self.calls))
+        self.assertFalse(self.mutations())
+
+    def test_anotar_conta_recusa_limites_e_formato_antes_da_rede(self):
+        for markdown, title, error in (
+            ("- Sinal\n" * 100, NOTE_TITLE, "limite_blocos_nota"),
+            ("á" * 2001, NOTE_TITLE, "campo_invalido"),
+            (("🙂" * 2000 + "\n\n") * 99, NOTE_TITLE, "limite_payload_nota"),
+            (NOTE_MARKDOWN, " ", "campo_invalido"),
+            ("", NOTE_TITLE, "markdown_nota_invalido"),
+            ("#### Título fora do formato", NOTE_TITLE, "markdown_nota_invalido"),
+            ("1. Lista numerada", NOTE_TITLE, "markdown_nota_invalido"),
+            ("A | B\n--- | ---\nC | D", NOTE_TITLE, "markdown_nota_invalido"),
+            ("\n> Citação", NOTE_TITLE, "markdown_nota_invalido"),
+            ("- **Formatação**", NOTE_TITLE, "markdown_nota_invalido"),
+        ):
+            with self.subTest(title=title, error=error), self.assertRaisesRegex(crm.Failure, error):
+                self.annotate_account(markdown, title)
+        self.assertEqual(self.calls, [])
+
+    def test_anotar_conta_recusa_parent_fora_de_contas(self):
+        account = self.register_account()["id"]
+        self.page_parent_override = {"type": "data_source_id", "data_source_id": OUTSIDE}
+        with self.assertRaisesRegex(crm.Failure, "pagina_fora_do_escopo"):
+            self.annotate_account()
+        self.assertEqual(self.calls[-1][:2], ("GET", f"/v1/pages/{account}"))
+        self.assertFalse(any("/blocks/" in path for _, path, _ in self.calls))
 
     def test_cnpj_e_email(self):
         self.assertEqual(crm.cnpj("12.abc.345/01de-35"), CNPJ)

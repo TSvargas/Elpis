@@ -2756,3 +2756,30 @@ inteligência no CRM"). A 3B acrescenta a operação tipada `anotar-conta` ao
 SHA-256 `18ca22ec6ec7f12b5f7b7fe3a71f9fffcbc106c34ff2f797152da32f3f1ba2e9`,
 base conferida (11 unidades); construção no Worker 261124-172304-codex. —
 [Claude · 24-11-2026]
+
+24-11-2026 · Pesquisa pré-reunião e nota na conta do CRM. Ficha `artefatos/temporarios/pesquisa-pre-reuniao/ficha.md`
+(decisões 1A, 2A e 3B do Nobel), construída pelo Worker 261124-172304-codex e
+fechada pelo Chief: task nova `pesquisar-conta-pre-reuniao` (operador-outbound,
+executor chief, efeito write) e operação tipada `crm.py anotar-conta`, só de
+anexo, com recusa de CPF e de Markdown fora do formato antes da rede, leitura de
+volta e repetição idempotente por CNPJ × título (`JA_ANOTADA`). Notion API
+2026-03-11 conferida na documentação oficial (listar e anexar blocos filhos,
+100 blocos e 2.000 caracteres por bloco). Gate do Chief: suítes de CRM (21) e
+prospecção (24) OK por `verificar gate`; commands, projeção Codex e espelho dos
+commands regenerados (`convert-claude-commands.cjs` incluso). A primeira escrita
+real no Notion fica para o teste com a Bluesmart. — [Claude · 24-11-2026]
+
+```elpis-recibo-v1
+ficha-sha256 18ca22ec6ec7f12b5f7b7fe3a71f9fffcbc106c34ff2f797152da32f3f1ba2e9
+atualizar 305c5f932f3829589e55b23bd7038f25ac7c2c0e2a53003988a30540e549da57 scripts/comercial/crm.py
+atualizar ec4a4a80a771d8672776668059bbe5ce9b14fa3ed1944bba91334daa0b897a20 scripts/comercial/testes/crm-teste.py
+atualizar fa0231d3fbc56de67a2797668ea4a8bb17ab169de1edb8034f7690d148b85d6d tasks/comercial/crm/registrar-crm.md
+atualizar be73119283b77ae635f6084a9f2192c32a7f59dffa0f23cbbfd9b39b149c6cfe kb/comercial/crm/references/notion-crm.md
+atualizar ce43c6166eb73a7903db18d9c994b20ab1b79a4582333853800291c7f0987f63 artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+criar 31edb7e95c488c726a02f769678e0bcf3e152737db35f6e76dcfd34c21b764da tasks/comercial/outbound/pesquisar-conta-pre-reuniao.md
+atualizar db9a0fd8c4e5810befe94b18908a8173a3f45dd5e76343dc9249de36a0182115 .claude/agents/operador-outbound.md
+atualizar ea938a0917d1a6813641f57b456eb19bffda2c89ea6bb0f319a8c0d67e6efec2 .codex/agents/operador-outbound.toml
+atualizar 9ebc42b94b19554043792989589c7f5c515386db30297b28cb8d1ec5fa1945b2 .claude/commands/agente/operador-outbound.md
+atualizar 9ebc42b94b19554043792989589c7f5c515386db30297b28cb8d1ec5fa1945b2 .codex/commands/agente/operador-outbound.md
+atualizar d06139284e892e94b8312466a7028470c62ab5b4add59b59bcdc501d80dca7d6 README.md
+```
