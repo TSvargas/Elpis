@@ -64,11 +64,12 @@ reais, com até duas casas decimais. Próximas ações incluem texto operacional
 data. Demais consultas emitem apenas IDs, chave consultada e estado ou estágio.
 Ao preencher campos de texto, use dados pertinentes ao CRM.
 
-`anotar-conta` aceita apenas conteúdo institucional livre de dados pessoais,
-inclusive nomes de pessoas físicas, documentos, faixas etárias e dados de
-sócios. O arquivo UTF-8 aceita títulos de nível 1 a 3, itens `- ` e parágrafos
-em texto simples. Cada anexo admite até 100 blocos, incluindo o título da nota,
-com até 2.000 caracteres por bloco e 500 KB no total. A operação lista [blocos
+`anotar-conta` recusa CPF, inclusive mascarado, antes da rede; a revisão do
+arquivo retira documento e faixa etária. Nome e qualificação de sócio entram só
+na nota de pesquisa pré-reunião, por decisão do Nobel de 24-11-2026. O arquivo
+UTF-8 aceita títulos de nível 1 a 3, itens `- ` e parágrafos em texto simples.
+Cada anexo admite até 100 blocos, incluindo o título da nota, com até 2.000
+caracteres por bloco e 500 KB no total. A operação lista [blocos
 filhos][list-blocks] e usa [anexo de blocos][append-blocks] na página de uma
 conta existente. A chave de reconciliação na página é o título.
 

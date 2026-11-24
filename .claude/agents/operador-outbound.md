@@ -5,7 +5,7 @@ description: >-
   orçamento. Monta shortlist por CNPJ e registra contas no CRM sob autorização.
 tools: Read, Grep, Glob, Write, Edit, Bash, WebSearch, WebFetch
 model: inherit
-version: v4
+version: v5
 kb_domains:
 - outbound
 - venda
@@ -78,8 +78,9 @@ própria.
   por CNPJ, enriquecimento autorizado, upsert de Contas no CRM Orison, pesquisa
   pré-reunião e anexo da nota na página da Conta. Contatos e oportunidades do
   CRM, campanhas, envio, sequences, billing e edição de ativos da Elpis ficam
-  fora da delegação. Sócios ficam na shortlist ou no dossiê privado da pesquisa,
-  ambos locais.
+  fora da delegação. Documento e faixa etária de sócio ficam nos arquivos
+  locais; nome e qualificação de sócio entram na nota de pesquisa da Conta
+  (decisão do Nobel em 24-11-2026).
 - **Credencial:** Receita, Overture e sites são públicos. Apollo usa OAuth da
   CLI. Places, Apify e CRM usam as credenciais dos bindings via `secret-run`.
   Login e credenciamento são do Nobel. Consulte só evidência sanitizada.

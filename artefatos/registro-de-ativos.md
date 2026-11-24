@@ -2809,3 +2809,24 @@ connection-check. Desvio: uma consulta preparatória do quadro rodou antes do
 registro da finalidade; a auditoria foi gravada antes da consulta da pesquisa.
 Lacunas observadas para a próxima versão: a empresa quase não tem presença
 pública, e o CNAE 4321500 não isola energia solar. — [Claude · 24-11-2026]
+
+`pesquisar-conta-pre-reuniao` v2, `registrar-crm` v3 e `operador-outbound` v5,
+por decisões do Nobel em 24-11-2026 depois do primeiro teste. (1) Site e redes
+sempre compõem a pesquisa: o teste com a Bluesmart não achou
+`bluesmartsolar.com.br`. Causa mapeada: o buscador do agente não indexa o
+domínio (nem a busca pelo domínio exato o devolve) nem os perfis sociais; a
+Overture não tinha casamento; a v1 só dizia "WebSearch e WebFetch" e pressupunha
+a URL do site; e o Chief aceitou "não localizado" depois de três buscas. A v2
+torna a presença digital obrigatória, em ordem: site do CRM, Overture, domínios
+candidatos do nome conferidos por DNS e HTTPS, busca com variantes; identidade
+pelo CNPJ no site, pelo titular no RDAP do Registro.br ou por telefone e
+endereço; leitura por `sites.py` e WebFetch; e cada rede (Instagram, Facebook e
+Biblioteca de Anúncios, LinkedIn, Google, YouTube, TikTok, WhatsApp) com URL e
+status. Conferido à mão: os domínios candidatos acharam o site, que exibe o
+CNPJ, e `sites.py` devolveu Instagram, Facebook, WhatsApp e e-mail de vendas.
+(2) Nome e qualificação de sócio passam a entrar na nota de pesquisa no CRM
+("faz parte do processo de inteligência"); documento e faixa etária seguem só
+locais, e o adaptador continua recusando CPF. A regra de 20-11-2026 que deixava
+sócios fora do CRM fica revista só para essa nota; o cadastro de contas pela
+shortlist não muda. Nova versão no mesmo dia usa o sufixo "· revisão N". —
+[Claude · 24-11-2026]

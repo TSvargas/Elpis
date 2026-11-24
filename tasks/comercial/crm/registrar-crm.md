@@ -1,6 +1,6 @@
 ---
 id: registrar-crm
-version: v2
+version: v3
 executor: mecanismo
 mecanismo: scripts/comercial/crm.py
 agents: [operador-crm]
@@ -25,7 +25,9 @@ nota à página de uma conta. Comprova a pós-condição por leitura de volta.
 - Oportunidade nova com nome, problema e CNPJ da conta. Atualização com ID da
   oportunidade e ao menos um campo da lista permitida.
 - Nota com CNPJ de conta existente, título e arquivo Markdown em UTF-8. O
-  conteúdo é institucional, livre de dado pessoal ou de sócio.
+  conteúdo não leva documento (CPF) nem faixa etária. Nome e qualificação de
+  sócio só entram na nota de pesquisa pré-reunião (decisão do Nobel em
+  24-11-2026).
 - Origem do dado e, quando o estágio registra uma decisão comercial, a
   referência canônica correspondente no Git.
 
@@ -81,12 +83,13 @@ telefone pode vir também do Google Maps via Apify (decisão do Nobel em
 Para anexar uma nota, use
 `anotar-conta --cnpj CNPJ --titulo TITULO --arquivo ARQUIVO.md` com o mesmo
 prefixo. Use títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto simples.
-Revise título e arquivo para retirar nomes de pessoas físicas, documentos,
-faixas etárias e dados de sócios. O título conta no limite de 100 blocos. Cada
-bloco admite até 2.000 caracteres. A conta deve existir em Contas. `ANOTADA`
-informa os IDs da conta e do bloco de título e a contagem de blocos conferidos.
-`JA_ANOTADA` informa os IDs da conta e do título existente. Em resultado
-incerto, preserve a mesma chave para reconciliação.
+Revise título e arquivo para retirar documentos e faixas etárias; pessoa física
+só aparece como sócio, por nome e qualificação, na nota de pesquisa pré-reunião.
+O título conta no limite de 100 blocos. Cada bloco admite até 2.000 caracteres.
+A conta deve existir em Contas. `ANOTADA` informa os IDs da conta e do bloco de
+título e a contagem de blocos conferidos. `JA_ANOTADA` informa os IDs da conta e
+do título existente. Em resultado incerto, preserve a mesma chave para
+reconciliação.
 
 ## Critérios de aceite
 

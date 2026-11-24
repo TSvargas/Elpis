@@ -1,6 +1,6 @@
 ---
 id: pesquisar-conta-pre-reuniao
-version: v1
+version: v2
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/cnpj.py
@@ -24,9 +24,9 @@ artifact-classification:
 
 # Pesquisar conta antes da reunião
 
-Cruza cadastro, fontes públicas e dados do setor para propor o status dos vetos
-de seleção. Entrega dossiê privado, veredito do revisor-comercial e nota na
-página da conta no CRM.
+Cruza cadastro, site, redes sociais, fontes públicas e dados do setor para
+propor o status dos vetos de seleção. Entrega dossiê privado, veredito do
+revisor-comercial e nota na página da conta no CRM.
 
 Origem nas decisões 1A, 2A e 3B de 24-11-2026 e na separação entre
 pré-qualificação e discovery em F-GA-01-06. Os vetos seguem o MAP-GA-01-B em
@@ -55,8 +55,8 @@ uma fonte estiver indisponível, registre a lacuna.
 
 - **Natureza:** escrita externa de operação comercial, com dossiê e auditoria
   locais.
-- **Alvo e mudança:** dossiê privado de um CNPJ e anexo de uma nota
-  institucional na página existente em Contas. Chave CNPJ × título.
+- **Alvo e mudança:** dossiê privado de um CNPJ e anexo de uma nota de pesquisa
+  na página existente em Contas. Chave CNPJ × título.
 - **Execution principal:** operador autorizado da Orison nos arquivos locais e
   bot Elpis CRM, delegado pelo Nobel, para a nota.
 - **Right exigido:** READ das fontes autorizadas e EXECUTE local e no CRM dentro
@@ -96,16 +96,37 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    distintos das matrizes ativas (`matriz_filial = '1'` e situação `2` ou `02`)
    agrupados por CNAE, UF e porte. Registre competência, recorte e cobertura da
    base.
-2. Cruze a conta com a Overture por
-   `python3 scripts/comercial/lugares.py casar CNPJ`. Use
-   `python3 scripts/comercial/sites.py enriquecer --url URL --cnpj CNPJ` para os
-   canais institucionais. Leia páginas públicas, site e notícias com WebSearch e
-   WebFetch. Confirme a identidade da empresa e registre URL, data, atribuição
-   e, para as bases locais, competência ou release. Apify, Places e Apollo só
-   entram para lacuna definida, sob o orçamento e o ceiling da execução e os
-   limites das respectivas referências em `kb/comercial/outbound/references/`.
-   LinkedIn fica com o Nobel no PWA, conforme a [referência do
-   outbound][linkedin].
+2. Levante a presença digital, sempre (decisão do Nobel em 24-11-2026: site e
+   redes compõem toda pesquisa). O buscador do agente indexa mal site pequeno
+   brasileiro e perfil social: ausência na busca não prova ausência do site.
+   Siga a ordem e registre cada tentativa.
+   - **Site oficial:** `site` da conta no CRM; casamento na Overture
+     (`python3 scripts/comercial/lugares.py casar CNPJ`); domínios candidatos do
+     nome fantasia e da razão social (núcleo do nome com e sem o termo do setor,
+     em `.com.br` e `.com`), conferidos por DNS e HTTPS; busca por nome
+     fantasia, razão social, núcleo do nome com setor e cidade, e CNPJ.
+   - **Identidade:** CNPJ exibido no site; ou titular do domínio no RDAP do
+     Registro.br (`https://rdap.registro.br/domain/DOMINIO`) com o mesmo CNPJ ou
+     com CPF mascarado igual ao de um sócio, comparado só localmente; ou
+     telefone e endereço iguais ao cadastro. Domínio sem identidade confirmada
+     não entra como site da conta.
+   - **Leitura do site:**
+     `python3 scripts/comercial/sites.py enriquecer --url URL --cnpj CNPJ` para
+     contatos e links de redes, e WebFetch da home e das páginas de serviços,
+     sobre e casos: serviços, segmentos, regiões, diferenciais, financiamento e
+     clientes declarados.
+   - **Redes:** Instagram, Facebook e Biblioteca de Anúncios da Meta, LinkedIn,
+     perfil no Google, YouTube, TikTok e WhatsApp institucional, pelos links do
+     site e por URLs diretas. Para cada canal, registre URL e status: ENCONTRADO
+     (com identidade), NÃO ENCONTRADO (depois do procedimento) ou NÃO
+     VERIFICÁVEL (login ou bloqueio), com o sinal público visível sem login.
+     LinkedIn fica com o Nobel no PWA, conforme a [referência do
+     outbound][linkedin]: registre a URL e deixe a leitura com ele. Perfil no
+     Google só por Places com ceiling DENTRO ou Apify com orçamento.
+   - **Notícias e setor:** WebSearch e WebFetch, com URL, data e atribuição;
+     para as bases locais, competência ou release. Apify, Places e Apollo só
+     entram para lacuna definida, sob o orçamento e o ceiling da execução e os
+     limites das referências em `kb/comercial/outbound/references/`.
 3. Grave o dossiê em `~/.local/share/orison/prospeccao/pre-reuniao/`, com
    permissão 0600 desde a criação. Inclua CNPJ, reunião, cadastro, quadro,
    recorte do setor e mapa de vetos. Para cada veto aplicável, declare critério
@@ -133,20 +154,22 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    evidências e as lacunas. Registre no dossiê a resposta do revisor,
    preservando o status proposto. Admissibility mantém o slot vazio e os
    graduais de Account Leverage só ordenam contas viáveis.
-5. Prepare o resumo em arquivo separado do dossiê, com setor e porte, sinais
-   públicos com fonte e data, mapa com status proposto, veredito do revisor e
-   perguntas da reunião. Revise título, texto e URLs para excluir dado pessoal,
-   inclusive nome de pessoa física, documento, faixa etária ou dado de sócio.
-   Use somente títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto
-   simples, com URLs diretas.
+5. Prepare o resumo em arquivo separado do dossiê, com setor e porte, site e
+   redes com status, sinais públicos com fonte e data, quadro proprietário com
+   nome, qualificação e ano de entrada de cada sócio (decisão do Nobel em
+   24-11-2026), mapa com status proposto, veredito do revisor e perguntas da
+   reunião. Revise título, texto e URLs para excluir documento (CPF, inclusive
+   mascarado), faixa etária e qualquer pessoa física além dos sócios. Use
+   somente títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto simples,
+   com URLs diretas.
 6. Siga `tasks/comercial/crm/registrar-crm.md` e use `crm.py anotar-conta` com o
    título `Pesquisa pré-reunião · AAAA-MM-DD` na data da execução. Preserve o
-   título em repetições do mesmo dia e em reconciliações. Registre no dossiê o
-   recibo sanitizado. Se retornar `conta_ausente`, marque a nota pendente.
-   Cadastro de conta segue
-   `tasks/comercial/outbound/montar-shortlist-outbound.md` ou `registrar-crm`,
-   com a autorização dessas tasks. A pesquisa não envia mensagens nem contata a
-   conta.
+   título em repetições e reconciliações; nova versão no mesmo dia, com
+   evidência nova, acrescenta ` · revisão N`. Registre no dossiê o recibo
+   sanitizado. Se retornar `conta_ausente`, marque a nota pendente. Cadastro de
+   conta segue `tasks/comercial/outbound/montar-shortlist-outbound.md` ou
+   `registrar-crm`, com a autorização dessas tasks. A pesquisa não envia
+   mensagens nem contata a conta.
 
 Outcome é CANDIDATO no Léxico. Admissibility é NÃO TRADUZIDO.
 
@@ -157,14 +180,18 @@ Outcome é CANDIDATO no Léxico. Admissibility é NÃO TRADUZIDO.
 - [ ] Vetos aplicáveis com status proposto e critério de suficiência, evidência
       datada ou SEM EVIDÊNCIA. Perguntas só para as lacunas.
 - [ ] Gasto zero sem orçamento e veredito emitido pelo revisor-comercial.
-- [ ] Nota livre de dado pessoal, com recibo `ANOTADA` ou `JA_ANOTADA` e
-      referência ao bloco de título. Conta ausente consta como pendência.
+- [ ] Site oficial com identidade confirmada, ou NÃO ENCONTRADO depois de todas
+      as tentativas; cada rede com URL e status.
+- [ ] Nota sem documento nem faixa etária, com sócios por nome e qualificação,
+      recibo `ANOTADA` ou `JA_ANOTADA` e referência ao bloco de título. Conta
+      ausente consta como pendência.
 - [ ] Repetição com o mesmo título na conta devolve `JA_ANOTADA`.
 
 ## Saída
 
 Caminho do dossiê privado, veredito do revisor-comercial, recibo da nota ou
-pendência e gasto observado. O quadro permanece no dossiê local.
+pendência e gasto observado. Documento e faixa etária dos sócios ficam só no
+dossiê local.
 
 [linkedin]:
   ../../../kb/comercial/outbound/references/linkedin-superficie-e-limites.md
