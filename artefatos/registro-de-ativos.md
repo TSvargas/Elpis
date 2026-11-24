@@ -2830,3 +2830,15 @@ locais, e o adaptador continua recusando CPF. A regra de 20-11-2026 que deixava
 sócios fora do CRM fica revista só para essa nota; o cadastro de contas pela
 shortlist não muda. Nova versão no mesmo dia usa o sufixo "· revisão N". —
 [Claude · 24-11-2026]
+
+Revisão 2 do teste da `pesquisar-conta-pre-reuniao` com a Bluesmart, já na v2,
+em 24-11-2026: o procedimento novo achou `bluesmartsolar.com.br` por domínio
+candidato, com identidade pelo CNPJ exibido no site (o titular no RDAP é pessoa
+física diferente do sócio); `sites.py` trouxe Instagram, Facebook, WhatsApp e
+e-mail de vendas; LinkedIn ficou sem resultado na busca e o perfil no Google sem
+verificação (Places sem ceiling e Apify sem orçamento); YouTube 404 nos
+endereços diretos. O site acrescentou hipóteses de problema para a discovery
+(visita técnica custeada antes do orçamento, homologação e financiamento). Nota
+"Pesquisa pré-reunião · 2026-11-24 · revisão 2" ANOTADA com 35 blocos lidos de
+volta, com nome e qualificação do sócio; veredito do revisor segue PENDENTE.
+Gasto zero. — [Claude · 24-11-2026]
