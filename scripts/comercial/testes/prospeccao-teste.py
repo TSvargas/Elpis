@@ -26,9 +26,10 @@ BT = "https://forja-leste.example/"
 XT = "https://empresa-em-oposicao.example/"
 FONE = "+551130001234"
 SOCIOS = [{"tipo": "2", "nome": SOCIO, "documento": "***123456**", "codigo_qualificacao": "22",
-           "qualificacao": "Sócio", "data_entrada": "20100105"},
+           "qualificacao": "Sócio", "data_entrada": "20100105", "faixa_etaria": "5"},
           {"tipo": "2", "nome": "GESTORA SINTETICA DA SILVA", "documento": "***654321**",
-           "codigo_qualificacao": "49", "qualificacao": "Sócio-Administrador", "data_entrada": "20150302"},
+           "codigo_qualificacao": "49", "qualificacao": "Sócio-Administrador", "data_entrada": "20150302",
+           "faixa_etaria": "4"},
           {"tipo": "2", "nome": "HERDEIRO SINTETICO", "documento": None, "codigo_qualificacao": "30",
            "qualificacao": "Sócio Menor (Assistido/Representado)", "data_entrada": "20200101"},
           {"tipo": "1", "nome": "HOLDING SINTETICA LTDA", "documento": "11444777000161",
@@ -71,6 +72,7 @@ class Prospeccao(unittest.TestCase):
         self.falhas = {}
         self.apify_status = "RUNNING"
         self.enderecos = {}
+        self.socios = SOCIOS
         ficha = patch.object(fluxo.lugares, "cadastro", side_effect=self.cadastro_falso)
         ficha.start()
         self.addCleanup(ficha.stop)
@@ -122,7 +124,7 @@ class Prospeccao(unittest.TestCase):
             self.assertEqual(log[-1]["cnpj"], cnpj, "o audit deve preceder a consulta")
             return resposta({"resultado": "CONSULTADO", "competencia": "2026-11",
                              "cadastro": {"cnpj": cnpj},
-                             "socios": SOCIOS})
+                             "socios": self.socios})
         if etapa == "apify":
             dados = {"resultado": "SUCCEEDED", "run_id": "run-1", "custo_real_usd": 0.009, "reserva_usd": 0.02}
             if operacao == "buscar-locais":
@@ -178,7 +180,7 @@ class Prospeccao(unittest.TestCase):
         self.assertEqual([c["cnpj"] for c in contas], [A, B])
         self.assertEqual(contas[0]["emails_institucionais"], ["contato@metal-agil.example"])
         self.assertEqual(contas[1]["apify"]["nota_google"], 4.9)
-        self.assertEqual(contas[0]["quadro"]["socios"][0]["nome"], SOCIO)
+        self.assertEqual(contas[0]["quadro"]["pessoas_fisicas"][1]["nome"], SOCIO)
         self.assertEqual((self.pasta / (recibo["id"] + ".json")).stat().st_mode & 0o777, 0o600)
 
     def test_orcamento_zero_sem_apify(self):
@@ -199,7 +201,8 @@ class Prospeccao(unittest.TestCase):
         self.assertEqual(self.chamadas, [])
 
     def test_ordenacao_porte_nota_e_cnpj(self):
-        comuns = {"site": AT, "emails_institucionais": ["geral@metal-agil.example"], "telefones": [FONE]}
+        comuns = {"site": AT, "emails_institucionais": ["geral@metal-agil.example"],
+                  "telefones_contato": [{"numero": FONE, "origem": "publico"}]}
         a = {**comuns, "cnpj": A, "porte": "03", "apify": {"nota_google": 5}}
         b = {**comuns, "cnpj": B, "porte": "05", "apify": {"nota_google": 4}}
         c = {**comuns, "cnpj": C, "porte": "05", "apify": {"nota_google": 4}}
@@ -270,8 +273,7 @@ class Prospeccao(unittest.TestCase):
         recibo, shortlist = self.montar("--limite", "3")
         por_cnpj = {c["cnpj"]: c for c in shortlist["candidatos"]}
         self.assertEqual(por_cnpj[A]["telefones_contato"], [
-            {"numero": FONE, "origem": "receita_e_publico"},
-            {"numero": contador, "origem": "receita_compartilhado"}])
+            {"numero": FONE, "origem": "receita_e_publico"}])
         self.assertEqual(por_cnpj[A]["telefones_crm"], [FONE])
         self.assertEqual(por_cnpj[C]["telefones_contato"], [{"numero": proprio_c, "origem": "receita"}])
         self.cli("registrar", recibo["id"])
@@ -296,6 +298,85 @@ class Prospeccao(unittest.TestCase):
         self.assertIn("- Ligar: (11) 91234-5678, celular, Google\n",
                       Path(recibo["lista_ligacao"]["arquivo"]).read_text())
 
+    def test_compartilhado_bloqueia_numero_do_google_e_da_overture_antes_da_prioridade(self):
+        contador, google = "+551133334444", "+5511912345678"
+        marcador = {"numero": contador, "empresas_no_numero": 5, "compartilhado": True}
+        self.cadastros[0]["telefones_receita"] = [marcador]
+        self.cadastros[1]["telefones_receita"] = [marcador]
+        self.casamentos[0]["telefones"] = [contador]
+        self.locais[0]["telefones"] = ["(11) 3333-4444", google]
+        recibo, shortlist = self.montar("--orcamento-usd", "0.02")
+        por_cnpj = {c["cnpj"]: c for c in shortlist["candidatos"]}
+        for documento, seguro, origem in ((A, FONE, "publico"), (B, google, "google")):
+            candidato = por_cnpj[documento]
+            self.assertEqual(candidato["telefones_contato"], [{"numero": seguro, "origem": origem}])
+            self.assertEqual(candidato["telefones_crm"], [seguro])
+            # Shortlist anterior podia ter dado prioridade à fonte pública.
+            candidato["telefones_crm"].insert(0, "(11) 3333-4444")
+            candidato["telefones_contato"].insert(0, {"numero": contador, "origem": "google"})
+        fluxo.salvar(self.pasta, recibo["id"], shortlist)
+        lista = self.cli("ligacoes", recibo["id"])
+        self.assertNotIn("3333-4444", Path(lista["arquivo"]).read_text())
+        self.assertEqual(self.cli("registrar", recibo["id"])["resultado"], "REGISTRADO")
+        self.assertEqual(self.contas[A][-2:], ["--telefone", FONE])
+        self.assertEqual(self.contas[B][-2:], ["--telefone", google])
+
+    def test_lista_rotula_so_estados_conhecidos_do_simples(self):
+        self.cadastros[0].update({"opcao_pelo_simples": False, "telefones_receita": [
+            {"numero": "+5511987654321", "empresas_no_numero": 1, "compartilhado": False}]})
+        self.cadastros[1]["opcao_pelo_simples"] = None
+        recibo, _ = self.montar()
+        linhas = Path(recibo["lista_ligacao"]["arquivo"]).read_text().splitlines()
+        empresas = [linha for linha in linhas if linha.startswith("- Empresa:")]
+        self.assertEqual(len(empresas), 2)
+        por_nome = dict(zip((linha.split(": ", 1)[1].split(", CNPJ")[0] for linha in empresas), empresas))
+        self.assertNotIn("Simples", por_nome["Metal Ágil Ltda"])
+        self.assertIn("não optante pelo Simples", por_nome["Forja Leste Ltda"])
+        self.assertNotIn("regime regular", "\n".join(empresas))
+
+    def test_quadro_projeta_so_indicacoes_sem_documento_faixa_ou_dados_de_excluidos(self):
+        gestor = SOCIOS[1]
+        self.socios = [
+            *SOCIOS,
+            {**gestor, "nome": "FAIXA UM", "faixa_etaria": "1"},
+            {**gestor, "nome": "FAIXA DOIS", "faixa_etaria": "2"},
+            {**gestor, "nome": "FAIXA AUSENTE", "faixa_etaria": None},
+            {**gestor, "nome": "INCAPAZ", "codigo_qualificacao": "58"},
+            {**gestor, "nome": "GESTORA ANTIGA", "data_entrada": "20110101", "faixa_etaria": "3",
+             "faixa_etaria_descricao": "21 a 30 anos", "pais_descricao": "Brasil"},
+            {**SOCIOS[0], "nome": "QUARTO NOME", "data_entrada": "20200105"},
+        ]
+        recibo, shortlist = self.montar()
+        quadro = shortlist["candidatos"][0]["quadro"]
+        pessoas = quadro["pessoas_fisicas"]
+        self.assertEqual([p["nome"] for p in pessoas], ["GESTORA ANTIGA", gestor["nome"], SOCIO])
+        self.assertEqual(quadro["outras_pessoas_fisicas"], 1)
+        self.assertEqual(set(pessoas[0]), {"nome", "codigo_qualificacao", "qualificacao", "ano_entrada"})
+        self.assertEqual(pessoas[0]["ano_entrada"], "2011")
+        bruto = json.dumps(shortlist)
+        for proibido in ("***", "documento", "faixa_etaria", "pais_descricao", "FAIXA", "INCAPAZ", "QUARTO NOME"):
+            self.assertNotIn(proibido, bruto)
+        texto = Path(recibo["lista_ligacao"]["arquivo"]).read_text()
+        self.assertIn("Gestora Antiga (Sócio-Administrador desde 2011); Gestora Sintetica", texto)
+        self.assertIn("Pessoa Sintética do Quadro (Sócio desde 2010); mais 1", texto)
+        self.cli("registrar", recibo["id"])
+        self.assertNotIn("GESTORA ANTIGA", json.dumps(self.contas))
+        self.assertNotIn("Gestora Antiga", json.dumps(self.contas))
+
+    def test_quadro_v2_sem_faixa_etaria_indica_perguntar_pelo_responsavel(self):
+        self.socios = [{**s, "faixa_etaria": None} for s in SOCIOS]
+        recibo, shortlist = self.montar()
+        quadro = shortlist["candidatos"][0]["quadro"]
+        self.assertEqual(quadro["pessoas_fisicas"], [])
+        self.assertEqual(quadro["pessoas_juridicas"], [SOCIOS[-1]["nome"]])
+        arquivo = Path(recibo["lista_ligacao"]["arquivo"])
+        self.assertIn("sem sócio elegível para indicação; pergunte pelo responsável", arquivo.read_text())
+        self.assertNotIn(SOCIO, arquivo.read_text())
+        shortlist["candidatos"][0]["quadro"] = {"socios": self.socios}
+        fluxo.salvar(self.pasta, recibo["id"], shortlist)
+        self.cli("ligacoes", recibo["id"])
+        self.assertNotIn(SOCIO, arquivo.read_text())
+
     def test_lista_de_ligacao_com_decisores_numeros_e_oposicao(self):
         celular, contador = "+5511987654321", "+551133334444"
         self.cadastros[0]["telefones_receita"] = [
@@ -314,9 +395,8 @@ class Prospeccao(unittest.TestCase):
         self.assertIn("- Pedir por: Gestora Sintetica da Silva (Sócio-Administrador desde 2015); "
                       "Pessoa Sintética do Quadro (Sócio desde 2010)\n", texto)
         self.assertIn("- Sócia pessoa jurídica: HOLDING SINTETICA LTDA\n", texto)
-        self.assertIn("- Aço Norte, CNPJ 04.252.011/0001-10; só número compartilhado: "
-                      "(11) 5555-6666, fixo, em 92 empresas\n", texto)
-        for ausente in ("HERDEIRO", "Herdeiro", "3333-4444", "***"):
+        self.assertIn("- Aço Norte, CNPJ 04.252.011/0001-10; só número compartilhado (em 92 empresas)\n", texto)
+        for ausente in ("HERDEIRO", "Herdeiro", "3333-4444", "5555-6666", "***"):
             self.assertNotIn(ausente, texto)
         # Pedido de não contato registrado por comando sai da lista regerada.
         self.assertEqual(self.cli("opor", "--telefone", "(11) 98765-4321"),
@@ -381,6 +461,16 @@ class Prospeccao(unittest.TestCase):
         erro = self.montar(codigo=1)
         self.assertEqual(erro, {"resultado": "FALHOU", "erro": "base_local_ausente", "etapa": "cnpj"})
         self.assertEqual(self.fases(), [("cnpj", "buscar")])
+
+    def test_filtro_simples_v2_retorna_motivo_de_recarga_sem_continuar(self):
+        codigo = "esquema_simples_ausente_recarregue_a_base"
+        self.falhas[("cnpj", "buscar")] = resposta({"resultado": "FALHOU", "erro": codigo}, erro=True)
+        for filtro in ("s", "n"):
+            self.chamadas.clear()
+            erro = self.montar("--simples", filtro, codigo=1)
+            self.assertEqual(erro, {"resultado": "FALHOU", "erro": codigo, "etapa": "cnpj"})
+            self.assertEqual(self.fases(), [("cnpj", "buscar")])
+            self.assertFalse(self.pasta.exists())
 
     def test_falha_de_guarda_em_stderr(self):
         self.falhas[("apify", "buscar-locais")] = resposta({"erro": "guarda_recusou"}, erro=True, stderr=True)

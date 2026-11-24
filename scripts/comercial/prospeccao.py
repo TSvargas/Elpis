@@ -36,6 +36,7 @@ pj = import_module("contatos-pj")
 SCRIPTS = Path(__file__).resolve().parent
 AMBIENTE = {
     "base_local_ausente", "base_cnpj_ausente", "base_overture_ausente",
+    "esquema_simples_ausente_recarregue_a_base",
     "duckdb_falhou", "duckdb_saida_invalida", "sqlite_falhou", "oposicao_invalida",
     "guarda_recusou", "credencial_preinjetada", "credencial_ausente",
     "operacao_apify_indisponivel", "post_anterior_indeterminado", "teto_mensal",
@@ -56,6 +57,8 @@ PAGINAS_CNPJ = 50
 DECISORES = ("49", "05", "65", "50", "16", "10", "28", "74", "70", "73", "72")
 # Sócio menor ou incapaz não é contato comercial.
 FORA_DA_LIGACAO = {"29", "30", "58", "67", "68"}
+# A faixa 2 abrange 13 a 20 anos. Só a partir da faixa 3 há evidência de maioridade.
+FAIXAS_ADULTAS = frozenset("3456789")
 # Número compartilhado (provável contador) não entra na lista de ligação.
 ORIGEM_LIGACAO = {"receita_e_publico": "Receita e fonte pública", "publico": "site ou Overture",
                   "receita": "Receita", "google": "Google"}
@@ -338,40 +341,43 @@ def ler_site(candidato):
     return dados["resultado"]
 
 
+def telefones_compartilhados(candidato):
+    return {numero: item.get("empresas_no_numero")
+            for item in candidato.get("telefones_receita") or []
+            if isinstance(item, dict) and item.get("compartilhado")
+            and (numero := pj.telefone(item.get("numero")))}
+
+
 def telefones_de_contato(candidato, oposicao):
     """Números para ligação, do mais confiável ao menos confiável.
 
     Ordem: Receita confirmada por outra fonte, público (Overture ou site),
-    Receita, Google e Receita compartilhada (provável contador). O CRM recebe
-    todos menos o compartilhado; o do Google entra por decisão do Nobel em
-    21-11-2026. Número em oposição não entra.
+    Receita e Google. O do Google entra no CRM por decisão do Nobel em
+    21-11-2026. O bloqueio por compartilhamento ou oposição vale para toda fonte.
     """
     publicos = pj.itens(candidato.get("telefones_crm"))
     todos = pj.itens(candidato.get("telefones"))
     receita = [item for item in candidato.get("telefones_receita") or []
                if isinstance(item, dict) and isinstance(item.get("numero"), str)]
     proprios = [item["numero"] for item in receita if not item.get("compartilhado")]
-    contato, vistos = [], set()
+    contato, vistos = [], telefones_compartilhados(candidato).keys() | oposicao["telefones"]
     grupos = (([n for n in proprios if n in todos], "receita_e_publico"), (publicos, "publico"),
-              (proprios, "receita"), ([n for n in todos if n not in publicos], "google"),
-              ([item["numero"] for item in receita if item.get("compartilhado")], "receita_compartilhado"))
+              (proprios, "receita"), (todos, "google"))
     for numeros, origem in grupos:
-        for numero in numeros:
-            if numero not in vistos and pj.telefone(numero) not in oposicao["telefones"]:
+        for valor in numeros:
+            numero = pj.telefone(valor)
+            if numero and numero not in vistos:
                 vistos.add(numero)
                 contato.append({"numero": numero, "origem": origem})
     candidato["telefones_contato"] = contato
-    candidato["telefones_crm"] = [item["numero"] for item in contato
-                                  if item["origem"] != "receita_compartilhado"]
+    candidato["telefones_crm"] = [item["numero"] for item in contato]
 
 
 def ordem(candidato):
     nota = candidato.get("apify", {}).get("nota_google")
     capital = candidato.get("capital_social")
-    ligavel = candidato.get("telefones") or [item for item in candidato.get("telefones_contato", [])
-                                             if item["origem"] != "receita_compartilhado"]
     return (not candidato.get("site"), not candidato.get("emails_institucionais"),
-            not ligavel, -ORDEM_PORTE.get(candidato.get("porte"), 0),
+            not candidato.get("telefones_contato"), -ORDEM_PORTE.get(candidato.get("porte"), 0),
             -nota if type(nota) in (int, float) and 0 <= nota <= 5 else 1,
             -float(capital) if type(capital) in (int, float) and capital >= 0 else 0.0,
             candidato["cnpj"])
@@ -393,7 +399,7 @@ def consultar_quadro(pasta, identificador, candidato):
                 or not isinstance(dados.get("competencia"), str)):
             raise pj.Falha("resposta_invalida")
         candidato["quadro"] = {"fonte": evento["fonte"], "competencia": dados["competencia"],
-                               "socios": registros(dados, "socios", "cnpj")}
+                               **indicacoes_do_quadro(registros(dados, "socios", "cnpj"))}
     except pj.Falha as erro:
         falha_individual(candidato, "quadro", erro)
 
@@ -483,18 +489,30 @@ def formatar_capital(valor):
 
 def pessoas_para_ligar(socios):
     """Sócios pessoa física: quem tem gestão primeiro, depois por antiguidade."""
-    pessoas = [s for s in socios if isinstance(s, dict) and s.get("tipo") in ("2", "3")
+    pessoas = [s for s in socios if isinstance(s, dict) and s.get("tipo") == "2"
                and isinstance(s.get("nome"), str) and s["nome"].strip()
                and codigo_qualificacao(s) not in FORA_DA_LIGACAO
-               and str(s.get("faixa_etaria") or "") != "1"]
+               and str(s.get("faixa_etaria") or "") in FAIXAS_ADULTAS]
     return sorted(pessoas, key=lambda s: (
         DECISORES.index(codigo_qualificacao(s)) if codigo_qualificacao(s) in DECISORES else len(DECISORES),
         str(s.get("data_entrada") or "9"), s["nome"]))
 
 
+def indicacoes_do_quadro(socios):
+    pessoas = pessoas_para_ligar(socios)
+    return {
+        "pessoas_fisicas": [{"nome": s["nome"], "codigo_qualificacao": codigo_qualificacao(s),
+                            "qualificacao": s["qualificacao"] if isinstance(s.get("qualificacao"), str) else None,
+                            "ano_entrada": ano(s.get("data_entrada"))} for s in pessoas[:3]],
+        "outras_pessoas_fisicas": max(0, len(pessoas) - 3),
+        "pessoas_juridicas": [s["nome"] for s in socios if isinstance(s, dict) and s.get("tipo") == "1"
+                             and isinstance(s.get("nome"), str) and s["nome"].strip()][:2],
+    }
+
+
 def pessoa(socio):
-    qualificacao = socio.get("qualificacao") if isinstance(socio.get("qualificacao"), str) else None
-    entrada = ano(socio.get("data_entrada"))
+    qualificacao = socio.get("qualificacao")
+    entrada = socio.get("ano_entrada")
     detalhe = " ".join(filter(None, (qualificacao, f"desde {entrada}" if entrada else None)))
     return nome_proprio(socio["nome"]) + (f" ({detalhe})" if detalhe else "")
 
@@ -515,43 +533,44 @@ def lista_de_ligacao(dados, oposicao):
             continue
         contagens["contas"] += 1
         nome = candidato.get("nome_fantasia") or candidato.get("razao_social") or candidato["cnpj"]
+        compartilhados = telefones_compartilhados(candidato)
+        bloqueados = compartilhados.keys() | oposicao["telefones"]
         numeros = [item for item in candidato.get("telefones_contato") or []
                    if isinstance(item, dict) and item.get("origem") in ORIGEM_LIGACAO
-                   and isinstance(item.get("numero"), str)
-                   and pj.telefone(item["numero"]) not in oposicao["telefones"]]
+                   and (numero := pj.telefone(item.get("numero"))) and numero not in bloqueados]
         if not numeros:
-            # Sem outro número, o compartilhado aparece com a contagem: dezenas de
-            # empresas indicam contador; poucas podem ser o grupo da própria conta.
-            compartilhados = [f"{telefone_nacional(item['numero'])}, em {item.get('empresas_no_numero')} empresas"
-                              for item in candidato.get("telefones_receita") or []
-                              if isinstance(item, dict) and item.get("compartilhado")
-                              and isinstance(item.get("numero"), str)
-                              and pj.telefone(item["numero"]) not in oposicao["telefones"]]
+            # Sem outro número, mantenha só a contagem do compartilhamento.
+            contagens_uso = [f"em {empresas} empresas" for numero, empresas in compartilhados.items()
+                             if numero not in oposicao["telefones"] and type(empresas) is int]
             sem_numero.append(f"- {nome}, CNPJ {formatar_cnpj(candidato['cnpj'])}"
-                              + (f"; só número compartilhado: {'; '.join(compartilhados)}" if compartilhados else ""))
+                              + (f"; só número compartilhado ({'; '.join(contagens_uso)})" if contagens_uso else ""))
             continue
         contagens["ligaveis"] += 1
         quadro = candidato.get("quadro")
-        socios = quadro.get("socios") if isinstance(quadro, dict) else None
-        pessoas = pessoas_para_ligar(socios or [])
+        if not isinstance(quadro, dict):
+            quadro = {}
+        elif "socios" in quadro:
+            # Shortlists anteriores guardavam o quadro bruto.
+            quadro = indicacoes_do_quadro(quadro["socios"] or [])
+        pessoas = quadro.get("pessoas_fisicas", [])
         contagens["com_decisor"] += bool(pessoas) and codigo_qualificacao(pessoas[0]) in DECISORES
         local = "/".join(filter(None, (candidato.get("municipio"), candidato.get("uf"))))
         linhas += [f"## {contagens['ligaveis']}. {nome}" + (f" · {local}" if local else ""), ""]
         linhas.append("- Ligar: " + "; ".join(
             f"{telefone_nacional(item['numero'])}, {ORIGEM_LIGACAO[item['origem']]}" for item in numeros))
         if pessoas:
-            extra = f"; mais {len(pessoas) - 3}" if len(pessoas) > 3 else ""
+            outras = quadro.get("outras_pessoas_fisicas")
+            extra = f"; mais {outras}" if outras else ""
             linhas.append("- Pedir por: " + "; ".join(map(pessoa, pessoas[:3])) + extra)
         else:
-            motivo = "sem sócio pessoa física" if socios is not None else "quadro indisponível"
+            motivo = "sem sócio elegível para indicação" if quadro else "quadro indisponível"
             linhas.append(f"- Pedir por: {motivo}; pergunte pelo responsável")
-        empresas = [s["nome"] for s in socios or []
-                    if isinstance(s, dict) and s.get("tipo") == "1" and isinstance(s.get("nome"), str)]
+        empresas = quadro.get("pessoas_juridicas", [])
         if empresas:
             linhas.append("- Sócia pessoa jurídica: " + "; ".join(empresas[:2]))
         abertura = ano(candidato.get("data_inicio_atividade"))
         simples = candidato.get("opcao_pelo_simples")
-        regime = "Simples Nacional" if simples is True else ("regime regular" if simples is False else None)
+        regime = "Simples Nacional" if simples is True else ("não optante pelo Simples" if simples is False else None)
         ativos = candidato.get("estabelecimentos_ativos")
         filiais = f"{ativos} estabelecimentos ativos" if type(ativos) is int and ativos > 1 else None
         ficha = (candidato.get("razao_social"), "CNPJ " + formatar_cnpj(candidato["cnpj"]),
@@ -694,11 +713,13 @@ def registrar_conta(candidato):
         args += ["--site", site]
     if place_id:
         args += ["--google-place-id", apify.atomo(place_id)]
-    telefones = candidato.get("telefones_crm", [])
+    compartilhados = telefones_compartilhados(candidato)
+    telefones = [numero for valor in pj.itens(candidato.get("telefones_crm"))
+                 if (numero := pj.telefone(valor)) and numero not in compartilhados]
     lacunas = {}
     if telefones:
         args += ["--telefone", telefones[0]]
-    elif candidato.get("telefones_contato"):
+    elif compartilhados:
         lacunas["telefone"] = "so_numero_compartilhado"
     dados = executar("crm", *args)
     if (dados.get("cnpj") != cnpj or dados["resultado"] not in

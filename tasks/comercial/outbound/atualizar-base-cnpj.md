@@ -1,6 +1,6 @@
 ---
 id: atualizar-base-cnpj
-version: v2
+version: v3
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -42,7 +42,8 @@ a anterior, os temporários de ordenação e o maior ZIP.
 - **Execução pelo tier:** mecanismo após delegação da carga pelo Nobel.
 - **Side effects:** uso de rede, CPU, disco e material temporário local.
 - **Postcondition:** competência disponível, contagens coerentes e FTS íntegro.
-- **Audit:** registre competência, recorte, contagens, bytes, duração e resultado.
+- **Audit:** registre competência, recorte, contagens, bytes, duração e
+  resultado.
 - **Reconciliação:** exponha a divergência e preserve a cópia anterior até
   concluir a nova carga. Após interrupção, confira o recibo e a competência
   publicada antes de repetir.
@@ -52,17 +53,19 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 ## Execução
 
 A rotina `orison-cnpj.timer` do dotfiles roda a atualização toda segunda de
-madrugada. Ela termina em `JA_ATUALIZADA` quando a competência publicada já
-está carregada e só recarrega quando a Receita publica uma nova; o resultado
-fica no fim de `~/.local/state/orison/cnpj-carga.log`.
+madrugada. Ela retorna `JA_ATUALIZADA` quando competência, recorte e versão do
+esquema conferem com a base publicada. A mudança de qualquer um deles dispara a
+reconstrução. O resultado fica no fim de `~/.local/state/orison/cnpj-carga.log`.
 
-Para rodar fora da rotina, execute `python3 scripts/comercial/cnpj.py
-atualizar`, com `--forcar` para recarregar a mesma competência. Escolha
-`--incluir-mei` ou `--incluir-inativas` apenas quando o recorte pedir. No
-esquema v3, a carga decodifica os CSVs em `cp1252` com remoção de caracteres de
-controle C0/C1, grava a tabela `simples` (opção e datas do Simples Nacional),
-converte `capital_social` para número e armazena `faixa_etaria` em `socio`.
-Confira a competência em uma busca por CNAE e município da amostra de uso.
+Para rodar fora da rotina, execute
+`python3 scripts/comercial/cnpj.py atualizar`, com `--forcar` para recarregar a
+mesma competência. Escolha `--incluir-mei` ou `--incluir-inativas` apenas quando
+o recorte pedir. No esquema v3, a carga decodifica os CSVs em `cp1252` com
+remoção de caracteres de controle C0/C1, grava Simples e MEI em lotes de até
+10.000 linhas na mesma transação do ZIP, converte `capital_social` para número e
+armazena `faixa_etaria` em `socio`. Uma base v2 segue consultável até a
+publicação atômica da v3. Confira competência e cadastro em uma busca por CNAE e
+município da amostra de uso.
 
 ## Critérios de aceite
 

@@ -2729,3 +2729,19 @@ estudo): 1A, a pesquisa comercial antes da primeira reunião nasce como task do
 `a7d67f6e6df044148ce36d5d6d94d056bd05208dd1a239154fd7f53f2177deed`, base
 conferida (6 unidades), à espera de três decisões: quem dá o veredito dos
 vetos, fontes por padrão e destino do resultado. — [Claude · 24-11-2026]
+
+Correção do CNPJ v3 (decisão 1A de 23-11-2026), Worker 261124-170731-codex,
+aceita pelo Chief em 24-11-2026. `cnpj.py`: Simples em três estados (S optante,
+N "não optante pelo Simples", branco, linha ou tabela ausente desconhecido) e
+`--simples s|n` numa base v2 devolve `esquema_simples_ausente_recarregue_a_base`
+até o orquestrador; Simples e MEI em lotes de 10.000 linhas na mesma transação;
+estabelecimentos ativos só com situação 02. `prospeccao.py`: número
+compartilhado ou em oposição fica fora da ligação e do CRM qualquer que seja a
+origem; a shortlist guarda até três indicações sem documento nem faixa etária, e
+faixa 2, faixa ausente e sócio estrangeiro ficam fora da indicação nominal (até
+a carga v3 de 30-11-2026, a base v2 não traz faixa e a lista sai sem nomes).
+Medição com Simples sintético de 5 milhões de linhas: pico de RSS de 1.549.968
+KiB antes e 38.484 KiB depois (pai: 28.796 KiB). Gate do Chief: quatro suítes
+com 78 testes OK por `verificar gate`, validar-ativos com 0 erro e md-format
+limpo em KB e tasks do outbound; mapa atualizado no gatilho de recarga. A carga
+nacional v3 fica para o timer. — [Claude · 24-11-2026]

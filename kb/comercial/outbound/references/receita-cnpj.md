@@ -19,8 +19,8 @@ python3 scripts/comercial/cnpj.py consultar --cnpj CNPJ --fresco
 Use `--diretorio` antes do subcomando para escolher o armazenamento. O padrão é
 `$XDG_DATA_HOME/orison/cnpj` ou `~/.local/share/orison/cnpj`. A busca usa CNAE
 fiscal principal (ou também secundário com `--incluir-cnae-secundario`), código
-de município da Receita ou nome, código de porte `00`, `01`, `03` ou `05`,
-opção pelo Simples Nacional (`--simples s` ou `n`), capital social mínimo em BRL
+de município da Receita ou nome, código de porte `00`, `01`, `03` ou `05`, opção
+pelo Simples Nacional (`--simples s` ou `n`), capital social mínimo em BRL
 (`--capital-min`), natureza jurídica (`--natureza-juridica`) e filtro de matriz
 (`--somente-matriz`). A busca por trecho de nome ignora acentos e caixa. Trechos
 de um ou dois caracteres podem custar mais. A resposta inclui a competência e
@@ -37,12 +37,23 @@ a tabela `simples` (`opcao_simples`, `data_opcao_simples`,
 `data_exclusao_simples`) além de `mei`, e grava `faixa_etaria` em `socio`.
 `buscar` e `consultar` devolvem `capital_social` numérico, `opcao_pelo_simples`,
 datas de opção/exclusão do Simples, `natureza_juridica_descricao`,
-`matriz_filial` e `estabelecimentos_ativos` (total de estabelecimentos no recorte
-com o mesmo `cnpj_basico`). `consultar` devolve ainda
-`motivo_situacao_descricao`, `pais_descricao`, `cnaes_secundarios_detalhados` e
-`faixa_etaria` por sócio. A atualização lê o índice WebDAV, exige as famílias e
-domínios esperados, confere bytes e lê cada ZIP até o CRC. A base nova e os
-índices são construídos em diretório temporário. A publicação ocorre após
+`matriz_filial` e `estabelecimentos_ativos` (situação `02` ou `2` no mesmo
+`cnpj_basico`, inclusive quando a carga inclui inativas). `consultar` devolve
+ainda `motivo_situacao_descricao`, `pais_descricao`,
+`cnaes_secundarios_detalhados` e `faixa_etaria` por sócio.
+
+O layout da Receita define a opção como `S` (sim), `N` (não) ou em branco
+(outros). `opcao_pelo_simples` é `true` com `S`, `false` com `N` e `null` com
+campo em branco, linha ausente ou tabela ausente. O layout não atribui valor à
+ausência de linha. Os dois filtros `--simples` exigem correspondência explícita
+e retornam `esquema_simples_ausente_recarregue_a_base` se a tabela não existir.
+A lista omite a opção desconhecida e usa “não optante pelo Simples” para `N`.
+[Layout da Receita, seção Dados do Simples][layout-receita].
+
+A atualização lê o índice WebDAV, exige as famílias e domínios esperados,
+confere bytes e lê cada ZIP até o CRC. A base nova e os índices são construídos
+em diretório temporário. Simples e MEI são inseridos em lotes de até 10.000
+linhas, na mesma transação de `Simples.zip`. A publicação ocorre após
 conferência do índice, integridade e contagem dos estabelecimentos e do FTS. Uma
 carga concorrente para com `operacao_em_andamento`. Corrija a causa antes de
 repetir a carga. O banco anterior segue consultável até a publicação. A
@@ -61,11 +72,12 @@ dígito, e fixo começa por 2 a 5. Número fora dessas regras fica de fora.
 `buscar` e `consultar` devolvem `telefones_receita[]` com `numero`,
 `empresas_no_numero` (CNPJs básicos distintos que declaram o mesmo número) e
 `compartilhado`, verdadeiro a partir de 5 empresas. Número compartilhado costuma
-ser de contador ou escritório, não da empresa; não serve de prova de casamento
-nem vai ao CRM. O CNPJ básico agrupa matriz e filiais, que não contam como
-empresas distintas. Grupo com várias empresas no mesmo número também passa de 5;
-por isso a lista de ligação mostra o compartilhado, com a contagem, quando a
-conta não tem outro número. Na competência 2026-11, 13.493.567 dos 14.722.110
+ser de contador ou escritório. Fica fora da prova de casamento, da lista de
+ligação e do CRM, mesmo quando outra fonte traz o mesmo número. O CNPJ básico
+agrupa matriz e filiais, que não contam como empresas distintas. Grupo com
+várias empresas no mesmo número também pode atingir o limiar. Quando falta
+telefone ligável, a lista pode registrar apenas a contagem de empresas por
+compartilhamento. Na competência 2026-11, 13.493.567 dos 14.722.110
 estabelecimentos (92%) têm telefone válido e 175.187 números aparecem em 5 ou
 mais empresas. Com os ZIPs em cache, a recarga de 21-11-2026 levou 31 minutos.
 
@@ -86,8 +98,16 @@ enriquecimento. Em uso de conta-alvo, registre CNPJ, fonte, data e finalidade no
 workspace autorizado. A relação cadastral indica o quadro da publicação ou do
 provedor, sem inferir beneficiário final ou percentuais.
 
+Para a lista de ligação, o mecanismo usa localmente a faixa da Receita e a
+qualificação para selecionar até três pessoas físicas, com gestores primeiro. A
+faixa 2 (13 a 20 anos) e a idade desconhecida, inclusive na base v2, ficam fora
+da indicação nominal. A shortlist preserva só as indicações apresentadas, sem
+documento, faixa etária ou descrição da faixa.
+
 Fontes de 20-11-2026 e decisão do Nobel sobre o recorte e o quadro proprietário.
 [Dados públicos do CNPJ](https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria/cadastros/consultas/dados-publicos-cnpj),
 [repositório mensal](https://arquivos.receitafederal.gov.br/index.php/s/YggdBLfdninEJX9),
-[layout da Receita](https://www.gov.br/receitafederal/dados/cnpj-metadados.pdf),
+[layout da Receita][layout-receita],
 [BrasilAPI OpenAPI](https://github.com/BrasilAPI/BrasilAPI/blob/main/pages/docs/doc/cnpj.json).
+
+[layout-receita]: https://www.gov.br/receitafederal/dados/cnpj-metadados.pdf

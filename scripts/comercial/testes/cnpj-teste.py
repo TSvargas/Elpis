@@ -422,6 +422,89 @@ class CnpjTeste(unittest.TestCase):
         self.assertEqual(socios_por_nome["Sócia Sintética"]["faixa_etaria_descricao"], "31 a 40 anos")
         self.assertEqual(socios_por_nome["Sócia Sintética"]["pais_descricao"], "Brasil")
 
+    def test_simples_distingue_s_n_branco_e_linha_ausente(self):
+        sem_linha = "11222333000181"
+        self.servidor.arquivos["Estabelecimentos1.zip"] = zip_csv([
+            estabelecimento(sem_linha, "Sem linha no Simples", "02"),
+        ])
+        self.servidor.arquivos["Empresas1.zip"] = zip_csv([
+            (sem_linha[:8], "Sem linha no Simples Ltda", "2062", "49", "1,00", "03", ""),
+        ])
+        self.servidor.arquivos["Simples.zip"] = zip_csv([
+            (BASE[:8], "N", "20190101", "20231231", "N", "00000000", "00000000"),
+            (MEI[:8], "S", "20200101", "00000000", "S", "20200101", "00000000"),
+            (INATIVA[:8], "", "00000000", "00000000", "", "00000000", "00000000"),
+        ])
+        with patch.object(cnpj, "LOTE_SIMPLES", 2):
+            self.atualizar(ativos=False, incluir_mei=True)
+        empresas = self.executar("buscar", "--uf", "SP")["empresas"]
+        self.assertEqual({e["cnpj"]: e["opcao_pelo_simples"] for e in empresas},
+                         {BASE: False, MEI: True, INATIVA: None, sem_linha: None})
+        self.assertEqual([e["cnpj"] for e in self.executar("buscar", "--simples", "s")["empresas"]], [MEI])
+        self.assertEqual([e["cnpj"] for e in self.executar("buscar", "--simples", "n")["empresas"]], [BASE])
+        for documento in (INATIVA, sem_linha):
+            cadastro = self.executar("consultar", "--cnpj", documento)["cadastro"]
+            self.assertIsNone(cadastro["opcao_pelo_simples"])
+            self.assertIsNone(cadastro["data_opcao_simples"])
+        self.assertIs(self.executar("consultar", "--cnpj", MEI)["cadastro"]["opcao_pelo_mei"], True)
+
+    def test_v2_consultavel_sem_simples_e_sem_faixa_etaria(self):
+        self.atualizar()
+        with closing(sqlite3.connect(self.pasta / cnpj.BANCO)) as banco, banco:
+            banco.executescript("""DROP TABLE simples;
+                ALTER TABLE socio DROP COLUMN faixa_etaria;
+                UPDATE metadados SET versao = 2;""")
+        self.assertEqual(cnpj.publicada(self.pasta), (MES, 1, 0, 2))
+        ficha = self.executar("buscar", "--uf", "SP")["empresas"][0]
+        self.assertEqual(ficha["cnpj"], BASE)
+        self.assertIsNone(ficha["opcao_pelo_simples"])
+        detalhe = self.executar("consultar", "--cnpj", BASE)
+        self.assertIsNone(detalhe["cadastro"]["opcao_pelo_simples"])
+        self.assertTrue(all(s["faixa_etaria"] is None for s in detalhe["socios"]))
+        for filtro in ("s", "n"):
+            with self.assertRaises(cnpj.Falha) as erro:
+                self.executar("buscar", "--simples", filtro)
+            self.assertEqual(erro.exception.recibo["erro"], "esquema_simples_ausente_recarregue_a_base")
+        self.assertEqual(self.atualizar()["resultado"], "ATUALIZADA")
+        self.assertEqual(cnpj.publicada(self.pasta), (MES, 1, 0, 3))
+
+    def test_simples_insere_lote_antes_do_fim_e_reverte_simples_e_mei_juntos(self):
+        self.servidor.arquivos["Simples.zip"] = zip_csv([
+            (MEI[:8], "S", "20200101", "00000000", "S", "20200101", "00000000"),
+            (BASE[:8], "N", "20190101", "20231231", "N", "00000000", "00000000"),
+            ("linha inválida depois do primeiro lote",),
+        ])
+        with closing(sqlite3.connect(":memory:")) as banco, patch.object(cnpj, "LOTE_SIMPLES", 2):
+            sql = []
+            banco.set_trace_callback(sql.append)
+            with self.assertRaises(cnpj.Falha) as erro, redirect_stderr(io.StringIO()):
+                cnpj.carregar(banco, self.receita, MES, self.receita.arquivos(MES),
+                              self.pasta, ativos=True, incluir_mei=True)
+            self.assertEqual(erro.exception.recibo["erro"], "layout_csv_invalido")
+            transacao = [s.split()[0] if not s.startswith("INSERT OR REPLACE") else s.split()[4]
+                         for s in sql if s.startswith(("BEGIN", "INSERT OR REPLACE", "COMMIT", "ROLLBACK"))]
+            self.assertEqual(transacao[-5:], ["BEGIN", "simples", "simples", "mei", "ROLLBACK"])
+            self.assertEqual(banco.execute("SELECT count(*) FROM simples").fetchone()[0], 0)
+            self.assertEqual(banco.execute("SELECT count(*) FROM mei").fetchone()[0], 0)
+
+    def test_conta_so_estabelecimentos_ativos_mesmo_com_inativas_incluidas(self):
+        registros = [estabelecimento(BASE, "Matriz ativa", "02"),
+                     estabelecimento(BASE[:8] + "000216", "Filial baixada", "08"),
+                     estabelecimento(BASE[:8] + "000397", "Filial ativa", "2")]
+        for registro in registros[1:]:
+            registro[3] = "2"
+        self.servidor.arquivos["Estabelecimentos0.zip"] = zip_csv(registros)
+        self.atualizar()
+        self.assertEqual(len(self.executar("buscar", "--uf", "SP")["empresas"]), 2)
+        with patch.object(cnpj, "Receita", return_value=self.receita), redirect_stderr(io.StringIO()):
+            self.assertEqual(self.executar("atualizar", "--incluir-inativas")["resultado"], "ATUALIZADA")
+        empresas = self.executar("buscar", "--uf", "SP")["empresas"]
+        self.assertEqual(len(empresas), 3)
+        self.assertIn("08", {e["situacao_cadastral"] for e in empresas})
+        self.assertEqual({e["estabelecimentos_ativos"] for e in empresas}, {2})
+        cadastro = self.executar("consultar", "--cnpj", BASE)["cadastro"]
+        self.assertEqual(cadastro["estabelecimentos_ativos"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

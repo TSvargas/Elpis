@@ -13,6 +13,7 @@ import csv
 import fcntl
 from http.client import HTTPException
 import io
+from itertools import islice
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -52,6 +53,7 @@ DAV = "{DAV:}"
 PROPFIND = b'<propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/></prop></propfind>'
 # Versão do esquema publicado: mudança de colunas recarrega a mesma competência.
 VERSAO_ESQUEMA = 3
+LOTE_SIMPLES = 10_000
 # Número presente em 5 ou mais empresas distintas: provável contador ou escritório.
 COMPARTILHADO = 5
 CONTROLE_CSV = re.compile(r"[\x00-\x1f\x7f-\x9f]")
@@ -106,7 +108,8 @@ CADASTRO = """e.cnpj, e.matriz_filial, p.razao_social, e.nome_fantasia, e.cnae_p
     cnae.descricao AS cnae_descricao, e.codigo_municipio, m.descricao AS municipio,
     e.uf, p.porte, p.codigo_natureza_juridica, nat.descricao AS natureza_juridica_descricao,
     p.capital_social, e.situacao_cadastral, e.data_inicio_atividade,
-    (SELECT count(*) FROM estabelecimento e2 WHERE e2.cnpj_basico = e.cnpj_basico) AS estabelecimentos_ativos"""
+    (SELECT count(*) FROM estabelecimento e2 WHERE e2.cnpj_basico = e.cnpj_basico
+        AND e2.situacao_cadastral IN ('2', '02')) AS estabelecimentos_ativos"""
 ORIGEM_CADASTRO = """FROM estabelecimento e JOIN empresa p USING (cnpj_basico)
     LEFT JOIN dominio m ON m.tipo = 'Municipios' AND m.codigo = e.codigo_municipio
     LEFT JOIN dominio cnae ON cnae.tipo = 'Cnaes' AND cnae.codigo = e.cnae_principal
@@ -380,13 +383,12 @@ def carregar(conexao, receita, mes, arquivos, pasta, *, ativos, incluir_mei):
                  lambda linhas: ((tipo, *linha) for linha in linhas))
 
     def importar_simples(db, linhas):
-        lote_simples, lote_mei = [], []
-        for linha in linhas:
-            lote_simples.append((linha[0], linha[1], linha[2], linha[3], linha[4]))
-            if linha[4] == "S":
-                lote_mei.append((linha[0],))
-        db.executemany("INSERT OR REPLACE INTO simples VALUES (?, ?, ?, ?, ?)", lote_simples)
-        db.executemany("INSERT OR REPLACE INTO mei VALUES (?)", lote_mei)
+        # carregar_zip mantém todos os lotes do ZIP na mesma transação.
+        while lote := list(islice(linhas, LOTE_SIMPLES)):
+            db.executemany("INSERT OR REPLACE INTO simples VALUES (?, ?, ?, ?, ?)",
+                           (linha[:5] for linha in lote))
+            db.executemany("INSERT OR REPLACE INTO mei VALUES (?)",
+                           ((linha[0],) for linha in lote if linha[4] == "S"))
 
     carregar_zip(conexao, receita, mes, "Simples.zip", arquivos["Simples.zip"], pasta, importar_simples, 7)
     marcadores = ", ".join("?" for _ in range(22))
@@ -467,7 +469,7 @@ def atualizar(diretorio, *, ativos, incluir_mei, receita=None, forcar=False):
     receita = receita or Receita()
     with travar(diretorio, "atualizar.lock"):
         mes = receita.competencia()
-        # A rotina semanal só recarrega quando a Receita publica competência nova.
+        # A rotina também recarrega quando mudam o recorte ou a versão do esquema.
         if not forcar and publicada(diretorio) == (mes, int(ativos), int(incluir_mei), VERSAO_ESQUEMA):
             return {"resultado": "JA_ATUALIZADA", "competencia": mes}
         arquivos = receita.arquivos(mes)
@@ -541,7 +543,9 @@ def com_telefones(linha):
         dados["capital_social"] = capital_numero(dados["capital_social"])
     if "opcao_simples" in dados:
         opcao = dados.pop("opcao_simples")
-        dados["opcao_pelo_simples"] = opcao == "S"
+        # O layout da Receita define S, N e branco ("outros"). Sem S ou N,
+        # inclusive se faltar a linha ou a tabela, a fonte não confirma a opção.
+        dados["opcao_pelo_simples"] = {"S": True, "N": False}.get(opcao)
         dados["data_opcao_simples"] = data_cadastro(dados.get("data_opcao_simples"))
         dados["data_exclusao_simples"] = data_cadastro(dados.get("data_exclusao_simples"))
     return dados
@@ -585,10 +589,9 @@ def buscar(conexao, args):
     if args.simples:
         if not tem_tabela(conexao, "simples"):
             raise Falha("esquema_simples_ausente_recarregue_a_base")
-        if args.simples == "s":
-            condicoes.append("EXISTS (SELECT 1 FROM simples sm WHERE sm.cnpj_basico = e.cnpj_basico AND sm.opcao_simples = 'S')")
-        else:
-            condicoes.append("NOT EXISTS (SELECT 1 FROM simples sm WHERE sm.cnpj_basico = e.cnpj_basico AND sm.opcao_simples = 'S')")
+        condicoes.append("""EXISTS (SELECT 1 FROM simples sm
+                            WHERE sm.cnpj_basico = e.cnpj_basico AND sm.opcao_simples = ?)""")
+        valores.append(args.simples.upper())
     if args.depois:
         # Paginação por chave: a ordem por CNPJ continua após o último recebido.
         condicoes.append("e.cnpj > ?")

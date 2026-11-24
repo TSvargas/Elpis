@@ -1,6 +1,6 @@
 # Outbound — referência rápida
 
-> **Atualizado**: 23-11-2026.
+> **Atualizado**: 24-11-2026.
 >
 > **Fonte**: decisão 1A do Nobel, [adaptador Apollo](references/apollo.md) e
 > [superfície e limites do LinkedIn](references/linkedin-superficie-e-limites.md).
@@ -16,35 +16,41 @@ Use a task
 `--capital-min`, `--incluir-cnae-secundario`, `--somente-matriz` e
 `--natureza-juridica`), aplica oposição, casa por CNPJ na Overture e complementa
 com Apify quando houver orçamento positivo e binding ativo. Use Apify onde nota,
-avaliações ou cobertura do Google fizerem diferença. O adaptador limita a
-US$ 0,50 por execução e US$ 4,50 por mês no livro-razão.
+avaliações ou cobertura do Google fizerem diferença. O adaptador limita a US$
+0,50 por execução e US$ 4,50 por mês no livro-razão.
 
 O mecanismo lê os sites públicos, preserva só e-mail institucional e ordena as
 contas por presença de site, e-mail e telefone, depois por porte, nota Google e
 capital social decrescentes e CNPJ crescente. Consulta o quadro só dos
-selecionados. Registra CNPJ, finalidade, fonte e data antes da consulta. Sócios
-ficam na shortlist privada. O resumo inclui ID, contagens, gasto e truncamentos.
+selecionados. Registra CNPJ, finalidade, fonte e data antes da consulta. A
+shortlist privada guarda só as indicações para ligação, sem faixa etária nem
+documentos de sócios. O resumo inclui ID, contagens, gasto e truncamentos.
+
+O filtro `--simples` exige opção explícita na base local. A base v2 retorna
+`esquema_simples_ausente_recarregue_a_base` quando o filtro é solicitado. A
+lista omite a opção desconhecida e distingue o optante do não optante.
 
 `prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
 por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site confirmado pela
 leitura, telefone comercial e `place_id` quando houver. Use Apollo para lacunas
 de decisores e vínculo com a conta.
 
-Para ligação, a shortlist traz `telefones_contato[]` com a origem de cada
-número, nesta ordem: Receita confirmada por outra fonte, público (Overture ou
-site), Receita, Google e Receita compartilhada (provável contador). O CRM recebe
-o primeiro número de qualquer grupo menos o compartilhado. O do Google, vindo do
-Apify, entra por decisão do Nobel em 21-11-2026. Telefone em oposição não entra;
-número próprio da empresa em oposição suprime a conta.
+Para ligação, a shortlist traz `telefones_contato[]` por ordem de origem.
+Receita confirmada por outra fonte, público (Overture ou site), Receita e
+Google. O marcador de compartilhamento prevalece em qualquer origem. O CRM
+recebe o primeiro número ligável. O do Google, vindo do Apify, entra por decisão
+do Nobel em 21-11-2026. Telefone em oposição fica fora. Número próprio da
+empresa em oposição suprime a conta.
 
 Cold calling é manual, cerca de 50 ligações por dia, sem discador (decisão do
-Nobel em 21-11-2026). `montar` grava `<id>-ligacoes.md` ao lado da shortlist:
-números ligáveis e quem pedir, do quadro da Receita. O compartilhado só aparece,
-com a contagem de empresas, em conta sem outro número. Primeiro vêm
-sócio-administrador, administrador, titular e diretoria; menor e incapaz ficam
-fora. A lista tem o mesmo acesso restrito da shortlist e não vai a CRM nem
-planilha. Conta já listada em shortlist anterior fica de fora, e a busca avança
-no recorte; `--repetir` desliga o filtro. Pedido de não contato:
+Nobel em 21-11-2026). `montar` grava `<id>-ligacoes.md` ao lado da shortlist,
+com números ligáveis e até três indicações do quadro da Receita. Se houver só
+telefone compartilhado, a lista pode mostrar a contagem de empresas. Primeiro
+vêm sócio-administrador, administrador, titular e diretoria. Menor, incapaz,
+faixa 2 (13 a 20 anos) e faixa ausente ficam fora da indicação nominal. A lista
+tem o mesmo acesso restrito da shortlist e não vai a CRM nem planilha. Conta já
+listada em shortlist anterior fica de fora, e a busca avança no recorte;
+`--repetir` desliga o filtro. Pedido de não contato:
 `prospeccao.py opor --telefone N` (ou `--cnpj`, `--dominio`), depois
 `prospeccao.py ligacoes ID` para regerar a lista.
 

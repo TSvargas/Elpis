@@ -155,8 +155,9 @@ softwares:
       Ativado em 20-11-2026 com a competência 2026-11 (7,87 GB compactados,
       SQLite de 8,6 GB, 14,7 milhões de estabelecimentos). Atualização
       automática desde 20-11-2026: o timer orison-cnpj (dotfiles) confere toda
-      segunda de madrugada e só recarrega com competência nova, reaproveitando
-      o cache mensal em ~/.cache/orison/cnpj. A busca devolve o CNPJ que
+      segunda de madrugada e recarrega com competência nova ou mudança de
+      recorte ou de esquema, reaproveitando o cache mensal em ~/.cache/orison/cnpj.
+      O esquema 3 (Simples e faixa etária) entra na carga de 30-11-2026. A busca devolve o CNPJ que
       alimenta a consulta do quadro. Uso precede o consumo de crédito Apollo.
       Desde 21-11-2026 (esquema 2) guarda até dois telefones por
       estabelecimento em E.164 e marca o número declarado por 5 ou mais

@@ -18,8 +18,9 @@ artifact-classification:
 # Localizar empresa no Google Places
 
 Confere a localização de um estabelecimento identificado e entrega o ID
-correspondente quando houver evidência suficiente. A conferência é pontual.
-A montagem em lote segue [`montar-shortlist-outbound`](montar-shortlist-outbound.md).
+correspondente quando houver evidência suficiente. A conferência é pontual. A
+montagem em lote segue
+[`montar-shortlist-outbound`](montar-shortlist-outbound.md).
 
 ## Entradas
 
@@ -30,8 +31,8 @@ verificável de uso externo, por SKU, no mês de faturamento.
 ## Pré-condições
 
 Binding `google-maps-places` validado e com ceiling DENTRO. Registre conta,
-perfil e quota. Enterprise exige concessão do Nobel por uso, registrada antes
-da tentativa. Sem evidência de uso agregado, restrinja a consulta a `ids`.
+perfil e quota. Enterprise exige concessão do Nobel por uso, registrada antes da
+tentativa. Sem evidência de uso agregado, restrinja a consulta a `ids`.
 
 ## Action Contract
 
@@ -57,12 +58,15 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 
-1. Use `secret-run GOOGLE_MAPS_API_KEY -- python3 scripts/comercial/locais.py buscar 'EMPRESA, MUNICÍPIO UF'`.
+1. Use
+   `secret-run GOOGLE_MAPS_API_KEY -- python3 scripts/comercial/locais.py buscar 'EMPRESA, MUNICÍPIO UF'`.
    Cruze o candidato com a conta e mantenha a ambiguidade aberta se houver
    homônimos.
-2. Detalhe um ID com `secret-run GOOGLE_MAPS_API_KEY -- python3 scripts/comercial/locais.py detalhar PLACE_ID`.
-   Se usar `--perfil pro` ou `--perfil enterprise`, passe `--uso-externo-maximo N`
-   comprovado para o SKU. Para Enterprise, passe `--referencia-concessao`.
+2. Detalhe um ID com
+   `secret-run GOOGLE_MAPS_API_KEY -- python3 scripts/comercial/locais.py detalhar PLACE_ID`.
+   Se usar `--perfil pro` ou `--perfil enterprise`, passe
+   `--uso-externo-maximo N` comprovado para o SKU. Para Enterprise, passe
+   `--referencia-concessao`.
 3. Entregue o ID confirmado para `registrar-crm` quando houver autorização de
    escrita. A task do CRM usa `crm.py registrar-conta --google-place-id` e
    comprova por leitura de volta. Os demais dados do Google ficam transitórios.

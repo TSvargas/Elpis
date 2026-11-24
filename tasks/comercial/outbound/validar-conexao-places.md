@@ -16,8 +16,8 @@ artifact-classification:
 
 # Validar conexão Google Places
 
-Confere titularidade, restrição da chave, quotas e uma leitura de custo zero
-do projeto dedicado da Orison.
+Confere titularidade, restrição da chave, quotas e uma leitura de custo zero do
+projeto dedicado da Orison.
 
 ## Entradas
 
@@ -27,8 +27,8 @@ da chave à Places API (New), quotas, alerta e binding no projeto bws
 
 ## Pré-condições
 
-Nobel executa o checklist de credenciamento em `~/dotfiles/docs/services.md`.
-O condutor compara restrição e delegação antes de autorizar a primeira leitura.
+Nobel executa o checklist de credenciamento em `~/dotfiles/docs/services.md`. O
+condutor compara restrição e delegação antes de autorizar a primeira leitura.
 Grant ou escopo incerto mantém PENDENTE. Registre a intenção e a amostra.
 
 ## Action Contract
@@ -36,12 +36,13 @@ Grant ou escopo incerto mantém PENDENTE. Registre a intenção e a amostra.
 - **Natureza:** escrita de engenharia local do contador e leitura externa.
 - **Alvo e mudança:** gasto zero em IDs Only e uma tentativa local por método
   consultado. O credenciamento precede esta task.
-- **Execution principal:** chave do projeto GCP dedicado, injetada por `secret-run`.
+- **Execution principal:** chave do projeto GCP dedicado, injetada por
+  `secret-run`.
 - **Right exigido:** READ da Places API (New) e EXECUTE do contador.
 - **Risk tier:** LOW. Leitura unitária sob quota e máscara IDs Only.
 - **Writeback externo:** sim, quota técnica. O SKU IDs Only tem tarifa zero.
-- **Execução pelo tier:** Nobel prova o escopo da chave e executa ou autoriza
-  a consulta delimitada após a conferência do condutor.
+- **Execução pelo tier:** Nobel prova o escopo da chave e executa ou autoriza a
+  consulta delimitada após a conferência do condutor.
 - **Side effects:** contagem local e quota de requisições do projeto.
 - **Postcondition:** API retorna somente IDs e painel confirma projeto e método.
 - **Audit:** guarde evidência sanitizada, operação, SKU e resultado da conexão.
@@ -52,8 +53,8 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 
 ## Execução
 
-Execute `python3 scripts/comercial/locais.py uso` antes da primeira leitura.
-Na raiz da Elpis, execute
+Execute `python3 scripts/comercial/locais.py uso` antes da primeira leitura. Na
+raiz da Elpis, execute
 `secret-run GOOGLE_MAPS_API_KEY -- python3 scripts/comercial/locais.py buscar 'EMPRESA, MUNICÍPIO UF'`.
 Confirme um ID conhecido e valide o método Details com
 `secret-run GOOGLE_MAPS_API_KEY -- python3 scripts/comercial/locais.py detalhar PLACE_ID`.

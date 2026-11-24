@@ -1,6 +1,6 @@
 ---
 id: buscar-empresas-cnpj
-version: v3
+version: v4
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -36,10 +36,15 @@ competência publicada estiver indisponível ou defasada.
 ## Execução
 
 Use `python3 scripts/comercial/cnpj.py buscar` com os filtros da referência
-[Receita CNPJ](../../../kb/comercial/outbound/references/receita-cnpj.md).
-Use CNPJ para deduplicar estabelecimentos. Confira `truncado` e estreite o
-filtro se o retorno exceder o limite. Sem base local, encaminhe à task
-`atualizar-base-cnpj`. A BrasilAPI atende somente consulta unitária.
+[Receita CNPJ](../../../kb/comercial/outbound/references/receita-cnpj.md). Use
+CNPJ para deduplicar estabelecimentos. Confira `truncado` e estreite o filtro se
+o retorno exceder o limite. A contagem `estabelecimentos_ativos` considera
+apenas estabelecimentos ativos do mesmo CNPJ básico, mesmo com
+`--incluir-inativas` na carga. `--simples s` e `--simples n` selecionam opções
+explícitas. Se a base não tiver a tabela `simples`, o filtro retorna
+`esquema_simples_ausente_recarregue_a_base`. Sem base local ou quando o filtro
+exigir recarga, encaminhe à task `atualizar-base-cnpj`. A BrasilAPI atende
+somente consulta unitária.
 
 ## Critérios de aceite
 

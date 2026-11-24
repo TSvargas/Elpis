@@ -67,8 +67,8 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 ## Execução
 
 Use [`montar-shortlist-outbound`](montar-shortlist-outbound.md) para descobrir
-contas. Use a pesquisa Apollo para lacunas de pessoas e vínculo com a conta.
-Os gates de cada adaptador se aplicam à sua própria operação.
+contas. Use a pesquisa Apollo para lacunas de pessoas e vínculo com a conta. Os
+gates de cada adaptador se aplicam à sua própria operação.
 
 1. Confirmar validação, acesso à busca e limite de requisições. Preparar filtros
    que expressem ICP; não derivar score institucional novo. Usar critérios já
