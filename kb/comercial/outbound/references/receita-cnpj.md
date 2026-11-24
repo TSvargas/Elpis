@@ -99,9 +99,11 @@ workspace autorizado. A relação cadastral indica o quadro da publicação ou d
 provedor, sem inferir beneficiário final ou percentuais.
 
 Para a lista de ligação, o mecanismo usa localmente a faixa da Receita e a
-qualificação para selecionar até três pessoas físicas, com gestores primeiro. A
-faixa 2 (13 a 20 anos) e a idade desconhecida, inclusive na base v2, ficam fora
-da indicação nominal. A shortlist preserva só as indicações apresentadas, sem
+qualificação para selecionar até três pessoas físicas, com gestores primeiro.
+Menor pode ser sócio sem administrar (Código Civil, art. 974, § 3º) e entra no
+quadro com qualificação própria, excluída da indicação nominal junto com a faixa
+1 (0 a 12 anos). Faixa ausente, como na base v2, não bloqueia (decisão do Nobel
+em 24-11-2026). A shortlist preserva só as indicações apresentadas, sem
 documento, faixa etária ou descrição da faixa.
 
 Fontes de 20-11-2026 e decisão do Nobel sobre o recorte e o quadro proprietário.

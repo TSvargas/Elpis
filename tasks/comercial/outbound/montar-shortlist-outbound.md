@@ -99,14 +99,16 @@ grava `ID-ligacoes.md` ao lado da shortlist. Para cada conta, a lista traz os
 números ligáveis com tipo e origem, sem o compartilhado, e até três pessoas
 físicas do quadro. Vêm primeiro as qualificações com gestão, como
 sócio-administrador, administrador, titular, presidente e diretor. A indicação
-nominal exige qualificação elegível e faixa que confirme maioridade. As faixas 1
-(0 a 12 anos), 2 (13 a 20 anos) e a faixa ausente ficam fora. Se faltar
-indicação, pergunte pelo responsável. A ficha exibe capital social, contagem de
-estabelecimentos ativos quando superior a um e a opção conhecida pelo Simples
-Nacional. Conta sem número ligável vai para uma seção própria, onde pode constar
-a contagem de empresas por compartilhamento, sem o número. A cada pedido de não
-contato, `opor` grava o valor normalizado na lista de oposição, e `ligacoes`
-regera a lista com a oposição corrente.
+nominal exige qualificação elegível: menor pode ser sócio sem administrar
+(Código Civil, art. 974, § 3º) e aparece com qualificação própria, que fica
+fora, assim como a faixa 1 (0 a 12 anos). Faixa ausente, como na base v2, não
+bloqueia (decisão do Nobel em 24-11-2026). Se faltar indicação, pergunte pelo
+responsável. A ficha exibe capital social, contagem de estabelecimentos ativos
+quando superior a um e a opção conhecida pelo Simples Nacional. Conta sem número
+ligável vai para uma seção própria, onde pode constar a contagem de empresas por
+compartilhamento, sem o número. A cada pedido de não contato, `opor` grava o
+valor normalizado na lista de oposição, e `ligacoes` regera a lista com a
+oposição corrente.
 
 `montar` busca até 100 estabelecimentos na Receita, aplica oposição, cruza os
 CNPJs com a Overture e usa Apify somente com orçamento positivo. O cruzamento

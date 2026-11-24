@@ -339,8 +339,8 @@ class Prospeccao(unittest.TestCase):
         self.socios = [
             *SOCIOS,
             {**gestor, "nome": "FAIXA UM", "faixa_etaria": "1"},
-            {**gestor, "nome": "FAIXA DOIS", "faixa_etaria": "2"},
-            {**gestor, "nome": "FAIXA AUSENTE", "faixa_etaria": None},
+            {**SOCIOS[0], "nome": "FAIXA DOIS", "data_entrada": "20210105", "faixa_etaria": "2"},
+            {**SOCIOS[0], "nome": "FAIXA AUSENTE", "data_entrada": "20210106", "faixa_etaria": None},
             {**gestor, "nome": "INCAPAZ", "codigo_qualificacao": "58"},
             {**gestor, "nome": "GESTORA ANTIGA", "data_entrada": "20110101", "faixa_etaria": "3",
              "faixa_etaria_descricao": "21 a 30 anos", "pais_descricao": "Brasil"},
@@ -350,7 +350,7 @@ class Prospeccao(unittest.TestCase):
         quadro = shortlist["candidatos"][0]["quadro"]
         pessoas = quadro["pessoas_fisicas"]
         self.assertEqual([p["nome"] for p in pessoas], ["GESTORA ANTIGA", gestor["nome"], SOCIO])
-        self.assertEqual(quadro["outras_pessoas_fisicas"], 1)
+        self.assertEqual(quadro["outras_pessoas_fisicas"], 3)
         self.assertEqual(set(pessoas[0]), {"nome", "codigo_qualificacao", "qualificacao", "ano_entrada"})
         self.assertEqual(pessoas[0]["ano_entrada"], "2011")
         bruto = json.dumps(shortlist)
@@ -358,24 +358,29 @@ class Prospeccao(unittest.TestCase):
             self.assertNotIn(proibido, bruto)
         texto = Path(recibo["lista_ligacao"]["arquivo"]).read_text()
         self.assertIn("Gestora Antiga (Sócio-Administrador desde 2011); Gestora Sintetica", texto)
-        self.assertIn("Pessoa Sintética do Quadro (Sócio desde 2010); mais 1", texto)
+        self.assertIn("Pessoa Sintética do Quadro (Sócio desde 2010); mais 3", texto)
         self.cli("registrar", recibo["id"])
         self.assertNotIn("GESTORA ANTIGA", json.dumps(self.contas))
         self.assertNotIn("Gestora Antiga", json.dumps(self.contas))
 
-    def test_quadro_v2_sem_faixa_etaria_indica_perguntar_pelo_responsavel(self):
-        self.socios = [{**s, "faixa_etaria": None} for s in SOCIOS]
+    def test_quadro_v2_sem_faixa_etaria_indica_pela_qualificacao(self):
+        # A base v2 não traz faixa etária: a qualificação de menor ou incapaz decide.
+        estrangeiro = {**SOCIOS[0], "tipo": "3", "nome": "SOCIO ESTRANGEIRO", "documento": None,
+                       "data_entrada": "20230101"}
+        self.socios = [{**s, "faixa_etaria": None} for s in [*SOCIOS, estrangeiro]]
         recibo, shortlist = self.montar()
         quadro = shortlist["candidatos"][0]["quadro"]
-        self.assertEqual(quadro["pessoas_fisicas"], [])
+        self.assertEqual([p["nome"] for p in quadro["pessoas_fisicas"]],
+                         [SOCIOS[1]["nome"], SOCIO, "SOCIO ESTRANGEIRO"])
         self.assertEqual(quadro["pessoas_juridicas"], [SOCIOS[-1]["nome"]])
         arquivo = Path(recibo["lista_ligacao"]["arquivo"])
-        self.assertIn("sem sócio elegível para indicação; pergunte pelo responsável", arquivo.read_text())
-        self.assertNotIn(SOCIO, arquivo.read_text())
+        self.assertIn("Gestora Sintetica", arquivo.read_text())
+        self.assertNotIn("HERDEIRO", json.dumps(shortlist))
         shortlist["candidatos"][0]["quadro"] = {"socios": self.socios}
         fluxo.salvar(self.pasta, recibo["id"], shortlist)
         self.cli("ligacoes", recibo["id"])
-        self.assertNotIn(SOCIO, arquivo.read_text())
+        self.assertIn("Gestora Sintetica", arquivo.read_text())
+        self.assertNotIn("Herdeiro", arquivo.read_text())
 
     def test_lista_de_ligacao_com_decisores_numeros_e_oposicao(self):
         celular, contador = "+5511987654321", "+551133334444"

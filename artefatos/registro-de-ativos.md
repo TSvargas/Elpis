@@ -2783,3 +2783,13 @@ atualizar 9ebc42b94b19554043792989589c7f5c515386db30297b28cb8d1ec5fa1945b2 .clau
 atualizar 9ebc42b94b19554043792989589c7f5c515386db30297b28cb8d1ec5fa1945b2 .codex/commands/agente/operador-outbound.md
 atualizar d06139284e892e94b8312466a7028470c62ab5b4add59b59bcdc501d80dca7d6 README.md
 ```
+
+Ajuste por decisão do Nobel em 24-11-2026 ("não podem ter sócios menores de
+idade"): a lista de ligação volta a indicar sócios sem faixa etária, como na
+base v2, e sócios estrangeiros. Menor pode ser sócio sem administrar (Código
+Civil, art. 974, § 3º) e entra no quadro com qualificação própria, que continua
+fora da indicação nominal junto com a faixa 1 (0 a 12 anos). `prospeccao.py`,
+dois testes de `prospeccao-teste.py`, a task `montar-shortlist-outbound` e a
+referência `receita-cnpj` atualizados; suítes de prospecção (24) e CNPJ (20) OK;
+validar-ativos com 0 erro. Nomes de sócio seguem só nos arquivos locais, nunca
+no CRM. — [Claude · 24-11-2026]

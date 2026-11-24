@@ -57,8 +57,10 @@ PAGINAS_CNPJ = 50
 DECISORES = ("49", "05", "65", "50", "16", "10", "28", "74", "70", "73", "72")
 # Sócio menor ou incapaz não é contato comercial.
 FORA_DA_LIGACAO = {"29", "30", "58", "67", "68"}
-# A faixa 2 abrange 13 a 20 anos. Só a partir da faixa 3 há evidência de maioridade.
-FAIXAS_ADULTAS = frozenset("3456789")
+# Menor pode ser sócio sem administrar (Código Civil, art. 974, § 3º) e entra no
+# quadro com qualificação própria, barrada acima. A faixa 1 (0 a 12 anos) também
+# fica fora; faixa ausente (base v2) não bloqueia (decisão do Nobel, 24-11-2026).
+FAIXA_MENOR = "1"
 # Número compartilhado (provável contador) não entra na lista de ligação.
 ORIGEM_LIGACAO = {"receita_e_publico": "Receita e fonte pública", "publico": "site ou Overture",
                   "receita": "Receita", "google": "Google"}
@@ -489,10 +491,10 @@ def formatar_capital(valor):
 
 def pessoas_para_ligar(socios):
     """Sócios pessoa física: quem tem gestão primeiro, depois por antiguidade."""
-    pessoas = [s for s in socios if isinstance(s, dict) and s.get("tipo") == "2"
+    pessoas = [s for s in socios if isinstance(s, dict) and s.get("tipo") in ("2", "3")
                and isinstance(s.get("nome"), str) and s["nome"].strip()
                and codigo_qualificacao(s) not in FORA_DA_LIGACAO
-               and str(s.get("faixa_etaria") or "") in FAIXAS_ADULTAS]
+               and str(s.get("faixa_etaria") or "") != FAIXA_MENOR]
     return sorted(pessoas, key=lambda s: (
         DECISORES.index(codigo_qualificacao(s)) if codigo_qualificacao(s) in DECISORES else len(DECISORES),
         str(s.get("data_entrada") or "9"), s["nome"]))
