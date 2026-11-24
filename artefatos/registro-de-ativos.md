@@ -2745,3 +2745,14 @@ KiB antes e 38.484 KiB depois (pai: 28.796 KiB). Gate do Chief: quatro suítes
 com 78 testes OK por `verificar gate`, validar-ativos com 0 erro e md-format
 limpo em KB e tasks do outbound; mapa atualizado no gatilho de recarga. A carga
 nacional v3 fica para o timer. — [Claude · 24-11-2026]
+
+Decisões do Nobel em 24-11-2026 sobre a ficha da pesquisa pré-reunião
+(`a7d67f6e…`): 1A (a pesquisa propõe o status de cada veto; o revisor-comercial
+dá o veredito por `avaliar-problema-conta`), 2A (fontes gratuitas por padrão,
+setor pela base local da Receita, pagas só com orçamento na execução) e 3B
+(resumo também na página da conta no CRM: "quero manter essa parte da
+inteligência no CRM"). A 3B acrescenta a operação tipada `anotar-conta` ao
+`crm.py`, só de anexo e sem dado pessoal. Ficha final com as decisões,
+SHA-256 `18ca22ec6ec7f12b5f7b7fe3a71f9fffcbc106c34ff2f797152da32f3f1ba2e9`,
+base conferida (11 unidades); construção no Worker 261124-172304-codex. —
+[Claude · 24-11-2026]
