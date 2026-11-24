@@ -703,7 +703,67 @@ def montar(args, pasta):
     return {**resumo, "lista_ligacao": {"arquivo": lista["arquivo"], **lista["contagens"]}}
 
 
-def registrar_conta(candidato):
+def nota_do_quadro(candidato):
+    """Título e Markdown do quadro para a Conta: nomes e qualificações, sem documento nem faixa."""
+    quadro = candidato.get("quadro")
+    if not isinstance(quadro, dict):
+        return None
+    if "socios" in quadro:
+        # Shortlists anteriores guardavam o quadro bruto.
+        quadro = {**quadro, **indicacoes_do_quadro(quadro["socios"] or [])}
+    pessoas = [p for p in quadro.get("pessoas_fisicas") or []
+               if isinstance(p, dict) and isinstance(p.get("nome"), str) and p["nome"].strip()]
+    juridicas = [n for n in quadro.get("pessoas_juridicas") or [] if isinstance(n, str) and n.strip()]
+    competencia = quadro.get("competencia")
+    if not (pessoas or juridicas) or not isinstance(competencia, str):
+        return None
+    linhas = []
+    if pessoas:
+        linhas += ["## Sócios para contato", ""]
+        for p in pessoas:
+            detalhe = ", ".join(filter(None, (p.get("qualificacao") if isinstance(p.get("qualificacao"), str) else None,
+                                              f"desde {p['ano_entrada']}" if p.get("ano_entrada") else None)))
+            linhas.append(f"- {nome_proprio(p['nome'])}" + (f", {detalhe}" if detalhe else ""))
+        outras = quadro.get("outras_pessoas_fisicas")
+        if type(outras) is int and outras > 0:
+            linhas += ["", f"Outras pessoas físicas no quadro: {outras}."]
+    if juridicas:
+        linhas += ["" if linhas else None, "## Sócias pessoas jurídicas", ""] + [f"- {n}" for n in juridicas]
+    linhas += ["", f"Fonte: quadro da Receita Federal, competência {competencia}, sem documento nem faixa"
+                   " etária (decisão do Nobel em 24-11-2026)."]
+    return f"Quadro proprietário · Receita {competencia}", "\n".join(l for l in linhas if l is not None) + "\n"
+
+
+def anotar_quadro(candidato, pasta, lacunas):
+    """Anexa o quadro na página da Conta; falha vira lacuna, sem desfazer o cadastro."""
+    nota = nota_do_quadro(candidato)
+    if nota is None:
+        return None
+    titulo, texto = nota
+    arquivo = pasta / f".quadro-{candidato['cnpj']}.md"
+    try:
+        descritor = os.open(arquivo, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descritor, "w", encoding="utf-8") as saida:
+            saida.write(texto)
+        dados = executar("crm", "anotar-conta", "--cnpj", candidato["cnpj"], "--titulo", titulo,
+                         "--arquivo", str(arquivo))
+    except pj.Falha as erro:
+        if erro.dados["erro"] in AMBIENTE:
+            raise
+        lacunas["quadro"] = erro.dados["erro"]
+        return None
+    except OSError:
+        lacunas["quadro"] = "arquivo_nota_indisponivel"
+        return None
+    finally:
+        arquivo.unlink(missing_ok=True)
+    if dados.get("resultado") not in {"ANOTADA", "JA_ANOTADA"}:
+        lacunas["quadro"] = "recibo_nota_invalido"
+        return None
+    return dados["resultado"]
+
+
+def registrar_conta(candidato, pasta):
     nome = candidato.get("nome_fantasia") or candidato.get("razao_social")
     if not isinstance(nome, str) or not nome.strip():
         raise pj.Falha("nome_cadastral_ausente")
@@ -727,7 +787,11 @@ def registrar_conta(candidato):
     if (dados.get("cnpj") != cnpj or dados["resultado"] not in
             {"CRIADO", "ATUALIZADO", "SEM_ALTERACAO", "RECONCILIADO"} or not dados.get("id")):
         raise pj.Falha("recibo_crm_invalido")
-    return {"cnpj": cnpj, "resultado": dados["resultado"], "id": dados["id"], "lacunas": lacunas}
+    recibo = {"cnpj": cnpj, "resultado": dados["resultado"], "id": dados["id"], "lacunas": lacunas}
+    quadro = anotar_quadro(candidato, pasta, lacunas)
+    if quadro:
+        recibo["quadro"] = quadro
+    return recibo
 
 
 def registrar(identificador, pasta):
@@ -747,7 +811,7 @@ def registrar(identificador, pasta):
             contas.append({"cnpj": cnpj, "resultado": "SUPRIMIDO"})
             continue
         try:
-            contas.append(registrar_conta(candidato))
+            contas.append(registrar_conta(candidato, pasta))
         except pj.Falha as erro:
             if erro.dados["erro"] in AMBIENTE:
                 raise pj.Falha(erro.dados["erro"], etapa="crm", id=identificador, contas=contas) from None

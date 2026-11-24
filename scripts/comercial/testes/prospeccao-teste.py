@@ -60,6 +60,7 @@ class Prospeccao(unittest.TestCase):
         self.oposicao.parent.mkdir(parents=True)
         self.chamadas = []
         self.contas = {}
+        self.notas = {}
         self.cadastros = [empresa(B, "Forja Leste", "05"), empresa(A, "Metal Ágil"),
                           empresa(C, "Aço Norte")]
         self.casamentos = [{"cnpj": A, "resultado": "CASADO", "id_overture": "overture-a", "confianca": "alta",
@@ -141,6 +142,14 @@ class Prospeccao(unittest.TestCase):
             host = fluxo.pj.dominio(url)
             return resposta({"resultado": "OK", "site": url, "telefones": [FONE] if url == AT else [],
                              "emails_institucionais": [f"contato@{host}", f"pessoa@{host}", "contato@gmail.com"]})
+        if etapa == "crm" and operacao == "anotar-conta":
+            cnpj, titulo = args[args.index("--cnpj") + 1], args[args.index("--titulo") + 1]
+            arquivo = Path(args[args.index("--arquivo") + 1])
+            self.assertEqual(arquivo.stat().st_mode & 0o777, 0o600)
+            repetida = self.notas.get(cnpj, (None,))[0] == titulo
+            self.notas[cnpj] = (titulo, arquivo.read_text())
+            return resposta({"resultado": "JA_ANOTADA" if repetida else "ANOTADA", "conta_id": "crm-" + cnpj,
+                             "bloco_id": "bloco-" + cnpj})
         if etapa == "crm":
             self.assertEqual(operacao, "registrar-conta")
             cnpj = args[args.index("--cnpj") + 1]
@@ -507,6 +516,21 @@ class Prospeccao(unittest.TestCase):
             self.assertEqual(entrada["finalidade"], fluxo.FINALIDADE)
         self.assertNotIn(SOCIO, json.dumps(self.contas))
         self.assertNotIn("123456**", json.dumps(self.contas))
+        self.assertEqual([c.get("quadro") for c in primeiro["contas"]], ["ANOTADA", "ANOTADA"])
+        self.assertEqual([c.get("quadro") for c in segundo["contas"]], ["JA_ANOTADA", "JA_ANOTADA"])
+        titulo, nota = self.notas[A]
+        self.assertEqual(titulo, "Quadro proprietário · Receita 2026-11")
+        self.assertIn("- Gestora Sintetica da Silva, Sócio-Administrador, desde 2015", nota)
+        self.assertIn("## Sócias pessoas jurídicas", nota)
+        for proibido in ("***", "123456", "faixa_etaria", "Herdeiro", "HERDEIRO"):
+            self.assertNotIn(proibido, nota)
+        self.assertEqual(list(self.pasta.glob(".quadro-*")), [])
+        self.assertGreater(len(fluxo.crm.note_blocks("Quadro", self.escrever_nota(nota))), 1)
+
+    def escrever_nota(self, texto):
+        arquivo = self.raiz / "nota.md"
+        arquivo.write_text(texto)
+        return arquivo
 
     def test_crm_erro_individual_e_falha_de_ambiente(self):
         recibo, _ = self.montar()

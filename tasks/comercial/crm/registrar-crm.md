@@ -26,8 +26,8 @@ nota à página de uma conta. Comprova a pós-condição por leitura de volta.
   oportunidade e ao menos um campo da lista permitida.
 - Nota com CNPJ de conta existente, título e arquivo Markdown em UTF-8. O
   conteúdo não leva documento (CPF) nem faixa etária. Nome e qualificação de
-  sócio só entram na nota de pesquisa pré-reunião (decisão do Nobel em
-  24-11-2026).
+  sócio só entram nas notas de quadro proprietário e de pesquisa pré-reunião
+  (decisão do Nobel em 24-11-2026).
 - Origem do dado e, quando o estágio registra uma decisão comercial, a
   referência canônica correspondente no Git.
 

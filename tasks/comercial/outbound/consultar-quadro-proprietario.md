@@ -60,8 +60,9 @@ justificativa, use `--fresco`. A consulta retorna o cadastro enriquecido
 Simples, `natureza_juridica_descricao`, `motivo_situacao_descricao`,
 `pais_descricao`, `cnaes_secundarios_detalhados` e `estabelecimentos_ativos`) e
 o quadro da fonte para a conta (incluindo `faixa_etaria` e `pais_descricao`),
-sem exportar listas de pessoas nem escrever no CRM. Preserve a ligação com o
-CNPJ da conta.
+sem exportar listas de pessoas. A gravação no CRM é das tasks de shortlist e de
+pesquisa pré-reunião, com nome e qualificação, nunca documento ou faixa.
+Preserve a ligação com o CNPJ da conta.
 
 Na base local, `opcao_pelo_simples` é nula quando a opção não está confirmada.
 `estabelecimentos_ativos` exclui baixados e demais situações não ativas.

@@ -2842,3 +2842,19 @@ endereços diretos. O site acrescentou hipóteses de problema para a discovery
 "Pesquisa pré-reunião · 2026-11-24 · revisão 2" ANOTADA com 35 blocos lidos de
 volta, com nome e qualificação do sócio; veredito do revisor segue PENDENTE.
 Gasto zero. — [Claude · 24-11-2026]
+
+`montar-shortlist-outbound` v4 por decisão do Nobel em 24-11-2026 ("isso irá
+facilitar a inteligência de outbound"): `prospeccao.py registrar`, depois do
+upsert de Contas, anexa na página da conta a nota "Quadro proprietário · Receita
+AAAA-MM" por `crm.py anotar-conta`, com nome, qualificação e ano de entrada dos
+sócios indicados (até três, gestores primeiro), a contagem dos demais e as
+sócias pessoas jurídicas, sem documento nem faixa etária. O arquivo temporário é
+0600 e sai depois da chamada; nota que falha vira lacuna da conta sem desfazer o
+cadastro, e a mesma competência devolve `JA_ANOTADA`. Teste novo confere o
+título, o conteúdo, a ausência de documento, a idempotência e a validação do
+Markdown pelo próprio adaptador. Suítes de prospecção, CRM, CNPJ e descoberta
+OK; validar-ativos com 0 erro. Docs por delta: `registrar-crm`,
+`consultar-quadro-proprietario`, referências `receita-cnpj` e `notion-crm`,
+referência rápida do outbound, `operador-outbound` e mapa. A regra de
+20-11-2026 que mantinha sócios fora do CRM fica revista para as duas notas. —
+[Claude · 24-11-2026]

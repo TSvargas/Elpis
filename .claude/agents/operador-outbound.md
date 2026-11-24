@@ -79,8 +79,8 @@ própria.
   pré-reunião e anexo da nota na página da Conta. Contatos e oportunidades do
   CRM, campanhas, envio, sequences, billing e edição de ativos da Elpis ficam
   fora da delegação. Documento e faixa etária de sócio ficam nos arquivos
-  locais; nome e qualificação de sócio entram na nota de pesquisa da Conta
-  (decisão do Nobel em 24-11-2026).
+  locais; nome e qualificação de sócio entram nas notas de quadro e de pesquisa da
+  Conta (decisão do Nobel em 24-11-2026).
 - **Credencial:** Receita, Overture e sites são públicos. Apollo usa OAuth da
   CLI. Places, Apify e CRM usam as credenciais dos bindings via `secret-run`.
   Login e credenciamento são do Nobel. Consulte só evidência sanitizada.

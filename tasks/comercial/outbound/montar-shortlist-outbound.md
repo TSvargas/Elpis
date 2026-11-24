@@ -1,6 +1,6 @@
 ---
 id: montar-shortlist-outbound
-version: v3
+version: v4
 executor: worker
 perfil: padrao
 mecanismo: scripts/comercial/prospeccao.py
@@ -61,17 +61,22 @@ conforme [registrar CRM](../crm/registrar-crm.md).
   bot Elpis CRM no Notion, conforme cada binding.
 - **Right exigido:** READ nas fontes públicas e EXECUTE no orçamento Apify e nas
   escritas de Contas já delegadas pelo Nobel.
-- **Risk tier:** MEDIUM. Gasto limitado e inscrição de contas no CRM. Quadro
-  proprietário armazenado somente na shortlist local.
+- **Risk tier:** MEDIUM. Gasto limitado e inscrição de contas no CRM. Documento
+  e faixa etária de sócio ficam só na shortlist local.
 - **Writeback externo:** Apify reserva consumo no livro-razão e limita cobrança.
   `registrar` envia nome, CNPJ, site confirmado pela leitura, o primeiro
   telefone de contato que não seja compartilhado, inclusive o do Google via
-  Apify, e `place_id` associado, quando disponíveis.
+  Apify, e `place_id` associado, quando disponíveis. Depois, anexa na página da
+  Conta a nota "Quadro proprietário · Receita AAAA-MM" (`crm.py anotar-conta`)
+  com nome, qualificação e ano de entrada dos sócios indicados, a contagem dos
+  demais e as sócias pessoas jurídicas, sem documento nem faixa etária (decisão
+  do Nobel em 24-11-2026). Nota que falha vira lacuna da conta, sem desfazer o
+  cadastro; a mesma competência devolve `JA_ANOTADA`.
 - **Execução pelo tier:** o Nobel delimita recorte, gasto e delegação. O
   operador chama o mecanismo no recorte autorizado.
 - **Side effects:** leitura pública de sites, cache dos adaptadores, consumo
-  opcional de Apify, criação ou atualização de Contas em `registrar` e gravação
-  na lista local de oposição em `opor`.
+  opcional de Apify, criação ou atualização de Contas e nota do quadro em
+  `registrar` e gravação na lista local de oposição em `opor`.
 - **Postcondition:** shortlist e auditoria privadas, oposição reaplicada e
   recibos do CRM conferidos pelo adaptador com leitura de volta por CNPJ.
 - **Audit:** registre ID, competência, contagens, gasto e truncamentos. Cada

@@ -93,10 +93,12 @@ acionado automaticamente.
 A carga preserva CPF do sócio pessoa física somente no formato já mascarado pela
 fonte. A projeção descarta documentos fora do padrão, representantes legais e
 campos fora do recorte. O cadastro pesquisável exclui sócios. Nenhuma operação
-exporta pessoas em lote. Não replique o quadro em CRM, KB ou provedor de
-enriquecimento. Em uso de conta-alvo, registre CNPJ, fonte, data e finalidade no
-workspace autorizado. A relação cadastral indica o quadro da publicação ou do
-provedor, sem inferir beneficiário final ou percentuais.
+exporta pessoas em lote. No CRM, só a nota de quadro do cadastro de contas e a
+da pesquisa pré-reunião levam nome, qualificação e ano dos sócios, sem documento
+nem faixa etária (decisão do Nobel em 24-11-2026); o quadro não vai a KB nem a
+provedor de enriquecimento. Em uso de conta-alvo, registre CNPJ, fonte, data e
+finalidade no workspace autorizado. A relação cadastral indica o quadro da
+publicação ou do provedor, sem inferir beneficiário final ou percentuais.
 
 Para a lista de ligação, o mecanismo usa localmente a faixa da Receita e a
 qualificação para selecionar até três pessoas físicas, com gestores primeiro.

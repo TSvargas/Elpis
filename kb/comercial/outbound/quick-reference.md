@@ -32,8 +32,9 @@ lista omite a opção desconhecida e distingue o optante do não optante.
 
 `prospeccao.py registrar ID` reaplica oposição, usa o upsert tipado de Contas
 por CNPJ e verifica o recibo. O CRM recebe nome, CNPJ, site confirmado pela
-leitura, telefone comercial e `place_id` quando houver. Use Apollo para lacunas
-de decisores e vínculo com a conta.
+leitura, telefone comercial e `place_id` quando houver, e a nota "Quadro
+proprietário" com nome, qualificação e ano dos sócios indicados. Use Apollo para
+lacunas de decisores e vínculo com a conta.
 
 Para ligação, a shortlist traz `telefones_contato[]` por ordem de origem.
 Receita confirmada por outra fonte, público (Overture ou site), Receita e
