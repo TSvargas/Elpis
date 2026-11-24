@@ -74,6 +74,8 @@ No fechamento de toda capacidade, rode
 command embute as capacidades do agente, que as lista ao ser chamado sem pedido.
 Se criar ou alterar agente, rode também
 `node .codex/tools/convert-claude-agents.cjs` para gerar `.codex/agents/*.toml`.
+Depois do sincronizar, `node .codex/tools/convert-claude-commands.cjs` espelha
+os commands em `.codex/commands`; sem ele, o recibo acusa o espelho sem mudança.
 
 ## Abstração de CLIs
 
