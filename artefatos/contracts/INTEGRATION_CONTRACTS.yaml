@@ -898,8 +898,10 @@ integrations:
     result: VALIDADA
     date: '2026-11-20'
     rows: Contas 0, Contatos 1 e Oportunidades 1 na consulta de uma linha.
-    writes: 'NÃO TESTADAS ao vivo: a primeira escrita real usa dados reais;
-      upsert, leitura de volta e reconciliação cobertos pelos testes offline.'
+    writes: 'Testadas ao vivo em 24-11-2026 na conta Bluesmart Energia Solar:
+      registrar-conta CRIADO e anotar-conta ANOTADA com 24 blocos lidos de
+      volta; a repetição devolveu JA_ANOTADA. Recibos sanitizados no dossiê
+      local da pesquisa pré-reunião.'
     method: secret-run NOTION_CRM_API_TOKEN -- python3 scripts/comercial/crm.py
       validar; saída só com ids, contagens e resultado.
 

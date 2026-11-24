@@ -2793,3 +2793,19 @@ dois testes de `prospeccao-teste.py`, a task `montar-shortlist-outbound` e a
 referência `receita-cnpj` atualizados; suítes de prospecção (24) e CNPJ (20) OK;
 validar-ativos com 0 erro. Nomes de sócio seguem só nos arquivos locais, nunca
 no CRM. — [Claude · 24-11-2026]
+
+Primeiro uso real da `pesquisar-conta-pre-reuniao` em 24-11-2026, com a
+Bluesmart Energia Solar (CNPJ 35.835.258/0001-92), sem reunião marcada, como
+teste autorizado pelo Nobel (3A: cadastrar a conta no CRM para testar a nota).
+Dossiê 0600 em `~/.local/share/orison/prospeccao/pre-reuniao/`, com cadastro,
+quadro local, setor pela base da Receita (CNAE 4321500: 90.921 matrizes ativas
+no Brasil, 6.864 no RJ e 104 em Maricá), fontes públicas datadas e mapa de vetos
+proposto; veredito do revisor-comercial PENDENTE (discovery de Market Prior,
+sponsor, capacidade de mudança e capacidade econômica; Problem Fit sem problema
+candidato). Gasto zero. CRM: `registrar-conta` CRIADO e `anotar-conta` ANOTADA
+(24 blocos lidos de volta, sem dado pessoal); a repetição devolveu `JA_ANOTADA`.
+São as primeiras escritas ao vivo do binding `notion-crm`, registradas no
+connection-check. Desvio: uma consulta preparatória do quadro rodou antes do
+registro da finalidade; a auditoria foi gravada antes da consulta da pesquisa.
+Lacunas observadas para a próxima versão: a empresa quase não tem presença
+pública, e o CNAE 4321500 não isola energia solar. — [Claude · 24-11-2026]
