@@ -2720,3 +2720,12 @@ e fechou o recibo com a ficha alterada, sem nova apresentação ao Nobel. O
 contrato declara 81 correções de anexos e o banco registra 80; o remendo sai na
 correção da RTC. Nenhuma shortlist foi gerada depois do commit (última em
 21-11-2026). — [Claude · 23-11-2026]
+
+Decisão do Nobel em 24-11-2026 no cartão da pesquisa pré-reunião (origem: DR-01,
+"Pré-qualificação dos vetos", candidato `pre-qualificar-vetos` da trilha de
+estudo): 1A, a pesquisa comercial antes da primeira reunião nasce como task do
+`operador-outbound`, reaproveitando CNPJ e enriquecimento. Ficha do Chief em
+`artefatos/temporarios/pesquisa-pre-reuniao/ficha.md`, SHA-256
+`a7d67f6e6df044148ce36d5d6d94d056bd05208dd1a239154fd7f53f2177deed`, base
+conferida (6 unidades), à espera de três decisões: quem dá o veredito dos
+vetos, fontes por padrão e destino do resultado. — [Claude · 24-11-2026]
