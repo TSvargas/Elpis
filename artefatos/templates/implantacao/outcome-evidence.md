@@ -1,9 +1,9 @@
 # Outcome Evidence · {loop}
 
-Cartão da DR-04 (DC-GA-083, MAP-GA-04-G, PG-GA-04-07, F-GA-04-26). Conferido
-por `tasks/campo/implantacao/testar-outcome.md`. A parte "Antes do live" é
-preenchida antes do First Loop Live e é item do `testar-prontidao-live`.
-Outcome e adoption são CANDIDATO no Léxico.
+Cartão da DR-04 (DC-GA-083, MAP-GA-04-G, PG-GA-04-07, F-GA-04-26). Conferido por
+`tasks/campo/implantacao/testar-outcome.md`. A parte "Antes do live" é
+preenchida antes do First Loop Live e é item do `testar-prontidao-live`. Outcome
+e adoption são CANDIDATO no Léxico.
 
 ## Antes do live
 
@@ -31,12 +31,12 @@ Outcome e adoption são CANDIDATO no Léxico.
 
 ## Comparação
 
-| Campo                 | Valor                                             |
-| --------------------- | ------------------------------------------------- |
-| Resultado × threshold | {after metric × threshold acordado}               |
-| Claim econômico       | {NÃO HÁ · qual, com evidência proporcional}       |
-| Veredito técnico      | {VALIDADO · FALSIFICADO · EVIDÊNCIA INSUFICIENTE} |
-| Validação do cliente  | {pessoa · função · DD-MM-AAAA · PENDENTE}         |
+| Campo                 | Valor                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Resultado × threshold | {after metric × threshold acordado}                                                                           |
+| Claim econômico       | {NÃO HÁ · efeito da métrica de `calcular-valor-problema.py reconciliar`, com rótulo e evidência proporcional} |
+| Veredito técnico      | {VALIDADO · FALSIFICADO · EVIDÊNCIA INSUFICIENTE}                                                             |
+| Validação do cliente  | {pessoa · função · DD-MM-AAAA · PENDENTE}                                                                     |
 
 O threshold não se redefine depois de observado o resultado; testimonial não
 entra como evidência (DC-GA-089). O veredito técnico é parecer da Orison; o

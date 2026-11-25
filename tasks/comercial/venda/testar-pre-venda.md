@@ -1,6 +1,6 @@
 ---
 id: testar-pre-venda
-version: v1
+version: v2
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -50,7 +50,12 @@ Responda às seis perguntas do PG-GC-07-01, com a evidência de cada uma:
 2. O operador relevante foi ouvido de fato antes da proposta, sem dados nem
    sistemas de produção? Se não, o motivo, o risco e o plano para ouvi-lo antes
    do build estão registrados (DC-GC-07-026)?
-3. A consequência econômica e a capacidade de pagar são plausíveis?
+3. A consequência econômica e a capacidade de pagar são plausíveis? Quando
+   houver, a saída de
+   `tasks/comercial/valor-do-problema/estimar-valor-problema.md` entra, com o
+   rótulo, como evidência da consequência econômica (regra local de
+   25-11-2026); sem ela, vale a evidência disponível. O critério de "plausível"
+   continua explícito na resposta, sem critério novo de veto.
 4. O próximo passo tem output, owner, timebox e horas Founder de referência?
 5. A atividade é diagnóstico, demonstração ou trabalho específico de cliente?
 6. Ela requer dados reais, credentials ou integração? Então é trabalho pago,

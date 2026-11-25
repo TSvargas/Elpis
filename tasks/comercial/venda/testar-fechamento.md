@@ -1,6 +1,6 @@
 ---
 id: testar-fechamento
-version: v3
+version: v4
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -40,8 +40,8 @@ outcome é CANDIDATO.
 ## Pré-condições
 
 - `kb/comercial/venda/concepts/paid-first.md` lido nesta sessão.
-- Contrato e dados financeiros do cliente ficam onde estão e não vão a
-  Worker restrito (agy). Valores de credencial nunca entram na resposta.
+- Contrato e dados financeiros do cliente ficam onde estão e não vão a Worker
+  restrito (agy). Valores de credencial nunca entram na resposta.
 
 ## Execução
 
@@ -55,6 +55,16 @@ Responda a cada item com a evidência no instrumento:
    da autoridade do cliente, sempre antes do build e do First Loop Live; isso
    preserva o success criterion ex ante da DR-04 sem inventar número antes dos
    dados.
+   - Regra local (25-11-2026): o critério de sucesso é a métrica da cadeia,
+     relativo à baseline; a conversão em reais não é critério de sucesso.
+   - Com estimativa da
+     `tasks/comercial/valor-do-problema/estimar-valor-problema.md`, o bloco
+     "Para proposta e contrato" preenche o §2 do `paid-handoff` (métrica, método
+     da baseline, janela e confundidores).
+   - O valor do problema entra na proposta com base e faixa juntas, rótulo e
+     data, nunca só o máximo, nunca como outcome, baseline ou garantia
+     (MC-GC-07-05, CT-GC-07-05).
+   - Peça externa com esse valor passa pela `testar-peca`.
 3. Fallback de inviabilidade: se dados faltarem, premissas econômicas forem
    falseadas ou o loop for inviável, parar o build e aplicar a opção
    pré-pactuada (redirecionar o First Loop com escopo e authority revisados, ou
@@ -85,8 +95,8 @@ pagamento não compra semantic authority (F-GC-07-07) nem autoriza prometer
 métrica não demonstrada (CT-GC-07-05). Tarifa, percentual e parâmetros são da
 DR-12; a cláusula final não se implementa neste gate.
 
-Demo que pede dado, credencial ou engenharia real do cliente (item 4 do gate
-da demo, encaminhado pela `testar-mock`) exige antes instrumento válido, caixa,
+Demo que pede dado, credencial ou engenharia real do cliente (item 4 do gate da
+demo, encaminhado pela `testar-mock`) exige antes instrumento válido, caixa,
 aprovação e acesso: esta task confere instrumento e caixa. Sessão com dado real
 é o checkpoint da DR-07, não prova grátis de pré-venda.
 
@@ -135,10 +145,11 @@ Veredito: PODE ASSINAR E COBRAR | FECHADO COM CAIXA → testar-viabilidade | BLO
 
 ## Falhas conhecidas
 
-| Falha                          | Resposta                                       |
-| ------------------------------ | ---------------------------------------------- |
-| "Assinou, pode começar"        | Item B4; sem recebimento não há caixa          |
-| Threshold numérico na proposta | Item A2; fórmula agora, valor após a baseline  |
-| Fallback "a combinar"          | Item A3; sem fallback no instrumento, bloqueia |
-| Preço sem horas Founder        | Item B3; margem sem custo humano não vale      |
-| "Pagou, então constrói"        | Item B5; caixa libera checkpoint, não build    |
+| Falha                                              | Resposta                                       |
+| -------------------------------------------------- | ---------------------------------------------- |
+| "Assinou, pode começar"                            | Item B4; sem recebimento não há caixa          |
+| Threshold numérico na proposta                     | Item A2; fórmula agora, valor após a baseline  |
+| Fallback "a combinar"                              | Item A3; sem fallback no instrumento, bloqueia |
+| Preço sem horas Founder                            | Item B3; margem sem custo humano não vale      |
+| "Pagou, então constrói"                            | Item B5; caixa libera checkpoint, não build    |
+| Estimativa como resultado garantido ou só o máximo | Item A2; BLOQUEADO                             |

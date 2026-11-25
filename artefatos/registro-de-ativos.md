@@ -2858,3 +2858,59 @@ OK; validar-ativos com 0 erro. Docs por delta: `registrar-crm`,
 referência rápida do outbound, `operador-outbound` e mapa. A regra de
 20-11-2026 que mantinha sócios fora do CRM fica revista para as duas notas. —
 [Claude · 24-11-2026]
+
+25-11-2026 · Valor do problema por cadeia causal, subtópico
+`comercial/valor-do-problema`. Ficha v2
+`artefatos/temporarios/valor-do-problema/ficha.md`, SHA-256
+`5762b50cf863b42136c6154d287708231f991d3722803f605a7c8588c07bf5c8`, aprovada
+pelo Nobel em 25-11-2026: 1A (subtópico novo, com KB própria) e 2A (cinco
+cadeias semente com origem na Orison, sem número de referência; pesquisa por
+setor com fonte em ficha própria). Origem: cartão 1A de 25-11-2026 (script de
+cálculo com task própria, consumido por `avaliar-problema-conta` e
+`testar-outcome`) e pedido do Nobel do mesmo dia para as demais correlações.
+Antes da aprovação, segunda opinião de Chief só leitura (261125-102358-claude,
+SEGUIR COM AJUSTES; achados acolhidos na seção "Segunda opinião" da ficha).
+Construção: Worker 261125-104729-codex (script `calcular-valor-problema.py`,
+teste com o ensaio manual, catálogo e inventário; a rodada 261125-104018-codex
+parou sem escrever porque o briefing mandava conferir a base depois do registro
+do subtópico) e Worker 261125-104030-claude (KB, índice, task
+`estimar-valor-problema`, deltas em seis tasks e dois cartões; o Edit em
+`.claude/agents/` foi negado pelo modo do Worker e o Chief aplicou o delta do
+`revisor-comercial`). Chief: subtópico em `topicos.yaml`, md-format, item 3 da
+`testar-pre-venda` sem obrigatoriedade, commands, projeções Codex e README.
+Promoção: primeira execução conferida pelo ensaio manual com números fictícios
+(caso Viraquati e clínica do exemplo do Nobel), como no precedente de
+29-10-2026; escopo de validade: estimativa ex ante, calibração no checkpoint e
+efeito da métrica no resultado, sem preço, captura, threshold nem validação de
+outcome; primeiro uso real na primeira reunião com registro. Gates: suíte com 13
+testes OK e validar-ativos com 0 erro, por `verificar gate`; revisão adversarial
+do diff: a rodada 261125-105938-codex expirou sem relatório e a 261125-114521-codex
+segue depois do commit, com correção em delta se houver achado. —
+[Claude · 25-11-2026]
+
+```elpis-recibo-v1
+ficha-sha256 5762b50cf863b42136c6154d287708231f991d3722803f605a7c8588c07bf5c8
+atualizar b6b7ea8ec493fdfa039459b4b1fd79ae18d629d3c2e449f6fcda29f9543f5aa4 artefatos/topicos.yaml
+criar 4c47bfa1d4368d336c0aab7d928eda394967408ec6fb814ed495ac418150e052 kb/comercial/valor-do-problema/index.md
+criar aaf88ab503efe155cc37f4f69803af9c02e8c535cb9db8182c2aa6452261f791 kb/comercial/valor-do-problema/quick-reference.md
+criar 02c57227bcc2f45fccd9e8bfd10f7a75a09579ec64bc96e62ce69503d855a073 kb/comercial/valor-do-problema/concepts/cadeia-causal-de-valor.md
+criar 9694d3ffa7c08f82aee4de2bf3ffc6f3c907b222333ba59b2bc4625e55d5fe19 kb/comercial/valor-do-problema/references/cadeias-causais.yaml
+atualizar 6dfecae457929e7f94ea625cae0d16d1fde64d81423a35def8f33531faf31b7a kb/_index.yaml
+criar 8f6edd82f4bf68f58baa602509a737257c040b0e786bd742a81c7f0fe0fc812d scripts/comercial/calcular-valor-problema.py
+criar fcc9cc6983493a322f2f9b86baea89347645485abc2ed9aaeb162fdb793b66b6 scripts/comercial/testes/calcular-valor-problema-teste.py
+atualizar d20f8ca8613bf07c77eed12009a692219c0850197c734f6d15faf000c2cc6485 scripts/README.md
+criar 12acc0934ca2624eca35d108cce93f1c3955416332a4e9f0eb22bd23e06b2554 tasks/comercial/valor-do-problema/estimar-valor-problema.md
+atualizar fc68a22bc7a63b91d1255acf1862ae85c0dd6962f2351e4f61e641ebecad6251 tasks/comercial/outbound/pesquisar-conta-pre-reuniao.md
+atualizar a23b97ba30d3cde1ed7484b95515f44e7c2e4a181e8635b2a0263e727dec3f1a tasks/comercial/venda/avaliar-problema-conta.md
+atualizar 63837be35080f55fd3397acac533489477d2eafe338b16fcdd365a1884558fed tasks/comercial/venda/testar-pre-venda.md
+atualizar 1213ecf2e5425e964a773b2718e991d952435d9a37b144ff83a31d5de7627452 tasks/comercial/venda/testar-fechamento.md
+atualizar b962195aa6fd945bc333bf42a7655c166c791d8ba2e276469c7d400c640cfa08 tasks/comercial/venda/testar-viabilidade.md
+atualizar 9469c21ce41b1903acb8381f85e736f7d6dbf72244371117976caecbc5fc6460 tasks/campo/implantacao/testar-outcome.md
+atualizar c857b4a5385c90997b8079b77f21dda24a146de11573bfa54ca61a9cdaec6978 artefatos/templates/venda/paid-handoff.md
+atualizar 2b7f910ffef8808316fee69d47a3d865d2bee88b84d00ab177412e531c7778ae artefatos/templates/implantacao/outcome-evidence.md
+atualizar 856ebdbee8f47261c1ae1e4c0e01816d107f4378e672c50bd5bac65c11ddd70e .claude/agents/revisor-comercial.md
+atualizar c32372d02adeba1f696ff9a1ea27397adc5e4e2642295d18dd8da9717e15e3bc .codex/agents/revisor-comercial.toml
+atualizar f218642d15984d7eafb3aea4d0851ff3e3c01d6d8c66b7147dfa256dad9cfd45 .claude/commands/agente/revisor-comercial.md
+atualizar f218642d15984d7eafb3aea4d0851ff3e3c01d6d8c66b7147dfa256dad9cfd45 .codex/commands/agente/revisor-comercial.md
+atualizar 3f5f7e791de5f3431454ea9c2b39c0325b98b8155edb0ee1d4ba2560c5486a37 README.md
+```

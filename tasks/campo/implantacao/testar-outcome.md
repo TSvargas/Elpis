@@ -1,6 +1,6 @@
 ---
 id: testar-outcome
-version: v5
+version: v6
 executor: chief
 perfil: padrao
 agents: [revisor-implantacao]
@@ -17,8 +17,8 @@ cadeia de atribuição e compara o resultado com o threshold acordado antes do
 build.
 
 Origem: PG-GA-04-07, DC-GA-083, DC-GA-084, DC-GA-089, MAP-GA-04-G, F-GA-04-17,
-F-GA-04-18 e F-GA-04-26, em `~/Palantir/conversao/dr-04.md`; PG-GC-10-04
-(itens 2 e 3), DC-GC-10-007, DC-GC-10-008 e F-GC-10-11, em
+F-GA-04-18 e F-GA-04-26, em `~/Palantir/conversao/dr-04.md`; PG-GC-10-04 (itens
+2 e 3), DC-GC-10-007, DC-GC-10-008 e F-GC-10-11, em
 `~/Palantir/conversao/dr-10.md`.
 
 Linguagem: outcome e adoption são CANDIDATO no Léxico; capability é NÃO
@@ -51,8 +51,27 @@ Antes de declarar resultado, confira cada elo, com a evidência:
 8. confounders e counterfactual quality;
 9. attribution confidence.
 
-O resultado é comparado com o threshold acordado; não se redefine sucesso
-depois de observar o resultado. Claims financeiros de alta consequência exigem
+**Elo 6 e claim econômico (regra local, 25-11-2026).** Com os snapshots de valor
+do `checkpoint` e do `resultado`, o condutor roda a reconciliação, que este
+papel só confere:
+
+```sh
+python3 scripts/comercial/calcular-valor-problema.py reconciliar CHECKPOINT RESULTADO
+```
+
+| Saída da reconciliação | Uso no gate                                         |
+| ---------------------- | --------------------------------------------------- |
+| Variação total         | insumo; nunca sozinha no claim econômico            |
+| efeito da métrica      | base do claim econômico, demais fatores na baseline |
+| Restante               | parte devida às demais variáveis                    |
+| Comparação com limiar  | numérica, com a ordem das datas contra o live       |
+
+O claim econômico usa o efeito da métrica, nunca só a variação total. A saída é
+insumo, não veredito: attribution confidence, confundidores e a validação do
+cliente continuam valendo.
+
+O resultado é comparado com o threshold acordado; não se redefine sucesso depois
+de observar o resultado. Claims financeiros de alta consequência exigem
 evidência proporcionalmente mais forte (regra do gate). Testimonial não
 substitui before/after (DC-GA-089).
 
@@ -60,27 +79,27 @@ Regras locais, não da fonte:
 
 - Baseline ou threshold com data posterior ao live, ou ao build no caso do
   threshold, tira os elos 1 e 2: o veredito é EVIDÊNCIA INSUFICIENTE.
-- A exceção de baseline do `testar-prontidao-live` abre o live, não o
-  outcome: sem baseline, o elo 1 falta e o veredito é EVIDÊNCIA INSUFICIENTE.
-  Como julgar esse caso é tensão da fonte (PG-GA-04-05 × PG-GA-04-07), levada
-  ao Nobel; observação da conversão.
-- Elo 4 usa o veredito do `testar-adoption`; sem ADOTADO, outcome não se
-  atribui à capability.
+- A exceção de baseline do `testar-prontidao-live` abre o live, não o outcome:
+  sem baseline, o elo 1 falta e o veredito é EVIDÊNCIA INSUFICIENTE. Como julgar
+  esse caso é tensão da fonte (PG-GA-04-05 × PG-GA-04-07), levada ao Nobel;
+  observação da conversão.
+- Elo 4 usa o veredito do `testar-adoption`; sem ADOTADO, outcome não se atribui
+  à capability.
 - VALIDADO quando o resultado alcança o threshold com a cadeia completa;
-  FALSIFICADO quando a cadeia está completa e o resultado fica abaixo;
-  EVIDÊNCIA INSUFICIENTE quando falta elo. `Explicitly Abandoned` é decisão de
-  quem tem authority, não veredito deste gate (DC-GA-084).
+  FALSIFICADO quando a cadeia está completa e o resultado fica abaixo; EVIDÊNCIA
+  INSUFICIENTE quando falta elo. `Explicitly Abandoned` é decisão de quem tem
+  authority, não veredito deste gate (DC-GA-084).
 - Attribution confidence vem declarada com o motivo; não se escolhe nível para
   fechar o cartão. Claim econômico de alta consequência com confidence baixa ou
   sem motivo dá EVIDÊNCIA INSUFICIENTE, mesmo acima do threshold (a evidência
   cresce com a consequência).
-- Candidato a script, depois da primeira execução manual conferida: ordem das
-  datas (baseline e threshold antes do live) e comparação numérica com o
-  threshold.
+- A comparação numérica com o threshold e a ordem das datas contra o live rodam
+  na reconciliação de `calcular-valor-problema.py`; a conferência de threshold
+  "antes do build" segue manual.
 - VALIDADO aqui não publica nada. Levar o outcome a uma peça externa (site,
   proposta, caso) passa pela `testar-peca` (`kb/comercial/design/`), com
-  baseline, período, critério, validação do cliente e limites da atribuição e
-  a autorização do cliente.
+  baseline, período, critério, validação do cliente e limites da atribuição e a
+  autorização do cliente.
 
 ### PG-GC-10-04 · itens 2 e 3 (DR-10)
 
@@ -100,14 +119,14 @@ DC-GC-07-023).
 
 Regras locais, não da fonte:
 
-- Item 2 consome a evidência do checkpoint de viabilidade
-  (`testar-viabilidade`) e do First Loop Contract; não refaz o checkpoint.
-- Item 3 pergunta se a competência é respeitada: SIM quando a Orison só mede
-  e organiza e a validação fica com o cliente; NÃO quando a Orison, a Elpis ou
-  o Builder se apresentam como quem valida. O estado da validação do cliente é
+- Item 2 consome a evidência do checkpoint de viabilidade (`testar-viabilidade`)
+  e do First Loop Contract; não refaz o checkpoint.
+- Item 3 pergunta se a competência é respeitada: SIM quando a Orison só mede e
+  organiza e a validação fica com o cliente; NÃO quando a Orison, a Elpis ou o
+  Builder se apresentam como quem valida. O estado da validação do cliente é
   outro campo: o veredito VALIDADO desta task é **parecer técnico da Elpis**
-  sobre a cadeia e o threshold, e outcome validado é o que o cliente valida,
-  com quem e quando. Sem essa validação, o campo fica PENDENTE DO CLIENTE, o
+  sobre a cadeia e o threshold, e outcome validado é o que o cliente valida, com
+  quem e quando. Sem essa validação, o campo fica PENDENTE DO CLIENTE, o
   fechamento não é `Outcome Validated` e nenhuma peça ou relatório chama o
   resultado de outcome validado.
 - O item 2 fica NÃO AVALIADO antes de haver resultado a declarar.
@@ -115,8 +134,8 @@ Regras locais, não da fonte:
 ## Critérios de aceite
 
 - [ ] Os nove elos têm evidência ou estão marcados como falta.
-- [ ] O cartão Outcome Evidence traz o veredito técnico e a validação do
-      cliente em campos separados.
+- [ ] O cartão Outcome Evidence traz o veredito técnico e a validação do cliente
+      em campos separados.
 - [ ] O threshold usado é o acordado antes do build.
 - [ ] Os itens 2 e 3 do PG-GC-10-04 têm resultado próprio, e a validação do
       cliente aparece separada do parecer técnico.

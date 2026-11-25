@@ -148,6 +148,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Revisor comercial — `/agente:revisor-comercial`
 
 - `tasks/comercial/venda/avaliar-problema-conta.md` — Avaliar problema e conta · Comercial › Venda
+- `tasks/comercial/valor-do-problema/estimar-valor-problema.md` — Estimar valor do problema · Comercial › Valor do problema
 - `tasks/comercial/venda/testar-pre-venda.md` — Testar pré-venda · Comercial › Venda
 - `tasks/comercial/venda/testar-mock.md` — Testar mock · Comercial › Venda
 - `tasks/comercial/venda/testar-fechamento.md` — Testar fechamento · Comercial › Venda
@@ -205,6 +206,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/comercial/crm/` — CRM comercial
 - `kb/comercial/reunioes/` — Reuniões comerciais
 - `kb/comercial/venda/` — Venda
+- `kb/comercial/valor-do-problema/` — Valor do problema
 - `kb/comercial/design/` — Design, apresentação e narrativa
 - `kb/comercial/outbound/` — Outbound
 
@@ -236,6 +238,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/comercial/apify.py` — Descoberta complementar de estabelecimentos no Apify, com teto em USD.
 - `scripts/comercial/caixa-comercial.py` — Lê e organiza uma caixa própria na origem https://api.mail.hostinger.com.
 - `scripts/comercial/calcular-contribuicao.py` — Calcula a contribuição de uma conta ou loop pela fórmula do MAP-GC-07-D.
+- `scripts/comercial/calcular-valor-problema.py` — Calcula o valor do problema por cadeia causal e reconcilia snapshots.
 - `scripts/comercial/cnpj.py` — Inteligência comercial B2B e quadro proprietário de contas-alvo.
 - `scripts/comercial/crm.py` — Lê e registra o CRM da Orison nos três data sources fixos do Notion.
 - `scripts/comercial/locais.py` — Localiza uma conta B2B pela Places API (New), com máscaras e SKUs fixos.

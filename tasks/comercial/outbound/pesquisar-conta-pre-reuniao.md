@@ -1,6 +1,6 @@
 ---
 id: pesquisar-conta-pre-reuniao
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/cnpj.py
@@ -30,7 +30,9 @@ revisor-comercial e nota na página da conta no CRM.
 
 Origem nas decisões 1A, 2A e 3B de 24-11-2026 e na separação entre
 pré-qualificação e discovery em F-GA-01-06. Os vetos seguem o MAP-GA-01-B em
-`kb/conselho/doutrina/concepts/selection-function.md`.
+`kb/conselho/doutrina/concepts/selection-function.md`. As hipóteses de valor por
+cadeia causal vêm do pedido do Nobel de 25-11-2026
+(`kb/comercial/valor-do-problema/`).
 
 ## Entradas
 
@@ -95,7 +97,16 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    `estabelecimento` e `empresa` por `cnpj_basico`. Conte CNPJs básicos
    distintos das matrizes ativas (`matriz_filial = '1'` e situação `2` ou `02`)
    agrupados por CNAE, UF e porte. Registre competência, recorte e cobertura da
-   base.
+   base. Com o CNAE principal e os secundários, repetindo `--cnae`, rode:
+
+   ```sh
+   python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CNAE
+   ```
+
+   As cadeias entram no dossiê com os sintomas a observar no passo 2 e as
+   perguntas de valor. São HIPÓTESE, não declaradas pela conta, sem valor em
+   reais.
+
 2. Levante a presença digital, sempre (decisão do Nobel em 24-11-2026: site e
    redes compõem toda pesquisa). O buscador do agente indexa mal site pequeno
    brasileiro e perfil social: ausência na busca não prova ausência do site.
@@ -132,8 +143,8 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    recorte do setor e mapa de vetos. Para cada veto aplicável, declare critério
    de suficiência, evidência, fonte, data e status proposto PASSA, NÃO PASSA ou
    SEM EVIDÊNCIA. Explicite contradições entre fontes. Prepare perguntas de
-   reunião só para vetos SEM EVIDÊNCIA. Use as seguintes evidências para
-   investigar cada veto:
+   reunião só para vetos SEM EVIDÊNCIA; as perguntas de valor das cadeias ficam
+   em lista própria. Use as seguintes evidências para investigar cada veto:
 
    - **Market Prior:** economia do mercado suporta ticket viável. Cruze os
      agregados da Receita com sinais econômicos públicos do setor. Registre SEM
@@ -143,7 +154,8 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
      frequência ou consequência. Procure sinais públicos do processo, escala,
      sistemas, registros e métricas. Confirme na reunião o que depende de acesso
      ou da operação interna. Sem problema candidato, marque Problem Fit sem
-     avaliação e proponha apenas Market Prior e Account Viability.
+     avaliação e proponha apenas Market Prior e Account Viability; as cadeias do
+     passo 1 são hipóteses não declaradas pela conta e não mudam isso.
    - **Account Viability:** sponsor ou operational ownership, capacidade de
      mudar e adotar e capacidade econômica da conta. Cruze sinais institucionais
      de governança, mudanças anteriores, cadastro, porte e capital. Apure na
@@ -157,11 +169,12 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 5. Prepare o resumo em arquivo separado do dossiê, com setor e porte, site e
    redes com status, sinais públicos com fonte e data, quadro proprietário com
    nome, qualificação e ano de entrada de cada sócio (decisão do Nobel em
-   24-11-2026), mapa com status proposto, veredito do revisor e perguntas da
-   reunião. Revise título, texto e URLs para excluir documento (CPF, inclusive
-   mascarado), faixa etária e qualquer pessoa física além dos sócios. Use
-   somente títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto simples,
-   com URLs diretas.
+   24-11-2026), mapa com status proposto, veredito do revisor, perguntas da
+   reunião e as hipóteses de valor com o rótulo HIPÓTESE e as suas perguntas,
+   sem valor em reais. Revise título, texto e URLs para excluir documento (CPF,
+   inclusive mascarado), faixa etária e qualquer pessoa física além dos sócios.
+   Use somente títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto
+   simples, com URLs diretas.
 6. Siga `tasks/comercial/crm/registrar-crm.md` e use `crm.py anotar-conta` com o
    título `Pesquisa pré-reunião · AAAA-MM-DD` na data da execução. Preserve o
    título em repetições e reconciliações; nova versão no mesmo dia, com
@@ -186,6 +199,8 @@ Outcome é CANDIDATO no Léxico. Admissibility é NÃO TRADUZIDO.
       recibo `ANOTADA` ou `JA_ANOTADA` e referência ao bloco de título. Conta
       ausente consta como pendência.
 - [ ] Repetição com o mesmo título na conta devolve `JA_ANOTADA`.
+- [ ] Cadeias de `hipoteses` no dossiê, com sintomas e perguntas; na nota, com o
+      rótulo HIPÓTESE, sem valor em reais nem como declaradas pela conta.
 
 ## Saída
 

@@ -1,6 +1,6 @@
 ---
 id: testar-viabilidade
-version: v3
+version: v4
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -56,6 +56,20 @@ Responda aos três passos do PG-GC-07-03 depois do caixa:
 2. A baseline foi medida; disponibilidade e qualidade dos dados confirmadas; a
    elicitação foi fresca, não ancorada pelo mock (DC-GC-07-025); o threshold foi
    fixado relativo à baseline e ratificado pela autoridade do cliente?
+   - Regra local (25-11-2026): com estimativa do pós-reunião, o condutor grava o
+     snapshot `checkpoint`, com os fatores medidos e a janela, e o reconcilia
+     contra o `pos-reuniao` (`ANTES` e `DEPOIS`, nessa ordem). Este papel só
+     confere:
+
+     ```sh
+     python3 scripts/comercial/calcular-valor-problema.py reconciliar ANTES DEPOIS
+     ```
+
+   - O desvio entre o declarado e o medido vai ao Field Learning Record como
+     OBSERVATION.
+   - O threshold ratificado vai ao First Loop Contract, registro canônico, e é
+     copiado no snapshot como `limiar`. A saída do script é evidência, sem
+     critério novo de veto.
 3. Veredito: VIÁVEL segue para foundation, build e live conforme a DR-04.
    INVIÁVEL é STOP e o fallback pactuado (redirecionar o First Loop com escopo e
    authority revisados, ou converter em crédito contratual); nenhuma obrigação

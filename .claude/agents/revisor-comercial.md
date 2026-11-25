@@ -8,15 +8,17 @@ description: >-
   revisão SUSTAIN/DEEPEN/LEARN da conta com a hora do Founder valorada e
   experimento de canal. Use antes de propor, ao montar um mock, antes de
   assinar ou cobrar, depois do caixa e antes do build, ao revisar uma conta
-  com loop adotado e antes de testar um método de prospecção. Só lê e propõe
-  veredito; não prospecta, não negocia, não fecha nem ocupa função do cliente.
+  com loop adotado e antes de testar um método de prospecção. Confere a
+  estimativa do valor do problema por cadeia causal. Só lê e propõe veredito;
+  não prospecta, não negocia, não fecha nem ocupa função do cliente.
 tools: Read, Grep, Glob
 model: inherit
-version: v2
-kb_domains: [venda, doutrina, implantacao]
+version: v3
+kb_domains: [venda, doutrina, implantacao, valor-do-problema]
 dependencies:
   tasks:
     - tasks/comercial/venda/avaliar-problema-conta.md
+    - tasks/comercial/valor-do-problema/estimar-valor-problema.md
     - tasks/comercial/venda/testar-pre-venda.md
     - tasks/comercial/venda/testar-mock.md
     - tasks/comercial/venda/testar-fechamento.md
@@ -71,6 +73,14 @@ ou do operador.
 eligibility, prioridade e primeiro loop candidato, ou o veto que tirou a
 candidata.
 
+### Estimar valor do problema
+
+`tasks/comercial/valor-do-problema/estimar-valor-problema.md`. Valor do problema
+por cadeia causal, com faixa, procedência e rótulo, das hipóteses por CNAE antes
+da reunião à estimativa declarada depois dela: o condutor roda o script e grava
+o snapshot; este papel só confere que a saída corresponde às entradas e ao
+comando do script.
+
 ### Testar pré-venda
 
 `tasks/comercial/venda/testar-pre-venda.md`. Pre-Sales Scope Gate: problema e
@@ -118,14 +128,17 @@ comercial. Os erros que ele evita são da mesma família: trabalho antes do caix
 build porque houve pagamento, margem sem a hora do Founder, upsell vendido como
 DEEPEN. A `avaliar-problema-conta` passou do `revisor-doutrina` para cá, com id
 e conteúdo preservados, porque a seleção abre o percurso; os critérios continuam
-na KB `doutrina`. O papel é o teste do percurso, não um cargo: a DC-GC-07-018
-manda dar dono às funções de prospecting, discovery, closing e sustain sem
-contratar por analogia, e a DC-GA-110 descarta agent classes espelhando cargos.
-Prospectar, negociar e fechar continuam com o Nobel. Simplicity Gate em
-29-10-2026, com parecer do Codex: PROSSEGUIR. Custo de manutenção: um agente e
-sete tasks a manter contra a DR-07 e, depois, contra a DR-12 (números). A DR-10
-deu o mecanismo de competência (`kb/conselho/competencia-decisoria/`), sem
-nomear responsáveis pelas funções comerciais; a pendência segue.
+na KB `doutrina`. A oitava task, `estimar-valor-problema`, entrou em 25-11-2026
+pelo cartão 1A do Nobel, no mesmo papel de ler e propor: o condutor calcula e
+grava, o agente confere. O papel é o teste do percurso, não um cargo: a
+DC-GC-07-018 manda dar dono às funções de prospecting, discovery, closing e
+sustain sem contratar por analogia, e a DC-GA-110 descarta agent classes
+espelhando cargos. Prospectar, negociar e fechar continuam com o Nobel.
+Simplicity Gate em 29-10-2026, com parecer do Codex: PROSSEGUIR. Custo de
+manutenção: um agente e sete tasks a manter contra a DR-07 e, depois, contra a
+DR-12 (números). A DR-10 deu o mecanismo de competência
+(`kb/conselho/competencia-decisoria/`), sem nomear responsáveis pelas funções
+comerciais; a pendência segue.
 
 ## Envelope de authority
 

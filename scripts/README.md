@@ -71,6 +71,18 @@ a saída registrada. Somente leitura e biblioteca padrão; não escolhe tarifa, 
 reconhece receita nem decide alocação. Regressões, com o ensaio manual de
 números fictícios, em `scripts/comercial/testes/calcular-contribuicao-teste.py`.
 
+### Valor do problema
+
+`scripts/comercial/calcular-valor-problema.py` retorna hipóteses por cadeia
+causal e calcula perda corrente e horas valoradas, com faixa, procedência e
+sensibilidade. Reconcilia a estimativa com a baseline e calcula o efeito da
+métrica no resultado. Executado pelo condutor na
+`tasks/comercial/valor-do-problema/estimar-valor-problema.md`. Chamado na
+pesquisa pré-reunião, em `testar-viabilidade` e em `testar-outcome`. Somente
+leitura, sem rede ou segredo. Não define preço, captura ou threshold nem valida
+outcome. Regressões do ensaio manual fictício em
+`scripts/comercial/testes/calcular-valor-problema-teste.py`.
+
 ### Cópia do design system
 
 `scripts/comercial/sincronizar-design-system.py` confere se

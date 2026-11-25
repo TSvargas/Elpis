@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-23"
+last_updated: "2026-11-25"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -647,6 +647,28 @@ domains:
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses HP-GC-07-001 a 007, adiados e descartados do Simplicity Gate da DR, parâmetros entregues à DR-12, registro de revisão, pendências recebidas de unidades anteriores e decisões locais da conversão; nada aqui é regra"
+
+  valor-do-problema:
+    name: Valor do problema
+    description: "Estimativa do valor do problema da conta por cadeia causal: forma canônica, procedência e rótulo, classes que não se somam, momentos da pré-reunião ao resultado e catálogo de cadeias por CNAE e área; sem preço, captura, threshold ou validação de outcome"
+    path: comercial/valor-do-problema
+    version: v1
+    primary_agent: revisor-comercial
+    validated: "2026-11-25"
+    source: "Cartão 1A e decisões 1A e 2A do Nobel em 25-11-2026; KBs venda e implantacao; prior de mercado da Nova Orison (~/Palantir/orison/comercial/market-prior.md)"
+    canon: pendente
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: cadeia-causal-de-valor
+        path: concepts/cadeia-causal-de-valor.md
+        confidence: 0.7
+    patterns: []
+    references:
+      - name: cadeias-causais
+        path: references/cadeias-causais.yaml
+        note: "Catálogo lido pelo script calcular-valor-problema.py; cinco cadeias semente com origem e confiança; sem número de referência"
 
   design:
     name: Design, apresentação e narrativa

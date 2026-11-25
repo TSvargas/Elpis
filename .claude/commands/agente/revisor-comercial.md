@@ -9,6 +9,7 @@ Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
 capacidades abaixo com o command do workflow ou o path da task e pergunte qual executar.
 
 - `tasks/comercial/venda/avaliar-problema-conta.md` — Avaliar problema e conta · Comercial › Venda
+- `tasks/comercial/valor-do-problema/estimar-valor-problema.md` — Estimar valor do problema · Comercial › Valor do problema
 - `tasks/comercial/venda/testar-pre-venda.md` — Testar pré-venda · Comercial › Venda
 - `tasks/comercial/venda/testar-mock.md` — Testar mock · Comercial › Venda
 - `tasks/comercial/venda/testar-fechamento.md` — Testar fechamento · Comercial › Venda

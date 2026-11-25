@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.15"
-last_updated: "2026-11-23"
+version: "1.16"
+last_updated: "2026-11-25"
 
 topicos:
   conselho:
@@ -114,6 +114,10 @@ topicos:
         nome: Outbound
         escopo: "Descoberta, shortlist e enriquecimento seletivo com orçamento; não altera a doutrina de demanda nem os gates de venda. Apollo é adaptador; decisão 1A do Nobel em 09-11-2026, renomeada outbound em 10-11-2026."
         fontes: ["Nobel, 09-11-2026", "Apollo CLI 2.1.0"]
+      valor-do-problema:
+        nome: Valor do problema
+        escopo: "Estimativa do valor do problema da conta por cadeia causal, da pesquisa pré-reunião ao resultado: catálogo de cadeias por CNAE e área, variáveis com faixa e procedência, classes que não se somam e reconciliação com baseline e resultado pela mesma fórmula. Não define preço nem captura, não fixa threshold (checkpoint e First Loop Contract) nem valida outcome (cliente). Subtópico aprovado pelo Nobel em 25-11-2026, decisão 1A."
+        fontes: ["Nobel, cartão 1A e decisões 1A e 2A de 25-11-2026", "DR-07 e DR-04 convertidas", "prior de mercado da Nova Orison"]
 
   campo:
     nome: Campo

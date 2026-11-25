@@ -1,0 +1,247 @@
+# Catálogo lido pelo script. Número de referência só com fonte e base declaradas.
+# Confiança pela escala de kb/_index.yaml. Regra de um cliente só vira geral com
+# segunda ocorrência ou decisão do Nobel.
+version: "1.0"
+validated: "2026-11-25"
+cadeias:
+  - id: atraso-coleta-devolucao
+    nome: Coleta de devolução fora do prazo
+    area: logistica
+    cnae: ["46", "47"]
+    decisao: ordem e prioridade das coletas de devolução antes da saída do veículo
+    sintomas:
+      - frete extra ou viagem dedicada para buscar devolução
+      - crédito ou desconto ao cliente por coleta atrasada
+      - reclamação de devolução não coletada
+    cadeia: fila sem prioridade por prazo → coleta depois do prazo → frete extra e crédito comercial
+    variaveis:
+      volume:
+        nome: Devoluções elegíveis por mês
+        unidade: devoluções/mês
+        pergunta: Quantas devoluções vocês coletam por mês, entre quanto e quanto?
+        baseline: pedidos de devolução no ERP
+      taxa:
+        nome: Taxa de coletas fora do prazo
+        unidade: fração
+        pergunta: De cada dez coletas, quantas saem depois do prazo combinado?
+        baseline: data no comprovante contra o prazo
+      custo_unitario:
+        nome: Custo por coleta atrasada
+        unidade: R$/coleta
+        pergunta: Quando uma coleta atrasa, quanto custa em frete extra e em crédito ao cliente?
+        baseline: fretes e créditos lançados
+    linhas:
+      - id: perda-atrasos
+        classe: perda
+        periodo: mes
+        fatores: [volume, taxa, custo_unitario]
+    metrica: taxa
+    metodo_baseline: >-
+      janelas mensais comparáveis de volume e rota no ERP, com prazo conferido
+      no comprovante
+    confundidores:
+      - sazonalidade
+      - mudança de rota, frota ou motorista
+      - mudança na política de crédito
+    origem: >-
+      caso condutor fictício da trilha de estudo
+      (`~/Aprendizado/trilhas/palantir/caso-condutor.yaml`); estrutura, sem os
+      números do caso
+    confianca: 0.5
+
+  - id: multa-contratual-fornecedor
+    nome: Multa em contrato com fornecedor
+    area: compras-e-contratos
+    cnae: ["*"]
+    decisao: >-
+      acompanhamento das obrigações com prazo nos contratos com fornecedores
+      (aviso prévio, renovação, volume mínimo, pagamento) antes do vencimento
+    sintomas:
+      - multa ou juros cobrados por fornecedor
+      - renovação automática indesejada
+      - cobrança por volume mínimo não atingido
+    cadeia: prazos sem dono nem alerta → obrigação perdida → multa, juros ou renovação indesejada
+    variaveis:
+      obrigacoes:
+        nome: Obrigações com prazo no trimestre
+        unidade: obrigações/trimestre
+        pergunta: >-
+          Quantos contratos com fornecedores vocês têm, e quantos prazos vencem
+          por trimestre, entre quanto e quanto?
+        baseline: cláusulas dos contratos ativos
+      taxa_descumprimento:
+        nome: Taxa de descumprimento de prazos
+        unidade: fração
+        pergunta: De cada dez prazos, quantos passam sem ação a tempo?
+        baseline: obrigações vencidas contra cumpridas
+      multa_media:
+        nome: Custo médio por descumprimento
+        unidade: R$/descumprimento
+        pergunta: >-
+          Quando um prazo passa, quanto custa em média: multa, juros, mês extra
+          de contrato?
+        baseline: multas e custos lançados
+    linhas:
+      - id: multas
+        classe: perda
+        periodo: trimestre
+        fatores: [obrigacoes, taxa_descumprimento, multa_media]
+    metrica: taxa_descumprimento
+    metodo_baseline: >-
+      trimestres comparáveis, prazos vencidos e multas conferidos contra as
+      cláusulas
+    confundidores:
+      - entrada ou saída de contrato grande
+      - renegociação de cláusula
+      - troca de fornecedor
+    origem: exemplo do Nobel em 25-11-2026 (clínica com multas de fornecedores)
+    confianca: 0.6
+
+  - id: divergencia-recebiveis
+    nome: Divergência em recebíveis de cartão, Pix e plataformas
+    area: financeiro
+    cnae: ["46", "47", "86"]
+    decisao: >-
+      conferência diária do recebido contra o vendido e o contratado (taxa da
+      adquirente, Pix identificado, repasse de plataforma), com contestação no
+      prazo
+    sintomas:
+      - taxa acima da contratada
+      - Pix sem identificação
+      - repasse menor que o esperado
+    cadeia: >-
+      recebimento sem conciliação → divergência fora do prazo de contestação →
+      perda definitiva
+    variaveis:
+      receita_conciliavel:
+        nome: Recebíveis por mês em cartão, Pix e plataformas
+        unidade: R$/mês
+        pergunta: >-
+          Quanto vocês recebem por mês em cartão, Pix e plataformas, entre
+          quanto e quanto?
+        baseline: extratos de adquirentes, banco e plataformas
+      perda_percentual:
+        nome: Fração perdida em divergências de recebíveis
+        unidade: fração
+        pergunta: >-
+          Vocês conferem taxa e repasse contra o contratado? Quando aparece
+          diferença, quanto se recupera?
+        baseline: divergências apuradas e recuperações
+    linhas:
+      - id: perda-divergencias
+        classe: perda
+        periodo: mes
+        fatores: [receita_conciliavel, perda_percentual]
+    metrica: perda_percentual
+    metodo_baseline: conciliação retroativa de meses comparáveis
+    confundidores:
+      - troca de adquirente ou de plano
+      - mudança no mix de meios
+      - recuperação de meses anteriores lançada no período
+    origem: >-
+      prior de mercado, "caixa e recebíveis"
+      (`~/Palantir/orison/comercial/market-prior.md`), e pesquisa de aquisição,
+      item 5.3, sem o número
+    confianca: 0.6
+
+  - id: credito-tributario-documental
+    nome: >-
+      Crédito tributário perdido por nota de entrada inconsistente (PIS e
+      Cofins hoje; CBS e IBS a partir de 2027)
+    area: fiscal
+    cnae: ["46", "68", "69"]
+    decisao: >-
+      validação da nota de entrada (XML, classificação tributária) antes da
+      escrituração, com correção junto ao fornecedor no prazo
+    sintomas:
+      - nota com classificação divergente
+      - crédito glosado ou não aproveitado
+      - retrabalho do contador com notas de entrada
+    cadeia: >-
+      nota sem validação na recepção → crédito não aproveitado → custo
+      tributário maior que o devido
+    variaveis:
+      compras_com_credito:
+        nome: Compras por mês que geram crédito
+        unidade: R$/mês
+        pergunta: >-
+          Quanto vocês compram por mês de fornecedores com nota que gera
+          crédito, entre quanto e quanto?
+        baseline: notas de entrada escrituradas
+      aliquota_credito:
+        nome: Alíquota de crédito
+        unidade: fração
+        pergunta: Qual alíquota de crédito o contador considera nessas compras?
+        baseline: apuração do contador
+      taxa_erro_documental:
+        nome: Taxa de erros em notas de entrada
+        unidade: fração
+        pergunta: Com que frequência o contador devolve ou desconsidera nota de entrada por erro?
+        baseline: inconsistências na validação retroativa
+    linhas:
+      - id: credito-perdido
+        classe: perda
+        periodo: mes
+        fatores: [compras_com_credito, aliquota_credito, taxa_erro_documental]
+    metrica: taxa_erro_documental
+    metodo_baseline: validação retroativa de meses comparáveis com o contador da conta
+    confundidores:
+      - mudança de regra ou alíquota na transição da Reforma
+      - troca de fornecedores principais
+      - mudança de regime
+    origem: >-
+      prior de mercado e pesquisa de aquisição, item 5.2; enquadramento exige
+      o contador da conta
+    confianca: 0.5
+
+  - id: fila-documentos-administrativos
+    nome: Fila administrativa com retrabalho
+    area: administrativo
+    cnae: ["*"]
+    decisao: >-
+      triagem e conferência dos pedidos ou documentos na entrada da fila,
+      antes do processamento
+    sintomas:
+      - documento devolvido por erro ou falta de dado
+      - fila que atrasa no fim do mês
+      - horas extras para dar conta do volume
+    cadeia: >-
+      entrada sem conferência → erro descoberto tarde → horas de retrabalho
+      presas na fila
+    variaveis:
+      volume:
+        nome: Documentos por mês
+        unidade: documentos/mês
+        pergunta: >-
+          Quantos pedidos ou documentos passam por essa fila por mês, entre
+          quanto e quanto?
+        baseline: registros da fila
+      taxa_erro:
+        nome: Taxa de devoluções por erro ou falta de dado
+        unidade: fração
+        pergunta: De cada dez, quantos voltam por erro ou falta de dado?
+        baseline: devoluções e reaberturas
+      horas_por_retrabalho:
+        nome: Horas por retrabalho
+        unidade: h/retrabalho
+        pergunta: Quanto tempo leva para refazer um desses?
+        baseline: apontamento ou amostra cronometrada
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem refaz, com encargos?
+        baseline: folha e encargos da equipe
+    # Multa e atraso cobrados ficam na cadeia de multas, para não contar duas vezes.
+    linhas:
+      - id: horas-de-retrabalho
+        classe: horas
+        periodo: mes
+        fatores: [volume, taxa_erro, horas_por_retrabalho, custo_hora]
+    metrica: taxa_erro
+    metodo_baseline: volume, devoluções e horas de meses comparáveis
+    confundidores:
+      - sazonalidade do volume
+      - mudança de equipe ou de regra
+      - mudança no sistema de origem
+    origem: prior de mercado, "administração"
+    confianca: 0.6

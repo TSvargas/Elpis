@@ -1,6 +1,6 @@
 ---
 id: avaliar-problema-conta
-version: v3
+version: v4
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -22,11 +22,12 @@ comercial, MC-GC-07-01 e DC-GC-07-014, em `~/Palantir/conversao/dr-07.md`.
 
 ## Entradas
 
-| Entrada                              | Origem               | Obrigatória |
-| ------------------------------------ | -------------------- | ----------- |
-| Conta candidata e o que se sabe dela | Nobel, pesquisa, CRM | sim         |
-| Problema operacional candidato       | Nobel, discovery     | sim         |
-| Mercado ou segmento da conta         | Nobel, pesquisa      | não         |
+| Entrada                               | Origem                                                        | Obrigatória |
+| ------------------------------------- | ------------------------------------------------------------- | ----------- |
+| Conta candidata e o que se sabe dela  | Nobel, pesquisa, CRM                                          | sim         |
+| Problema operacional candidato        | Nobel, discovery                                              | sim         |
+| Mercado ou segmento da conta          | Nobel, pesquisa                                               | não         |
+| Saída da estimativa de valor, rótulos | `tasks/comercial/valor-do-problema/estimar-valor-problema.md` | não         |
 
 ## Pré-condições
 
@@ -65,6 +66,13 @@ usado em cada veto (no sponsor, por exemplo, presença, mandato e
 disponibilidade) e, na dúvida, use SEM EVIDÊNCIA. Nota do Founder na fonte
 (F-GA-01-06): separar os critérios que dá para analisar antes da primeira
 reunião dos que só a discovery responde.
+
+Regra local de 25-11-2026, não da fonte: a saída da `estimar-valor-problema`
+entra, com o rótulo, como evidência da consequência (Problem Fit) e da
+capacidade econômica (Account Viability), ao lado das condições da conta (caixa
+e orçamento). Valor alto sem caixa não basta. O critério de "suficiente"
+continua explícito em cada veto; a saída não cria critério novo de veto nem
+score.
 
 Linguagem: "função de seleção" é CANDIDATO no Léxico (multiplicativa: nunca
 virar média); Admissibility é NÃO TRADUZIDO, termo da fonte; outcome, adoption e

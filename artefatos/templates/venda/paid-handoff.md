@@ -8,16 +8,17 @@ no Léxico; outcome e operator são CANDIDATO.
 
 ## 1. Objeto econômico (F-GC-07-05)
 
-| Campo                       | Valor                                            |
-| --------------------------- | ------------------------------------------------ |
-| Problema e primeira decisão | {o que o First Loop muda}                        |
-| Economic buyer              | {pessoa · função}                                |
-| Sponsor                     | {pessoa · função}                                |
-| Operador ouvido             | {pessoa · DD-MM-AAAA} · ou motivo, risco e plano |
-| Boundary de implantação     | {o que entra e o que fica fora}                  |
-| Deliverables                | {quais}                                          |
-| Preço                       | {implantação · recorrência · infraestrutura}     |
-| Horas Founder estimadas     | {por etapa}                                      |
+| Campo                       | Valor                                                                 |
+| --------------------------- | --------------------------------------------------------------------- |
+| Problema e primeira decisão | {o que o First Loop muda}                                             |
+| Valor do problema           | {base e faixa · período · rótulo · data, da `estimar-valor-problema`} |
+| Economic buyer              | {pessoa · função}                                                     |
+| Sponsor                     | {pessoa · função}                                                     |
+| Operador ouvido             | {pessoa · DD-MM-AAAA} · ou motivo, risco e plano                      |
+| Boundary de implantação     | {o que entra e o que fica fora}                                       |
+| Deliverables                | {quais}                                                               |
+| Preço                       | {implantação · recorrência · infraestrutura}                          |
+| Horas Founder estimadas     | {por etapa}                                                           |
 
 ## 2. Antes de assinar ou cobrar (PG-GC-07-03)
 
@@ -25,8 +26,9 @@ no Léxico; outcome e operator são CANDIDATO.
 | --------------------------------- | --------------------------------------------------------------- |
 | First Loop e escopo preliminar    | {onde no instrumento}                                           |
 | Condições de acesso e colaboração | {quais}                                                         |
-| Fórmula ou critério de sucesso    | {fórmula; o valor se fixa no checkpoint}                        |
+| Fórmula ou critério de sucesso    | {métrica relativa à baseline; o valor se fixa no checkpoint}    |
 | Método de medir a baseline        | {qual, por quem}                                                |
+| Janela e confundidores            | {janela comparável da baseline · confundidores}                 |
 | Fallback de inviabilidade         | {redirecionar · crédito} · elegibilidade, valor, prazo, limites |
 | Pagamento inicial                 | {substancial ou majoritário · prazo}                            |
 | Owner do checkpoint               | {pessoa}                                                        |
