@@ -2914,3 +2914,15 @@ atualizar f218642d15984d7eafb3aea4d0851ff3e3c01d6d8c66b7147dfa256dad9cfd45 .clau
 atualizar f218642d15984d7eafb3aea4d0851ff3e3c01d6d8c66b7147dfa256dad9cfd45 .codex/commands/agente/revisor-comercial.md
 atualizar 3f5f7e791de5f3431454ea9c2b39c0325b98b8155edb0ee1d4ba2560c5486a37 README.md
 ```
+
+Delta da revisão adversarial do valor do problema, 25-11-2026. A rodada
+261125-114521-codex (Chief só leitura, depois do commit `bff9190`) aceitou com
+seis ajustes, aplicados pelo Worker 261125-114830-codex: janela do resultado
+iniciada antes do live perde o selo MEDIÇÃO APÓS O LIVE e leva o limiar a
+EVIDÊNCIA INSUFICIENTE (datas); escalares do YAML entram direto em `Decimal`,
+com recusa de `inf` e `nan`; a calibração usa os rótulos calculados; o subtotal
+anual sai como PROJEÇÃO, com a procedência mais fraca em campo próprio;
+`testar-fechamento` v5 e `paid-handoff` deixam o valor e os campos derivados
+condicionados a haver estimativa, com a janela comparável pactuada pelo
+condutor. Gate do Chief: 18 testes OK por `verificar gate` e validar-ativos com
+0 erro. — [Claude · 25-11-2026]

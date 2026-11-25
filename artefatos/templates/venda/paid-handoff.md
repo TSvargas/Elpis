@@ -8,6 +8,9 @@ no Léxico; outcome e operator são CANDIDATO.
 
 ## 1. Objeto econômico (F-GC-07-05)
 
+Preencha o valor do problema quando houver estimativa. A apresentação de só o
+máximo ou de uma promessa de resultado bloqueia o fechamento.
+
 | Campo                       | Valor                                                                 |
 | --------------------------- | --------------------------------------------------------------------- |
 | Problema e primeira decisão | {o que o First Loop muda}                                             |
@@ -21,6 +24,10 @@ no Léxico; outcome e operator são CANDIDATO.
 | Horas Founder estimadas     | {por etapa}                                                           |
 
 ## 2. Antes de assinar ou cobrar (PG-GC-07-03)
+
+Quando houver estimativa, use o bloco "Para proposta e contrato" para preencher
+a métrica, o método da baseline e os confundidores. O condutor pactua a janela
+comparável e a registra neste quadro.
 
 | Item                              | Cláusula ou evidência                                           |
 | --------------------------------- | --------------------------------------------------------------- |

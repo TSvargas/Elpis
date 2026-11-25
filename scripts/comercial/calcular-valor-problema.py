@@ -51,6 +51,31 @@ class EntradaInvalida(ValueError):
     pass
 
 
+class DecimalSafeLoader(yaml.SafeLoader):
+    def construir_decimal(self, no):
+        valor = self.construct_scalar(no).replace("_", "")
+        try:
+            if ":" in valor:
+                # Preserve a notação sexagesimal do SafeLoader sem passar por float.
+                sinal = "-" if valor.startswith("-") else ""
+                inteiro, ponto, fracao = valor.lstrip("+-").partition(".")
+                segundos = 0
+                for parte in inteiro.split(":"):
+                    segundos = segundos * 60 + int(parte)
+                valor = f"{sinal}{segundos}{ponto}{fracao}"
+            numero = Decimal(valor)
+        except (DecimalException, ValueError):
+            numero = None
+        if numero is None or not numero.is_finite():
+            raise yaml.constructor.ConstructorError(
+                None, None, "esperado número YAML finito", no.start_mark
+            )
+        return numero
+
+
+DecimalSafeLoader.add_constructor("tag:yaml.org,2002:float", DecimalSafeLoader.construir_decimal)
+
+
 def mapa(valor, campo):
     if not isinstance(valor, dict):
         raise EntradaInvalida(f"{campo}: esperado mapa YAML")
@@ -158,7 +183,7 @@ def validar_catalogo(dados):
     return cadeias
 
 
-def validar_variavel(dados, campo, momento, fracao=False):
+def validar_variavel(dados, campo, momento, fracao=False, *, live=None):
     tem_valor = dados.get("valor") is not None
     tem_faixa = any(dados.get(extremo) is not None for extremo in EXTREMOS)
     if tem_valor and tem_faixa:
@@ -187,8 +212,9 @@ def validar_variavel(dados, campo, momento, fracao=False):
         if inicio > fim:
             raise EntradaInvalida(f"{campo}.janela: início posterior ao fim")
         janela = {"inicio": inicio, "fim": fim}
+    antes_do_live = janela is not None and live is not None and janela["inicio"] < live
     return dict(zip(EXTREMOS, (provavel, minimo, maximo)),
-                procedencia=procedencia, janela=janela)
+                procedencia=procedencia, janela=janela, antes_do_live=antes_do_live)
 
 
 def validar_limiar(dados, momento, cadeias):
@@ -225,6 +251,7 @@ def validar_snapshot(dados):
     live = dados.get("live_em")
     if momento == "resultado" or live is not None:
         live = data_iso(live, "live_em")
+    live_resultado = live if momento == "resultado" else None
 
     cadeias = {}
     for id_cadeia, cadeia in indexar(dados.get("cadeias"), "snapshot.cadeias", "cadeia").items():
@@ -246,7 +273,9 @@ def validar_snapshot(dados):
             unidade = texto(variavel.get("unidade"), f"{campo}.unidade")
             unidades[fator] = unidade
             if any(variavel.get(chave) is not None for chave in ("valor", *EXTREMOS)):
-                evidencias[fator] = validar_variavel(variavel, campo, momento, unidade == "fração")
+                evidencias[fator] = validar_variavel(
+                    variavel, campo, momento, unidade == "fração", live=live_resultado
+                )
         cadeias[id_cadeia] = {"metrica": cadeia["metrica"], "linhas": linhas,
                              "evidencias": evidencias, "unidades": unidades}
 
@@ -257,7 +286,7 @@ def validar_snapshot(dados):
 
 def ler_yaml(caminho):
     try:
-        return yaml.safe_load(Path(caminho).read_text(encoding="utf-8"))
+        return yaml.load(Path(caminho).read_text(encoding="utf-8"), Loader=DecimalSafeLoader)
     except (OSError, UnicodeError, yaml.YAMLError, ValueError) as exc:
         raise EntradaInvalida(f"{caminho}: {exc}") from None
 
@@ -336,8 +365,10 @@ def mais_fraca(procedencias):
     return min(procedencias, key=PROCEDENCIAS.index)
 
 
-def rotulo(procedencia, momento):
+def rotulo(procedencia, momento, antes_do_live):
     if procedencia == "medida":
+        if antes_do_live:
+            return "MEDIÇÃO"
         return "BASELINE MEDIDA" if momento == "checkpoint" else "MEDIÇÃO APÓS O LIVE"
     return "ESTIMATIVA DECLARADA" if procedencia == "declarada" else "HIPÓTESE"
 
@@ -365,6 +396,7 @@ def calcular_linha(linha, evidencias):
     return {
         "faixa": faixa, "sensibilidade": sensibilidade,
         "procedencia": mais_fraca(v["procedencia"] for v in valores),
+        "antes_do_live": any(v["antes_do_live"] for v in valores),
     }
 
 
@@ -426,10 +458,17 @@ def diverge_catalogo(cadeia, referencia):
                    for fator, unidade in cadeia["unidades"].items()))
 
 
-def aviso_procedencia(evidencias, momento):
+def avisos_evidencia(evidencias, momento):
     if momento == "pos-reuniao":
         return []
-    return [fator for fator, valor in evidencias.items() if valor["procedencia"] != "medida"]
+    avisos = []
+    nao_medidas = [fator for fator, valor in evidencias.items() if valor["procedencia"] != "medida"]
+    if nao_medidas:
+        avisos.append(f"fatores sem procedência medida em {momento}: {', '.join(nao_medidas)}")
+    anteriores = [fator for fator, valor in evidencias.items() if valor["antes_do_live"]]
+    if anteriores:
+        avisos.append(f"fatores com janela iniciada antes do live: {', '.join(anteriores)}")
+    return avisos
 
 
 def calcular(snapshot, catalogo):
@@ -440,9 +479,7 @@ def calcular(snapshot, catalogo):
         avisos = []
         if diverge_catalogo(cadeia, referencia):
             avisos.append("definição do snapshot difere do catálogo")
-        nao_medidas = aviso_procedencia(cadeia["evidencias"], momento)
-        if nao_medidas:
-            avisos.append(f"fatores sem procedência medida em {momento}: {', '.join(nao_medidas)}")
+        avisos.extend(avisos_evidencia(cadeia["evidencias"], momento))
 
         linhas = []
         for id_linha, linha in cadeia["linhas"].items():
@@ -498,7 +535,7 @@ def comparar_limiar(limiar, antes, depois, live):
     medido = b["provavel"] if b and b["procedencia"] == "medida" else None
     if not a or a["procedencia"] != "medida" or medido is None:
         estado = "SEM EVIDÊNCIA (métrica não medida)"
-    elif not (a["janela"]["fim"] < live and limiar["acordado_em"] < live):
+    elif b["antes_do_live"] or a["janela"]["fim"] >= live or limiar["acordado_em"] >= live:
         estado = "EVIDÊNCIA INSUFICIENTE (datas)"
     elif OPERADORES[limiar["operador"]](medido, limiar["valor"]):
         estado = "ALCANÇADO"
@@ -530,12 +567,8 @@ def reconciliar(antes, depois):
             raise EntradaInvalida(f"definição diferente entre ANTES e DEPOIS: {id_cadeia}")
 
         linha_a, linha_b = a["evidencias"], b["evidencias"]
-        avisos = []
-        for snapshot, evidencias in ((antes, linha_a), (depois, linha_b)):
-            faltam_medidas = aviso_procedencia(evidencias, snapshot["momento"])
-            if faltam_medidas:
-                avisos.append(f"fatores sem procedência medida em {snapshot['momento']}: "
-                              f"{', '.join(faltam_medidas)}")
+        avisos = avisos_evidencia(linha_a, antes["momento"])
+        avisos.extend(avisos_evidencia(linha_b, depois["momento"]))
         fatores_calibrados = {}
         linhas = []
         for id_linha, linha in a["linhas"].items():
@@ -551,8 +584,10 @@ def reconciliar(antes, depois):
                 base, minimo, maximo = calculo_a["faixa"]
                 depois_base = calculo_b["faixa"][0]
                 item.update(antes=base, depois=depois_base, desvio=desvio(base, depois_base),
-                            rotulo_antes=rotulo(calculo_a["procedencia"], antes["momento"]),
-                            rotulo_depois=rotulo(calculo_b["procedencia"], depois["momento"]))
+                            rotulo_antes=rotulo(calculo_a["procedencia"], antes["momento"],
+                                               calculo_a["antes_do_live"]),
+                            rotulo_depois=rotulo(calculo_b["procedencia"], depois["momento"],
+                                                calculo_b["antes_do_live"]))
                 if calibracao:
                     item["dentro_da_faixa"] = minimo <= depois_base <= maximo
                 else:
@@ -617,7 +652,7 @@ def linha_calculada(item, momento):
 
     procedencia = item["procedencia"]
     resposta = dict(
-        comum, **faixa_em_reais(item["faixa"]), rotulo=rotulo(procedencia, momento),
+        comum, **faixa_em_reais(item["faixa"]), rotulo=rotulo(procedencia, momento, item["antes_do_live"]),
         procedencia=procedencia,
         sensibilidade=[{"fator": fator, "oscilacao": fixo(oscilacao), "percentual": int(fixo(pct, 0))}
                        for fator, oscilacao, pct in item["sensibilidade"]],
@@ -643,7 +678,7 @@ def relatorio_calculo(snapshot, catalogo):
         "conta": snapshot["conta"], "momento": momento, "data": snapshot["data"].isoformat(),
         "dados_ficticios": snapshot["dados_ficticios"], "cadeias": cadeias,
         "subtotais": {
-            classe: dict(faixa_em_reais(item["faixa"]), rotulo=rotulo(item["procedencia"], momento))
+            classe: dict(faixa_em_reais(item["faixa"]), rotulo="PROJEÇÃO", procedencia=item["procedencia"])
             for classe, item in classes.items()
         },
         "fora_do_subtotal": [
@@ -693,7 +728,8 @@ def texto_calculo(resposta):
 
     yield "Subtotais por classe, sem somar classes entre si; supõem cadeias sem custo em comum:"
     for classe, item in resposta["subtotais"].items():
-        yield f"  {classe} projeção por ano: {texto_faixa(item)} · rótulo {item['rotulo']}"
+        yield (f"  {classe} projeção por ano: {texto_faixa(item)} · rótulo {item['rotulo']}"
+               f" (procedência mais fraca: {item['procedencia']})")
     if resposta["fora_do_subtotal"]:
         yield f"  Fora do subtotal: {', '.join(resposta['fora_do_subtotal'])}"
 
@@ -774,19 +810,19 @@ def texto_reconciliacao(resposta):
             desvio_pct = percentagem(l["desvio_percentual"])
             if "dentro_da_faixa" in l:
                 dentro = "sim" if l["dentro_da_faixa"] else "não"
-                yield (f"{prefixo} estimado {l['antes']} → medido {l['depois']}{desvio_pct}"
+                yield (f"{prefixo} {l['rotulo_antes']} {l['antes']}"
+                       f" → {l['rotulo_depois']} {l['depois']}{desvio_pct}"
                        f" · dentro da faixa estimada: {dentro}")
-            else:
-                yield (f"{prefixo} baseline {l['antes']} → depois {l['depois']}"
-                       f" · variação total {l['variacao_total']}{desvio_pct}")
-                yield (f"    efeito da métrica {l['metrica']} ({l['metrica_antes']} → {l['metrica_depois']}),"
-                       f" demais na baseline: {l['efeito_metrica']} · demais variáveis: {l['demais_variaveis']}")
-                if "projecao_ano" in l:
-                    p = l["projecao_ano"]
-                    yield (f"    projeção por ano: variação total {p['variacao_total']}"
-                           f" · efeito da métrica {p['efeito_metrica']}")
-            if (a["momento"] == "checkpoint" and l["rotulo_antes"] != "BASELINE MEDIDA"
-                    or l["rotulo_depois"] not in ("BASELINE MEDIDA", "MEDIÇÃO APÓS O LIVE")):
+                continue
+            yield (f"{prefixo} baseline {l['antes']} → depois {l['depois']}"
+                   f" · variação total {l['variacao_total']}{desvio_pct}")
+            yield (f"    efeito da métrica {l['metrica']} ({l['metrica_antes']} → {l['metrica_depois']}),"
+                   f" demais na baseline: {l['efeito_metrica']} · demais variáveis: {l['demais_variaveis']}")
+            if "projecao_ano" in l:
+                p = l["projecao_ano"]
+                yield (f"    projeção por ano: variação total {p['variacao_total']}"
+                       f" · efeito da métrica {p['efeito_metrica']}")
+            if l["rotulo_antes"] != "BASELINE MEDIDA" or l["rotulo_depois"] != "MEDIÇÃO APÓS O LIVE":
                 yield (f"    Rótulo em {a['momento']}: {l['rotulo_antes']} "
                        f"· em {b['momento']}: {l['rotulo_depois']}")
 

@@ -48,7 +48,7 @@ Cadeia atraso-coleta-devolucao · Coleta de devolução fora do prazo
     Confundidores: sazonalidade; mudança de rota, frota ou motorista; mudança na política de crédito
     Threshold: fixado no checkpoint e registrado no First Loop Contract, ratificado pela autoridade do cliente
 Subtotais por classe, sem somar classes entre si; supõem cadeias sem custo em comum:
-  perda projeção por ano: base 288000.00 · mínimo 157500.00 · máximo 472500.00 · rótulo ESTIMATIVA DECLARADA
+  perda projeção por ano: base 288000.00 · mínimo 157500.00 · máximo 472500.00 · rótulo PROJEÇÃO (procedência mais fraca: declarada)
 """
 
 
@@ -204,8 +204,20 @@ class EnsaioManual(unittest.TestCase):
                     "    obrigacoes: 200 → 210 (+5.0%)",
                     "    taxa_descumprimento: 0.1 → 0.12 (+20.0%)",
                     "    multa_media: 5000 → 4500 (-10.0%)",
-                    "  multas [perda] por trimestre: estimado 100000.00 → medido 113400.00 (+13.4%)"
+                    "  multas [perda] por trimestre: ESTIMATIVA DECLARADA 100000.00"
+                    " → BASELINE MEDIDA 113400.00 (+13.4%)"
                     " · dentro da faixa estimada: sim")
+
+    def test_calibracao_com_custo_declarado(self):
+        dados = checkpoint()
+        custo = dados["cadeias"][0]["variaveis"]["custo_unitario"]
+        custo["procedencia"] = "declarada"
+        custo["valor"] = 320
+        saida = self.linhas(self.reconciliar(estimativa_coleta(), dados),
+                            "  perda-atrasos [perda] por mês: ESTIMATIVA DECLARADA 24000.00"
+                            " → ESTIMATIVA DECLARADA 25600.00 (+6.7%)"
+                            " · dentro da faixa estimada: sim")
+        self.assertNotIn("    custo_unitario:", saida)
 
     def test_06_clinica_resultado(self):
         # À mão: 205 × 0.04 × 4500 = 36900. Δ -76500.
@@ -230,9 +242,9 @@ class EnsaioManual(unittest.TestCase):
         self.assertEqual(saida.splitlines()[-3:], [
             "Subtotais por classe, sem somar classes entre si; supõem cadeias sem custo em comum:",
             "  perda projeção por ano: base 400000.00 · mínimo 129600.00 · máximo 985600.00"
-            " · rótulo ESTIMATIVA DECLARADA",
+            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
             "  horas projeção por ano: base 15000.00 · mínimo 15000.00 · máximo 15000.00"
-            " · rótulo ESTIMATIVA DECLARADA",
+            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
         ])
 
     def test_08_hipoteses(self):
@@ -282,6 +294,41 @@ class EnsaioManual(unittest.TestCase):
                 if caso == "procedencia":
                     self.assertIn("  Aviso: fatores sem procedência medida em resultado: taxa", saida)
                     self.assertIn("em resultado: ESTIMATIVA DECLARADA", saida)
+
+    def test_janela_da_metrica_no_resultado(self):
+        for inicio, fim, rotulo, estado in (
+            ("2027-01-10", "2027-01-15", "MEDIÇÃO", "EVIDÊNCIA INSUFICIENTE (datas)"),
+            ("2027-01-10", "2027-01-25", "MEDIÇÃO", "EVIDÊNCIA INSUFICIENTE (datas)"),
+            ("2027-01-20", "2027-02-28", "MEDIÇÃO APÓS O LIVE", "ALCANÇADO"),
+        ):
+            with self.subTest(inicio=inicio, fim=fim):
+                dados = resultado()
+                taxa = dados["cadeias"][0]["variaveis"]["taxa"]
+                taxa["janela"] = {"inicio": inicio, "fim": fim}
+                codigo, saida = self.calcular(dados, "--json")
+                self.assertEqual(codigo, 0, saida)
+                calculo = json.loads(saida)["cadeias"][0]
+                linha = calculo["linhas"][0]
+                self.assertEqual(linha["rotulo"], rotulo)
+                self.assertEqual(linha["procedencia"], "medida")
+                codigo, saida = self.reconciliar(checkpoint(), dados, "--json")
+                self.assertEqual(codigo, 0, saida)
+                reconciliacao = json.loads(saida)["cadeias"][0]
+                self.assertEqual(reconciliacao["linhas"][0]["rotulo_depois"], rotulo)
+                self.assertEqual(reconciliacao["limiar"]["estado"], estado)
+                avisos = ["fatores com janela iniciada antes do live: taxa"] if rotulo == "MEDIÇÃO" else []
+                self.assertEqual(calculo["avisos"], avisos)
+                self.assertEqual(reconciliacao["avisos"], avisos)
+
+    def test_janela_anterior_ao_live_em_outro_fator(self):
+        dados = resultado()
+        custo = dados["cadeias"][0]["variaveis"]["custo_unitario"]
+        custo["janela"] = {"inicio": "2027-01-10", "fim": "2027-01-15"}
+        self.linhas(self.reconciliar(checkpoint(), dados),
+                    "  Aviso: fatores com janela iniciada antes do live: custo_unitario",
+                    "    Rótulo em checkpoint: BASELINE MEDIDA · em resultado: MEDIÇÃO",
+                    "  Limiar: taxa <= 0.1 · medido 0.0875 → ALCANÇADO"
+                    " (comparação numérica; o veredito é da testar-outcome)")
 
     def test_10_recusas(self):
         # À mão: ausência de fator torna a linha uma lacuna (0). Entradas
@@ -353,7 +400,16 @@ class EnsaioManual(unittest.TestCase):
         self.assertEqual(linha["beneficio"]["base"], "12000.00")
         self.assertEqual(linha["sensibilidade"][0],
                          {"fator": "taxa", "oscilacao": "12000.00", "percentual": 46})
-        self.assertEqual(dados["subtotais"]["perda"]["base"], "288000.00")
+        self.assertEqual(dados["subtotais"]["perda"], {
+            "base": "288000.00", "minimo": "157500.00", "maximo": "472500.00",
+            "rotulo": "PROJEÇÃO", "procedencia": "declarada",
+        })
+        codigo, saida = self.calcular(checkpoint(), "--json")
+        self.assertEqual(codigo, 0, saida)
+        self.assertEqual(json.loads(saida)["subtotais"]["perda"], {
+            "base": "288000.00", "minimo": "288000.00", "maximo": "288000.00",
+            "rotulo": "PROJEÇÃO", "procedencia": "medida",
+        })
         codigo, saida = self.reconciliar(checkpoint(), resultado(), "--json")
         self.assertEqual(codigo, 0, saida)
         cadeia_resultado = json.loads(saida)["cadeias"][0]
@@ -369,6 +425,23 @@ class EnsaioManual(unittest.TestCase):
         self.assertEqual(codigo, 0, saida)
         linha = json.loads(saida)["cadeias"][0]["linhas"][0]
         self.assertEqual(linha["base"], "999999999999999999980000000000000000000.10")
+
+    def test_limiar_com_decimal_yaml_sem_aspas(self):
+        antes = self.gravar("antes.yaml", checkpoint())
+        depois = Path(self.gravar("depois.yaml", resultado()))
+        original = depois.read_text(encoding="utf-8")
+        for literal in ("0.100000000000000001", "0:00.100000000000000001"):
+            with self.subTest(literal=literal):
+                entrada = original.replace("valor: 0.0875\n", f"valor: {literal}\n")
+                depois.write_text(entrada, encoding="utf-8")
+                self.linhas(rodar("reconciliar", antes, str(depois)),
+                            "  Limiar: taxa <= 0.1 · medido 0.100000000000000001 → NÃO ALCANÇADO"
+                            " (comparação numérica; o veredito é da testar-outcome)")
+
+    def test_recusa_decimal_yaml_nao_finito(self):
+        for valor in (float("inf"), float("-inf"), float("nan")):
+            with self.subTest(valor=valor):
+                self.erro(self.calcular(resultado((400, valor, 300))), "número YAML finito")
 
     def test_esqueleto_e_definicao_congelada(self):
         saida = self.linhas(
@@ -389,7 +462,7 @@ class EnsaioManual(unittest.TestCase):
                             "  Aviso: definição do snapshot difere do catálogo",
                             "  perda-atrasos [perda] por ano: base 24000.00 · mínimo 13125.00 · máximo 39375.00",
                             "  perda projeção por ano: base 24000.00 · mínimo 13125.00 · máximo 39375.00"
-                            " · rótulo ESTIMATIVA DECLARADA")
+                            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)")
         self.assertNotIn("    projeção por ano:", saida)
 
 
