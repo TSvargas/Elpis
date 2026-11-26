@@ -1,6 +1,6 @@
 ---
 id: montar-shortlist-outbound
-version: v4
+version: v5
 executor: worker
 perfil: padrao
 mecanismo: scripts/comercial/prospeccao.py
@@ -31,7 +31,11 @@ Nome ou CNAE fiscal principal (com `--incluir-cnae-secundario` opcional),
 filtros opcionais de município, UF, porte, Simples Nacional (`--simples s` ou
 `n`), capital social mínimo (`--capital-min`), matriz (`--somente-matriz`) e
 natureza jurídica (`--natureza-juridica`), limite da shortlist de 1 a 100 e
-orçamento Apify em USD. Para Apify, delimite uma cidade e UF no resultado do
+orçamento Apify em USD. Porte e capital social mínimo não filtram por padrão: a
+shortlist só ordena por porte. Entram como filtro quando o Nobel pedir na
+rodada, com o recorte registrado, e nunca valem como juízo de capacidade de
+pagar (DR-14, Parâmetros vigentes, item 3, importada por decisão do Nobel;
+decisão 1A de 25-11-2026). Para Apify, delimite uma cidade e UF no resultado do
 CNPJ. Quando o nome ou a descrição do CNAE não representar o recorte comercial,
 informe `--categoria-apify`. O valor padrão de `--orcamento-usd` é zero.
 `--repetir` aceita contas já listadas em shortlist anterior. `registrar` e

@@ -1,6 +1,6 @@
 ---
 id: buscar-empresas-cnpj
-version: v4
+version: v5
 executor: mecanismo
 mecanismo: scripts/comercial/cnpj.py
 agents: [operador-outbound]
@@ -27,6 +27,11 @@ Nome, CNAE fiscal principal (ou também secundário com
 matriz (`--somente-matriz`) ou código de natureza jurídica
 (`--natureza-juridica`). Aplique os filtros do ICP já autorizado, o limite de
 resultados e a competência necessária.
+
+Porte e capital social mínimo não filtram por padrão: a busca só ordena por
+porte. Entram como filtro quando o Nobel pedir na rodada, com o recorte
+registrado, e nunca valem como juízo de capacidade de pagar (DR-14, Parâmetros
+vigentes, item 3, importada por decisão do Nobel; decisão 1A de 25-11-2026).
 
 ## Pré-condições
 

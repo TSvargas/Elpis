@@ -2990,3 +2990,11 @@ pós-reunião, com "Ocorrências por período" mesmo sem impacto; task
 `estimar-valor-problema` v3, `pesquisar-conta-pre-reuniao` v5 e
 `testar-fechamento` v7. Gate do Chief: suíte OK por `verificar gate` e
 validar-ativos com 0 erro. — [Claude · 25-11-2026]
+
+Decisão 1A do Nobel em 25-11-2026 sobre os filtros de porte e capital na busca,
+que a ficha da rodada 2 do valor do problema deixou para ele:
+`buscar-empresas-cnpj` v5 e `montar-shortlist-outbound` v5 não filtram por
+porte nem por capital social por padrão e só ordenam por porte; o filtro entra
+quando o Nobel pede na rodada, com o recorte registrado, e nunca vale como juízo
+de capacidade de pagar (DR-14, Parâmetros vigentes, item 3, importada antes da
+conversão). validar-ativos com 0 erro. — [Claude · 25-11-2026]
