@@ -2974,3 +2974,19 @@ atualizar f95cfcbd5d7d39ea19b1fbf9384ed20f7432e5ea254ebe655c5c9827f70cd74d artef
 atualizar ea5b2f6cd2fcf70872b03b8b968e955905d02307cdc0e0851eae43cb07a0ef96 artefatos/templates/implantacao/outcome-evidence.md
 atualizar 27a352a2ed0c630fe7d615d4dfb7d55aedbd367aca0272409a6cdeec9b97dc89 ARCHITECTURE.md
 ```
+
+Delta da revisão e do teste da rodada 2 do valor do problema, 25-11-2026. A
+revisão adversarial 261125-212222-codex devolveu o commit `1c0638c` (total
+declarado vazando para o checkpoint, procedência perdida no declarado, limiar
+com instâncias, `--todas` omitindo cadeias, regra de extremos pareados que
+falha quando a taxa cai, referência de base incompatível, porte como evidência
+na pesquisa e exigência de horas pela existência da linha). Os dois testes com
+reuniões sintéticas (analistas 261125-212152-claude e 261125-212158-claude)
+pediram a contagem declarada direto na linha. Worker 261125-213147-codex:
+`reconciliar` calcula cada lado com a própria linha e deixa o checkpoint
+incompleto SEM EVIDÊNCIA; o declarado mostra rótulo e procedência; `limiar.cadeia`
+aceita a instância; `--todas` mostra todas as cadeias; `contagem` por linha no
+pós-reunião, com "Ocorrências por período" mesmo sem impacto; task
+`estimar-valor-problema` v3, `pesquisar-conta-pre-reuniao` v5 e
+`testar-fechamento` v7. Gate do Chief: suíte OK por `verificar gate` e
+validar-ativos com 0 erro. — [Claude · 25-11-2026]

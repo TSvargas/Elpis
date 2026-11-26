@@ -1,6 +1,6 @@
 ---
 id: estimar-valor-problema
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/calcular-valor-problema.py
@@ -89,9 +89,13 @@ aberta vizinha cabe para o que o catálogo não cobre.
 4. Derive pelo mínimo e registre a derivação em comentário ao lado da variável:
    semana para mês × 52 ÷ 12; só faixa declarada, provável no ponto médio, com a
    nota "provável no ponto médio"; expressão vaga ("mil e pouco") vira pergunta
-   de follow-up, e o extremo fica no número dito ("mil"); contagem declarada de
-   eventos entra como `volume` × taxa, com a taxa igual a eventos ÷ volume e
-   extremos pareados, para que o produto reproduza a contagem nos extremos.
+   de follow-up, e o extremo fica no número dito ("mil"). A contagem declarada
+   entra em `contagem` na linha, com faixa ou valor, procedência e fonte.
+   Contagem física com custo unitário vira `contagem` × custo. O script mostra
+   as ocorrências conhecidas mesmo quando falta evidência do impacto. Referência
+   setorial com base incompatível com a variável fica só como contexto, como
+   glosa sobre receita para uma taxa sobre guias. Use referência na fórmula
+   apenas quando a base for compatível.
 5. Total declarado sem os fatores (R$ por mês, horas por mês) entra em
    `declarado` na linha; os fatores que faltam viram follow-up. Com os fatores
    completos, o cálculo vale e o declarado sai ao lado, para conferência.
@@ -104,7 +108,8 @@ aberta vizinha cabe para o que o catálogo não cobre.
    ocorrência da mesma cadeia fora do catálogo, ou decisão do Nobel, é o que a
    leva ao catálogo.
 8. Duas instâncias da mesma cadeia (duas filas, por exemplo) usam ids diferentes
-   no snapshot com `catalogo: {id da cadeia}`.
+   no snapshot com `catalogo: {id da cadeia}`. No checkpoint, `limiar.cadeia`
+   identifica a instância quando a métrica é compartilhada.
 9. Hora extra paga é caixa: linha `perda` acrescentada à cadeia, com os fatores
    da linha de horas mais a fração paga como extra e o custo da hora extra; as
    horas continuam na linha `horas`. O aviso de divergência que essa linha gera
@@ -146,12 +151,12 @@ follow-up. Na pré-reunião, a saída de `hipoteses` e o roteiro, sem snapshot.
 
 ## Falhas conhecidas
 
-| Falha                                       | Resposta                                      |
-| ------------------------------------------- | --------------------------------------------- |
-| "Uns 20 mil"                                | Peça faixa: "entre quanto e quanto"           |
-| Número sugerido pela Orison e só confirmado | Mantém a procedência de origem                |
-| Número do setor como se fosse da conta      | HIPÓTESE                                      |
-| Só o máximo na proposta                     | Base e faixa juntas, nunca só o máximo        |
-| Estimativa usada como baseline              | Baseline só no checkpoint                     |
-| Taxa inventada para caber na forma canônica | `declarado` ou contagem com extremos pareados |
-| Horas somadas à perda                       | Duas vias, sem total                          |
+| Falha                                       | Resposta                                            |
+| ------------------------------------------- | --------------------------------------------------- |
+| "Uns 20 mil"                                | Peça faixa: "entre quanto e quanto"                 |
+| Número sugerido pela Orison e só confirmado | Mantém a procedência de origem                      |
+| Número do setor como se fosse da conta      | HIPÓTESE                                            |
+| Só o máximo na proposta                     | Base e faixa juntas, nunca só o máximo              |
+| Estimativa usada como baseline              | Baseline só no checkpoint                           |
+| Taxa inventada para caber na forma canônica | `contagem` para eventos ou `declarado` para o total |
+| Horas somadas à perda                       | Duas vias, sem total                                |

@@ -1,6 +1,6 @@
 ---
 id: pesquisar-conta-pre-reuniao
-version: v4
+version: v5
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/cnpj.py
@@ -161,11 +161,11 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
      passo 1 são hipóteses não declaradas pela conta e não mudam isso.
    - **Account Viability:** sponsor ou operational ownership, capacidade de
      mudar e adotar e capacidade econômica da conta. Cruze sinais institucionais
-     de governança, mudanças anteriores, cadastro, porte e capital. Apure na
-     reunião mandato, disponibilidade, adoção e recursos ainda sem evidência.
-     Porte, faturamento e capital só ordenam; a capacidade econômica se julga
-     pelo valor do problema e pelas condições da conta (importada da DR-14,
-     Parâmetros vigentes, item 3, por decisão do Nobel de 25-11-2026).
+     de governança, mudanças anteriores e cadastro. Apure na reunião mandato,
+     disponibilidade, adoção e recursos ainda sem evidência. Porte, faturamento
+     e capital só ordenam; a capacidade econômica se julga pelo valor do
+     problema e pelas condições da conta (importada da DR-14, Parâmetros
+     vigentes, item 3, por decisão do Nobel de 25-11-2026).
 
 4. Obtenha o veredito do revisor-comercial pela task
    `tasks/comercial/venda/avaliar-problema-conta.md`. Passe o mapa, as

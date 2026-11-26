@@ -11,9 +11,10 @@ Uso (python3 scripts/comercial/calcular-valor-problema.py):
 Somente leitura, sem rede nem segredo. Não grava arquivos: esqueleto imprime
 YAML em stdout. O condutor grava o snapshot em ~/.local/share/orison/valor/,
 fora do git, com permissão 0600. A redução opcional fica na linha, em reducao,
-com faixa ou valor e procedência. No pós-reunião, declarado na linha registra
-o total informado pela conta. No checkpoint, limiar fica na raiz do
-snapshot e identifica a métrica pela variável. A opção global --catalogo
+com faixa ou valor e procedência. No pós-reunião, declarado registra o total
+e contagem registra as ocorrências por período. No checkpoint, limiar fica
+na raiz e identifica a métrica pela variável e, quando indicado, pela
+instância em cadeia. A opção global --catalogo
 ARQUIVO precede o subcomando. Reconciliar usa as definições dos snapshots.
 Não define preço, captura ou threshold nem valida outcome.
 """
@@ -48,6 +49,8 @@ VARIAVEL = r"[a-z_][a-z0-9_]*"
 CNAE = r"[0-9]{2,7}"
 MAX_AREAS = 6
 MAX_CADEIAS_POR_AREA = 3
+TITULOS_TOTAL = {"declarada": "total declarado", "referencia": "total de referência",
+                 "assumida": "total assumido"}
 
 
 class EntradaInvalida(ValueError):
@@ -268,7 +271,7 @@ def validar_catalogo(dados):
             "setores": validar_setores(dados.get("setores"), areas, cadeias)}
 
 
-def validar_variavel(dados, campo, momento, fracao=False, *, live=None):
+def validar_variavel(dados, campo, momento, fracao=False, *, live=None, fonte_obrigatoria=False):
     tem_valor = dados.get("valor") is not None
     tem_faixa = any(dados.get(extremo) is not None for extremo in EXTREMOS)
     if tem_valor and tem_faixa:
@@ -285,7 +288,7 @@ def validar_variavel(dados, campo, momento, fracao=False, *, live=None):
         raise EntradaInvalida(f"{campo}: esperado mínimo ≤ provável ≤ máximo")
 
     procedencia = escolha(dados.get("procedencia"), f"{campo}.procedencia", PROCEDENCIAS)
-    if procedencia != "assumida":
+    if fonte_obrigatoria or procedencia != "assumida":
         texto(dados.get("fonte"), f"{campo}.fonte")
     janela = None
     if procedencia == "medida":
@@ -309,11 +312,19 @@ def validar_limiar(dados, momento, cadeias):
         raise EntradaInvalida("limiar: permitido apenas no checkpoint")
     dados = mapa(dados, "limiar")
     variavel = texto(dados.get("variavel"), "limiar.variavel", VARIAVEL)
-    candidatas = [id_cadeia for id_cadeia, cadeia in cadeias.items()
-                  if cadeia["metrica"] == variavel]
-    if len(candidatas) != 1:
-        raise EntradaInvalida("limiar.variavel: deve identificar a métrica de uma única cadeia")
-    id_cadeia, = candidatas
+    id_cadeia = dados.get("cadeia")
+    if id_cadeia is None:
+        candidatas = [id_cadeia for id_cadeia, cadeia in cadeias.items()
+                      if cadeia["metrica"] == variavel]
+        if len(candidatas) != 1:
+            raise EntradaInvalida("limiar.variavel: deve identificar a métrica de uma única cadeia")
+        id_cadeia, = candidatas
+    else:
+        texto(id_cadeia, "limiar.cadeia", ID)
+        if id_cadeia not in cadeias:
+            raise EntradaInvalida(f"limiar.cadeia: cadeia inexistente ({id_cadeia})")
+        if cadeias[id_cadeia]["metrica"] != variavel:
+            raise EntradaInvalida(f"limiar.variavel: deve ser a métrica de {id_cadeia}")
     unidade = cadeias[id_cadeia]["unidades"].get(variavel)
     return {
         "cadeia": id_cadeia,
@@ -368,7 +379,13 @@ def validar_snapshot(dados):
                 if declarado.get("procedencia") == "medida":
                     raise EntradaInvalida(f"{campo}: procedência medida recusada")
                 declarado = validar_variavel(declarado, campo, momento)
-            linhas[id_linha] = {**linha, "reducao": reducao, "declarado": declarado}
+            contagem = linha.get("contagem")
+            if contagem is not None:
+                campo = f"{id_cadeia}.{id_linha}.contagem"
+                if momento != "pos-reuniao":
+                    raise EntradaInvalida(f"{campo}: permitido apenas em pos-reuniao")
+                contagem = validar_variavel(mapa(contagem, campo), campo, momento, fonte_obrigatoria=True)
+            linhas[id_linha] = {**linha, "reducao": reducao, "declarado": declarado, "contagem": contagem}
 
         metadados = {}
         for chave in ("nome", "decisao", "catalogo", "nomeado_por"):
@@ -447,7 +464,7 @@ def hipoteses(catalogo, cnaes, area, sintoma, todas):
                               if sintoma in normalizar(trecho)), None)
                 if casou is None:
                     continue
-            if len(areas) == MAX_AREAS or len(itens) == MAX_CADEIAS_POR_AREA:
+            if not todas and (len(areas) == MAX_AREAS or len(itens) == MAX_CADEIAS_POR_AREA):
                 fora_do_limite.append(id_cadeia)
                 continue
             completa = todas or area is not None or sintoma is not None or not itens
@@ -512,39 +529,57 @@ def rotulo(procedencia, momento, antes_do_live):
     return "ESTIMATIVA DECLARADA" if procedencia == "declarada" else "HIPÓTESE"
 
 
-def calcular_linha(linha, evidencias):
-    fatores = linha["fatores"]
-    faltam = [fator for fator in fatores if fator not in evidencias]
+def fatores_de_impacto(linha, unidades):
+    return [fator for fator in linha["fatores"] if unidades.get(fator, "").startswith(("R$", "h/"))]
+
+
+def faixa_produto(valores):
+    return tuple(prod(valor[extremo] for valor in valores) for extremo in EXTREMOS)
+
+
+def calcular_linha(linha, evidencias, unidades):
+    impacto = fatores_de_impacto(linha, unidades)
+    contagem = linha["contagem"]
+    resultado = {}
+    if contagem is not None:
+        resultado["contagem"] = faixa_produto([contagem])
+        pares = [("contagem", contagem)]
+        pares.extend((fator, evidencias.get(fator)) for fator in impacto)
+    else:
+        fatores_contagem = [fator for fator in linha["fatores"] if fator not in impacto]
+        tem_volume = any(unidades.get(fator, "fração") != "fração" for fator in fatores_contagem)
+        if tem_volume and all(fator in evidencias for fator in fatores_contagem):
+            resultado["contagem"] = faixa_produto([evidencias[fator] for fator in fatores_contagem])
+        pares = [(fator, evidencias.get(fator)) for fator in linha["fatores"]]
+
+    faltam = [fator for fator, valor in pares if valor is None]
     declarado = linha["declarado"]
     if faltam:
         if declarado is not None:
-            return {"faixa": tuple(declarado[e] for e in EXTREMOS), "sensibilidade": [],
-                    "procedencia": declarado["procedencia"], "antes_do_live": False,
-                    "fatores_faltantes": faltam}
-        return {"faltam": faltam}
-    valores = [evidencias[fator] for fator in fatores]
-    faixa = tuple(prod(v[extremo] for v in valores) for extremo in EXTREMOS)
-    oscilacoes = {}
-    for fator, valor in zip(fatores, valores):
-        if valor["min"] != valor["max"]:
-            oscilacoes[fator] = (valor["max"] - valor["min"]) * prod(
-                evidencias[outro]["provavel"] for outro in fatores if outro != fator
-            )
-    if oscilacoes:
-        oscilacoes = {fator: oscilacoes.get(fator, Decimal(0)) for fator in fatores}
-    total = sum(oscilacoes.values())
+            return dict(resultado, faixa=faixa_produto([declarado]), sensibilidade=[],
+                        procedencia=declarado["procedencia"], antes_do_live=False,
+                        fatores_faltantes=faltam)
+        return dict(resultado, faltam=faltam)
+    valores = [valor for _, valor in pares]
+    faixa = faixa_produto(valores)
+    oscilacoes = []
+    if any(valor["min"] != valor["max"] for valor in valores):
+        for indice, (fator, valor) in enumerate(pares):
+            demais = valores[:indice] + valores[indice + 1:]
+            oscilacao = (valor["max"] - valor["min"]) * prod(outro["provavel"] for outro in demais)
+            oscilacoes.append((fator, oscilacao))
+    total = sum(oscilacao for _, oscilacao in oscilacoes)
     sensibilidade = [
         (fator, oscilacao, oscilacao * 100 / total if total else Decimal(0))
-        for fator, oscilacao in sorted(oscilacoes.items(), key=lambda item: -item[1])
+        for fator, oscilacao in sorted(oscilacoes, key=lambda item: -item[1])
     ]
-    resultado = {
-        "faixa": faixa, "sensibilidade": sensibilidade,
-        "procedencia": mais_fraca(v["procedencia"] for v in valores),
-        "antes_do_live": any(v["antes_do_live"] for v in valores),
-    }
+    resultado.update(faixa=faixa, sensibilidade=sensibilidade,
+                     procedencia=mais_fraca(v["procedencia"] for v in valores),
+                     antes_do_live=any(v["antes_do_live"] for v in valores))
     if declarado is not None:
         resultado["declarado"] = {
-            "faixa": tuple(declarado[e] for e in EXTREMOS),
+            "faixa": faixa_produto([declarado]),
+            "procedencia": declarado["procedencia"],
             "dentro_da_faixa": declarado["min"] <= faixa[0] <= declarado["max"],
         }
     return resultado
@@ -566,15 +601,15 @@ def precisao_calculo(*snapshots):
             linhas += len(cadeia["linhas"])
             valores = list(cadeia["evidencias"].values())
             valores.extend(linha[campo] for linha in cadeia["linhas"].values()
-                           for campo in ("reducao", "declarado") if linha[campo] is not None)
+                           for campo in ("reducao", "declarado", "contagem") if linha[campo] is not None)
             for valor in valores:
                 for extremo in EXTREMOS:
                     numero = valor[extremo]
                     inteiros = max(inteiros, numero.adjusted() + 1)
                     decimais = max(decimais, -numero.as_tuple().exponent)
-    # Até oito fatores e uma redução. Reserve dígitos para subtotais,
-    # anualização e percentuais antes de arredondar a apresentação.
-    precisao = max(28, 9 * (inteiros + decimais) + len(str(linhas)) + 8)
+    # Até oito fatores, uma contagem e uma redução. Reserve dígitos para
+    # subtotais, anualização e percentuais antes de arredondar a apresentação.
+    precisao = max(28, 10 * (inteiros + decimais) + len(str(linhas)) + 8)
     if precisao > MAX_PREC:
         raise EntradaInvalida("valores fora do alcance da aritmética decimal")
     return precisao
@@ -651,7 +686,7 @@ def calcular(snapshot, catalogo):
         linhas = []
         evidencias = cadeia["evidencias"]
         for id_linha, linha in cadeia["linhas"].items():
-            calculo = calcular_linha(linha, evidencias)
+            calculo = calcular_linha(linha, evidencias, cadeia["unidades"])
             item = {**calculo, "id": id_linha, "classe": linha["classe"], "periodo": linha["periodo"]}
             if "faltam" not in calculo:
                 item["anual"] = anualizar(item["faixa"], item["periodo"])
@@ -676,7 +711,11 @@ def calcular(snapshot, catalogo):
         proposta = {
             "metrica": metrica,
             "nome": metadados.get("variaveis", {}).get(metrica, {}).get("nome", metrica),
-            "formulas": {id_linha: linha["fatores"] for id_linha, linha in cadeia["linhas"].items()},
+            "formulas": {
+                id_linha: (["contagem", *fatores_de_impacto(linha, cadeia["unidades"])]
+                           if linha["contagem"] is not None else linha["fatores"])
+                for id_linha, linha in cadeia["linhas"].items()
+            },
             "valoracoes": {id_linha: linha["valoracao"] for id_linha, linha in cadeia["linhas"].items()
                            if linha.get("valoracao") is not None},
             "metodo_baseline": metadados.get("metodo_baseline", "não disponível no catálogo"),
@@ -753,8 +792,8 @@ def reconciliar(antes, depois):
         linhas = []
         for id_linha, linha in a["linhas"].items():
             item = {chave: linha[chave] for chave in ("id", "classe", "periodo")}
-            calculo_a = calcular_linha(linha, linha_a)
-            calculo_b = calcular_linha(linha, linha_b)
+            calculo_a = calcular_linha(linha, linha_a, a["unidades"])
+            calculo_b = calcular_linha(b["linhas"][id_linha], linha_b, b["unidades"])
             faltam = [fator for fator in linha["fatores"]
                       if fator in calculo_a.get("faltam", ()) or fator in calculo_b.get("faltam", ())]
             if calibracao:
@@ -833,6 +872,8 @@ def linha_calculada(item, momento):
     if item["classe"] == "horas":
         comum["unidade"] = "h"
         casas = 1
+    if "contagem" in item:
+        comum["contagem"] = dict(zip(VALORES, map(decimal_texto, item["contagem"])))
     if "faltam" in item:
         return dict(comum, estado="SEM EVIDÊNCIA", faltam=item["faltam"])
 
@@ -850,8 +891,11 @@ def linha_calculada(item, momento):
         resposta["fatores_faltantes"] = item["fatores_faltantes"]
     if "declarado" in item:
         declarado = item["declarado"]
-        resposta["declarado"] = dict(faixa_formatada(declarado["faixa"], casas),
-                                     dentro_da_faixa=declarado["dentro_da_faixa"])
+        procedencia_total = declarado["procedencia"]
+        resposta["declarado"] = dict(
+            faixa_formatada(declarado["faixa"], casas), dentro_da_faixa=declarado["dentro_da_faixa"],
+            rotulo=rotulo(procedencia_total, momento, False), procedencia=procedencia_total,
+        )
     if "beneficio" in item:
         valor = item["beneficio"]
         resposta["beneficio"] = dict(
@@ -916,12 +960,16 @@ def texto_calculo(resposta):
         for aviso in cadeia["avisos"]:
             yield f"  Aviso: {aviso}"
         for item in cadeia["linhas"]:
-            if "faltam" in item:
-                yield texto_lacuna(item)
-                continue
             periodo = PERIODOS[item["periodo"]][0]
             sufixo = " h" if item["classe"] == "horas" else ""
-            yield f"  {item['id']} [{item['classe']}] por {periodo}: {texto_faixa(item, sufixo)}"
+            if "faltam" in item:
+                yield texto_lacuna(item)
+            else:
+                yield f"  {item['id']} [{item['classe']}] por {periodo}: {texto_faixa(item, sufixo)}"
+            if "contagem" in item:
+                yield f"    Ocorrências por {periodo}: {texto_faixa(item['contagem'])}"
+            if "faltam" in item:
+                continue
             if "projecao_ano" in item:
                 yield f"    projeção por ano: {texto_faixa(item['projecao_ano'], sufixo)}"
             yield texto_rotulo(item)
@@ -930,13 +978,19 @@ def texto_calculo(resposta):
             )
             if "fatores_faltantes" in item:
                 faltam = ", ".join(item["fatores_faltantes"])
-                sensibilidade = f"total declarado, sem decomposição (faltam: {faltam})"
+                total = TITULOS_TOTAL[item["procedencia"]]
+                sensibilidade = f"{total}, sem decomposição (faltam: {faltam})"
             yield f"    Sensibilidade: {sensibilidade or 'sem faixa'}"
             if "declarado" in item:
                 declarado = item["declarado"]
                 dentro = "sim" if declarado["dentro_da_faixa"] else "não"
-                yield (f"    Declarado pela conta: {texto_faixa(declarado, sufixo)}"
-                       f" · calculado dentro da faixa declarada: {dentro}")
+                procedencia = declarado["procedencia"]
+                pela_conta = procedencia == "declarada"
+                titulo = "Declarado pela conta" if pela_conta else TITULOS_TOTAL[procedencia].capitalize()
+                faixa = "faixa declarada" if pela_conta else "faixa do total"
+                yield (f"    {titulo}: {texto_faixa(declarado, sufixo)}"
+                       f" · calculado dentro da {faixa}: {dentro}"
+                       f" · {declarado['rotulo']} (procedência: {procedencia})")
             if "valoracao" in item:
                 valor = item["valoracao"]
                 if "faltam" in valor:

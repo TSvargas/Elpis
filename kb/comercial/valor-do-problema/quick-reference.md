@@ -44,10 +44,10 @@ python3 scripts/comercial/calcular-valor-problema.py reconciliar ANTES DEPOIS [-
 ```
 
 `hipoteses` mostra a triagem de cada cadeia e as perguntas da primeira de cada
-área; `--todas`, `--area` e `--sintoma` imprimem todas inteiras. O CNAE
-principal vai primeiro. O snapshot fica em `~/.local/share/orison/valor/`, 0600,
-fora do git; `calcular` usa a definição congelada e avisa quando difere do
-catálogo.
+área. `--area` e `--sintoma` detalham as cadeias exibidas. `--todas` mostra
+todas inteiras, sem o limite do roteiro. O CNAE principal vai primeiro. O
+snapshot fica em `~/.local/share/orison/valor/`, 0600, fora do git; `calcular`
+usa a definição congelada e avisa quando difere do catálogo.
 
 ## Saída de horas
 
@@ -67,18 +67,18 @@ fora dos fatores.
 
 Derive pelo mínimo e registre a derivação em comentário ao lado da variável.
 
-| O que a conta disse     | No snapshot                                             |
-| ----------------------- | ------------------------------------------------------- |
-| Valor por semana        | × 52 ÷ 12 para o mês                                    |
-| Só a faixa              | provável no ponto médio, com essa nota                  |
-| "Mil e pouco"           | follow-up; o extremo fica no número dito                |
-| Contagem de eventos     | `volume` × (eventos ÷ volume), com extremos pareados    |
-| Total em reais ou horas | `declarado` na linha; fatores faltantes viram follow-up |
-| Falantes em conflito    | provável de quem observa de perto; o outro é extremo    |
-| Instante da fala        | minuto = parte inteira dos segundos ÷ 60                |
-| Duas filas iguais       | ids diferentes, com `catalogo: {id da cadeia}`          |
-| Hora extra paga         | linha `perda`: fatores das horas, fração e custo extra  |
-| Problema da Orison      | `nomeado_por: orison` na cadeia                         |
+| O que a conta disse     | No snapshot                                                  |
+| ----------------------- | ------------------------------------------------------------ |
+| Valor por semana        | × 52 ÷ 12 para o mês                                         |
+| Só a faixa              | provável no ponto médio, com essa nota                       |
+| "Mil e pouco"           | follow-up; o extremo fica no número dito                     |
+| Contagem de eventos     | `contagem` na linha, com faixa ou valor, procedência e fonte |
+| Total em reais ou horas | `declarado` na linha; fatores faltantes viram follow-up      |
+| Falantes em conflito    | provável de quem observa de perto; o outro é extremo         |
+| Instante da fala        | minuto = parte inteira dos segundos ÷ 60                     |
+| Duas filas iguais       | ids diferentes, com `catalogo: {id da cadeia}`               |
+| Hora extra paga         | linha `perda`: fatores das horas, fração e custo extra       |
+| Problema da Orison      | `nomeado_por: orison` na cadeia                              |
 
 ---
 

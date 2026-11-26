@@ -1,6 +1,6 @@
 ---
 id: testar-fechamento
-version: v6
+version: v7
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -64,11 +64,11 @@ Responda a cada item com a evidência no instrumento:
      os confundidores no §2 do `paid-handoff`.
    - O condutor pactua a janela comparável e a registra no §2 do `paid-handoff`.
    - Quando houver estimativa, inclua o valor do problema na proposta com base e
-     faixa juntas, rótulo e data, e, quando a cadeia tiver linha de horas, as
-     horas da equipe ao lado, em horas, com a valoração marcada "não é caixa".
-     Reais e horas nunca se somam. Bloqueie a proposta que apresenta só o
-     máximo, soma reais e horas ou trata a estimativa como outcome, baseline ou
-     garantia (MC-GC-07-05, CT-GC-07-05).
+     faixa juntas, rótulo e data. Inclua as horas da equipe quando calculadas.
+     Inclua a valoração quando houver e marque-a como "não é caixa". Reais e
+     horas nunca se somam. Bloqueie a proposta que apresenta só o máximo, soma
+     reais e horas ou trata a estimativa como outcome, baseline ou garantia
+     (MC-GC-07-05, CT-GC-07-05).
    - Peça externa com esse valor passa pela `testar-peca`.
 3. Fallback de inviabilidade: se dados faltarem, premissas econômicas forem
    falseadas ou o loop for inviável, parar o build e aplicar a opção
