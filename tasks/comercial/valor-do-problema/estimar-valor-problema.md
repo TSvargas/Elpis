@@ -1,6 +1,6 @@
 ---
 id: estimar-valor-problema
-version: v1
+version: v2
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/calcular-valor-problema.py
@@ -55,7 +55,7 @@ entradas e ao comando do script, como em `revisar-conta`. Erro do script (códig
 Troque os marcadores em maiúsculas:
 
 ```sh
-python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CODIGO --cnae CODIGO [--area AREA] [--sintoma TEXTO]
+python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CODIGO --cnae CODIGO [--area AREA] [--sintoma TEXTO] [--todas]
 
 umask 077
 mkdir -p ~/.local/share/orison/valor/CNPJ
@@ -67,26 +67,55 @@ python3 scripts/comercial/calcular-valor-problema.py calcular ~/.local/share/ori
 Se o arquivo do snapshot já existe, edite-o: o `>` apagaria o que foi
 preenchido.
 
-**Pré-reunião.** Rode `hipoteses` pelos CNAEs e escolha as cadeias plausíveis
-com o que a pesquisa sabe. Monte o roteiro:
-
-- Os sintomas a confirmar.
-- Uma pergunta por variável, pedindo faixa ("entre quanto e quanto").
-- Nenhum valor em reais.
+**Pré-reunião.** Rode `hipoteses` com o CNAE principal primeiro e os secundários
+depois. O dossiê leva a saída com `--todas`; o roteiro e a nota, o modo padrão.
+Monte o roteiro na ordem: abertura aberta (a conta nomeia a dor), triagem por
+área seguindo o que a conta nomeou, perguntas de valor só das cadeias
+confirmadas, e os itens de "Para a reunião". Nenhum valor em reais. Pergunta
+aberta vizinha cabe para o que o catálogo não cobre.
 
 **Pós-reunião.**
 
-1. Leia o registro da reunião em memória.
+1. Leia o registro da reunião em memória. Confira a função de cada falante pelo
+   contexto antes de usá-la na `fonte`; se a diarização trocou falantes ou a
+   função não se confirma, escreva "função não confirmada".
 2. Para cada variável, registre faixa ou valor, procedência e `fonte` no formato
    `{plataforma}:{id da gravação}@{minuto} · {função de quem disse}`, sem trecho
-   da transcrição. Antes do contrato e do caixa, o máximo é `declarada`.
-3. Pergunte antes de sugerir número.
-4. Sintoma sem cadeia vai a `hipoteses --sintoma`. Cadeia revelada vira pergunta
-   de follow-up, não valor.
-5. Rode `esqueleto`, preencha, grave em 0600 e rode `calcular`.
+   da transcrição. Minuto é a parte inteira dos segundos ÷ 60. Antes do contrato
+   e do caixa, o máximo é `declarada`, mesmo quando a conta lê de documento;
+   nesse caso a `fonte` acrescenta `· documento {tipo}`.
+3. Pergunte antes de sugerir número. Problema levantado pela Orison e só aceito
+   pela conta leva `nomeado_por: orison` na cadeia.
+4. Derive pelo mínimo e registre a derivação em comentário ao lado da variável:
+   semana para mês × 52 ÷ 12; só faixa declarada, provável no ponto médio, com a
+   nota "provável no ponto médio"; expressão vaga ("mil e pouco") vira pergunta
+   de follow-up, e o extremo fica no número dito ("mil"); contagem declarada de
+   eventos entra como `volume` × taxa, com a taxa igual a eventos ÷ volume e
+   extremos pareados, para que o produto reproduza a contagem nos extremos.
+5. Total declarado sem os fatores (R$ por mês, horas por mês) entra em
+   `declarado` na linha; os fatores que faltam viram follow-up. Com os fatores
+   completos, o cálculo vale e o declarado sai ao lado, para conferência.
+6. Declarações em conflito: provável de quem observa o evento de perto, a outra
+   declaração como extremo, as duas fontes registradas.
+7. Sintoma sem cadeia vai a `hipoteses --sintoma`; confira, pelo "Casou em" e
+   pela triagem, se a decisão da cadeia é a do relato. Cadeia revelada com
+   fatores declarados entra no snapshot com `nome`, `decisao`, linhas e
+   variáveis escritas à mão; sai com o aviso "fora do catálogo". Segunda
+   ocorrência da mesma cadeia fora do catálogo, ou decisão do Nobel, é o que a
+   leva ao catálogo.
+8. Duas instâncias da mesma cadeia (duas filas, por exemplo) usam ids diferentes
+   no snapshot com `catalogo: {id da cadeia}`.
+9. Hora extra paga é caixa: linha `perda` acrescentada à cadeia, com os fatores
+   da linha de horas mais a fração paga como extra e o custo da hora extra; as
+   horas continuam na linha `horas`. O aviso de divergência que essa linha gera
+   é esperado e nomeia a linha.
+10. Rode `esqueleto`, preencha, grave em 0600 e rode `calcular`.
 
-**Leitura.** A maior sensibilidade é a primeira pergunta do follow-up e a
-primeira medição da baseline. Linhas SEM EVIDÊNCIA são lacunas.
+**Leitura.** Ordem do follow-up: primeiro as lacunas das cadeias que a conta
+nomeou como problema; depois a maior sensibilidade das linhas calculadas; por
+último as cadeias levantadas pela Orison. A maior sensibilidade é a primeira
+medição da baseline. Linhas SEM EVIDÊNCIA são lacunas. Horas e reais são duas
+vias da mesma cadeia: cite as duas, nunca somadas.
 
 Regras locais, não da fonte:
 
@@ -105,6 +134,10 @@ Regras locais, não da fonte:
 - [ ] Snapshot 0600 fora do git.
 - [ ] Nenhuma soma entre classes.
 - [ ] HIPÓTESE nunca apresentada como número da conta.
+- [ ] Linha de horas citada em horas; valoração em reais, quando houver, como
+      "não é caixa".
+- [ ] Cadeia fora do catálogo calculada traz nome e decisão e não entra no
+      catálogo nesta execução.
 
 ## Saída
 
@@ -113,10 +146,12 @@ follow-up. Na pré-reunião, a saída de `hipoteses` e o roteiro, sem snapshot.
 
 ## Falhas conhecidas
 
-| Falha                                       | Resposta                               |
-| ------------------------------------------- | -------------------------------------- |
-| "Uns 20 mil"                                | Peça faixa: "entre quanto e quanto"    |
-| Número sugerido pela Orison e só confirmado | Mantém a procedência de origem         |
-| Número do setor como se fosse da conta      | HIPÓTESE                               |
-| Só o máximo na proposta                     | Base e faixa juntas, nunca só o máximo |
-| Estimativa usada como baseline              | Baseline só no checkpoint              |
+| Falha                                       | Resposta                                      |
+| ------------------------------------------- | --------------------------------------------- |
+| "Uns 20 mil"                                | Peça faixa: "entre quanto e quanto"           |
+| Número sugerido pela Orison e só confirmado | Mantém a procedência de origem                |
+| Número do setor como se fosse da conta      | HIPÓTESE                                      |
+| Só o máximo na proposta                     | Base e faixa juntas, nunca só o máximo        |
+| Estimativa usada como baseline              | Baseline só no checkpoint                     |
+| Taxa inventada para caber na forma canônica | `declarado` ou contagem com extremos pareados |
+| Horas somadas à perda                       | Duas vias, sem total                          |

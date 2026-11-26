@@ -2,8 +2,8 @@
 
 > **Atualizado**: 25-11-2026
 >
-> **Fonte**: cartão 1A e decisões 1A e 2A do Nobel em 25-11-2026; MC-GC-07-02,
-> MC-GC-07-05, DC-GC-07-005, F-GA-04-26 e DC-GA-089.
+> **Fonte**: cartão 1A, decisões 1A e 2A e pedido do Nobel de 25-11-2026;
+> MC-GC-07-02, MC-GC-07-05, DC-GC-07-005, F-GA-04-26 e DC-GA-089.
 
 ---
 
@@ -15,8 +15,7 @@ base = produto no provável · mínimo e máximo = produto dos extremos
 sensibilidade = oscilação de cada fator, com os demais no provável
 ```
 
-A maior oscilação é a primeira pergunta do follow-up e a primeira medição da
-baseline. Tudo pontual imprime "sem faixa".
+Tudo pontual imprime "sem faixa".
 
 ---
 
@@ -31,62 +30,67 @@ A linha herda a **procedência** mais fraca dos seus fatores.
 | `declarada` (a conta disse) | ESTIMATIVA DECLARADA                   |
 | `medida` (com janela)       | BASELINE MEDIDA ou MEDIÇÃO APÓS O LIVE |
 
-- Anualização e benefício são sempre PROJEÇÃO.
-- Antes do contrato e do caixa, o máximo é `declarada` (DC-GC-07-005).
-- Número sugerido pela Orison e só confirmado mantém a procedência de origem.
-- Nenhum rótulo é outcome.
-
----
-
-## Classes
-
-| Classe  | O que é                     | Regra                 |
-| ------- | --------------------------- | --------------------- |
-| `perda` | perda corrente e recorrente | é o valor do problema |
-| `horas` | horas valoradas             | não é caixa           |
-
-As classes não se somam entre si. Subtotal por classe supõe cadeias sem custo em
-comum. A parte evitável só aparece como benefício, com `reducao`.
-
-## Momentos
-
-| Momento             | Comando                    | Permite alegar                      |
-| ------------------- | -------------------------- | ----------------------------------- |
-| Pré-reunião         | `hipoteses`                | Hipóteses e perguntas, sem reais    |
-| Pós-reunião         | `esqueleto` e `calcular`   | ESTIMATIVA DECLARADA ou HIPÓTESE    |
-| Proposta e contrato | bloco do `calcular`        | Métrica relativa à baseline         |
-| Checkpoint          | `calcular` e `reconciliar` | BASELINE MEDIDA e calibração        |
-| Resultado           | `reconciliar`              | Variação, efeito da métrica, limiar |
+Anualização e benefício são sempre PROJEÇÃO. Nenhum rótulo é outcome.
 
 ---
 
 ## Comandos
 
 ```sh
-python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CODIGO [--cnae ...] [--area AREA] [--sintoma TEXTO] [--json]
+python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CODIGO [--cnae ...] [--area AREA] [--sintoma TEXTO] [--todas] [--json]
 python3 scripts/comercial/calcular-valor-problema.py esqueleto --cadeia ID [--cadeia ...] --conta NOME --momento {pos-reuniao|checkpoint|resultado} [--data AAAA-MM-DD]
 python3 scripts/comercial/calcular-valor-problema.py calcular SNAPSHOT [--json]
 python3 scripts/comercial/calcular-valor-problema.py reconciliar ANTES DEPOIS [--json]
 ```
 
-O snapshot fica em `~/.local/share/orison/valor/`, 0600, fora do git. `calcular`
-usa a definição congelada no snapshot e avisa quando difere do catálogo.
+`hipoteses` mostra a triagem de cada cadeia e as perguntas da primeira de cada
+área; `--todas`, `--area` e `--sintoma` imprimem todas inteiras. O CNAE
+principal vai primeiro. O snapshot fica em `~/.local/share/orison/valor/`, 0600,
+fora do git; `calcular` usa a definição congelada e avisa quando difere do
+catálogo.
+
+## Saída de horas
+
+```text
+{linha} [horas] por mês: base {h} h · mínimo {h} h · máximo {h} h
+  Valoração em reais, não é caixa ({variavel}) por mês: base {r} · mínimo {r} · máximo {r}
+  Valoração em reais: SEM EVIDÊNCIA (faltam: {variavel})
+```
+
+A valoração sai numa das duas formas. Projeção, rótulo e subtotal de horas ficam
+separados dos reais. Na linha de horas, o custo por hora vai em `valoracao`,
+fora dos fatores.
 
 ---
 
-## Faça
+## Regras de derivação (pós-reunião)
 
-- Peça faixa, com procedência e fonte sem trecho da transcrição.
-- Cite base e faixa juntas, com rótulo e data.
-- Passe valor em peça externa pela `testar-peca`.
-- Leia linhas SEM EVIDÊNCIA como lacunas.
+Derive pelo mínimo e registre a derivação em comentário ao lado da variável.
 
-## Não faça
+| O que a conta disse     | No snapshot                                             |
+| ----------------------- | ------------------------------------------------------- |
+| Valor por semana        | × 52 ÷ 12 para o mês                                    |
+| Só a faixa              | provável no ponto médio, com essa nota                  |
+| "Mil e pouco"           | follow-up; o extremo fica no número dito                |
+| Contagem de eventos     | `volume` × (eventos ÷ volume), com extremos pareados    |
+| Total em reais ou horas | `declarado` na linha; fatores faltantes viram follow-up |
+| Falantes em conflito    | provável de quem observa de perto; o outro é extremo    |
+| Instante da fala        | minuto = parte inteira dos segundos ÷ 60                |
+| Duas filas iguais       | ids diferentes, com `catalogo: {id da cadeia}`          |
+| Hora extra paga         | linha `perda`: fatores das horas, fração e custo extra  |
+| Problema da Orison      | `nomeado_por: orison` na cadeia                         |
+
+---
+
+## Faça e não faça
+
+Peça faixa, cite base e faixa juntas, com rótulo e data, passe valor em peça
+externa pela `testar-peca` e leia linha SEM EVIDÊNCIA como lacuna.
 
 - ❌ Apresentar HIPÓTESE como número da conta.
 - ❌ Mostrar só o máximo.
 - ❌ Usar a estimativa como baseline (F-GA-04-26) ou outcome (DC-GA-089).
-- ❌ Somar classes.
+- ❌ Somar classes, nem reais com horas.
 - ❌ Definir preço, captura ou threshold com este cálculo.
 
 Método em `concepts/cadeia-causal-de-valor.md`; catálogo em

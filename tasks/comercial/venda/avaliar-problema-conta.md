@@ -1,6 +1,6 @@
 ---
 id: avaliar-problema-conta
-version: v4
+version: v5
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -74,6 +74,13 @@ e orçamento). Valor alto sem caixa não basta. O critério de "suficiente"
 continua explícito em cada veto; a saída não cria critério novo de veto nem
 score.
 
+Regra importada da DR-14 (Parâmetros vigentes, item 3) e da instrução do Founder
+de 13-11-2026, por decisão do Nobel de 25-11-2026, antes da conversão da DR-14:
+em Account Viability, a capacidade econômica se julga pelo valor do problema
+para a conta e pelas condições dela (caixa e orçamento), não pelo porte. Porte,
+faturamento e capital social só ordenam contas na lista; não são evidência de
+NÃO PASSA nem critério de "suficiente". Sem critério novo de veto nem score.
+
 Linguagem: "função de seleção" é CANDIDATO no Léxico (multiplicativa: nunca
 virar média); Admissibility é NÃO TRADUZIDO, termo da fonte; outcome, adoption e
 reuse são CANDIDATO.
@@ -97,6 +104,8 @@ custo, não dispensa prova (DC-GC-07-014).
 - [ ] O veredito é um: elegível com prioridade, fora (com o veto), ou pendente
       de discovery (com os vetos sem evidência).
 - [ ] Elegível nomeia o primeiro loop candidato.
+- [ ] Nenhum NÃO PASSA em capacidade econômica fundado só em porte, faturamento
+      ou capital social.
 
 ## Saída
 

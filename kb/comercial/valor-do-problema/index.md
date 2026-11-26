@@ -4,7 +4,7 @@
 > faixa, procedência e sensibilidade, pela mesma fórmula da pesquisa pré-reunião
 > ao resultado.
 >
-> **Fonte**: cartão 1A e decisões 1A e 2A do Nobel em 25-11-2026; pedido do
+> **Fonte**: cartão 1A e decisões 1A e 2A do Nobel em 25-11-2026; pedidos do
 > Nobel em 25-11-2026; KBs `venda` (DR-07) e `implantacao` (DR-04) e prior de
 > mercado da Nova Orison. Canon na Ontology em código: pendente.
 >
@@ -14,9 +14,13 @@
 
 ## O que cobre e o que não cobre
 
-Cobre a cadeia causal da decisão ao dinheiro, as variáveis com faixa e
-procedência, os rótulos, as classes de valor, os momentos do percurso, a
-reconciliação com baseline e resultado e o catálogo de cadeias.
+Cobre a cadeia causal da decisão ao dinheiro e às horas da equipe, as variáveis
+com faixa e procedência, os rótulos, as classes de valor, os momentos do
+percurso, a reconciliação com baseline e resultado e o catálogo de cadeias:
+
+- **Horas:** segunda via da mesma incidência, nunca somada aos reais.
+- **Setores e áreas:** mapa de cinco setores, com triagem por cadeia.
+- **Relato da conta:** total declarado e cadeia revelada, com rótulo e aviso.
 
 Não cobre:
 
@@ -54,10 +58,10 @@ Nenhum antes do primeiro uso: pattern é receita validada.
 
 ### Referências
 
-| Arquivo                           | O que cobre                                   |
-| --------------------------------- | --------------------------------------------- |
-| `quick-reference.md`              | Forma canônica, rótulos, momentos e comandos  |
-| `references/cadeias-causais.yaml` | Catálogo de cadeias semente, lido pelo script |
+| Arquivo                           | O que cobre                                     |
+| --------------------------------- | ----------------------------------------------- |
+| `quick-reference.md`              | Forma canônica, rótulos, comandos e derivação   |
+| `references/cadeias-causais.yaml` | Catálogo de setores e cadeias, lido pelo script |
 
 ---
 
@@ -66,8 +70,8 @@ Nenhum antes do primeiro uso: pattern é receita validada.
 - **Script:** `scripts/comercial/calcular-valor-problema.py`, somente leitura,
   com os subcomandos `hipoteses`, `esqueleto`, `calcular` e `reconciliar`. Quem
   roda é o condutor.
-- **Catálogo:** `references/cadeias-causais.yaml`, com origem e confiança por
-  cadeia; `--catalogo` troca o arquivo.
+- **Catálogo:** `references/cadeias-causais.yaml`, com mapa de setores e áreas,
+  origem e confiança por setor e por cadeia; `--catalogo` troca o arquivo.
 
 ---
 

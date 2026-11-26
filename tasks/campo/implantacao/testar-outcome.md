@@ -1,6 +1,6 @@
 ---
 id: testar-outcome
-version: v6
+version: v7
 executor: chief
 perfil: padrao
 agents: [revisor-implantacao]
@@ -69,6 +69,9 @@ python3 scripts/comercial/calcular-valor-problema.py reconciliar CHECKPOINT RESU
 O claim econômico usa o efeito da métrica, nunca só a variação total. A saída é
 insumo, não veredito: attribution confidence, confundidores e a validação do
 cliente continuam valendo.
+
+Linha de horas reconcilia em horas; o efeito da métrica em horas é claim
+separado do efeito em reais, nunca somado a ele.
 
 O resultado é comparado com o threshold acordado; não se redefine sucesso depois
 de observar o resultado. Claims financeiros de alta consequência exigem

@@ -1,6 +1,6 @@
 ---
 id: testar-pre-venda
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -53,9 +53,14 @@ Responda às seis perguntas do PG-GC-07-01, com a evidência de cada uma:
 3. A consequência econômica e a capacidade de pagar são plausíveis? Quando
    houver, a saída de
    `tasks/comercial/valor-do-problema/estimar-valor-problema.md` entra, com o
-   rótulo, como evidência da consequência econômica (regra local de
-   25-11-2026); sem ela, vale a evidência disponível. O critério de "plausível"
-   continua explícito na resposta, sem critério novo de veto.
+   rótulo, como evidência da consequência econômica (regra local de 25-11-2026);
+   sem ela, vale a evidência disponível. O critério de "plausível" continua
+   explícito na resposta, sem critério novo de veto.
+
+   A capacidade de pagar se julga pelo valor do problema e pelas condições da
+   conta, não pelo porte; porte e faturamento só ordenam a lista (DR-14,
+   Parâmetros vigentes, item 3, importada por decisão do Nobel de 25-11-2026).
+
 4. O próximo passo tem output, owner, timebox e horas Founder de referência?
 5. A atividade é diagnóstico, demonstração ou trabalho específico de cliente?
 6. Ela requer dados reais, credentials ou integração? Então é trabalho pago,

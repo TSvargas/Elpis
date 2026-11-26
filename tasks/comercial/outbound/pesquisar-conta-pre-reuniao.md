@@ -1,6 +1,6 @@
 ---
 id: pesquisar-conta-pre-reuniao
-version: v3
+version: v4
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/cnpj.py
@@ -97,14 +97,17 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    `estabelecimento` e `empresa` por `cnpj_basico`. Conte CNPJs básicos
    distintos das matrizes ativas (`matriz_filial = '1'` e situação `2` ou `02`)
    agrupados por CNAE, UF e porte. Registre competência, recorte e cobertura da
-   base. Com o CNAE principal e os secundários, repetindo `--cnae`, rode:
+   base. Com o CNAE principal primeiro e os secundários depois, repetindo
+   `--cnae`, rode duas vezes:
 
    ```sh
+   python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CNAE --todas
    python3 scripts/comercial/calcular-valor-problema.py hipoteses --cnae CNAE
    ```
 
-   As cadeias entram no dossiê com os sintomas a observar no passo 2 e as
-   perguntas de valor. São HIPÓTESE, não declaradas pela conta, sem valor em
+   A primeira saída vai ao dossiê; a segunda é o roteiro por área, com a triagem
+   de cada cadeia, as perguntas de valor da primeira cadeia de cada área e o que
+   fica para a reunião. São HIPÓTESE, não declaradas pela conta, sem valor em
    reais.
 
 2. Levante a presença digital, sempre (decisão do Nobel em 24-11-2026: site e
@@ -160,6 +163,9 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
      mudar e adotar e capacidade econômica da conta. Cruze sinais institucionais
      de governança, mudanças anteriores, cadastro, porte e capital. Apure na
      reunião mandato, disponibilidade, adoção e recursos ainda sem evidência.
+     Porte, faturamento e capital só ordenam; a capacidade econômica se julga
+     pelo valor do problema e pelas condições da conta (importada da DR-14,
+     Parâmetros vigentes, item 3, por decisão do Nobel de 25-11-2026).
 
 4. Obtenha o veredito do revisor-comercial pela task
    `tasks/comercial/venda/avaliar-problema-conta.md`. Passe o mapa, as
@@ -170,11 +176,11 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    redes com status, sinais públicos com fonte e data, quadro proprietário com
    nome, qualificação e ano de entrada de cada sócio (decisão do Nobel em
    24-11-2026), mapa com status proposto, veredito do revisor, perguntas da
-   reunião e as hipóteses de valor com o rótulo HIPÓTESE e as suas perguntas,
-   sem valor em reais. Revise título, texto e URLs para excluir documento (CPF,
-   inclusive mascarado), faixa etária e qualquer pessoa física além dos sócios.
-   Use somente títulos `#`, `##`, `###`, itens `- ` e parágrafos em texto
-   simples, com URLs diretas.
+   reunião e o roteiro de `hipoteses` no modo padrão, por área, com o rótulo
+   HIPÓTESE e as suas perguntas, sem valor em reais. Revise título, texto e URLs
+   para excluir documento (CPF, inclusive mascarado), faixa etária e qualquer
+   pessoa física além dos sócios. Use somente títulos `#`, `##`, `###`, itens
+   `- ` e parágrafos em texto simples, com URLs diretas.
 6. Siga `tasks/comercial/crm/registrar-crm.md` e use `crm.py anotar-conta` com o
    título `Pesquisa pré-reunião · AAAA-MM-DD` na data da execução. Preserve o
    título em repetições e reconciliações; nova versão no mesmo dia, com
@@ -199,8 +205,9 @@ Outcome é CANDIDATO no Léxico. Admissibility é NÃO TRADUZIDO.
       recibo `ANOTADA` ou `JA_ANOTADA` e referência ao bloco de título. Conta
       ausente consta como pendência.
 - [ ] Repetição com o mesmo título na conta devolve `JA_ANOTADA`.
-- [ ] Cadeias de `hipoteses` no dossiê, com sintomas e perguntas; na nota, com o
-      rótulo HIPÓTESE, sem valor em reais nem como declaradas pela conta.
+- [ ] Cadeias de `hipoteses --todas` no dossiê, com sintomas e perguntas; na
+      nota, o roteiro de `hipoteses` no modo padrão, por área, com o rótulo
+      HIPÓTESE, sem valor em reais nem como declaradas pela conta.
 
 ## Saída
 

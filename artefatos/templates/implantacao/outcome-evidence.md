@@ -31,12 +31,12 @@ e adoption são CANDIDATO no Léxico.
 
 ## Comparação
 
-| Campo                 | Valor                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Resultado × threshold | {after metric × threshold acordado}                                                                           |
-| Claim econômico       | {NÃO HÁ · efeito da métrica de `calcular-valor-problema.py reconciliar`, com rótulo e evidência proporcional} |
-| Veredito técnico      | {VALIDADO · FALSIFICADO · EVIDÊNCIA INSUFICIENTE}                                                             |
-| Validação do cliente  | {pessoa · função · DD-MM-AAAA · PENDENTE}                                                                     |
+| Campo                 | Valor                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resultado × threshold | {after metric × threshold acordado}                                                                                                                           |
+| Claim econômico       | {NÃO HÁ · efeito da métrica de `calcular-valor-problema.py reconciliar`, em reais e, quando houver, em horas, separados, com rótulo e evidência proporcional} |
+| Veredito técnico      | {VALIDADO · FALSIFICADO · EVIDÊNCIA INSUFICIENTE}                                                                                                             |
+| Validação do cliente  | {pessoa · função · DD-MM-AAAA · PENDENTE}                                                                                                                     |
 
 O threshold não se redefine depois de observado o resultado; testimonial não
 entra como evidência (DC-GA-089). O veredito técnico é parecer da Orison; o

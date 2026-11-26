@@ -1,6 +1,6 @@
 ---
 id: testar-fechamento
-version: v5
+version: v6
 executor: chief
 perfil: padrao
 agents: [revisor-comercial]
@@ -56,16 +56,19 @@ Responda a cada item com a evidência no instrumento:
    preserva o success criterion ex ante da DR-04 sem inventar número antes dos
    dados.
    - Regra local (25-11-2026): o critério de sucesso é a métrica da cadeia,
-     relativo à baseline; a conversão em reais não é critério de sucesso.
+     relativo à baseline; a conversão em reais e a em horas da equipe não são
+     critério de sucesso.
    - Quando houver estimativa da
      `tasks/comercial/valor-do-problema/estimar-valor-problema.md`, use o bloco
      "Para proposta e contrato" para preencher a métrica, o método da baseline e
      os confundidores no §2 do `paid-handoff`.
    - O condutor pactua a janela comparável e a registra no §2 do `paid-handoff`.
    - Quando houver estimativa, inclua o valor do problema na proposta com base e
-     faixa juntas, rótulo e data. Bloqueie a proposta que apresenta só o máximo
-     ou trata a estimativa como outcome, baseline ou garantia (MC-GC-07-05,
-     CT-GC-07-05).
+     faixa juntas, rótulo e data, e, quando a cadeia tiver linha de horas, as
+     horas da equipe ao lado, em horas, com a valoração marcada "não é caixa".
+     Reais e horas nunca se somam. Bloqueie a proposta que apresenta só o
+     máximo, soma reais e horas ou trata a estimativa como outcome, baseline ou
+     garantia (MC-GC-07-05, CT-GC-07-05).
    - Peça externa com esse valor passa pela `testar-peca`.
 3. Fallback de inviabilidade: se dados faltarem, premissas econômicas forem
    falseadas ou o loop for inviável, parar o build e aplicar a opção

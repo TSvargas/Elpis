@@ -11,17 +11,18 @@ no Léxico; outcome e operator são CANDIDATO.
 Preencha o valor do problema quando houver estimativa. A apresentação de só o
 máximo ou de uma promessa de resultado bloqueia o fechamento.
 
-| Campo                       | Valor                                                                 |
-| --------------------------- | --------------------------------------------------------------------- |
-| Problema e primeira decisão | {o que o First Loop muda}                                             |
-| Valor do problema           | {base e faixa · período · rótulo · data, da `estimar-valor-problema`} |
-| Economic buyer              | {pessoa · função}                                                     |
-| Sponsor                     | {pessoa · função}                                                     |
-| Operador ouvido             | {pessoa · DD-MM-AAAA} · ou motivo, risco e plano                      |
-| Boundary de implantação     | {o que entra e o que fica fora}                                       |
-| Deliverables                | {quais}                                                               |
-| Preço                       | {implantação · recorrência · infraestrutura}                          |
-| Horas Founder estimadas     | {por etapa}                                                           |
+| Campo                       | Valor                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| Problema e primeira decisão | {o que o First Loop muda}                                                                       |
+| Valor do problema           | {base e faixa · período · rótulo · data, da `estimar-valor-problema`}                           |
+| Horas da equipe             | {base e faixa em horas · período · rótulo · data; valoração não é caixa; nunca somada ao valor} |
+| Economic buyer              | {pessoa · função}                                                                               |
+| Sponsor                     | {pessoa · função}                                                                               |
+| Operador ouvido             | {pessoa · DD-MM-AAAA} · ou motivo, risco e plano                                                |
+| Boundary de implantação     | {o que entra e o que fica fora}                                                                 |
+| Deliverables                | {quais}                                                                                         |
+| Preço                       | {implantação · recorrência · infraestrutura}                                                    |
+| Horas Founder estimadas     | {por etapa}                                                                                     |
 
 ## 2. Antes de assinar ou cobrar (PG-GC-07-03)
 

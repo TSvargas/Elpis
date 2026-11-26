@@ -1,19 +1,180 @@
-# Catálogo lido pelo script. Número de referência só com fonte e base declaradas.
-# Confiança pela escala de kb/_index.yaml. Regra de um cliente só vira geral com
-# segunda ocorrência ou decisão do Nobel.
-version: "1.0"
+# Catálogo lido por scripts/comercial/calcular-valor-problema.py, esquema 2.
+# Rodada 2 (25-11-2026), conforme catálogo proposto e ajuste 4 da ficha.
+#
+# Regras do catálogo:
+# - Número de referência só no campo `referencia` da variável, com fonte, base
+#   e data de acesso. Referências setoriais são contexto, sem evidência da conta.
+# - Confiança de cadeias e setores pela escala de kb/_index.yaml; abaixo de
+#   0.70 gera hipótese e pergunta. A confiança da referência é da fonte no recorte.
+# - Regra de um cliente só vira geral com segunda ocorrência ou decisão do
+#   Nobel.
+# - Prefixos CNAE conferidos no domínio Cnaes da base local da Receita (2026-11).
+# - Linha `perda` tem ao menos um fator em reais; linha `horas` não tem fator em
+#   reais e valora, se quiser, pela variável de `valoracao` (R$/h), que não é
+#   caixa. A métrica é fator de toda linha: a mesma incidência move a perda e
+#   as horas.
+# - O setor lista no máximo seis áreas e cada área no máximo três cadeias
+#   (validado na carga). No roteiro, toda cadeia da área sai pela triagem; só a
+#   primeira sai inteira, com as perguntas de valor (`--todas` mostra todas).
+# - Linha `horas` tem exatamente um fator com unidade começando por `h/`.
+# - Nenhuma cadeia usa número, sintoma literal ou fala da reunião sintética de
+#   25-11-2026; as cadeias se derivam de uma decisão antes do evento.
+version: "2.0"
 validated: "2026-11-25"
+
+# Vocabulário fechado de áreas. A ordem vale para o modo sem mapa de setor.
+areas:
+  financeiro:
+    nome: Financeiro
+  faturamento:
+    nome: Faturamento a terceiros pagadores
+  comercial:
+    nome: Comercial e vendas
+  fiscal:
+    nome: Fiscal
+  compras-e-contratos:
+    nome: Compras e contratos
+  estoque:
+    nome: Estoque
+  logistica:
+    nome: Logística
+  atendimento:
+    nome: Atendimento e agenda
+  administrativo:
+    nome: Administrativo
+
+# O que só a reunião diz (F-GA-01-06: separar o que dá para analisar antes da
+# primeira reunião do que só a discovery responde). Sai no fim de todo roteiro.
+para_a_reuniao:
+  - qual área a conta considera a dor mais cara hoje, nas palavras de quem responde por ela
+  - quem responde por cada área confirmada e quem decide a compra
+  - sistemas e planilhas de cada área confirmada
+  - >-
+    os números de cada cadeia confirmada, sempre em faixa ("entre quanto e
+    quanto")
+  - caixa e orçamento para resolver o problema
+  - o que a conta já tentou e por que não resolveu
+
+# Mapa de setor para áreas. Curado: a ordem das áreas e das cadeias é hipótese
+# de roteiro, não pontuação. Prefixos de CNAE não se sobrepõem entre setores.
+setores:
+  - id: distribuicao-alimentos
+    nome: Distribuição atacadista de alimentos e bebidas
+    cnae: ["4631", "4632", "4633", "4634", "4635", "4637", "4639", "4691"]
+    areas:
+      - area: financeiro
+        cadeias: [inadimplencia-credito-cliente, divergencia-recebiveis, conciliacao-manual-recebiveis]
+      - area: fiscal
+        cadeias: [tributo-a-maior-cadastro-fiscal, credito-tributario-documental]
+      - area: estoque
+        cadeias: [vencimento-avaria-estoque, corte-por-saldo-divergente]
+      - area: logistica
+        cadeias: [reentrega-pedido, atraso-coleta-devolucao]
+      - area: comercial
+        cadeias: [pedido-fora-da-politica]
+      - area: compras-e-contratos
+        cadeias: [verba-fornecedor-nao-cobrada, multa-contratual-fornecedor]
+    origem: >-
+      pesquisa de aquisição, itens 5.2 (distribuidoras, dor fiscal datada,
+      reclassificação de cadastros fiscais) e 5.3 (atacadistas, recebíveis);
+      pedido do Nobel de 25-11-2026. Ordem: financeiro e fiscal primeiro, pelas
+      fontes; as áreas operacionais depois, por princípio. No fiscal, o
+      cadastro do item vem antes do crédito na entrada porque vale também no
+      Simples; o crédito exige regime não cumulativo. Fumo (4636) fica fora.
+    confianca: 0.5
+
+  - id: clinicas
+    nome: Clínicas e serviços ambulatoriais de saúde
+    cnae: ["8630", "8640", "8650"]
+    areas:
+      - area: faturamento
+        cadeias: [glosa-convenio]
+      - area: financeiro
+        cadeias: [divergencia-recebiveis, conciliacao-manual-recebiveis]
+      - area: atendimento
+        cadeias: [falta-paciente-agenda]
+      - area: compras-e-contratos
+        cadeias: [multa-contratual-fornecedor]
+      - area: estoque
+        cadeias: [vencimento-avaria-estoque]
+      - area: administrativo
+        cadeias: [fila-documentos-administrativos]
+    origem: >-
+      pesquisa de aquisição, item 5.3 (clínicas, recebíveis); prior de mercado,
+      "Caixa e recebíveis" (divergência entre o faturado e o recebido); exemplo
+      do Nobel de 25-11-2026 (clínica com multas de fornecedores); pedido do
+      Nobel de 25-11-2026. Hospitais (8610) ficam fora.
+    confianca: 0.5
+
+  - id: varejo
+    nome: Varejo, inclusive multicanal e vendedores em plataformas
+    cnae: ["47"]
+    areas:
+      - area: financeiro
+        cadeias: [divergencia-recebiveis, conciliacao-manual-recebiveis, inadimplencia-credito-cliente]
+      - area: fiscal
+        cadeias: [tributo-a-maior-cadastro-fiscal, credito-tributario-documental]
+      - area: estoque
+        cadeias: [vencimento-avaria-estoque, corte-por-saldo-divergente]
+      - area: logistica
+        cadeias: [atraso-coleta-devolucao]
+      - area: compras-e-contratos
+        cadeias: [verba-fornecedor-nao-cobrada, multa-contratual-fornecedor]
+    origem: >-
+      pesquisa de aquisição, item 5.3 (varejo multicanal e vendedores de
+      marketplace, recebíveis); prior de mercado, "Caixa e recebíveis".
+    confianca: 0.4
+
+  - id: servicos-contabeis
+    nome: Escritórios de contabilidade
+    cnae: ["6920"]
+    areas:
+      - area: fiscal
+        cadeias: [obrigacao-acessoria-fora-do-prazo]
+      - area: atendimento
+        cadeias: [documento-cliente-pendente]
+      - area: financeiro
+        cadeias: [inadimplencia-credito-cliente, conciliacao-manual-recebiveis]
+    origem: >-
+      pesquisa de aquisição, item 5.2 (escritórios contábeis na transição da
+      Reforma) e item 1.4 (contadores como parceiros que já auditaram a dor);
+      prior de mercado, "Caixa e recebíveis" (fila validada pelo financeiro ou
+      contador). A fila administrativa fica fora deste mapa para não contar
+      duas vezes as horas da cadeia de documentos.
+    confianca: 0.4
+
+  - id: administracao-imoveis
+    nome: Administração de imóveis e locação
+    cnae: ["6822", "6821802"]
+    areas:
+      - area: financeiro
+        cadeias: [reajuste-nao-aplicado, conciliacao-manual-recebiveis]
+      - area: compras-e-contratos
+        cadeias: [multa-contratual-fornecedor]
+      - area: administrativo
+        cadeias: [fila-documentos-administrativos]
+    origem: >-
+      pesquisa de aquisição, item 5.2 (administradoras de imóveis e locação,
+      NFS-e com IBS e CBS em 2027). A emissão fiscal da locação fica para a
+      reunião: não há cadeia de perda ou horas para ela neste catálogo.
+    confianca: 0.4
+
 cadeias:
+  # ── Cinco cadeias da rodada 1, revistas ──────────────────────────────────
+
   - id: atraso-coleta-devolucao
     nome: Coleta de devolução fora do prazo
     area: logistica
     cnae: ["46", "47"]
     decisao: ordem e prioridade das coletas de devolução antes da saída do veículo
+    triagem: Vocês buscam devoluções de clientes? Alguma coleta sai depois do prazo combinado?
     sintomas:
       - frete extra ou viagem dedicada para buscar devolução
       - crédito ou desconto ao cliente por coleta atrasada
       - reclamação de devolução não coletada
-    cadeia: fila sem prioridade por prazo → coleta depois do prazo → frete extra e crédito comercial
+    cadeia: >-
+      fila sem prioridade por prazo → coleta depois do prazo → frete extra,
+      crédito comercial e horas de reprogramação
     variaveis:
       volume:
         nome: Devoluções elegíveis por mês
@@ -26,15 +187,34 @@ cadeias:
         pergunta: De cada dez coletas, quantas saem depois do prazo combinado?
         baseline: data no comprovante contra o prazo
       custo_unitario:
-        nome: Custo por coleta atrasada
+        nome: Custo por coleta atrasada, fora o tempo da equipe
         unidade: R$/coleta
-        pergunta: Quando uma coleta atrasa, quanto custa em frete extra e em crédito ao cliente?
+        pergunta: >-
+          Quando uma coleta atrasa, quanto custa em frete extra e em crédito ao
+          cliente, fora o tempo da equipe?
         baseline: fretes e créditos lançados
+      horas_por_coleta_atrasada:
+        nome: Horas da equipe por coleta atrasada
+        unidade: h/coleta
+        pergunta: >-
+          Quanto tempo a equipe gasta com cada coleta atrasada, entre
+          reprogramar, ligar e conferir o crédito?
+        baseline: amostra cronometrada ou apontamento
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem faz esse trabalho, com encargos?
+        baseline: folha e encargos da equipe
     linhas:
       - id: perda-atrasos
         classe: perda
         periodo: mes
         fatores: [volume, taxa, custo_unitario]
+      - id: horas-de-coleta-atrasada
+        classe: horas
+        periodo: mes
+        fatores: [volume, taxa, horas_por_coleta_atrasada]
+        valoracao: custo_hora
     metrica: taxa
     metodo_baseline: >-
       janelas mensais comparáveis de volume e rota no ERP, com prazo conferido
@@ -46,7 +226,8 @@ cadeias:
     origem: >-
       caso condutor fictício da trilha de estudo
       (`~/Aprendizado/trilhas/palantir/caso-condutor.yaml`); estrutura, sem os
-      números do caso
+      números do caso. Rodada 2: linha de horas pela mesma incidência e custo
+      por coleta sem o tempo da equipe.
     confianca: 0.5
 
   - id: multa-contratual-fornecedor
@@ -56,6 +237,9 @@ cadeias:
     decisao: >-
       acompanhamento das obrigações com prazo nos contratos com fornecedores
       (aviso prévio, renovação, volume mínimo, pagamento) antes do vencimento
+    triagem: >-
+      Já pagaram multa, juros ou mês extra de contrato a fornecedor por um prazo
+      que passou?
     sintomas:
       - multa ou juros cobrados por fornecedor
       - renovação automática indesejada
@@ -78,8 +262,8 @@ cadeias:
         nome: Custo médio por descumprimento
         unidade: R$/descumprimento
         pergunta: >-
-          Quando um prazo passa, quanto custa em média: multa, juros, mês extra
-          de contrato?
+          Quando um prazo passa, quanto custa em média em multa, juros ou mês
+          extra de contrato?
         baseline: multas e custos lançados
     linhas:
       - id: multas
@@ -94,38 +278,45 @@ cadeias:
       - entrada ou saída de contrato grande
       - renegociação de cláusula
       - troca de fornecedor
-    origem: exemplo do Nobel em 25-11-2026 (clínica com multas de fornecedores)
+    origem: >-
+      exemplo do Nobel em 25-11-2026 (clínica com multas de fornecedores).
+      Rodada 2: só a pergunta de triagem; sem linha de horas, porque o prazo
+      perdido não consome tempo da equipe por si.
     confianca: 0.6
 
   - id: divergencia-recebiveis
-    nome: Divergência em recebíveis de cartão, Pix e plataformas
+    nome: Recebido menor que o vendido ou o contratado
     area: financeiro
     cnae: ["46", "47", "86"]
     decisao: >-
       conferência diária do recebido contra o vendido e o contratado (taxa da
-      adquirente, Pix identificado, repasse de plataforma), com contestação no
-      prazo
+      adquirente, Pix identificado, boleto baixado, dinheiro ou Pix recebido na
+      entrega, repasse de plataforma), com contestação ou cobrança no prazo
+    triagem: >-
+      Vocês conferem todo dia se o que entrou (maquininha, Pix, boleto, o que o
+      entregador recebe, plataformas) bate com o vendido e com o combinado?
     sintomas:
       - taxa acima da contratada
       - Pix sem identificação
       - repasse menor que o esperado
+      - diferença no acerto do que foi recebido na entrega
     cadeia: >-
-      recebimento sem conciliação → divergência fora do prazo de contestação →
-      perda definitiva
+      recebimento sem conciliação → divergência fora do prazo de contestação ou
+      de cobrança → perda definitiva
     variaveis:
       receita_conciliavel:
-        nome: Recebíveis por mês em cartão, Pix e plataformas
+        nome: Recebimentos por mês sujeitos a conferência
         unidade: R$/mês
         pergunta: >-
-          Quanto vocês recebem por mês em cartão, Pix e plataformas, entre
-          quanto e quanto?
-        baseline: extratos de adquirentes, banco e plataformas
+          Quanto vocês recebem por mês, somando maquininha, Pix, boleto, o que é
+          recebido na entrega e plataformas, entre quanto e quanto?
+        baseline: extratos de adquirentes, banco e plataformas e acertos de entrega
       perda_percentual:
-        nome: Fração perdida em divergências de recebíveis
+        nome: Fração perdida em divergências de recebimento
         unidade: fração
         pergunta: >-
-          Vocês conferem taxa e repasse contra o contratado? Quando aparece
-          diferença, quanto se recupera?
+          Quando o recebido não bate com o vendido ou o combinado, quanto fica
+          sem recuperar? Se for mais fácil, diga em reais por mês.
         baseline: divergências apuradas e recuperações
     linhas:
       - id: perda-divergencias
@@ -141,7 +332,12 @@ cadeias:
     origem: >-
       prior de mercado, "caixa e recebíveis"
       (`~/Palantir/orison/comercial/market-prior.md`), e pesquisa de aquisição,
-      item 5.3, sem o número
+      item 5.3, sem o número (a faixa citada na pesquisa não declara base).
+      Rodada 2: cobre boleto e o recebido na entrega, porque a pesquisa 5.3 cita
+      atacadistas, que recebem pouco em cartão; fatores iguais. Sem linha de
+      horas, porque a incidência é fração de valor, não de ocorrências; as
+      horas do processo estão em conciliacao-manual-recebiveis. Perda declarada
+      em reais por mês entra como `declarado` na linha, sem fração derivada.
     confianca: 0.6
 
   - id: credito-tributario-documental
@@ -149,10 +345,13 @@ cadeias:
       Crédito tributário perdido por nota de entrada inconsistente (PIS e
       Cofins hoje; CBS e IBS a partir de 2027)
     area: fiscal
-    cnae: ["46", "68", "69"]
+    cnae: ["46", "47"]
     decisao: >-
       validação da nota de entrada (XML, classificação tributária) antes da
       escrituração, com correção junto ao fornecedor no prazo
+    triagem: >-
+      O regime da empresa aproveita crédito nas compras? O contador já devolveu
+      ou desconsiderou nota de entrada por erro?
     sintomas:
       - nota com classificação divergente
       - crédito glosado ou não aproveitado
@@ -191,7 +390,9 @@ cadeias:
       - mudança de regime
     origem: >-
       prior de mercado e pesquisa de aquisição, item 5.2; enquadramento exige
-      o contador da conta
+      o contador da conta. Rodada 2: CNAE 68 e 69 saem (a dor datada deles na
+      fonte é a emissão da NFS-e em 2027, não o crédito nas compras) e entra o
+      47, com o regime conferido na triagem.
     confianca: 0.5
 
   - id: fila-documentos-administrativos
@@ -201,6 +402,7 @@ cadeias:
     decisao: >-
       triagem e conferência dos pedidos ou documentos na entrada da fila,
       antes do processamento
+    triagem: Tem alguma fila de pedidos ou documentos que volta por erro ou falta de dado?
     sintomas:
       - documento devolvido por erro ou falta de dado
       - fila que atrasa no fim do mês
@@ -236,12 +438,860 @@ cadeias:
       - id: horas-de-retrabalho
         classe: horas
         periodo: mes
-        fatores: [volume, taxa_erro, horas_por_retrabalho, custo_hora]
+        fatores: [volume, taxa_erro, horas_por_retrabalho]
+        valoracao: custo_hora
     metrica: taxa_erro
     metodo_baseline: volume, devoluções e horas de meses comparáveis
     confundidores:
       - sazonalidade do volume
       - mudança de equipe ou de regra
       - mudança no sistema de origem
-    origem: prior de mercado, "administração"
+    origem: >-
+      prior de mercado, "administração". Rodada 2: custo_hora sai dos fatores e
+      passa a valoração; a linha conta horas.
     confianca: 0.6
+
+  # ── Cadeias novas da rodada 2, derivadas de princípio ───────────────────
+
+  - id: inadimplencia-credito-cliente
+    nome: Venda a prazo que não se recebe
+    area: financeiro
+    cnae: ["*"]
+    decisao: >-
+      liberação da venda a prazo pelo limite e pela situação do cliente antes
+      do faturamento, com cobrança a partir do vencimento
+    triagem: Vocês vendem a prazo? Tem cliente que atrasa e acaba não pagando?
+    sintomas:
+      - título vencido há meses sem acordo
+      - pedido liberado para cliente já em atraso
+      - baixa de título como perda
+    cadeia: >-
+      venda a prazo sem limite conferido → atraso sem cobrança no vencimento →
+      título que não se recebe
+    variaveis:
+      vendas_a_prazo:
+        nome: Vendas a prazo por mês
+        unidade: R$/mês
+        pergunta: Quanto vocês vendem a prazo por mês, entre quanto e quanto?
+        baseline: títulos emitidos no contas a receber
+      taxa_perda:
+        nome: Fração das vendas a prazo que não se recebe
+        unidade: fração
+        pergunta: >-
+          De cada cem reais vendidos a prazo, quanto acaba não sendo recebido,
+          mesmo depois da cobrança?
+        baseline: títulos baixados como perda ou vencidos sem acordo, por mês de venda
+        referencia:
+          valor: 0.025
+          fonte: "Atradius Payment Practices Barometer – Brazil: high bankruptcy rate, high uncollectable receivables · Atradius"
+          url: "https://group.atradius.com/documents/atradius-payment-practices-barometer-brazil-2018-ppbam1801en.pdf"
+          base: "Valor dos recebíveis comerciais B2B baixados como incobráveis / valor total dos recebíveis comerciais B2B."
+          recorte: "Brasil, 218 empresas de vários setores e portes, com operações nacionais e internacionais. Período dos dados: 2018, entrevistas do primeiro trimestre."
+          acessado_em: "2026-11-25"
+          confianca: 0.88
+          nota: "A base é o total de recebíveis B2B, não as vendas a prazo do mês. A baixa definitiva não inclui vencidos sem acordo ainda em cobrança. O recorte é multissetorial."
+    linhas:
+      - id: perda-inadimplencia
+        classe: perda
+        periodo: mes
+        fatores: [vendas_a_prazo, taxa_perda]
+    metrica: taxa_perda
+    metodo_baseline: >-
+      vendas a prazo de meses comparáveis acompanhadas até o fim da cobrança
+      no contas a receber; a janela da baseline fecha antes do live porque o
+      mês de venda só se encerra depois do prazo de cobrança
+    confundidores:
+      - mudança na carteira de clientes
+      - aperto ou folga de crédito na economia
+      - mudança de política de prazo ou de desconto
+    origem: >-
+      princípio (decisão de crédito antes do faturamento); contexto na pesquisa
+      de aquisição, item 4.3 (inadimplência recorde de empresas, concentrada em
+      MPEs), sem o número
+    confianca: 0.5
+
+  - id: conciliacao-manual-recebiveis
+    nome: Conciliação manual de recebimentos
+    area: financeiro
+    cnae: ["*"]
+    decisao: >-
+      regra de conciliação automática para o recebimento que bate com o vendido
+      e fila de exceções, conferida pelo financeiro, só para o que diverge
+    triagem: >-
+      Alguém confere à mão, um a um, o que entrou no banco e nas maquininhas
+      contra o que foi vendido?
+    sintomas:
+      - conferência de extrato linha a linha
+      - fechamento do caixa que atrasa
+      - planilha paralela de conciliação
+    cadeia: >-
+      recebimento sem regra de conciliação → conferência manual de tudo →
+      horas da equipe presas no fechamento
+    variaveis:
+      lancamentos:
+        nome: Recebimentos por mês
+        unidade: lançamentos/mês
+        pergunta: >-
+          Quantos recebimentos entram por mês entre banco, maquininhas, Pix e
+          plataformas, entre quanto e quanto?
+        baseline: extratos de banco, adquirentes e plataformas
+      fracao_manual:
+        nome: Fração conferida à mão
+        unidade: fração
+        pergunta: De cada dez recebimentos, quantos alguém confere à mão?
+        baseline: registros da conciliação, em planilha ou sistema
+      horas_por_lancamento:
+        nome: Tempo por conferência manual
+        unidade: h/lançamento (minutos ÷ 60)
+        pergunta: Quanto tempo leva para conferir um recebimento à mão?
+        baseline: amostra cronometrada
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem faz a conciliação, com encargos?
+        baseline: folha e encargos da equipe
+    linhas:
+      - id: horas-de-conciliacao
+        classe: horas
+        periodo: mes
+        fatores: [lancamentos, fracao_manual, horas_por_lancamento]
+        valoracao: custo_hora
+    metrica: fracao_manual
+    metodo_baseline: >-
+      meses comparáveis de lançamentos, com a fração manual tirada dos
+      registros e o tempo de amostra cronometrada
+    confundidores:
+      - mudança no mix de meios de pagamento
+      - troca de banco, adquirente ou ERP
+      - sazonalidade de vendas
+    origem: >-
+      prior de mercado, "Caixa e recebíveis" (fila de exceções validada pelo
+      financeiro ou contador) e "Administração" (conferência de custo menor que
+      a execução); pesquisa de aquisição, item 5.3, sem o número
+    confianca: 0.5
+
+  - id: vencimento-avaria-estoque
+    nome: Itens baixados do estoque por vencimento ou avaria
+    area: estoque
+    cnae: ["463", "4691", "47", "86"]
+    decisao: >-
+      giro por validade (o que vence primeiro sai primeiro) e alerta de lote
+      perto do vencimento antes da compra seguinte e da separação
+    triagem: Vocês jogam fora produto vencido ou avariado? Isso acontece todo mês?
+    sintomas:
+      - baixa de estoque por vencimento
+      - venda com desconto de lote perto do vencimento
+      - devolução de cliente por validade curta ou avaria
+    cadeia: >-
+      compra e separação sem olhar a validade → lote vence ou avaria parado →
+      baixa do estoque
+    variaveis:
+      compras_sujeitas:
+        nome: Compras por mês de itens com validade ou sujeitos a avaria
+        unidade: R$/mês
+        pergunta: >-
+          Quanto vocês compram por mês de itens que vencem ou avariam, entre
+          quanto e quanto?
+        baseline: notas de entrada por categoria
+      taxa_baixa:
+        nome: Fração baixada por vencimento ou avaria
+        unidade: fração
+        pergunta: >-
+          De cada cem reais comprados desses itens, quanto acaba baixado por
+          vencimento ou avaria, já descontado o que o fornecedor troca?
+        baseline: baixas de estoque e trocas com fornecedores
+        referencia:
+          valor: 0.0099
+          fonte: "19ª Avaliação de Perdas no Varejo Brasileiro de Supermercados · ABRAS"
+          url: "https://static.abras.com.br/pdf/perdas_atual%202019.pdf#page=15"
+          base: "Valor das perdas identificadas / faturamento bruto, linha Geral do quadro de perdas."
+          recorte: "Brasil, varejo supermercadista, pesquisa com 236 empresas de vários portes e formatos. Período dos dados: 2018."
+          acessado_em: "2026-11-25"
+          confianca: 0.9
+          nota: "A base é faturamento bruto, não compras dos itens sujeitos a vencimento ou avaria. O numerador inclui outras perdas identificadas e o recorte é varejo supermercadista."
+    # Venda com desconto perto do vencimento é sintoma; o desconto não entra no
+    # valor, para não estimar margem sem dado.
+    linhas:
+      - id: perda-baixas
+        classe: perda
+        periodo: mes
+        fatores: [compras_sujeitas, taxa_baixa]
+    metrica: taxa_baixa
+    metodo_baseline: >-
+      meses comparáveis de compras e baixas por categoria, com as trocas de
+      fornecedor descontadas
+    confundidores:
+      - mudança no mix de produtos
+      - sazonalidade e calor
+      - mudança na política de troca do fornecedor
+    origem: >-
+      princípio (giro por validade); os setores do mapa vêm da pesquisa de
+      aquisição, itens 5.2 e 5.3, que não citam esta dor; referência setorial
+      na lista do Worker de pesquisa
+    confianca: 0.4
+
+  - id: corte-por-saldo-divergente
+    nome: Pedido cortado porque o estoque do sistema não existe no físico
+    area: estoque
+    cnae: ["46", "47"]
+    decisao: >-
+      saldo vendável conferido contra o físico, com as baixas de perda e
+      avaria lançadas, antes de aceitar e faturar o pedido
+    triagem: >-
+      Acontece de vender ou faturar um item que o sistema mostra e que não está
+      na prateleira?
+    sintomas:
+      - item cortado do pedido já faturado
+      - nota refeita ou devolução parcial emitida
+      - cliente que reclama de pedido incompleto
+    cadeia: >-
+      saldo do sistema sem conferência com o físico → venda do que não existe →
+      corte, venda que não volta e horas de refação
+    variaveis:
+      pedidos:
+        nome: Pedidos por mês
+        unidade: pedidos/mês
+        pergunta: Quantos pedidos vocês atendem por mês, entre quanto e quanto?
+        baseline: pedidos e notas de saída
+      taxa_corte:
+        nome: Fração de pedidos com item cortado por falta física
+        unidade: fração
+        pergunta: >-
+          De cada cem pedidos, quantos saem com item cortado porque não estava
+          no estoque?
+        baseline: itens de pedido contra itens faturados e entregues
+      valor_cortado:
+        nome: Valor cortado por pedido com corte
+        unidade: R$/pedido
+        pergunta: Quando um pedido sai cortado, quanto deixa de ser vendido nele, em média?
+        baseline: diferença entre o pedido e o faturado
+      fracao_nao_recuperada:
+        nome: Fração do valor cortado que não volta como venda
+        unidade: fração
+        pergunta: >-
+          Do que é cortado, quanto o cliente compra em outro lugar e não volta a
+          pedir de vocês?
+        baseline: itens cortados contra os pedidos seguintes do mesmo cliente
+      margem_bruta:
+        nome: Margem bruta dos itens cortados
+        unidade: fração
+        pergunta: Qual a margem bruta desses itens, entre quanto e quanto?
+        baseline: custo e preço dos itens no ERP
+      horas_por_corte:
+        nome: Horas da equipe por pedido cortado
+        unidade: h/pedido
+        pergunta: >-
+          Quanto tempo a equipe gasta com cada corte, entre refazer nota e
+          boleto, avisar o cliente e reconferir?
+        baseline: amostra cronometrada ou apontamento
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem faz esse trabalho, com encargos?
+        baseline: folha e encargos da equipe
+    # Conta só a margem da venda que não volta; a receita não entra, porque o
+    # catálogo não tem classe de receita.
+    linhas:
+      - id: perda-margem-cortada
+        classe: perda
+        periodo: mes
+        fatores: [pedidos, taxa_corte, valor_cortado, fracao_nao_recuperada, margem_bruta]
+      - id: horas-de-refacao
+        classe: horas
+        periodo: mes
+        fatores: [pedidos, taxa_corte, horas_por_corte]
+        valoracao: custo_hora
+    metrica: taxa_corte
+    metodo_baseline: >-
+      meses comparáveis de pedidos contra faturado e entregue, com a causa do
+      corte (falta física) conferida por amostra
+    confundidores:
+      - falta no fornecedor, que corta sem divergência de saldo
+      - sazonalidade e campanhas
+      - inventário geral no período
+    origem: >-
+      princípio (saldo vendável antes da venda); acuracidade de estoque é
+      indicador corrente de distribuição e varejo; os setores do mapa vêm da
+      pesquisa de aquisição, itens 5.2 e 5.3, que não citam esta dor;
+      referência setorial na lista do Worker de pesquisa
+    confianca: 0.4
+
+  - id: tributo-a-maior-cadastro-fiscal
+    nome: Tributo pago a maior por cadastro fiscal errado do item vendido
+    area: fiscal
+    cnae: ["46", "47"]
+    decisao: >-
+      conferência do cadastro fiscal do item (NCM, substituição tributária,
+      PIS e Cofins monofásico; cClassTrib a partir da Reforma) antes da
+      primeira venda, validada pelo contador
+    triagem: >-
+      Vocês vendem itens com substituição tributária ou PIS e Cofins
+      monofásico, como bebidas? Quem confere o cadastro fiscal de item novo?
+    sintomas:
+      - item novo cadastrado sem revisão fiscal
+      - imposto sobre a venda acima do esperado para o regime
+      - NCM ou tributação do item corrigidos depois da venda
+    cadeia: >-
+      item cadastrado sem conferência fiscal → tributo calculado como se o item
+      fosse tributado normalmente → imposto pago a maior todo mês
+    variaveis:
+      receita_tratamento_especial:
+        nome: Vendas por mês de itens com substituição tributária ou monofásico
+        unidade: R$/mês
+        pergunta: >-
+          Quanto vocês vendem por mês de itens com substituição tributária ou
+          monofásico, entre quanto e quanto?
+        baseline: notas de saída por NCM e CST
+      fracao_mal_cadastrada:
+        nome: Fração dessas vendas com cadastro fiscal errado
+        unidade: fração
+        pergunta: >-
+          Na conferência do contador, de cada cem reais vendidos desses itens,
+          quanto estava cadastrado como tributação normal?
+        baseline: revisão do cadastro fiscal com o contador da conta
+      aliquota_indevida:
+        nome: Alíquota paga indevidamente sobre essas vendas
+        unidade: fração
+        pergunta: >-
+          Qual alíquota o contador diz que incidiu sem dever sobre esses itens,
+          no regime de vocês?
+        baseline: apuração do contador
+    # A restituição dos meses passados e o tributo a menor (risco) ficam fora:
+    # o catálogo não tem classes de recuperável retroativo nem de risco.
+    linhas:
+      - id: tributo-a-maior
+        classe: perda
+        periodo: mes
+        fatores: [receita_tratamento_especial, fracao_mal_cadastrada, aliquota_indevida]
+    metrica: fracao_mal_cadastrada
+    metodo_baseline: >-
+      revisão retroativa do cadastro com o contador da conta, em meses
+      comparáveis de notas de saída por NCM e CST
+    confundidores:
+      - mudança de regra ou alíquota na transição da Reforma
+      - mudança no mix de produtos
+      - mudança de regime
+    origem: >-
+      pesquisa de aquisição, item 5.2 (distribuidoras precisam reclassificar
+      cadastros fiscais), sem número; princípio (cadastro antes da primeira
+      venda). Enquadramento exige o contador da conta; alíquotas legais na
+      lista do Worker de pesquisa
+    confianca: 0.5
+
+  - id: reentrega-pedido
+    nome: Entrega que volta e sai de novo
+    area: logistica
+    cnae: ["46"]
+    decisao: >-
+      confirmação da janela de recebimento, do pedido e da pendência financeira
+      do cliente antes de carregar o veículo
+    triagem: >-
+      Acontece de o caminhão voltar com pedido porque o cliente estava fechado,
+      recusou ou não tinha quem recebesse?
+    sintomas:
+      - pedido que volta no veículo
+      - recusa no recebimento por divergência de pedido
+      - reentrega no dia seguinte
+    cadeia: >-
+      carga sem confirmação com o cliente → entrega frustrada → frete de
+      reentrega e horas de reprogramação
+    variaveis:
+      entregas:
+        nome: Entregas por mês
+        unidade: entregas/mês
+        pergunta: Quantas entregas vocês fazem por mês, entre quanto e quanto?
+        baseline: romaneios e notas de saída
+      taxa_insucesso:
+        nome: Fração de entregas frustradas
+        unidade: fração
+        pergunta: De cada cem entregas, quantas voltam e precisam sair de novo?
+        baseline: canhotos, ocorrências de entrega e notas reentregues
+        referencia:
+          min: 0.0337
+          max: 0.0584
+          fonte: "Impactos da utilização de instrumentos de gestão nos resultados da comercialização de chopp · UFRN"
+          url: "https://repositorio.ufrn.br/bitstream/123456789/50571/1/ImpactosdaUtilizacao_Jesus_2022.pdf"
+          base: "Contagem de pedidos de chope devolvidos / contagem de pedidos de chope faturados aos pontos de venda. Tabela 13, indicador %Dev PDV."
+          recorte: "Brasil, um centro de distribuição de bebidas e seus pontos de venda, apenas chope, porte não informado para a unidade. Período dos dados: 2021 e 2022, janeiro a novembro de cada ano."
+          acessado_em: "2026-11-25"
+          confianca: 0.86
+          nota: "A base é pedidos de chope faturados, não entregas. A devolução não exige tentativa de reentrega. Os extremos são dois anos de um único centro de distribuição (n = 1)."
+      custo_reentrega:
+        nome: Custo por entrega frustrada, fora o tempo da equipe
+        unidade: R$/entrega
+        pergunta: >-
+          Quando uma entrega volta, quanto custa em frete, combustível e avaria,
+          fora o tempo da equipe?
+        baseline: fretes e ocorrências lançados
+      horas_por_insucesso:
+        nome: Horas da equipe por entrega frustrada
+        unidade: h/entrega
+        pergunta: >-
+          Quanto tempo a equipe gasta para reprogramar, ligar e reconferir cada
+          entrega que volta?
+        baseline: amostra cronometrada ou apontamento
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem faz esse trabalho, com encargos?
+        baseline: folha e encargos da equipe
+    linhas:
+      - id: perda-reentregas
+        classe: perda
+        periodo: mes
+        fatores: [entregas, taxa_insucesso, custo_reentrega]
+      - id: horas-de-reprogramacao
+        classe: horas
+        periodo: mes
+        fatores: [entregas, taxa_insucesso, horas_por_insucesso]
+        valoracao: custo_hora
+    metrica: taxa_insucesso
+    metodo_baseline: >-
+      meses comparáveis de entregas e ocorrências por rota, conferidas no
+      canhoto
+    confundidores:
+      - mudança de rota ou de frota
+      - sazonalidade
+      - entrada ou saída de cliente grande
+    origem: >-
+      princípio (confirmação antes da carga); o setor vem da pesquisa de
+      aquisição, itens 5.2 e 5.3, que não cita esta dor
+    confianca: 0.4
+
+  - id: pedido-fora-da-politica
+    nome: Pedido faturado fora da tabela ou da política comercial
+    area: comercial
+    cnae: ["46"]
+    decisao: >-
+      conferência do pedido contra a tabela de preço, o desconto e o prazo
+      autorizados antes do faturamento
+    triagem: >-
+      Já saiu nota com preço abaixo da tabela, desconto sem aprovação ou prazo
+      fora da política?
+    sintomas:
+      - preço abaixo da tabela vigente
+      - desconto concedido sem aprovação
+      - preço antigo depois de reajuste
+    cadeia: >-
+      pedido sem conferência contra a política → faturamento fora da tabela →
+      margem perdida
+    variaveis:
+      pedidos:
+        nome: Pedidos faturados por mês
+        unidade: pedidos/mês
+        pergunta: Quantos pedidos vocês faturam por mês, entre quanto e quanto?
+        baseline: notas de saída
+      taxa_fora:
+        nome: Fração de pedidos fora da política
+        unidade: fração
+        pergunta: >-
+          De cada cem pedidos, quantos saem com preço, desconto ou prazo fora do
+          autorizado?
+        baseline: itens de nota comparados com a tabela vigente na data
+      perda_media:
+        nome: Margem perdida por pedido fora da política
+        unidade: R$/pedido
+        pergunta: Quando isso acontece, quanto se perde em média por pedido?
+        baseline: diferença entre o faturado e a tabela
+    linhas:
+      - id: perda-margem
+        classe: perda
+        periodo: mes
+        fatores: [pedidos, taxa_fora, perda_media]
+    metrica: taxa_fora
+    metodo_baseline: >-
+      meses comparáveis de notas de saída conferidas item a item contra a
+      tabela vigente na data
+    confundidores:
+      - reajuste de tabela no período
+      - campanha comercial autorizada
+      - mudança na equipe de vendas
+    origem: princípio (conferência do pedido antes do faturamento)
+    confianca: 0.4
+
+  - id: verba-fornecedor-nao-cobrada
+    nome: Verba acordada com fornecedor que não se cobra
+    area: compras-e-contratos
+    cnae: ["463", "4691", "47"]
+    decisao: >-
+      apuração e cobrança das verbas acordadas com fornecedores (bonificação,
+      rebate por meta, ressarcimento de troca e de ação comercial) no
+      fechamento de cada período
+    triagem: >-
+      Vocês têm acordos de bonificação, rebate ou ressarcimento de troca com
+      fornecedores? Alguém confere se tudo foi recebido?
+    sintomas:
+      - rebate por meta sem apuração
+      - troca de vencido sem ressarcimento
+      - verba de ação comercial que não entrou
+    cadeia: >-
+      acordo sem apuração no fechamento → verba não cobrada no prazo →
+      dinheiro do fornecedor que não entra
+    variaveis:
+      verbas_acordadas:
+        nome: Verbas acordadas por mês
+        unidade: R$/mês
+        pergunta: >-
+          Quanto somam por mês as verbas, bonificações e ressarcimentos
+          acordados com fornecedores, entre quanto e quanto?
+        baseline: acordos comerciais e contratos com fornecedores
+      fracao_nao_cobrada:
+        nome: Fração das verbas não cobrada
+        unidade: fração
+        pergunta: >-
+          De cada cem reais acordados, quanto acaba não sendo cobrado ou
+          recebido?
+        baseline: apuração retroativa dos acordos contra os créditos recebidos
+    linhas:
+      - id: perda-verbas
+        classe: perda
+        periodo: mes
+        fatores: [verbas_acordadas, fracao_nao_cobrada]
+    metrica: fracao_nao_cobrada
+    metodo_baseline: >-
+      apuração retroativa de períodos comparáveis, acordo por acordo, contra
+      notas de crédito e bonificações recebidas
+    confundidores:
+      - renegociação de acordos
+      - troca de fornecedor principal
+      - sazonalidade das campanhas
+    origem: princípio (apuração no fechamento)
+    confianca: 0.4
+
+  - id: glosa-convenio
+    nome: Glosa de convênio
+    area: faturamento
+    cnae: ["8630", "8640", "8650"]
+    decisao: >-
+      conferência da guia (autorização, elegibilidade, código e documentação)
+      antes do envio ao convênio, com recurso da glosa no prazo
+    triagem: Vocês atendem por convênio? O convênio paga menos do que foi faturado por glosa?
+    sintomas:
+      - glosa por guia incompleta ou código divergente
+      - recurso de glosa perdido no prazo
+      - repasse do convênio menor que o faturado
+    cadeia: >-
+      guia enviada sem conferência → glosa → valor não recebido e horas de
+      recurso
+    variaveis:
+      guias:
+        nome: Guias enviadas por mês
+        unidade: guias/mês
+        pergunta: Quantas guias vocês enviam aos convênios por mês, entre quanto e quanto?
+        baseline: lotes enviados aos convênios
+      taxa_glosa:
+        nome: Fração de guias glosadas
+        unidade: fração
+        pergunta: De cada cem guias, quantas voltam com glosa, total ou parcial?
+        baseline: demonstrativos de pagamento dos convênios
+        referencia:
+          valor: 0.1189
+          fonte: "Indicadores financeiros dos hospitais mostram os efeitos dos desajustes no sistema de saúde suplementar · Anahp"
+          url: "https://www.anahp.com.br/noticias/indicadores-financeiros-dos-hospitais-desajustes-na-saude/"
+          base: "Valor em glosa inicial gerencial, ainda em negociação / receita bruta proveniente de convênios dos hospitais pesquisados."
+          recorte: "Brasil, hospitais associados à Anahp. O comunicado combina pesquisa com 66 associados e dados do Sistema de Indicadores Hospitalares. Porte não discriminado para este indicador. Período dos dados: 2023."
+          acessado_em: "2026-11-25"
+          confianca: 0.91
+          nota: "A base é valor sobre receita bruta de convênios, não contagem de guias. O recorte é de hospitais associados e a medida é glosa inicial."
+      valor_medio_glosado:
+        nome: Valor glosado por guia glosada
+        unidade: R$/guia
+        pergunta: Quando uma guia é glosada, quanto se deixa de receber em média?
+        baseline: demonstrativos de pagamento
+      fracao_nao_recuperada:
+        nome: Fração do glosado não recuperada
+        unidade: fração
+        pergunta: Do valor glosado, quanto fica sem recuperar mesmo depois do recurso?
+        baseline: recursos e pagamentos posteriores
+      horas_por_glosa:
+        nome: Horas da equipe por guia glosada
+        unidade: h/guia
+        pergunta: >-
+          Quanto tempo a equipe gasta para corrigir e recorrer de cada guia
+          glosada?
+        baseline: amostra cronometrada
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem cuida do faturamento, com encargos?
+        baseline: folha e encargos da equipe
+    linhas:
+      - id: perda-glosas
+        classe: perda
+        periodo: mes
+        fatores: [guias, taxa_glosa, valor_medio_glosado, fracao_nao_recuperada]
+      - id: horas-de-recurso
+        classe: horas
+        periodo: mes
+        fatores: [guias, taxa_glosa, horas_por_glosa]
+        valoracao: custo_hora
+    metrica: taxa_glosa
+    metodo_baseline: >-
+      meses comparáveis de lotes e demonstrativos por convênio, com a glosa
+      conferida guia a guia
+    confundidores:
+      - mudança de regra ou tabela do convênio
+      - entrada ou saída de convênio
+      - mudança no mix de procedimentos
+    origem: >-
+      princípio (conferência antes do envio); prior de mercado, "Caixa e
+      recebíveis" (divergência entre o faturado e o recebido); pesquisa de
+      aquisição, item 5.3 (clínicas), sem o número
+    confianca: 0.5
+
+  - id: falta-paciente-agenda
+    nome: Horário vago por falta de paciente
+    area: atendimento
+    cnae: ["8630", "8640", "8650"]
+    decisao: >-
+      confirmação ativa da consulta e reposição do horário vago com lista de
+      espera antes do dia
+    triagem: Paciente falta sem avisar? O horário fica vago ou vocês conseguem encaixar alguém?
+    sintomas:
+      - falta sem aviso
+      - horário vago no meio da agenda
+      - profissional parado esperando paciente
+    cadeia: >-
+      agenda sem confirmação nem lista de espera → falta sem reposição → hora
+      de profissional ociosa
+    variaveis:
+      consultas_agendadas:
+        nome: Consultas e sessões agendadas por mês
+        unidade: consultas/mês
+        pergunta: >-
+          Quantas consultas ou sessões vocês agendam por mês, entre quanto e
+          quanto?
+        baseline: agenda
+      taxa_falta:
+        nome: Fração de faltas sem reposição
+        unidade: fração
+        pergunta: >-
+          De cada cem agendamentos, quantos faltam sem que o horário seja
+          reaproveitado?
+        baseline: agenda com presença e reaproveitamento marcados
+        referencia:
+          valor: 0.386
+          fonte: "Absenteísmo de usuários como fator de desperdício: desafio para sustentabilidade em sistema universal de saúde · Saúde em Debate"
+          url: "https://www.scielo.br/j/sdeb/a/BYJbCp6ZBz9NCynKt3h3X3J/?lang=pt"
+          base: "257.025 não comparecimentos / 666.182 consultas especializadas agendadas. Base administrativa SisReg-ES."
+          recorte: "Brasil, Região de Saúde Metropolitana do Espírito Santo, atenção especializada do SUS. Inclui consultas médicas e de outros profissionais em 34 especialidades. Período dos dados: 2014–2016."
+          acessado_em: "2026-11-25"
+          confianca: 0.9
+          nota: "A fonte mede faltas sem aviso, sem apurar se o horário foi reaproveitado. O recorte é atenção especializada do SUS, sem dados de clínicas privadas."
+      horas_por_consulta:
+        nome: Duração da consulta ou sessão
+        unidade: h/consulta (minutos ÷ 60)
+        pergunta: Quanto dura cada consulta ou sessão?
+        baseline: grade da agenda
+      custo_hora:
+        nome: Custo por hora do profissional parado
+        unidade: R$/h
+        pergunta: >-
+          Quanto custa por hora o profissional que fica parado, com encargos ou
+          repasse fixo?
+        baseline: folha, contrato ou repasse fixo do profissional
+    # A receita da consulta perdida fica fora: o catálogo não tem classe de
+    # receita. A valoração é pelo custo, nunca pelo preço; com repasse só
+    # variável, o custo da hora parada é zero e as horas continuam valendo.
+    linhas:
+      - id: horas-ociosas
+        classe: horas
+        periodo: mes
+        fatores: [consultas_agendadas, taxa_falta, horas_por_consulta]
+        valoracao: custo_hora
+    metrica: taxa_falta
+    metodo_baseline: >-
+      meses comparáveis da agenda, com presença e reaproveitamento marcados
+    confundidores:
+      - sazonalidade de férias e feriados
+      - mudança no mix de convênio e particular
+      - entrada ou saída de profissional
+    origem: >-
+      princípio (confirmação e lista de espera); o setor vem da pesquisa de
+      aquisição, item 5.3, que não cita esta dor
+    confianca: 0.4
+
+  - id: obrigacao-acessoria-fora-do-prazo
+    nome: Obrigação acessória de cliente entregue fora do prazo
+    area: fiscal
+    cnae: ["6920"]
+    decisao: >-
+      calendário de obrigações por cliente, com os documentos pendentes
+      cobrados antes do prazo de cada entrega
+    triagem: Já aconteceu de uma obrigação de cliente sair fora do prazo e gerar multa?
+    sintomas:
+      - multa por atraso na entrega de declaração
+      - retificação às pressas
+      - cliente cobrando a multa do escritório
+    cadeia: >-
+      prazos sem calendário por cliente → entrega fora do prazo → multa e
+      horas de retificação
+    variaveis:
+      obrigacoes:
+        nome: Entregas com prazo por mês, somando os clientes
+        unidade: obrigações/mês
+        pergunta: >-
+          Quantas entregas com prazo o escritório faz por mês, somando todos os
+          clientes, entre quanto e quanto?
+        baseline: agenda de obrigações e recibos de entrega
+      taxa_atraso:
+        nome: Fração entregue fora do prazo
+        unidade: fração
+        pergunta: De cada cem entregas, quantas saem depois do prazo?
+        baseline: recibos de entrega contra o prazo legal
+      multa_media:
+        nome: Multa absorvida pelo escritório por atraso
+        unidade: R$/atraso
+        pergunta: >-
+          Quando uma entrega atrasa por causa do escritório, quem paga a multa e
+          quanto custa ao escritório em média?
+        baseline: multas pagas ou ressarcidas pelo escritório
+      horas_por_atraso:
+        nome: Horas da equipe por atraso
+        unidade: h/atraso
+        pergunta: >-
+          Quanto tempo a equipe gasta para resolver cada atraso, entre
+          retificar, explicar ao cliente e pedir dispensa da multa?
+        baseline: amostra cronometrada ou apontamento
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem faz essas entregas, com encargos?
+        baseline: folha e encargos da equipe
+    linhas:
+      - id: perda-multas
+        classe: perda
+        periodo: mes
+        fatores: [obrigacoes, taxa_atraso, multa_media]
+      - id: horas-de-retificacao
+        classe: horas
+        periodo: mes
+        fatores: [obrigacoes, taxa_atraso, horas_por_atraso]
+        valoracao: custo_hora
+    metrica: taxa_atraso
+    metodo_baseline: >-
+      meses comparáveis de entregas, com os recibos conferidos contra o prazo
+      de cada obrigação
+    confundidores:
+      - mudança de calendário ou de obrigação na transição da Reforma
+      - entrada ou saída de clientes
+      - troca de sistema contábil
+    origem: >-
+      princípio (calendário por cliente); pesquisa de aquisição, item 5.2
+      (escritórios contábeis na transição da Reforma), sem número. Conta só a
+      multa que o escritório absorve, conforme o contrato com o cliente.
+    confianca: 0.5
+
+  - id: documento-cliente-pendente
+    nome: Documento do cliente que chega tarde ou incompleto
+    area: atendimento
+    cnae: ["6920"]
+    decisao: >-
+      pedido dos documentos de cada cliente com prazo, lembrete e conferência
+      de completude antes do fechamento
+    triagem: >-
+      Os clientes mandam documento atrasado ou incompleto, e a equipe passa o
+      fim do mês cobrando?
+    sintomas:
+      - cobrança de documentos por mensagem no fim do mês
+      - fechamento refeito porque chegou documento novo
+      - horas extras no fechamento
+    cadeia: >-
+      pedido de documentos sem prazo nem conferência → documento tarde ou
+      incompleto → horas de cobrança e refação
+    variaveis:
+      clientes:
+        nome: Clientes fechados por mês
+        unidade: clientes/mês
+        pergunta: Quantos clientes o escritório fecha por mês, entre quanto e quanto?
+        baseline: carteira ativa por competência
+      taxa_pendencia:
+        nome: Fração de clientes com documento tarde ou incompleto
+        unidade: fração
+        pergunta: >-
+          De cada dez clientes, quantos mandam documento atrasado ou faltando no
+          fechamento?
+        baseline: registros de pendências por competência
+      horas_por_pendencia:
+        nome: Horas por cliente com pendência
+        unidade: h/cliente
+        pergunta: >-
+          Quanto tempo a equipe gasta com cada cliente nessa situação, entre
+          cobrar, esperar e refazer?
+        baseline: amostra cronometrada ou apontamento
+      custo_hora:
+        nome: Custo por hora com encargos
+        unidade: R$/h
+        pergunta: Qual o custo por hora de quem faz esse trabalho, com encargos?
+        baseline: folha e encargos da equipe
+    linhas:
+      - id: horas-de-pendencia
+        classe: horas
+        periodo: mes
+        fatores: [clientes, taxa_pendencia, horas_por_pendencia]
+        valoracao: custo_hora
+    metrica: taxa_pendencia
+    metodo_baseline: competências comparáveis, com pendências registradas por cliente
+    confundidores:
+      - entrada de clientes novos
+      - mudança de obrigação ou de calendário
+      - sazonalidade do fechamento anual
+    origem: >-
+      princípio (pedido com prazo e conferência); pesquisa de aquisição, item
+      5.2 (escritórios contábeis), sem número; prior de mercado,
+      "Administração" (fila de documentos com volume, erro e prazo)
+    confianca: 0.5
+
+  - id: reajuste-nao-aplicado
+    nome: Reajuste de aluguel aplicado com atraso
+    area: financeiro
+    cnae: ["6822", "6821802"]
+    decisao: >-
+      aplicação do índice de reajuste na data de aniversário de cada contrato,
+      antes da emissão da cobrança
+    triagem: >-
+      Já aconteceu de um contrato passar do aniversário e a cobrança sair sem o
+      reajuste?
+    sintomas:
+      - boleto com valor antigo depois do aniversário
+      - diferença de reajuste perdoada ou cobrada meses depois
+      - proprietário reclamando do reajuste
+    cadeia: aniversários sem alerta → cobrança sem reajuste → diferença não cobrada
+    variaveis:
+      contratos_no_mes:
+        nome: Contratos com aniversário por mês
+        unidade: contratos/mês
+        pergunta: Quantos contratos fazem aniversário por mês, entre quanto e quanto?
+        baseline: datas de início dos contratos ativos
+      taxa_atraso_reajuste:
+        nome: Fração reajustada com atraso
+        unidade: fração
+        pergunta: >-
+          De cada dez contratos que fazem aniversário, quantos têm o reajuste
+          aplicado depois do mês certo?
+        baseline: cobranças emitidas contra a data de aniversário
+      perda_media:
+        nome: Perda da administradora por reajuste atrasado
+        unidade: R$/contrato
+        pergunta: >-
+          Quando o reajuste atrasa, quanto a administradora deixa de receber ou
+          ressarce ao proprietário, em média por contrato?
+        baseline: diferenças perdoadas ou ressarcidas e taxa de administração sobre elas
+    linhas:
+      - id: perda-reajustes
+        classe: perda
+        periodo: mes
+        fatores: [contratos_no_mes, taxa_atraso_reajuste, perda_media]
+    metrica: taxa_atraso_reajuste
+    metodo_baseline: >-
+      meses comparáveis de aniversários conferidos contra as cobranças
+      emitidas
+    confundidores:
+      - variação do índice de reajuste
+      - renegociação de contratos
+      - entrada ou saída de carteira
+    origem: >-
+      princípio (alerta de aniversário); o setor vem da pesquisa de aquisição,
+      item 5.2, que não cita esta dor. Conta a perda da administradora, não a
+      do proprietário.
+    confianca: 0.4

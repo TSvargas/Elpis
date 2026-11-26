@@ -6,6 +6,7 @@ from datetime import date
 import importlib.util
 import io
 import json
+from operator import setitem
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -32,9 +33,28 @@ FILA = (
     {"volume": "documentos/mês", "taxa_erro": "fração", "horas_por_retrabalho": "h/retrabalho",
      "custo_hora": "R$/h"},
 )
+RECEBIVEIS = (
+    "divergencia-recebiveis", "perda-divergencias", "perda", "mes", "perda_percentual",
+    {"receita_conciliavel": "R$/mês", "perda_percentual": "fração"},
+)
+REENTREGA = (
+    "reentrega-pedido", "perda-reentregas", "perda", "mes", "taxa_insucesso",
+    {"entregas": "entregas/mês", "taxa_insucesso": "fração", "custo_reentrega": "R$/entrega",
+     "horas_por_insucesso": "h/entrega", "custo_hora": "R$/h"},
+)
+DISTRIBUICAO = (
+    ("Financeiro", ("inadimplencia-credito-cliente", "divergencia-recebiveis", "conciliacao-manual-recebiveis")),
+    ("Fiscal", ("tributo-a-maior-cadastro-fiscal", "credito-tributario-documental")),
+    ("Estoque", ("vencimento-avaria-estoque", "corte-por-saldo-divergente")),
+    ("Logística", ("reentrega-pedido", "atraso-coleta-devolucao")),
+    ("Comercial e vendas", ("pedido-fora-da-politica",)),
+    ("Compras e contratos", ("verba-fornecedor-nao-cobrada", "multa-contratual-fornecedor")),
+)
+AVISO_COLETA_V1 = "definição difere do catálogo (linha do catálogo ausente: horas-de-coleta-atrasada)"
 ITEM_1 = """Conta: Viraquati · momento: pos-reuniao · 2026-11-25 · DADOS FICTÍCIOS
 Cadeia atraso-coleta-devolucao · Coleta de devolução fora do prazo
   Decisão do loop: ordem e prioridade das coletas de devolução antes da saída do veículo
+  Aviso: definição difere do catálogo (linha do catálogo ausente: horas-de-coleta-atrasada)
   perda-atrasos [perda] por mês: base 24000.00 · mínimo 13125.00 · máximo 39375.00
     projeção por ano: base 288000.00 · mínimo 157500.00 · máximo 472500.00
     Rótulo: ESTIMATIVA DECLARADA (procedência mais fraca: declarada)
@@ -70,15 +90,17 @@ def evidencia(valor, procedencia, janela=None):
     return entrada
 
 
-def cadeia(definicao, valores, procedencia, janela=None):
+def cadeia(definicao, valores, procedencia, janela=None, *, valoracao=None):
     id_cadeia, id_linha, classe, periodo, metrica, unidades = definicao
+    linha = {"id": id_linha, "classe": classe, "periodo": periodo,
+             "fatores": [fator for fator in unidades if fator != valoracao]}
+    if valoracao is not None:
+        linha["valoracao"] = valoracao
+    variaveis = {fator: {"unidade": unidade} for fator, unidade in unidades.items()}
+    for fator, valor in zip(variaveis, valores):
+        variaveis[fator].update(evidencia(valor, procedencia, janela))
     return {
-        "cadeia": id_cadeia, "metrica": metrica,
-        "linhas": [{"id": id_linha, "classe": classe, "periodo": periodo, "fatores": list(unidades)}],
-        "variaveis": {
-            fator: {"unidade": unidade, **evidencia(valor, procedencia, janela)}
-            for (fator, unidade), valor in zip(unidades.items(), valores)
-        },
+        "cadeia": id_cadeia, "metrica": metrica, "linhas": [linha], "variaveis": variaveis,
     }
 
 
@@ -138,6 +160,20 @@ class EnsaioManual(unittest.TestCase):
     def reconciliar(self, antes, depois, *args):
         return rodar("reconciliar", self.gravar("antes.yaml", antes),
                      self.gravar("depois.yaml", depois), *args)
+
+    def hipoteses_catalogo(self, dados, *args):
+        return rodar("--catalogo", self.gravar("catalogo.yaml", dados), "hipoteses", *args)
+
+    def roteiro(self, retorno, esperado, *, completas=False):
+        saida = self.linhas(retorno, "HIPÓTESE · cadeias não declaradas pela conta", "Para a reunião:")
+        linhas = saida.splitlines()
+        self.assertEqual([l[5:] for l in linhas if l.startswith("Área ")], [nome for nome, _ in esperado])
+        self.assertEqual([l.split(":", 1)[0][10:] for l in linhas if l.startswith("  Triagem ")],
+                         [id_cadeia for _, ids in esperado for id_cadeia in ids])
+        self.assertEqual([l.split(" · ", 1)[0][9:] for l in linhas if l.startswith("  Cadeia ")],
+                         [id_cadeia for _, ids in esperado for id_cadeia in (ids if completas else ids[:1])])
+        self.assertNotIn("R$", saida)
+        return saida
 
     def linhas(self, retorno, *esperado):
         codigo, saida = retorno
@@ -231,47 +267,6 @@ class EnsaioManual(unittest.TestCase):
                     "  Limiar: taxa_descumprimento <= 0.06 · medido 0.04 → ALCANÇADO"
                     " (comparação numérica; o veredito é da testar-outcome)")
 
-    def test_07_classes_separadas(self):
-        # À mão: 1000 × 0.05 × 0.5 × 50 = 1250 por mês, ou 15000 por ano.
-        # Multas do item 4 permanecem no subtotal de perdas.
-        dados = estimativa_multa()
-        dados["cadeias"].append(cadeia(FILA, (1000, 0.05, 0.5, 50), "declarada"))
-        saida = self.linhas(self.calcular(dados),
-                            "  horas-de-retrabalho [horas] por mês: base 1250.00 · mínimo 1250.00"
-                            " · máximo 1250.00", "    Sensibilidade: sem faixa")
-        self.assertEqual(saida.splitlines()[-3:], [
-            "Subtotais por classe, sem somar classes entre si; supõem cadeias sem custo em comum:",
-            "  perda projeção por ano: base 400000.00 · mínimo 129600.00 · máximo 985600.00"
-            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
-            "  horas projeção por ano: base 15000.00 · mínimo 15000.00 · máximo 15000.00"
-            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
-        ])
-
-    def test_08_hipoteses(self):
-        # À mão: prefixos 46 e 86 dão as cadeias setoriais, 43 não dá nenhuma.
-        # Transversais vêm depois, por id. Só a cadeia de fornecedor tem multa.
-        coleta = "Cadeia atraso-coleta-devolucao · Coleta de devolução fora do prazo"
-        credito = ("Cadeia credito-tributario-documental · Crédito tributário perdido por nota de"
-                   " entrada inconsistente (PIS e Cofins hoje; CBS e IBS a partir de 2027)")
-        recebiveis = "Cadeia divergencia-recebiveis · Divergência em recebíveis de cartão, Pix e plataformas"
-        fila = "Cadeia fila-documentos-administrativos · Fila administrativa com retrabalho"
-        multa = "Cadeia multa-contratual-fornecedor · Multa em contrato com fornecedor"
-        casos = (
-            (("--cnae", "4686902"), [coleta, credito, recebiveis, fila, multa]),
-            (("--cnae", "8630503"), [recebiveis, fila, multa]),
-            (("--cnae", "4321500"), [fila, multa]),
-            (("--sintoma", "MULTA"), [multa]),
-            (("--area", "LOGÍSTICA", "--sintoma", "FILA SEM PRIORIDADE"), [coleta]),
-            (("--cnae", "8630503", "--cnae", "4686902"), [coleta, credito, recebiveis, fila, multa]),
-        )
-        for filtros, esperado in casos:
-            with self.subTest(filtros=filtros):
-                saida = self.linhas(rodar("hipoteses", *filtros),
-                                    "HIPÓTESE · cadeias não declaradas pela conta")
-                self.assertEqual([l for l in saida.splitlines() if l.startswith("Cadeia ")], esperado)
-                self.assertNotIn("R$", saida)
-        self.erro(rodar("hipoteses"), "ao menos um filtro")
-
     def test_09_datas_do_limiar(self):
         # À mão: 2027-01-25 e 2027-01-22 são posteriores ao live (2027-01-20).
         # Taxa declarada no resultado também não permite comparação conclusiva.
@@ -317,7 +312,7 @@ class EnsaioManual(unittest.TestCase):
                 self.assertEqual(reconciliacao["linhas"][0]["rotulo_depois"], rotulo)
                 self.assertEqual(reconciliacao["limiar"]["estado"], estado)
                 avisos = ["fatores com janela iniciada antes do live: taxa"] if rotulo == "MEDIÇÃO" else []
-                self.assertEqual(calculo["avisos"], avisos)
+                self.assertEqual(calculo["avisos"], [AVISO_COLETA_V1, *avisos])
                 self.assertEqual(reconciliacao["avisos"], avisos)
 
     def test_janela_anterior_ao_live_em_outro_fator(self):
@@ -356,12 +351,17 @@ class EnsaioManual(unittest.TestCase):
         dados["momento"] = "pre-reuniao"
         self.erro(self.calcular(dados), "momento: use pos-reuniao, checkpoint, resultado")
 
-        catalogo = {"cadeias": [{
-            "id": "teste", "nome": "Teste", "area": "teste", "cnae": ["46"],
+        catalogo = {
+            "areas": {"financeiro": {"nome": "Financeiro"}},
+            "setores": [], "para_a_reuniao": ["item fictício"], "cadeias": [{
+            "id": "teste", "nome": "Teste", "area": "financeiro", "cnae": ["46"],
             "decisao": "Decisão fictícia", "sintomas": ["Sintoma fictício"], "cadeia": "Cadeia fictícia",
+            "triagem": "Teste?",
             "variaveis": {"taxa": {"nome": "Taxa", "unidade": "fração", "pergunta": "Quanto?",
-                                  "baseline": "Fonte fictícia"}},
-            "linhas": [{"id": "linha", "classe": "perda", "periodo": "mes", "fatores": ["taxa"]}],
+                                  "baseline": "Fonte fictícia"},
+                          "valor": {"nome": "Valor", "unidade": "R$", "pergunta": "Quanto?",
+                                    "baseline": "Fonte fictícia"}},
+            "linhas": [{"id": "linha", "classe": "perda", "periodo": "mes", "fatores": ["taxa", "valor"]}],
             "metrica": "taxa", "metodo_baseline": "Método fictício",
             "confundidores": ["Confundidor fictício"], "origem": "Fixture", "confianca": 0.5,
         }]}
@@ -452,6 +452,8 @@ class EnsaioManual(unittest.TestCase):
         dados = yaml.safe_load(saida)
         self.assertEqual(dados["conta"], "Conta: teste # &")
         self.assertIsNone(dados["cadeias"][1]["variaveis"]["volume"]["valor"])
+        self.assertIsNone(dados["cadeias"][1]["nomeado_por"])
+        self.assertEqual(dados["cadeias"][1]["linhas"][0]["valoracao"], "custo_hora")
         self.assertEqual(dados["cadeias"][0]["variaveis"]["taxa"]["unidade"], "fração")
         self.assertEqual(dados["cadeias"][0]["linhas"][0]["fatores"], list(COLETA[5]))
         self.linhas(self.calcular(dados),
@@ -459,11 +461,371 @@ class EnsaioManual(unittest.TestCase):
         dados = estimativa_coleta()
         dados["cadeias"][0]["linhas"][0]["periodo"] = "ano"
         saida = self.linhas(self.calcular(dados),
-                            "  Aviso: definição do snapshot difere do catálogo",
+                            "  Aviso: definição difere do catálogo (linha do catálogo ausente:"
+                            " horas-de-coleta-atrasada; linha alterada: perda-atrasos)",
                             "  perda-atrasos [perda] por ano: base 24000.00 · mínimo 13125.00 · máximo 39375.00",
                             "  perda projeção por ano: base 24000.00 · mínimo 13125.00 · máximo 39375.00"
                             " · rótulo PROJEÇÃO (procedência mais fraca: declarada)")
         self.assertNotIn("    projeção por ano:", saida)
+
+    def test_v2_01_distribuicao(self):
+        # À mão: 4639 escolhe distribuição; 4930 não tem mapa. 12 triagens e seis cadeias inteiras.
+        args = ("hipoteses", "--cnae", "4639701", "--cnae", "4930201")
+        saida = self.roteiro(rodar(*args), DISTRIBUICAO)
+        self.assertIn("Setor: Distribuição atacadista de alimentos e bebidas · CNAE 4639701 pelo"
+                      " prefixo 4639 · confiança do mapa 0.5", saida.splitlines())
+        self.assertNotIn("Setor secundário:", saida)
+        self.assertNotIn("Casou em:", saida)
+        self.assertEqual(sum(l.startswith("  - ") for l in saida.splitlines()), 6)
+        self.assertIn("  Demais cadeias da área, perguntas com --todas:"
+                      " divergencia-recebiveis, conciliacao-manual-recebiveis", saida)
+        self.roteiro(rodar(*args, "--todas"), DISTRIBUICAO, completas=True)
+        relatorio = json.loads(self.linhas(rodar(*args, "--json")))
+        self.assertFalse(relatorio["declaradas_pela_conta"])
+        self.assertEqual(relatorio["setor"]["prefixo"], "4639")
+        self.assertEqual(relatorio["setores_secundarios"], [])
+        self.assertEqual(relatorio["fora_do_limite"], [])
+        self.assertEqual(len(relatorio["para_a_reuniao"]), 6)
+        financeiro = relatorio["areas"][0]
+        self.assertEqual(financeiro["area"], "financeiro")
+        self.assertEqual([c["completa"] for c in financeiro["cadeias"]], [True, False, False])
+        self.assertNotIn("perguntas", financeiro["cadeias"][1])
+
+    def test_v2_02_clinica(self):
+        # À mão: 8630 escolhe clínica; Financeiro tem duas cadeias, demais áreas têm uma.
+        self.roteiro(rodar("hipoteses", "--cnae", "8630503"), (
+            ("Faturamento a terceiros pagadores", ("glosa-convenio",)),
+            ("Financeiro", ("divergencia-recebiveis", "conciliacao-manual-recebiveis")),
+            ("Atendimento e agenda", ("falta-paciente-agenda",)),
+            ("Compras e contratos", ("multa-contratual-fornecedor",)),
+            ("Estoque", ("vencimento-avaria-estoque",)),
+            ("Administrativo", ("fila-documentos-administrativos",)),
+        ))
+
+    def test_v2_03_sem_setor(self):
+        # À mão: 43 só casa com "*". Financeiro vem primeiro e tem dois ids em ordem.
+        saida = self.roteiro(rodar("hipoteses", "--cnae", "4321500"), (
+            ("Financeiro", ("conciliacao-manual-recebiveis", "inadimplencia-credito-cliente")),
+            ("Compras e contratos", ("multa-contratual-fornecedor",)),
+            ("Administrativo", ("fila-documentos-administrativos",)),
+        ))
+        self.assertIn("Setor: sem mapa para o CNAE principal; áreas pelas cadeias que casam", saida.splitlines())
+        self.assertNotIn("Fora do limite:", saida)
+        saida = self.roteiro(rodar("hipoteses", "--cnae", "4686902", "--area", "financeiro"), (
+            ("Financeiro", ("divergencia-recebiveis", "conciliacao-manual-recebiveis",
+                            "inadimplencia-credito-cliente")),
+        ), completas=True)
+        self.assertNotIn("Setor secundário:", saida)
+
+    def test_v2_04_setor_secundario(self):
+        # À mão: 4639 delimita as áreas; 47 só gera a instrução para inverter a ordem.
+        saida = self.roteiro(rodar("hipoteses", "--cnae", "4639701", "--cnae", "4711302"), DISTRIBUICAO)
+        self.assertIn("Setor secundário: Varejo, inclusive multicanal e vendedores em plataformas"
+                      " pelo CNAE 4711302; rode com --cnae 4711302 primeiro para ver as áreas dele",
+                      saida.splitlines())
+
+    def test_v2_05_area(self):
+        # À mão: só as duas cadeias de Logística na distribuição, ambas inteiras.
+        for area in ("logistica", "LOGÍSTICA"):
+            self.roteiro(rodar("hipoteses", "--cnae", "4639701", "--area", area),
+                         (DISTRIBUICAO[3],), completas=True)
+
+    def test_v2_06_sintoma(self):
+        # À mão: devolução aparece em três sintomas. Estoque precede Logística no vocabulário.
+        saida = self.roteiro(rodar("hipoteses", "--sintoma", "devolução"), (
+            ("Estoque", ("corte-por-saldo-divergente", "vencimento-avaria-estoque")),
+            ("Logística", ("atraso-coleta-devolucao",)),
+        ), completas=True)
+        self.assertNotIn("Setor:", saida)
+        self.assertEqual([l for l in saida.splitlines() if l.startswith("    Casou em:")], [
+            "    Casou em: nota refeita ou devolução parcial emitida",
+            "    Casou em: devolução de cliente por validade curta ou avaria",
+            "    Casou em: frete extra ou viagem dedicada para buscar devolução",
+        ])
+        saida = self.roteiro(rodar("hipoteses", "--area", "LOGÍSTICA", "--sintoma", "FILA SEM PRIORIDADE"),
+                             (("Logística", ("atraso-coleta-devolucao",)),), completas=True)
+        self.assertIn("    Casou em: fila sem prioridade por prazo", saida)
+        self.erro(rodar("hipoteses"), "ao menos um filtro")
+
+    def test_v2_07_horas_pontuais(self):
+        # À mão: 1000 × 0.05 × 0.5 = 25 h/mês. × 50 = 1250 em reais. × 12 = 300 h e 15000.
+        fila = cadeia(FILA, (1000, 0.05, 0.5, 50), "declarada", valoracao="custo_hora")
+        dados = estimativa_multa()
+        dados["cadeias"].append(fila)
+        saida = self.linhas(self.calcular(dados),
+                            "  horas-de-retrabalho [horas] por mês: base 25.0 h · mínimo 25.0 h · máximo 25.0 h",
+                            "    projeção por ano: base 300.0 h · mínimo 300.0 h · máximo 300.0 h",
+                            "    Sensibilidade: sem faixa",
+                            "    Valoração em reais, não é caixa (custo_hora) por mês: base 1250.00"
+                            " · mínimo 1250.00 · máximo 1250.00",
+                            "      projeção por ano: base 15000.00 · mínimo 15000.00 · máximo 15000.00",
+                            "      Rótulo: ESTIMATIVA DECLARADA (procedência mais fraca: declarada)")
+        self.assertEqual(saida.splitlines()[-4:], [
+            "Subtotais por classe, sem somar classes entre si; supõem cadeias sem custo em comum:",
+            "  perda projeção por ano: base 400000.00 · mínimo 129600.00 · máximo 985600.00"
+            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
+            "  horas projeção por ano: base 300.0 h · mínimo 300.0 h · máximo 300.0 h"
+            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
+            "    valoração em reais, não é caixa: base 15000.00 · mínimo 15000.00 · máximo 15000.00"
+            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
+        ])
+        fila["variaveis"]["custo_hora"] = {"unidade": "R$/h"}
+        saida = self.linhas(self.calcular(dados),
+                            "  horas-de-retrabalho [horas] por mês: base 25.0 h · mínimo 25.0 h · máximo 25.0 h",
+                            "    Valoração em reais: SEM EVIDÊNCIA (faltam: custo_hora)",
+                            "  horas projeção por ano: base 300.0 h · mínimo 300.0 h · máximo 300.0 h"
+                            " · rótulo PROJEÇÃO (procedência mais fraca: declarada)",
+                            "  Horas sem valoração: fila-documentos-administrativos/horas-de-retrabalho")
+        self.assertNotIn("    valoração em reais, não é caixa:", saida)
+        relatorio = json.loads(self.linhas(self.calcular(dados, "--json")))
+        self.assertNotIn("valoracao", relatorio["subtotais"]["horas"])
+        self.assertEqual(relatorio["cadeias"][1]["linhas"][0]["valoracao"],
+                         {"estado": "SEM EVIDÊNCIA", "faltam": ["custo_hora"]})
+        fila["linhas"][0].pop("valoracao")
+        fila["linhas"][0]["reducao"] = evidencia(0.5, "assumida")
+        saida = self.linhas(self.calcular(dados),
+                            "  Benefício projetado de horas-de-retrabalho por mês: base 12.5 h"
+                            " · mínimo 12.5 h · máximo 12.5 h (redução 0.5 a 0.5, provável 0.5)",
+                            "    Rótulo: PROJEÇÃO (procedência mais fraca: assumida)",
+                            "    Conversão em horas da equipe, não é critério de sucesso: volume × taxa_erro"
+                            " × horas_por_retrabalho")
+        self.assertNotIn("    Valoração em reais", saida)
+
+    def test_v2_08_duas_vias_com_faixa(self):
+        # À mão: 1000 × .05 × 250 = 12500; 1000 × .05 × 1 = 50 h; × 30 = 1500.
+        # Extremos pareados: 900 × .04 × (200 ou .5) e 1100 × .06 × (300 ou 1.5).
+        entrega = cadeia(REENTREGA, ((900, 1000, 1100), (0.04, 0.05, 0.06), (200, 250, 300),
+                                   (0.5, 1, 1.5), 30), "declarada")
+        entrega["linhas"][0]["fatores"] = ["entregas", "taxa_insucesso", "custo_reentrega"]
+        entrega["linhas"].append({"id": "horas-de-reprogramacao", "classe": "horas", "periodo": "mes",
+                                 "fatores": ["entregas", "taxa_insucesso", "horas_por_insucesso"],
+                                 "valoracao": "custo_hora"})
+        dados = snapshot("Distribuidora", "pos-reuniao", "2026-11-25", entrega)
+        self.linhas(self.calcular(dados),
+                    "  perda-reentregas [perda] por mês: base 12500.00 · mínimo 7200.00 · máximo 19800.00",
+                    "    projeção por ano: base 150000.00 · mínimo 86400.00 · máximo 237600.00",
+                    "    Sensibilidade: taxa_insucesso 5000.00 (40%) · custo_reentrega 5000.00 (40%)"
+                    " · entregas 2500.00 (20%)",
+                    "  horas-de-reprogramacao [horas] por mês: base 50.0 h · mínimo 18.0 h · máximo 99.0 h",
+                    "    projeção por ano: base 600.0 h · mínimo 216.0 h · máximo 1188.0 h",
+                    "    Sensibilidade: horas_por_insucesso 50.0 h (63%) · taxa_insucesso 20.0 h (25%)"
+                    " · entregas 10.0 h (13%)",
+                    "    Valoração em reais, não é caixa (custo_hora) por mês: base 1500.00"
+                    " · mínimo 540.00 · máximo 2970.00",
+                    "      projeção por ano: base 18000.00 · mínimo 6480.00 · máximo 35640.00",
+                    "    Critério de sucesso: taxa_insucesso · Fração de entregas frustradas,"
+                    " relativo à baseline medida no checkpoint",
+                    "    Conversão em reais, não é critério de sucesso: entregas × taxa_insucesso × custo_reentrega",
+                    "    Conversão em horas da equipe, não é critério de sucesso: entregas × taxa_insucesso"
+                    " × horas_por_insucesso (valoração por custo_hora, não é caixa)")
+        entrega["variaveis"]["custo_hora"].update(evidencia((20, 30, 40), "referencia"))
+        entrega["variaveis"]["custo_hora"].pop("valor")
+        relatorio = json.loads(self.linhas(self.calcular(dados, "--json")))
+        linha = relatorio["cadeias"][0]["linhas"][1]
+        self.assertEqual(linha["unidade"], "h")
+        self.assertEqual(linha["rotulo"], "ESTIMATIVA DECLARADA")
+        self.assertEqual(linha["valoracao"]["minimo"], "360.00")
+        self.assertEqual(linha["valoracao"]["maximo"], "3960.00")
+        self.assertEqual(linha["valoracao"]["rotulo"], "HIPÓTESE")
+        self.assertEqual(relatorio["subtotais"]["horas"]["valoracao"]["procedencia"], "referencia")
+
+    def test_v2_09_total_declarado(self):
+        # À mão: 650 × 12 = 7800; 385000 × .002 = 770 dentro de [500, 1100]; × .003 = 1155 fora.
+        recebiveis = cadeia(RECEBIVEIS, (), "declarada")
+        recebiveis["linhas"][0]["declarado"] = evidencia((500, 650, 1100), "declarada")
+        dados = snapshot("Distribuidora", "pos-reuniao", "2026-11-25", recebiveis)
+        saida = self.linhas(self.calcular(dados),
+                            "  perda-divergencias [perda] por mês: base 650.00 · mínimo 500.00 · máximo 1100.00",
+                            "    projeção por ano: base 7800.00 · mínimo 6000.00 · máximo 13200.00",
+                            "    Rótulo: ESTIMATIVA DECLARADA (procedência mais fraca: declarada)",
+                            "    Sensibilidade: total declarado, sem decomposição"
+                            " (faltam: receita_conciliavel, perda_percentual)")
+        self.assertNotIn("Fora do subtotal:", saida)
+        recebiveis["variaveis"]["receita_conciliavel"].update(evidencia(385000, "declarada"))
+        for valor, base, dentro in ((0.002, "770.00", "sim"), (0.003, "1155.00", "não")):
+            with self.subTest(valor=valor):
+                recebiveis["variaveis"]["perda_percentual"].update(evidencia(valor, "declarada"))
+                self.linhas(self.calcular(dados),
+                            f"  perda-divergencias [perda] por mês: base {base} · mínimo {base} · máximo {base}",
+                            "    Declarado pela conta: base 650.00 · mínimo 500.00 · máximo 1100.00"
+                            f" · calculado dentro da faixa declarada: {dentro}")
+        fila = cadeia(FILA, (), "declarada", valoracao="custo_hora")
+        fila["linhas"][0]["declarado"] = evidencia(65, "declarada")
+        dados["cadeias"].append(fila)
+        self.linhas(self.calcular(dados),
+                    "  horas-de-retrabalho [horas] por mês: base 65.0 h · mínimo 65.0 h · máximo 65.0 h",
+                    "    projeção por ano: base 780.0 h · mínimo 780.0 h · máximo 780.0 h")
+
+    def test_v2_10_definicao_e_instancia(self):
+        # À mão: 60 × 250 = 15000. Instâncias reusam a definição. Hora extra é uma linha nova.
+        retorno = cadeia(("retorno-de-carga", "custo-dos-retornos", "perda", "mes", "retornos",
+                          {"retornos": "retornos/mês", "custo_retorno": "R$/retorno"}),
+                         (60, 250), "declarada")
+        retorno.update(nome="Retorno de carga", decisao="Confirmar horário da descarga", nomeado_por="orison")
+        dados = snapshot("Distribuidora", "pos-reuniao", "2026-11-25", retorno)
+        self.linhas(self.calcular(dados),
+                    "Cadeia retorno-de-carga · Retorno de carga",
+                    "  Decisão do loop: Confirmar horário da descarga",
+                    "  Aviso: cadeia fora do catálogo; candidata ao catálogo só com segunda ocorrência ou decisão do Nobel",
+                    "  Aviso: problema levantado pela Orison; a conta ainda não o nomeou (MC-GC-07-02)",
+                    "  custo-dos-retornos [perda] por mês: base 15000.00 · mínimo 15000.00 · máximo 15000.00")
+        for id_fila in ("fila-cortes", "fila-digitacao"):
+            fila = cadeia(FILA, (1000, 0.05, 0.5), "declarada", valoracao="custo_hora")
+            fila.update(cadeia=id_fila, catalogo=FILA[0])
+            dados["cadeias"].append(fila)
+        relatorio = json.loads(self.linhas(self.calcular(dados, "--json")))
+        self.assertEqual([(c["id"], c["nome"], c["avisos"]) for c in relatorio["cadeias"][1:]], [
+            ("fila-cortes", "Fila administrativa com retrabalho", []),
+            ("fila-digitacao", "Fila administrativa com retrabalho", []),
+        ])
+        fila.update(nome="Digitação", decisao="Separar documentos incompletos", nomeado_por="conta")
+        self.linhas(self.calcular(dados), "Cadeia fila-digitacao · Digitação",
+                    "  Decisão do loop: Separar documentos incompletos")
+        fila["catalogo"] = "inexistente"
+        self.erro(self.calcular(dados), ".catalogo: cadeia inexistente (inexistente)")
+
+        origem = self.linhas(rodar("esqueleto", "--cadeia", COLETA[0], "--conta", "Conta",
+                                   "--momento", "pos-reuniao", "--data", "2026-11-25"))
+        coleta = yaml.safe_load(origem)
+        registro = coleta["cadeias"][0]
+        registro["variaveis"].update(fracao_extra={"unidade": "fração"}, custo_hora_extra={"unidade": "R$/h"})
+        # À mão: 400 × .2 × .5 = 40 h, das quais .25 × 75 = 750 em hora extra paga.
+        for fator, valor in zip(registro["variaveis"], (400, 0.2, 300, 0.5, 50, 0.25, 75)):
+            registro["variaveis"][fator].update(evidencia(valor, "declarada"))
+        registro["linhas"].append({"id": "hora-extra-paga", "classe": "perda", "periodo": "mes",
+                                  "fatores": [*registro["linhas"][1]["fatores"], "fracao_extra", "custo_hora_extra"]})
+        self.linhas(self.calcular(coleta),
+                    "  Aviso: definição difere do catálogo (linha fora do catálogo: hora-extra-paga)",
+                    "  hora-extra-paga [perda] por mês: base 750.00 · mínimo 750.00 · máximo 750.00",
+                    "  horas-de-coleta-atrasada [horas] por mês: base 40.0 h · mínimo 40.0 h · máximo 40.0 h")
+        registro["metrica"] = "volume"
+        registro["variaveis"]["volume"]["unidade"] = "coletas/mês"
+        self.linhas(self.calcular(coleta),
+                    "  Aviso: definição difere do catálogo (métrica; linha fora do catálogo: hora-extra-paga;"
+                    " unidade alterada: volume)")
+
+    def test_v2_11_reconciliacao_em_horas(self):
+        # À mão: 1000 × .05 × .5 = 25 h; com .02 dá 10 h. Δ -15 h (-60%), tudo efeito da taxa.
+        fila = cadeia(FILA, (1000, 0.05, 0.5, 50), "medida", ("2026-12-01", "2026-12-31"),
+                      valoracao="custo_hora")
+        antes = snapshot("Conta", "checkpoint", "2027-01-08", fila)
+        depois = snapshot("Conta", "resultado", "2027-02-28",
+                          cadeia(FILA, (1000, 0.02, 0.5, 60), "medida", ("2027-02-01", "2027-02-28"),
+                                 valoracao="custo_hora"))
+        depois["live_em"] = "2027-01-20"
+        saida = self.linhas(self.reconciliar(antes, depois),
+                            "  horas-de-retrabalho [horas] por mês: baseline 25.0 h → depois 10.0 h"
+                            " · variação total -15.0 h (-60.0%)",
+                            "    efeito da métrica taxa_erro (0.05 → 0.02), demais na baseline:"
+                            " -15.0 h · demais variáveis: 0.0 h",
+                            "    projeção por ano: variação total -180.0 h · efeito da métrica -180.0 h")
+        self.assertNotIn("valoração", saida.lower())
+        estimada = cadeia(FILA, (), "declarada", valoracao="custo_hora")
+        estimada["linhas"][0]["declarado"] = evidencia((20, 25, 30), "declarada")
+        self.linhas(self.reconciliar(snapshot("Conta", "pos-reuniao", "2026-11-25", estimada), antes),
+                    "  horas-de-retrabalho [horas] por mês: ESTIMATIVA DECLARADA 25.0 h"
+                    " → BASELINE MEDIDA 25.0 h (0.0%) · dentro da faixa estimada: sim")
+        depois["cadeias"][0]["linhas"][0].pop("valoracao")
+        self.erro(self.reconciliar(antes, depois), "definição diferente entre ANTES e DEPOIS")
+
+    def test_v2_12_recusas_e_referencias(self):
+        # À mão: 7 > 6 áreas e 4 > 3 cadeias. 4639 começa com 46. Referência fica só no catálogo.
+        self.linhas(rodar("hipoteses", "--cnae", "4639701"))
+        fonte = yaml.safe_load(MODULE.CATALOGO.read_text(encoding="utf-8"))
+        self.assertEqual((len(fonte["cadeias"]), len(fonte["setores"])), (18, 5))
+        referencia_variavel = next(c for c in fonte["cadeias"] if c["id"] == "inadimplencia-credito-cliente")
+        referencia = referencia_variavel["variaveis"]["taxa_perda"]["referencia"]
+        saida_esqueleto = self.linhas(rodar("esqueleto", "--cadeia", referencia_variavel["id"],
+                                            "--conta", "Conta", "--momento", "pos-reuniao",
+                                            "--data", "2026-11-25"))
+        for saida in (
+            self.linhas(rodar("hipoteses", "--cnae", "4639701", "--todas", "--json")),
+            self.linhas(rodar("hipoteses", "--cnae", "4639701", "--todas")),
+            saida_esqueleto,
+        ):
+            for texto in (str(referencia["valor"]), referencia["fonte"], referencia["url"], "referencia:"):
+                self.assertNotIn(texto, saida)
+        esqueleto = yaml.safe_load(saida_esqueleto)
+        self.assertIsNone(esqueleto["cadeias"][0]["variaveis"]["taxa_perda"]["valor"])
+        self.assertNotIn("referencia", esqueleto["cadeias"][0]["variaveis"]["taxa_perda"])
+
+        dados = deepcopy(fonte)
+        dados["setores"] = []
+        for id_cadeia in ("zz-teste-1", "zz-teste-2"):
+            dados["cadeias"].append({**referencia_variavel, "id": id_cadeia})
+        self.linhas(self.hipoteses_catalogo(dados, "--cnae", "4321500"),
+                    "Fora do limite: zz-teste-2")
+        dados["setores"] = deepcopy(fonte["setores"])
+        dados["setores"][0]["cnae"].insert(0, "46")
+        self.linhas(self.hipoteses_catalogo(dados, "--cnae", "4639701"),
+                    "Setor: Distribuição atacadista de alimentos e bebidas · CNAE 4639701 pelo"
+                    " prefixo 4639 · confiança do mapa 0.5")
+
+        for mutacao, mensagem in (
+            (lambda c: c["setores"][0]["areas"].append(
+                {"area": "administrativo", "cadeias": [FILA[0]]}), "no máximo 6 áreas"),
+            (lambda c: c["setores"][0]["areas"][0]["cadeias"].append("excedente"), "no máximo 3 cadeias"),
+            (lambda c: setitem(c["setores"][0]["areas"][0]["cadeias"], 0, COLETA[0]), "cadeia de outra área"),
+            (lambda c: setitem(c["setores"][0]["areas"][0]["cadeias"], 0, "inexistente"), ".cadeias: use "),
+            (lambda c: setitem(c["setores"][0]["areas"][0]["cadeias"], 0, "divergencia-recebiveis"),
+             "cadeia repetida"),
+            (lambda c: c["setores"][1]["cnae"].append("46"), "prefixos CNAE sobrepostos entre setores"),
+            (lambda c: c["cadeias"][0].pop("triagem"), ".triagem: esperado texto não vazio"),
+            (lambda c: c["cadeias"][0].update(area="ausente"), ".area: use "),
+            (lambda c: c.update(para_a_reuniao=[]), "para_a_reuniao: esperada lista"),
+        ):
+            with self.subTest(mensagem=mensagem):
+                dados = deepcopy(fonte)
+                mutacao(dados)
+                self.erro(self.hipoteses_catalogo(dados, "--cnae", "4639701"), mensagem)
+
+        def unidades_de_linha(cadeia_dados, caminho):
+            atual = cadeia_dados
+            for chave in caminho:
+                atual = atual[chave]
+            return atual
+
+        # À mão: perda requer R$, horas exigem um h/ e a valoração, quando indicada, exige R$/h.
+        for caminho, valor, mensagem in (
+            (("variaveis", "custo_unitario", "unidade"), "por coleta", "linha perda sem fator em reais"),
+            (("linhas", 1, "fatores"), ["volume", "taxa", "horas_por_coleta_atrasada", "custo_hora"],
+             "linha horas com fator em reais (custo_hora); use valoracao"),
+            (("linhas", 1, "fatores"), ["volume", "taxa"], "linha horas exige exatamente um fator com unidade h/"),
+            (("variaveis", "volume", "unidade"), "h/coleta", "linha horas exige exatamente um fator com unidade h/"),
+            (("linhas", 0, "valoracao"), "custo_hora", "valoracao permitida apenas em linha horas"),
+            (("variaveis", "custo_hora", "unidade"), "R$/coleta", "use variável em R$/h fora dos fatores"),
+        ):
+            with self.subTest(caminho=caminho, valor=valor):
+                dados = deepcopy(fonte)
+                unidades_de_linha(dados["cadeias"][0], caminho[:-1])[caminho[-1]] = valor
+                self.erro(self.hipoteses_catalogo(dados, "--cnae", "4639701"), mensagem)
+                snapshot_coleta = yaml.safe_load(self.linhas(rodar(
+                    "esqueleto", "--cadeia", COLETA[0], "--conta", "Conta", "--momento", "pos-reuniao"
+                )))
+                unidades_de_linha(snapshot_coleta["cadeias"][0], caminho[:-1])[caminho[-1]] = valor
+                self.erro(self.calcular(snapshot_coleta), mensagem)
+
+        dados = checkpoint()
+        dados["cadeias"][0]["linhas"][0]["declarado"] = evidencia(100, "declarada")
+        self.erro(self.calcular(dados), ".declarado: permitido apenas em pos-reuniao")
+        dados = estimativa_coleta()
+        dados["cadeias"][0]["linhas"][0]["declarado"] = evidencia(100, "medida")
+        self.erro(self.calcular(dados), ".declarado: procedência medida recusada")
+        dados = estimativa_coleta()
+        dados["cadeias"][0]["nomeado_por"] = "talvez"
+        self.erro(self.calcular(dados), ".nomeado_por: use conta, orison")
+
+        for chave, valor, mensagem in (
+            ("fonte", None, ".referencia.fonte: esperado texto não vazio"),
+            ("acessado_em", "25-11-2026", ".referencia.acessado_em: esperada data válida AAAA-MM-DD"),
+            ("confianca", 1.1, ".referencia.confianca: fração fora de 0 a 1"),
+            ("min", 0.01, ".referencia: use valor ou min e max"),
+        ):
+            with self.subTest(chave=chave):
+                dados = deepcopy(fonte)
+                cadeia_ref = next(c for c in dados["cadeias"] if c["id"] == referencia_variavel["id"])
+                cadeia_ref["variaveis"]["taxa_perda"]["referencia"][chave] = valor
+                self.erro(self.hipoteses_catalogo(dados, "--cnae", "4639701"), mensagem)
 
 
 if __name__ == "__main__":

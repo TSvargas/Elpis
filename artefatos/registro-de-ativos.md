@@ -2926,3 +2926,51 @@ anual sai como PROJEÇÃO, com a procedência mais fraca em campo próprio;
 condicionados a haver estimativa, com a janela comparável pactuada pelo
 condutor. Gate do Chief: 18 testes OK por `verificar gate` e validar-ativos com
 0 erro. — [Claude · 25-11-2026]
+
+25-11-2026 · Valor do problema, rodada 2: cobertura por área antes da reunião,
+horas como segunda via, catálogo ampliado e regra do porte. Ficha de integração
+`artefatos/temporarios/valor-do-problema-v2/ficha.md`, SHA-256
+`50d9fbef65b3f0a333c8d5af77b9c3a828b0a8097eb3fb9a828b1d5ac3ea75e3`, sobre o
+desenho do Chief independente 261125-205131-claude (a rodada 261125-202953-claude
+expirou depois de gravar o catálogo), pedido pelo Nobel "para não usar o viés
+desse chat". Autorização: mensagem do Nobel de 25-11-2026 (cobertura por área
+"sem sobrecarregar", horas "como segunda via de métrica" e execução do que ficou
+para depois, "juntamente com mais o que você achar apropriado"). Evidência: teste
+com reunião sintética de distribuidora, gerada pelo Argon (261125-202912-agy) no
+formato do Fireflies, em que a rodada 1 calculou uma só perda, de cerca de R$ 650
+por mês (analista 261125-204139-claude). Ajustes do condutor: as unidades do
+adaptador Fireflies saíram, porque a documentação oficial tipa `start_time` como
+`String` (conferida em 25-11-2026); os filtros de porte da busca ficaram para
+decisão do Nobel; cinco referências setoriais de contexto entraram, com base e
+nota, a partir da pesquisa 261125-205221-codex. Construção: Worker
+261125-210739-codex (script, teste com 28 casos e catálogo de 18 cadeias em cinco
+setores, CNAEs conferidos na tabela de domínio da base local da Receita,
+competência 2026-11) e Worker 261125-210745-claude (KB, índice, tasks e
+cartões); o Chief fez `ARCHITECTURE.md` (subtópicos por ponteiro ao registro e
+tópico Controladoria) e acrescentou a conversão em horas ao critério do
+`testar-fechamento`. Regra do porte importada da DR-14 (Parâmetros vigentes,
+item 3) e da instrução do Founder de 13-11-2026, por decisão do Nobel, antes da
+conversão da DR-14: registrar no mapa dela quando for convertida. Gates: 28
+testes OK e validar-ativos com 0 erro, por `verificar gate`; KB dentro dos
+limites (98 e 144 linhas). Revisão adversarial e teste fora da amostra (clínica)
+seguem depois do commit. — [Claude · 25-11-2026]
+
+```elpis-recibo-v1
+ficha-sha256 50d9fbef65b3f0a333c8d5af77b9c3a828b0a8097eb3fb9a828b1d5ac3ea75e3
+atualizar 96bab638b3ec9995570efb37b4f55eab8a52bc9c30d85bdb31759bbe0a332d29 kb/comercial/valor-do-problema/references/cadeias-causais.yaml
+atualizar c27870d4e63da2bab0ecc02b0c643b875173380fe1918ca3ee6e27493a802cbd kb/comercial/valor-do-problema/concepts/cadeia-causal-de-valor.md
+atualizar f3de6dbdf5171e93d044ea890d4312c4807e940d2ae4c8b3bd1b785c52da2f17 kb/comercial/valor-do-problema/quick-reference.md
+atualizar 229050dd4204e3b488413d86275a0564aee8dfd8534d1959c8849f48c62f6ab4 kb/comercial/valor-do-problema/index.md
+atualizar 320e849d1967d723d1e348509676d9370f9159c343ceeb41c9a2bc65a7aca9f7 kb/_index.yaml
+atualizar b2bb39bc3829ee9239eb1f1518b006da802a0c64d45f24c59980e1aa542fa7e7 scripts/comercial/calcular-valor-problema.py
+atualizar b3e042a9c1dbf5f2da15e6a4fd9dac4f6d898b2118f279509a4ae36b6871ff4c scripts/comercial/testes/calcular-valor-problema-teste.py
+atualizar 435356db04e02b8fd5c9386e288cb7388553ae2283dbb7028d3758e334c43f98 tasks/comercial/valor-do-problema/estimar-valor-problema.md
+atualizar 49004ec1a4e64ab14d00b68ca9da9cb0651b0bea754e7cf48be8a8ab06a8b1f3 tasks/comercial/outbound/pesquisar-conta-pre-reuniao.md
+atualizar f72ea8b67469a64b1713b8a97b66d8ca010036b5bcab23be2b0303e2872e5112 tasks/comercial/venda/avaliar-problema-conta.md
+atualizar 0adbbdaaf0a3b51b426990d2e5ba4543fb76127d2dfd053478c84b27ca3f6c89 tasks/comercial/venda/testar-pre-venda.md
+atualizar 1dfc48de1947fcc96224835d3acf3feb5d3d21ebf7f8faea705b95e34cc8e3f8 tasks/comercial/venda/testar-fechamento.md
+atualizar def969cdb25bead411f4b511ed0e76430a297f5f5b73a3e0234cd2d3194fd499 tasks/campo/implantacao/testar-outcome.md
+atualizar f95cfcbd5d7d39ea19b1fbf9384ed20f7432e5ea254ebe655c5c9827f70cd74d artefatos/templates/venda/paid-handoff.md
+atualizar ea5b2f6cd2fcf70872b03b8b968e955905d02307cdc0e0851eae43cb07a0ef96 artefatos/templates/implantacao/outcome-evidence.md
+atualizar 27a352a2ed0c630fe7d615d4dfb7d55aedbd367aca0272409a6cdeec9b97dc89 ARCHITECTURE.md
+```

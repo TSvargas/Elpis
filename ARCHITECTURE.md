@@ -10,10 +10,10 @@
 
 A **Elpis** é o sistema operacional agêntico da Orison: o plano de lógica e
 execução onde vivem agentes, KBs, tasks, workflows e commands. É um módulo
-único, organizado em quatro tópicos funcionais tirados do loop do Gate A
-(Conselho, Comercial, Campo, Engenharia; §3). Os tópicos não reproduzem os
-departamentos da Orison: a Orison é um organismo único, e a pasta de um ativo
-serve à navegação, não à autoridade.
+único, organizado em cinco tópicos funcionais: quatro tirados do loop do Gate A
+(Conselho, Comercial, Campo, Engenharia) e Controladoria, aberto pelo Nobel em
+20-11-2026 (§3). Os tópicos não reproduzem os departamentos da Orison: a Orison
+é um organismo único, e a pasta de um ativo serve à navegação, não à autoridade.
 
 ```
 elpis-core (núcleo nativo) + Moldes Orison (anatomia cognitiva) + Conhecimento governado (Ontology em código) = Elpis
@@ -46,8 +46,8 @@ harness nunca sai do ambiente Orison.
 `crafting-a-new-age` (19-10-2026). A Elpis está sendo populada com o
 conhecimento do Programa Palantir, uma unidade por vez, pela camada de criação
 (`artefatos/diretriz-de-criacao.md`,
-`workflows/engenharia/criacao/criar-capacidade.yaml`). O legado anterior à reforma é
-recuperável pela tag `base-pre-reforma`.
+`workflows/engenharia/criacao/criar-capacidade.yaml`). O legado anterior à
+reforma é recuperável pela tag `base-pre-reforma`.
 
 ---
 
@@ -75,25 +75,23 @@ sujeitos a Git, diff, validators, quality gates e ratificação humana quando
 exigida; não são Ontology Actions operacionais. Dois repositórios, duas
 autoridades, um vocabulário ontológico canônico.
 
-No campo, a Elpis é o subset sistemático do Field System (DC-GA-092,
-MC-05-008, MAP-GA-05-C): formaliza, constrói, executa, testa, monitora,
-documenta e acumula. Access, meaning legitimacy, authority e adoption
-pertencem ao cliente (DC-GA-097), e nenhum agente da Elpis ocupa essas
-funções. A credencial que uma integração usa não tem scope maior que a
-authority delegada (DC-GA-098): o registro de integrações declara o ceiling e
-o validador recusa task que use integração com ceiling VIOLADO. Destilação em
-`kb/campo/funcoes/`.
+No campo, a Elpis é o subset sistemático do Field System (DC-GA-092, MC-05-008,
+MAP-GA-05-C): formaliza, constrói, executa, testa, monitora, documenta e
+acumula. Access, meaning legitimacy, authority e adoption pertencem ao cliente
+(DC-GA-097), e nenhum agente da Elpis ocupa essas funções. A credencial que uma
+integração usa não tem scope maior que a authority delegada (DC-GA-098): o
+registro de integrações declara o ceiling e o validador recusa task que use
+integração com ceiling VIOLADO. Destilação em `kb/campo/funcoes/`.
 
-Cada artifact, na Elpis ou num deployment, se classifica por papel
-arquitetural × escopo semântico × lifecycle/stewardship (DC-GA-113,
-MAP-GA-06-A), e nenhum eixo decide os outros. A Orison mantém tecnicamente a
-representação customer-specific por default, enquanto semantic e operational
-authority ficam com o cliente (DC-GA-119); o Project pode fechar, e esse
-stewardship continua (DC-GA-132). Promover a shared ou domain é consolidar
-obrigações que a Orison já mantém em cópias paralelas, com lifecycle owner
-(DC-GA-123, DC-GA-124). Destilação em `kb/engenharia/ciclo-de-vida/`; a
-classificação dos próprios ativos da Elpis está em
-`artefatos/ativos/classificacao-tres-eixos.md`.
+Cada artifact, na Elpis ou num deployment, se classifica por papel arquitetural
+× escopo semântico × lifecycle/stewardship (DC-GA-113, MAP-GA-06-A), e nenhum
+eixo decide os outros. A Orison mantém tecnicamente a representação
+customer-specific por default, enquanto semantic e operational authority ficam
+com o cliente (DC-GA-119); o Project pode fechar, e esse stewardship continua
+(DC-GA-132). Promover a shared ou domain é consolidar obrigações que a Orison já
+mantém em cópias paralelas, com lifecycle owner (DC-GA-123, DC-GA-124).
+Destilação em `kb/engenharia/ciclo-de-vida/`; a classificação dos próprios
+ativos da Elpis está em `artefatos/ativos/classificacao-tres-eixos.md`.
 
 ---
 
@@ -123,10 +121,13 @@ CONSELHO     por que e quanto · doutrina, doutrina da seleção, economia
 COMERCIAL    qual conta · aquisição, operação da Selection Function
 CAMPO        o loop com o cliente · deployment, adoption, outcome, sustain
 ENGENHARIA   a máquina · representação, engine, toolchain, Productization
+CONTROLADORIA a conta própria · recebíveis, contratos e fiscal da Orison
 ```
 
-Os softwares de cada área, com interface, plano e estado, ficam na Tech Stack
-Orison (`artefatos/tech-stack.yaml`).
+Os subtópicos de cada tópico, com escopo e fontes, estão só em
+`artefatos/topicos.yaml`, o registro canônico; esta seção não os repete, para
+não divergir dele. Os softwares de cada área, com interface, plano e estado,
+ficam na Tech Stack Orison (`artefatos/tech-stack.yaml`).
 
 #### Tópico: Conselho
 
@@ -136,9 +137,9 @@ autoridades, não cargos); depois DR-12. A DR-09 passou a Comercial por decisão
 do Nobel em 30-10-2026; a definição de categoria (DC-GA-024) continua na
 doutrina
 
-**Subtópicos:** `constituicao`, `doutrina`, `competencia-decisoria` (DR-10,
-sem agente próprio: os gates rodam com `revisor-doutrina`, `ontologista`,
-`revisor-implantacao` e `revisor-arquitetura`)
+A competência decisória (DR-10) não tem agente próprio: os gates rodam com
+`revisor-doutrina`, `ontologista`, `revisor-implantacao` e
+`revisor-arquitetura`.
 
 #### Tópico: Comercial
 
@@ -146,30 +147,30 @@ sem agente próprio: os gates rodam com `revisor-doutrina`, `ontologista`,
 v4.7 (`design`, que saiu da conversão Palantir em 07-11-2026 por decisão do
 Nobel); a DR-08 não será convertida por ora (Nobel, 02-11-2026): o gate que
 torna B2G viável está distante, e ela fica no Notion e em `~/Palantir` para
-conversão futura
+conversão futura; as decisões operacionais do Nobel para agendamento, CRM,
+reuniões, inbound, outbound e valor do problema
 
-**Subtópicos:** `venda` (DR-07) e `design` (design, apresentação e narrativa:
-a norma do DS v4.7, copiada do repositório do DS, e as regras de evidência da
-Orison).
-Demanda e contratação pública (DR-08) nascem como irmãos quando a fronteira
-for fixada. As bases comerciais externas, com The Behaviour Ops Manual à
-frente de Full Sales System e Predictable Revenue, têm a porta em
-`kb/comercial/venda/index.md`
+Contratação pública (DR-08) nasce como irmão quando a fronteira for fixada. As
+bases comerciais externas, com The Behaviour Ops Manual à frente de Full Sales
+System e Predictable Revenue, têm a porta em `kb/comercial/venda/index.md`
 
 #### Tópico: Campo
 
 **Fontes Palantir:** DR-04 (deployment lifecycle), DR-05 (Field System e
 aprendizado de campo)
 
-**Subtópicos:** `implantacao` (DR-04), `funcoes` (DR-05)
-
 #### Tópico: Engenharia
 
 **Fontes Palantir:** DR-02, DR-03, DR-06 (arquitetura funcional, Ontology
-Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
+Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13; para
+deployment técnico, infraestrutura, versionamento e segurança, as decisões
+operacionais do Nobel
 
-**Subtópicos:** `criacao`, `arquitetura` (DR-02), `ontologia` (DR-03),
-`ciclo-de-vida` (DR-06), `conversao` (intermediário)
+#### Tópico: Controladoria
+
+**Fontes:** decisões do Nobel de 20-11-2026 e 23-11-2026 e os adaptadores da
+conta própria (Asaas, Autentique, calculadoras da Receita). Opera recebíveis,
+contratos e fiscal da Orison; não tira do cliente nenhuma função dele
 
 **Regras:**
 
@@ -187,9 +188,9 @@ Engine, Productization, Learn) e a camada de criação; depois DR-11 e DR-13
 - O estado de execução dos workflows fica em `workflows/.estado/`, sem tópico.
 - Subtópico separa por função dentro do tópico, no mesmo registro, e é pasta em
   `kb/`, `tasks/` e `workflows/`: a pasta é a fonte, sem campo no frontmatter.
-  Nasce com a unidade que fixa a fronteira dele (F-GA-02-18; a DR-02 adia
-  nomear layers antes da DR-03/06); Comercial e Campo ainda não têm. Handoff
-  entre tópicos é campo do workflow e contrato, não pasta.
+  Nasce com a unidade que fixa a fronteira dele (F-GA-02-18; a DR-02 adia nomear
+  layers antes da DR-03/06), por decisão do Nobel. Handoff entre tópicos é campo
+  do workflow e contrato, não pasta.
 
 ---
 
@@ -504,7 +505,7 @@ Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 | Task       | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`        | `tasks/engenharia/criacao/criar-kb.md`                    |
 | Workflow   | `workflows/{topico}/[{subtopico}/]{processo}.yaml`      | `workflows/engenharia/criacao/criar-capacidade.yaml`      |
 | DEFINE     | `workflows/{topico}/[{subtopico}/]define/{processo}.md` | `workflows/engenharia/criacao/define/criar-capacidade.md` |
-| Command    | `.claude/commands/{agente,wf}/{id}.md`             | `/wf:criar-capacidade`                                    |
+| Command    | `.claude/commands/{agente,wf}/{id}.md`                  | `/wf:criar-capacidade`                                    |
 | Script     | `scripts/{topico}/{verbo-objeto}.py`                    | `scripts/engenharia/validar-ativos.py`                    |
 
 ---
@@ -535,8 +536,8 @@ sem departamentos
 
 ### Decisão: Subtópicos como pasta, KB igual ao subtópico (20-10-2026, revista em 21-10-2026)
 
-**Rationale:** Pedido do Nobel para separar por função dentro de cada tópico.
-Em 20-10-2026 o subtópico entrou como campo, com a pasta adiada até uma pasta de
+**Rationale:** Pedido do Nobel para separar por função dentro de cada tópico. Em
+20-10-2026 o subtópico entrou como campo, com a pasta adiada até uma pasta de
 tópico passar de 12 ativos do mesmo tipo ou o Nobel relatar atrito. Em
 21-10-2026 os dois gatilhos ocorreram (Engenharia com 18 tasks), e a pasta
 substituiu o campo em tasks e workflows; ids e commands não mudaram. Subtópico
@@ -557,8 +558,8 @@ agente embute as capacidades, que o agente lista ao ser chamado sem pedido. O
 **Rationale:** Decisão do Nobel: DR-00.1 como piloto e depois uma DR por vez, na
 sequência do programa, pela camada de criação. Cada unidade tem mapa de destino
 com cobertura total dos IDs e revisão adversarial do Codex; o corpus não vai a
-estagiário. A fonte Palantir fica na KB, e o canon ratificado na Ontology em código entra
-como referência separada, revisada no delta
+estagiário. A fonte Palantir fica na KB, e o canon ratificado na Ontology em
+código entra como referência separada, revisada no delta
 
 ### Decisão: `AGENTS.md` canônico, `CLAUDE.md` importa (12-10-2026)
 
@@ -587,8 +588,8 @@ em texto
 
 ### Decisão: Ground truth por referência, destilado
 
-**Rationale:** O ativo referencia a fonte (sistema de origem) e
-destila; nunca copia verbatim
+**Rationale:** O ativo referencia a fonte (sistema de origem) e destila; nunca
+copia verbatim
 
 ### Decisão: AIOX removido da Elpis (19-10-2026)
 
@@ -652,14 +653,13 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 **Próximas fases:**
 
 1. Conversão do Gate A, uma unidade por vez: DR-00.1 (piloto), DR-01 a DR-06 e
-   Closure Check, concluída em 25-10-2026. Os moldes v3 incorporaram os
-   cartões da DR-03 (Action Contract nas tasks que escrevem, authority
-   envelope nos agentes); o Three-Axis Model entrou com a DR-06 como
-   classificação por grupo dos ativos, com o campo por ativo adiado até o
-   primeiro ativo fora do seu grupo (decisão do Nobel em 24-10-2026). O Closure
-   validou a conversão como uma arquitetura só
-   (`artefatos/conversao/closure-check.md`) e deu o mapa mestre
-   (`kb/conselho/constituicao/concepts/arquitetura-transversal.md`).
+   Closure Check, concluída em 25-10-2026. Os moldes v3 incorporaram os cartões
+   da DR-03 (Action Contract nas tasks que escrevem, authority envelope nos
+   agentes); o Three-Axis Model entrou com a DR-06 como classificação por grupo
+   dos ativos, com o campo por ativo adiado até o primeiro ativo fora do seu
+   grupo (decisão do Nobel em 24-10-2026). O Closure validou a conversão como
+   uma arquitetura só (`artefatos/conversao/closure-check.md`) e deu o mapa
+   mestre (`kb/conselho/constituicao/concepts/arquitetura-transversal.md`).
 2. Ontology em código, a partir do piloto em `~/Palantir/piloto` (decisão do
    Nobel, 09-11-2026), com o desenho físico da DC-GA-145.
 3. Bloco II, uma unidade por vez: a DR-07 entrou em 29-10-2026

@@ -652,7 +652,7 @@ domains:
     name: Valor do problema
     description: "Estimativa do valor do problema da conta por cadeia causal: forma canônica, procedência e rótulo, classes que não se somam, momentos da pré-reunião ao resultado e catálogo de cadeias por CNAE e área; sem preço, captura, threshold ou validação de outcome"
     path: comercial/valor-do-problema
-    version: v1
+    version: v2
     primary_agent: revisor-comercial
     validated: "2026-11-25"
     source: "Cartão 1A e decisões 1A e 2A do Nobel em 25-11-2026; KBs venda e implantacao; prior de mercado da Nova Orison (~/Palantir/orison/comercial/market-prior.md)"
@@ -668,7 +668,7 @@ domains:
     references:
       - name: cadeias-causais
         path: references/cadeias-causais.yaml
-        note: "Catálogo lido pelo script calcular-valor-problema.py; cinco cadeias semente com origem e confiança; sem número de referência"
+        note: "18 cadeias em 5 setores, com mapa de áreas e cinco referências setoriais de contexto"
 
   design:
     name: Design, apresentação e narrativa
