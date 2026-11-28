@@ -49,6 +49,9 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 - [ ] `conferir-base` verifica o estado anterior. `conferir-entrega` exige
       correspondência entre todas as unidades da ficha, destinos e recibo.
       Uma unidade omitida impede o fechamento mesmo com o inventário válido.
+- [ ] Os handoffs recebem os arquivos atribuídos a cada camada pela base
+      conferida. Camada vazia não despacha. Alteração observada fora do escopo
+      impede o avanço antes do gate ou do aceite do Worker.
 - [ ] Entrada em `artefatos/registro-de-ativos.md` com a origem de cada unidade
       promovida.
 

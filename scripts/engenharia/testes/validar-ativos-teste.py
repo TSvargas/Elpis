@@ -165,6 +165,25 @@ class AtivosTeste(unittest.TestCase):
         self.assertEqual(self.validar(), ([], []))
         self.assertEqual(self.gerar(verificar=True), 0)
 
+    def test_escopos_por_etapa_na_base_conferida(self):
+        caminhos = {"kb": ["kb/_index.yaml"], "script": ["scripts/engenharia/util.py"],
+                    "tasks": ["tasks/engenharia/t.md"], "workflow": ["workflows/engenharia/w.yaml"],
+                    "agente": [".claude/agents/papel.md"],
+                    "fechar": ["README.md", ".codex/agents/papel.toml", validador.REGISTRO]}
+        unidades = [{"acao": "criar", "path": path, "contem": ["feito"]}
+                    for grupo in caminhos.values() for path in grupo if path != validador.REGISTRO]
+        unidades.append({"acao": "descartar", "path": "scripts/ignorado.py", "antes": None, "motivo": "Coberto"})
+        ficha = self.escrever("ficha.md", "```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```")
+        # O índice real da fixture já existe. O Worker só ganha escrita se o estado anterior confere.
+        with self.assertRaisesRegex(ValueError, "criação já existe"):
+            validador.conferir_ficha(self.raiz, ficha, "base", emitir_escopos=True)
+        unidades[0].update(acao="atualizar", antes=hashlib.sha256((self.raiz/"kb/_index.yaml").read_bytes()).hexdigest())
+        ficha.write_text("```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```")
+        self.assertEqual(json.loads(validador.conferir_ficha(self.raiz, ficha, "base", emitir_escopos=True)), caminhos)
+        for fora in ("scripts/*.py", ".codex/config.toml", "founder/decisao.md", "workflows/.estado/p.md"):
+            with self.subTest(fora=fora), self.assertRaises(ValueError):
+                validador.escopos_de_criacao([{"acao": "criar", "path": fora}])
+
     def test_entrega_por_unidade_na_ficha_aprovada(self):
         antes = self.escrever("scripts/engenharia/ajustar.py", "antigo")
         novo = "artefatos/saida.md"

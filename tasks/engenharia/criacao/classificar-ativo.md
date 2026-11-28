@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v7
+version: v8
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -142,6 +142,23 @@ a nova versão. Uma ficha histórica em prosa conserva a decisão original. Na
 reconciliação retroativa, identifique a fonte, sua revisão e a evidência por
 unidade no registro. Ausência de base, critério ou aceite fica expressa como
 lacuna.
+
+Quando a ficha de uma entrega encerrada não estiver disponível, execute
+`python3 scripts/engenharia/conferir-recibo.py --raiz DIRETORIO --ficha-sha256 HASH`
+com o digest registrado. O mecanismo confere a integridade presente das
+unidades do recibo, inclusive descartes. Arquivo divergente pode refletir
+atualização posterior legítima; confira o histórico antes de classificá-lo como
+falha. Esse resultado não reconstitui aprovação nem comprova comportamento.
+
+No executor, `--conferir-base FICHA --emitir-escopos` imprime em JSON os
+destinos de cada etapa. KB, scripts, tasks, workflows e agentes recebem apenas
+os arquivos aprovados da respectiva camada. O fechamento recebe o registro e
+os destinos de suporte ou projeção explicitamente pedidos na ficha. Descartes
+não concedem escrita. Uma camada vazia é dispensada. Destinos sem camada
+reconhecida voltam ao condutor. Cartões e configurações do runtime ficam fora
+do escopo de construção. No Codex, o sandbox se aplica ao workspace. Para
+isolar o trabalho, execute a rodada em checkout próprio, confira as mudanças
+da coleta e integre apenas os arquivos aprovados após o ensaio funcional.
 
 Se o fechamento parar depois de uma escrita, o Chief consulta o erro por path no
 log da execução, preserva os ativos entregues e corrige a unidade no escopo

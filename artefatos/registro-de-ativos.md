@@ -3112,3 +3112,48 @@ Manifesto e evidências de execução: `/tmp/design-systems-worker-handoff.md` e
 `/tmp/design-systems-worker-manifest.json`; não integram o repositório. A
 comparação de hashes preserva as cinco unidades e as pastas da outra frente
 explicitamente protegidas no briefing. Nenhum comando git foi executado.
+
+## 27-11-2026 · Conferência de entrega antiga pelo recibo
+
+A criação de `scripts/engenharia/conferir-recibo.py` segue a ficha de
+23-11-2026, preservada em
+`/home/nobelhenrique/.local/state/deep-research/elpis-dark-factory/notas/ficha-conferir-recibo-2026-11-23.md`.
+
+O script atende à engenharia interna da Elpis, sob manutenção do
+`arquiteto-ativos`. Confere a integridade atual dos destinos registrados no
+formato `elpis-recibo-v1` emitido por `validar-ativos.py`, mesmo sem a ficha
+original disponível. Aceite histórico e correção funcional exigem evidências
+próprias.
+
+O teste de fechamento usou o recibo emitido para esta ficha e o arquivo real
+da unidade. O leitor localizou a unidade e confirmou seu SHA-256.
+`validar-ativos.py` reportou 0 erros e 8 avisos.
+
+```elpis-recibo-v1
+ficha-sha256 a8a97f53f2103b34416feccddcb7385b61b1aea0cd9fc205729475e6232fa4f3
+criar 2d01fe1204370c0cf51a30e851c3c0c9b4f6f4a9087b6fadf448c18052b4a315 scripts/engenharia/conferir-recibo.py
+```
+
+— [Codex · 27-11-2026]
+
+## 28-11-2026 · Integração do piloto e escopos por Worker
+
+O Chief recuperou as entregas persistidas dos handoffs Codex
+`261127-180640-codex` e `261127-181204-codex`, após perda do checkout
+temporário. A ficha aprovada conserva o SHA-256 `a8a97f53f2103b34416feccddcb7385b61b1aea0cd9fc205729475e6232fa4f3`.
+O verificador de recibos passou em 13 cenários independentes em 27-11.
+Na integração de 28-11, o recibo e a conferência da entrega passaram, com zero
+erro e oito avisos de ceilings pendentes, sem ativar integrações.
+
+O Worker de fechamento respeitou o escopo e devolveu a atualização do índice
+do README ao Chief. O Chief executou o gerador e o espelho Codex. Houve
+intervenção de integração; este piloto não comprova fechamento autônomo
+integral. O estado temporário do workflow não foi recuperado, portanto não
+se reconstituiu artificialmente uma execução concluída.
+
+`criar-capacidade` v4 e `classificar-ativo` v8 distribuem os arquivos da ficha
+por camada, dispensam camadas vazias e auditam o delta coletado. Exigem o
+executor `wf` com suporte a `publica_escopos` e `escopo_de` instalado antes
+do YAML. O executor antigo ignora esses campos. A auditoria por hashes não
+cobre mudanças isoladas de modo, arquivos ignorados ou efeitos externos;
+checkout isolado e revisão do diff completo continuam necessários.

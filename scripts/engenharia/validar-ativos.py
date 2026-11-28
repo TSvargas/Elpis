@@ -157,7 +157,36 @@ def unidades_da_ficha(bruto: bytes) -> list[dict]:
     return valor
 
 
-def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = None) -> str:
+def escopos_de_criacao(unidades: list[dict]) -> dict[str, list[str]]:
+    """Distribui arquivos explícitos da ficha pela camada que os constrói."""
+    camadas = {"kb": "kb", "scripts": "script", "tasks": "tasks", "workflows": "workflow",
+               "artefatos": "fechar"}
+    escopos = {etapa: [] for etapa in ("kb", "script", "tasks", "workflow", "agente", "fechar")}
+    for unidade in unidades:
+        if unidade["acao"] == "descartar":
+            continue
+        nome = unidade["path"]
+        partes = Path(nome).parts
+        if any(c in nome for c in "*?[]") or nome in {"AGENTS.md", "ARCHITECTURE.md"}:
+            raise ValueError(f"{nome}: encaminhar o destino ao Chief fora da escrita automática")
+        if nome == "README.md":
+            camada = "fechar"
+        elif partes[:2] == (".claude", "agents") and len(partes) == 3:
+            camada = "agente"
+        elif (partes[:2] in ((".claude", "commands"), (".codex", "agents"),
+                             (".codex", "commands"), (".codex", "prompts")) and len(partes) >= 3):
+            camada = "fechar"
+        elif len(partes) >= 2 and partes[0] in camadas and not any(p.startswith(".") for p in partes):
+            camada = camadas[partes[0]]
+        else:
+            raise ValueError(f"{nome}: destino sem etapa de construção reconhecida")
+        escopos[camada].append(nome)
+    escopos["fechar"].append(REGISTRO)
+    return escopos
+
+
+def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = None,
+                   *, emitir_escopos: bool = False) -> str:
     if not ficha.is_file():
         raise ValueError("ficha ausente ou não é arquivo regular")
     bruto = ficha.read_bytes()
@@ -227,6 +256,8 @@ def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = No
     if erros:
         raise ValueError("\n".join(erros))
     if fase == "base":
+        if emitir_escopos:
+            return json.dumps(escopos_de_criacao(unidades), ensure_ascii=False)
         return f"base da ficha {digest} conferida ({len(unidades)} unidades)"
     recibo.append("```")
     bloco = "\n".join(recibo)
@@ -706,11 +737,16 @@ def main() -> int:
     parser.add_argument("--sha256-ficha", help="SHA-256 aprovado ou @wf para ler a decisão corrente")
     for flag in ("conferir-base", "emitir-recibo", "conferir-entrega"):
         fases.add_argument("--" + flag, metavar="FICHA", type=Path)
+    parser.add_argument("--emitir-escopos", action="store_true",
+                        help="após conferir a base, imprimir os arquivos por Worker em JSON")
     args = parser.parse_args()
+    if args.emitir_escopos and not args.conferir_base:
+        parser.error("--emitir-escopos exige --conferir-base")
     if args.conferir_base or args.emitir_recibo:
         try:
             print(conferir_ficha(args.raiz, args.conferir_base or args.emitir_recibo,
-                                 "base" if args.conferir_base else "recibo", args.sha256_ficha))
+                                 "base" if args.conferir_base else "recibo", args.sha256_ficha,
+                                 emitir_escopos=args.emitir_escopos))
         except (OSError, RuntimeError, ValueError) as exc:
             print(f"erro: {exc}")
             return 1
