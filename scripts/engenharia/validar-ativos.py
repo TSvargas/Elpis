@@ -182,6 +182,15 @@ def escopos_de_criacao(unidades: list[dict]) -> dict[str, list[str]]:
             raise ValueError(f"{nome}: destino sem etapa de construção reconhecida")
         escopos[camada].append(nome)
     escopos["fechar"].append(REGISTRO)
+    # O índice lista todos os scripts de tópico. Criar um deles exige uma
+    # atualização explícita do README na ficha, antes de qualquer despacho.
+    cria_script = any(u["acao"] == "criar" and len(Path(u["path"]).parts) == 3
+                     and Path(u["path"]).parts[0] == "scripts"
+                     and u["path"].endswith(".py") for u in unidades)
+    if cria_script and not any(u["path"] == "README.md" and u["acao"] == "atualizar"
+                              for u in unidades):
+        raise ValueError("README.md: criação de script exige atualização do índice na ficha; "
+                         "inclua a unidade antes de pedir aprovação")
     return escopos
 
 

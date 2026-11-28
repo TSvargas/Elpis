@@ -1,6 +1,6 @@
 id: "criar-capacidade"
 name: "Criar capacidade"
-version: v4
+version: v5
 description: >-
   Transforma uma necessidade de trabalho, ou material de outra filebase, em
   ativos de inteligência (KB, script, task, workflow, agente e commands),
@@ -119,7 +119,8 @@ steps:
     does: >-
       Roda python3 scripts/engenharia/sincronizar-commands.py (commands, greeting
       dos agentes e índice do README), a projeção Codex dos agentes
-      novos ou alterados (node .codex/tools/convert-claude-agents.cjs) e
+      novos ou alterados (node .codex/tools/convert-claude-agents.cjs),
+      node .codex/tools/convert-claude-commands.cjs e
       python3 scripts/engenharia/validar-ativos.py, devolve ao Chief correções fora de seu escopo e anexa
       a entrada da capacidade em artefatos/registro-de-ativos.md, com origem,
       escopo de validade e teste de cada unidade promovida. Inclui na entrada

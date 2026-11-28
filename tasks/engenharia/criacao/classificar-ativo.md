@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v8
+version: v9
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -117,6 +117,13 @@ autorizado e passa `--entrada caminho-ficha=ARQUIVO`. Antes da decisão, inclua
 na mesma ficha um bloco `elpis-entrega-v1` com a lista completa dos arquivos das
 unidades acima. Expanda diretórios em arquivos concretos. Inclua os gerados
 exigidos pela mudança. O registro de ativos é conferido separadamente.
+
+Ao criar script Python diretamente em `scripts/{topico}/`, declare também
+`atualizar README.md`, com hash anterior e critério para a entrada do script
+no índice gerado. A publicação de escopos recusa essa omissão antes de
+despachar Workers. Esse gate cobre o caso observado; outras mudanças ainda
+exigem enumerar suas projeções na ficha. Nunca acrescente permissão implícita
+para corrigir uma ficha já aprovada.
 
 ```elpis-entrega-v1
 [

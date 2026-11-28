@@ -3157,3 +3157,20 @@ executor `wf` com suporte a `publica_escopos` e `escopo_de` instalado antes
 do YAML. O executor antigo ignora esses campos. A auditoria por hashes não
 cobre mudanças isoladas de modo, arquivos ignorados ou efeitos externos;
 checkout isolado e revisão do diff completo continuam necessários.
+
+## 28-11-2026 · Preflight do índice gerado no fechamento
+
+A falha observada no piloto de conferir-recibo passou a ser recusada antes
+do despacho. Ao publicar escopos, criar um script Python diretamente em
+`scripts/{topico}/` exige a unidade `atualizar README.md` na mesma ficha,
+com base e critério próprios. O gate não concede permissões adicionais nem
+altera a ficha histórica aprovada. A regra acompanha o universo listado pelo
+gerador do índice; não pretende inferir todas as projeções de outros ativos.
+
+`classificar-ativo` v9 explicita essa preparação. `criar-capacidade` v5
+inclui o espelho Codex dos commands no fechamento, conforme AGENTS.md.
+A suíte de 95 testes passou, incluindo rejeição da ficha sem README e
+publicação com a atualização explícita. Validador com zero erro e oito avisos
+preexistentes; sincronização sem pendências. Esta evidência é local e
+determinística. Uma nova rodada com Workers reais e ficha completa permanece
+necessária para demonstrar fechamento sem intervenção do Chief.

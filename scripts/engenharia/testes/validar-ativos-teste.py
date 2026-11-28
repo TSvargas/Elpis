@@ -172,6 +172,10 @@ class AtivosTeste(unittest.TestCase):
                     "fechar": ["README.md", ".codex/agents/papel.toml", validador.REGISTRO]}
         unidades = [{"acao": "criar", "path": path, "contem": ["feito"]}
                     for grupo in caminhos.values() for path in grupo if path != validador.REGISTRO]
+        readme = self.escrever("README.md", "índice anterior")
+        for unidade in unidades:
+            if unidade["path"] == "README.md":
+                unidade.update(acao="atualizar", antes=hashlib.sha256(readme.read_bytes()).hexdigest())
         unidades.append({"acao": "descartar", "path": "scripts/ignorado.py", "antes": None, "motivo": "Coberto"})
         ficha = self.escrever("ficha.md", "```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```")
         # O índice real da fixture já existe. O Worker só ganha escrita se o estado anterior confere.
@@ -180,6 +184,8 @@ class AtivosTeste(unittest.TestCase):
         unidades[0].update(acao="atualizar", antes=hashlib.sha256((self.raiz/"kb/_index.yaml").read_bytes()).hexdigest())
         ficha.write_text("```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```")
         self.assertEqual(json.loads(validador.conferir_ficha(self.raiz, ficha, "base", emitir_escopos=True)), caminhos)
+        with self.assertRaisesRegex(ValueError, "README.md"):
+            validador.escopos_de_criacao([u for u in unidades if u["path"] != "README.md"])
         for fora in ("scripts/*.py", ".codex/config.toml", "founder/decisao.md", "workflows/.estado/p.md"):
             with self.subTest(fora=fora), self.assertRaises(ValueError):
                 validador.escopos_de_criacao([{"acao": "criar", "path": fora}])
