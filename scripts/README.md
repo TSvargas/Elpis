@@ -14,11 +14,20 @@ Todo script novo entra no inventário, com a task que o chama
 
 `scripts/engenharia/validar-ativos.py` confere contratos e referências dos
 ativos. Chamado no fechamento e pelas tasks `criar-*`. Em `criar-capacidade`,
-`--conferir-base FICHA` verifica os destinos antes da construção.
+`--conferir-base FICHA` verifica os destinos antes da construção. Com
+`--emitir-escopos`, devolve em JSON os arquivos exatos por Worker.
 `--emitir-recibo FICHA` imprime o bloco por unidade para o registro de ativos.
 `--conferir-entrega FICHA` relê a entrega e exige o mesmo bloco no registro. Na
 condução manual, passe `--sha256-ficha HASH-APROVADO`. O executor lê esse hash
 da decisão via `@wf`.
+
+### Integridade de entregas encerradas
+
+`scripts/engenharia/conferir-recibo.py --raiz DIRETORIO --ficha-sha256 HASH`
+confere os arquivos e descartes de um recibo `elpis-recibo-v1`, mesmo sem a
+ficha original. Usado na reconciliação histórica de `classificar-ativo`. Somente
+leitura, biblioteca padrão; retorna zero para integridade e não zero para
+divergência ou recibo inválido. Não prova aceite nem correção funcional.
 
 ### Gerador de commands
 
@@ -85,13 +94,15 @@ outcome. Regressões do ensaio manual fictício em
 
 ### Cópia do design system
 
-`scripts/comercial/sincronizar-design-system.py` confere se
-`kb/comercial/design/references/design-system.md` é igual ao `DESIGN.md` do
-repositório do DS (`~/Orison/Tatico/designSystem/`) e, com `--copiar`, reescreve
-só a cópia. A origem vence. Conferido por quem conduz as tasks de
+`scripts/comercial/sincronizar-design-system.py` lê o catálogo
+`~/Orison/Tatico/design-systems/catalog.json` e confere se as cópias em
+`kb/comercial/design/references/` (`design-system.md` e `systems/{id}.md`) são
+iguais aos `DESIGN.md` de origem; aceita `--sistema <id>`, `--todos`, `--listar`
+e `--copiar`. A origem vence; a versão é resolvida no catálogo (em 28-11-2026:
+Orison 4.9.0 e cursor 1.1.0). Conferido por quem conduz as tasks de
 `tasks/comercial/design/` antes de citar a norma; atualizado no último passo de
 `kb/comercial/design/patterns/mudar-o-design-system.md`. Biblioteca padrão;
-códigos 0 (igual ou atualizada), 1 (divergente ou ausente) e 2 (origem
+códigos 0 (igual ou atualizada), 1 (divergente ou ausente) e 2 (origem/catálogo
 ilegível). Regressões em
 `scripts/comercial/testes/sincronizar-design-system-teste.py`.
 

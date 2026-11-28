@@ -3,7 +3,7 @@ name: Orison Design System
 description: >
   Sistema visual v4 da Orison: marca neutra, produto operacional legível e
   semântica explícita de estado, risco e evidência.
-version: 4.7.0
+version: 4.9.0
 colors:
   # Neutra fria (F01 · N2) — tema claro, produto
   canvas: "#f6f7f9"
@@ -273,8 +273,12 @@ components:
 ---
 
 <!--
-Estado: v4.7.0, aprovado pelo Nobel em 06-11-2026 nas rodadas F01 a F16
-(registro em docs/, páginas em exploracao/fusao/) e implantado no código em src/tokens/tokens.css.
+Estado: v4.9.0. A base v4.7.0 foi aprovada pelo Nobel em 06-11-2026 nas rodadas
+F01 a F16 (registro em docs/, páginas em exploracao/fusao/); a v4.8.0 troca o
+nome do logo (logo v3, rodada 06 de 27-11-2026); a v4.9.0 traz a F17, os
+padrões de código, terminal, agentes, editor e documentação do DS cursor no
+design do Orison (pedido do Nobel em 27-11-2026).
+Implantado no código em src/tokens/tokens.css e src/assets/symbol.svg.
 Se os dois divergirem, o código vence e este documento é corrigido.
 -->
 
@@ -380,8 +384,15 @@ system-ui) **Label/Mono Font:** Montserrat para rótulos; `ui-monospace` só par
 código e identificadores técnicos.
 
 **Character:** Montserrat carrega toda a leitura e todo número, com algarismos
-tabulares e alinhados; Hanken Grotesk, a família do wordmark, aparece só quando
-a marca fala.
+tabulares e alinhados; Hanken Grotesk aparece só quando a marca fala, nos
+títulos. O nome no logo é outra peça: Geist 500 em contorno (logo v3), nunca
+texto vivo.
+
+**Entrega (F17):** as duas famílias são auto-hospedadas, variáveis e com licença
+OFL, em `src/assets/fonts/`, declaradas em `src/styles/fonts.css` (exportado
+como `@orison/design-system/fonts`). Nenhuma página do sistema depende de rede
+para a tipografia; a vitrine autocontida `dist/showcase.html` leva as fontes
+embutidas.
 
 ### Hierarchy
 
@@ -472,6 +483,13 @@ O símbolo é o D2 "Lâmina": dois anéis cortados no eixo, com a linha central
 passando pelo corte sem tocá-los, sempre em uma cor. Construção, tamanhos
 ópticos e arquivos em `~/Orison/Tatico/logos/README.md`. A variante crimson foi
 retirada em 06-11-2026 e pode voltar como decisão futura.
+
+O nome (logo v3, rodada 06, 27-11-2026) é "Orison" em caixa baixa com O
+maiúsculo, Geist 500, tracking de −0,01 em e kerning da fonte, em contorno
+(`#wordmark`). No lockup horizontal, a altura do O é 0,38 × o símbolo e o vão é
+0,40 × o símbolo; no vertical, o nome mede 1,25 × o símbolo e o vão é 0,28 × o
+símbolo. O descritor, só em papel de parede e foto de perfil, é "AI Engineering"
+em Geist 400 no tom de apoio; "AI Infrastructure" saiu de todas as versões.
 
 **The Straight Surface Rule.** Raio é propriedade de controle, não de
 superfície. Card arredondado não existe neste sistema.
@@ -804,6 +822,57 @@ fechando a assinatura.
 - **Cartão (85 × 55 mm):** frente escura só com o símbolo; verso claro com nome,
   cargo, filete, contato e wordmark.
 
+### Code, Terminal and Editor (F17)
+
+Terminal e editor embutidos seguem o tema da página. Os tokens `--code-*`,
+`--diff-*`, `--syntax-*`, `--terminal-*`, `--editor-*`, `--git-*`, `--diag-*` e
+`--ansi-*` têm, no escuro, os valores aprovados no dotfiles (A01 base, A02 ANSI,
+A04 sintaxe X1: palavra-chave índigo, função azul, string turquesa, número
+índigo claro, tipo azul claro) e, no claro, valores derivados dos textos da F01
+com 4,5:1 sobre superfície, canvas e cromo. Papel de cada cor ANSI: vermelho
+erro e remoção; verde sucesso e adição; amarelo aviso e hash; azul link e foco;
+magenta string; ciano caminho e tipo; preto brilhante metadado; preto é
+superfície, nunca texto. Sessão de terminal, barra de comando copiável com
+realce e padrões de TUI (caixas, spinner que para sob movimento reduzido, barras
+em blocos, tabela, árvore e statusline que perde segmentos por prioridade) ficam
+em `23` a `25`.
+
+### Agents (F17)
+
+Os modos do compositor (Agent, Plan, Debug, Ask) são neutros, com ícone e texto.
+Passos de ferramenta (pensar, buscar, ler, editar) são neutros: o tipo vem do
+ícone e do rótulo, nunca da cor. O rótulo "Pensando…" usa shimmer só enquanto há
+trabalho; a resposta chega palavra a palavra, com Parar e Repetir. Pedido de
+execução mostra comando, escopo, impacto, reversão, owner e risco antes das
+opções: baixo e médio aceitam permissão permanente no escopo; alto pergunta a
+cada execução; irreversível exige confirmação digitada e nunca executa sozinho;
+"Não classificado" sempre pergunta. Toda permissão permanente fica no histórico
+e pode ser revogada. O medidor de contexto mostra tokens, percentual e custo e
+avisa em 80 %. A frota mostra agentes por estado, o contrato de handoff e a fila
+em background; no celular, aprovar e recusar ficam ao alcance do polegar.
+
+### Editor and Review (F17)
+
+O diff mantém numeração dupla e sinais escritos para adição e remoção. Cada
+trecho admite aceite, rejeição e reabertura; aceitar confirma com uma varredura
+única, omitida sob movimento reduzido. Tab incorpora só a sugestão em foco.
+Comentário bloqueante aberto impede o aceite individual e em lote. A árvore
+segue o teclado de árvore e mostra o estado git por letra e cor. As faixas do
+grafo git usam as categóricas da F09, com identificação em texto. Nos logs,
+rolar para cima ou buscar desliga o seguimento. Atalho sem implementação fica
+marcado como proposto.
+
+### Documentation and Surfaces (F17)
+
+Documentação em três colunas (páginas, conteúdo e "Nesta página", que segue a
+rolagem e leva o foco ao título); abaixo de 900 px empilha nessa ordem. Trilha
+com caminho truncado no meio e cópia do caminho inteiro; paginação com o
+intervalo escrito. Benchmark destaca a série em foco em `--data-focal`
+(`--data-1`) contra `--data-context`; linha com crosshair e sparkline têm tabela
+alternativa. A camada editorial completa as peças de marca (grade de recursos,
+depoimento, preços com destaque por borda, rodapé). Artefatos técnicos (quadtree
+e campo ASCII) ficam estáticos por padrão e só animam sob interação.
+
 ### Motion
 
 Movimento comunica transição de estado, continuidade, progresso ou conclusão;
@@ -831,6 +900,14 @@ acelerada (`cubic-bezier(0.55, 0.06, 0.68, 0.19)`). Tokens em
 - **Histórico:** "Reproduzir" percorre os dias, um a cada 450 ms, com Pausar.
 - **Etapa nova na cadeia (200 ms):** aparece esmaecendo e desliza 4 px, no lugar
   onde fica.
+- **Agentes e código (F17):** cada palavra do stream entra em 140 ms; o patch
+  aceito recebe uma varredura única de 650 ms; o rótulo "Pensando…" faz shimmer
+  de 2400 ms só enquanto a etapa está ativa; o spinner gira a cada 900 ms só em
+  etapa sem total conhecido, sempre com texto.
+
+A seção Movimento (11a) mostra cada duração lida do próprio token, as duas
+curvas e uma demonstração por papel. Toda demonstração começa por ação
+explícita; efeito contínuo tem controle para concluir; simulação leva MOCK.
 
 Nada de entrada de página nem de lista em cascata. `prefers-reduced-motion`
 colapsa todas as durações para `0.01s`, para animações infinitas e alcança o

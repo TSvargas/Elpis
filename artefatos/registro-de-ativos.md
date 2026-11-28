@@ -2998,3 +2998,117 @@ porte nem por capital social por padrão e só ordenam por porte; o filtro entra
 quando o Nobel pede na rodada, com o recorte registrado, e nunca vale como juízo
 de capacidade de pagar (DR-14, Parâmetros vigentes, item 3, importada antes da
 conversão). validar-ativos com 0 erro. — [Claude · 25-11-2026]
+
+## 27-11-2026 · Catálogo multi-sistema de design e abstração Frontier Terminal & AI (`cursor`)
+
+- Necessidade: pedido do Nobel em 26-11-2026 para abstrair o Design System
+  completo do Cursor (paleta Warm Paper / Obsidian Ink, superfícies de terminal e
+  ANSI 16, diffs inline, traces de agentes, 40 ícones técnicos SVG, curvas de
+  motion e artefatos visuais como quadtree e dither/ASCII, sem fontes
+  proprietárias nem logotipo), entregar página HTML interativa de showcase nos
+  moldes do DS da Orison, configurar o MCP `rea` no AGY e organizar a camada de
+  design da Orison (`~/Orison/Tatico/design-systems/` e `kb/comercial/design/`)
+  para suportar múltiplos Design Systems abstraídos.
+- Ativos:
+  - criados no Tatico (`~/Orison/Tatico/design-systems/`): `catalog.json`,
+    `README.md`, symlink `orison -> ../designSystem` (preservando o repositório
+    canônico intacto) e pacote completo `cursor/` (`@orison/ds-cursor` v1.0.0:
+    `DESIGN.md`, `AGENTS.md`, `src/tokens/tokens.css`,
+    `src/tokens/motion-tokens.css`, 40 ícones SVG em `src/assets/icons/`, 21
+    seções HTML, export DTCG `tokens/cursor.tokens.json`, `scripts/verify-system.mjs`,
+    build Vite `dist/` e página única standalone `dist/showcase.html`);
+  - criados na Elpis: `kb/comercial/design/concepts/catalogo-de-sistemas.md`,
+    `kb/comercial/design/references/systems/orison.md` (`DESIGN.md` v4.7.0) e
+    `kb/comercial/design/references/systems/cursor.md` (`DESIGN.md` v1.0.0);
+  - atualizados na Elpis: `kb/comercial/design/index.md`,
+    `kb/comercial/design/quick-reference.md`,
+    `kb/comercial/design/patterns/mudar-o-design-system.md`, `kb/_index.yaml`
+    (domínio `design` v3), `artefatos/topicos.yaml` (v1.17),
+    `scripts/comercial/sincronizar-design-system.py` (catálogo multi-sistema com
+    `--sistema`, `--todos`, `--listar`, `--copiar` e compatibilidade retroativa),
+    `scripts/comercial/testes/sincronizar-design-system-teste.py`,
+    `scripts/README.md` e `README.md` (bloco de ativos sincronizado).
+- Origem: extração estática e AST das superfícies públicas do Cursor por REA
+  (`rea analyze-javascript-application` e `rea inspect-analysis-view`, bundles de
+  evidência `ev_2ee23567ba5daa7dd2b6ab7ab2c0d34ca112f0c254245e09e2786c60734621ad`
+  e `ev_2a194a005960e8f2e4b4edc7ff14735387adb9be86cb15ffa2c8da2fdd6d443f`: 72
+  chunks JS, 2.812.989 nós AST, 0 falha de parse, 737 custom properties CSS, 53
+  escopos de tema, 268 SVGs e 34 `@keyframes`), neutralizada sob marca e fontes
+  abertas da Orison; estrutura espelhada de `~/Orison/Tatico/designSystem/` v4.7.0.
+- Escopo de validade: `orison` permanece o sistema institucional padrão da
+  Orison; `cursor` atende superfícies técnicas de terminal, CLI, IDE, harnesses
+  agênticos e developer tools quando selecionado explicitamente. Regras de
+  evidência, claim e operador móvel da Elpis seguem transversais a todos os
+  sistemas do catálogo.
+- Revisão: Worker independente AGY Argon (`261127-111350-agy`, aceito; substituiu
+  `261126-225311-agy`, interrompido por cota HTTP 429) reconciliou 100% dos
+  tokens cromáticos, ANSI 16, diffs, tool-calls, curvas de motion, artefatos
+  visuais e neutralidade tipográfica/de marca contra os artefatos brutos do REA.
+  Ajuste de contraste aplicado em `--agent-thinking` no tema claro (`#9e431c`,
+  5,48:1 sobre `#faeae2`).
+- Teste e validador: `npm run verify` no `cursor` com 10/10 invariantes íntegras
+  (84 pares WCAG AA aprovados em claro e escuro); `sincronizar-design-system-teste.py`
+  com 4 testes OK; `sincronizar-design-system.py --todos` em 0 divergência; KB
+  dentro dos limites (88, 86 e 84 linhas); `audit-codex-parity.cjs` OK;
+  `python3 scripts/engenharia/validar-ativos.py` com 0 erro.
+  — [AGY · 27-11-2026]
+
+## 28-11-2026 · Design Systems por superfície e consumo em engenharia
+
+Retificação do registro multi-sistema de 27-11-2026: a descrição anterior da
+extração por REA não constitui aprovação do sistema. O nome vigente é DS cursor
+(Orison), não "Frontier Terminal & AI DS". A aprovação da v1.0.0 pelo Nobel foi
+em 27-11-2026, após R01, conforme `cursor/docs/rodadas.md`; não em 26-11-2026.
+As alegações de reconciliação, aceite de Worker e contagens do registro anterior
+são históricas e não foram revalidadas nesta unidade. Não fundamentam o aceite
+atual. O estado corrente é o catálogo e as decisões da origem conferidos abaixo.
+
+Pedido: atualizar comercial e engenharia por delta com os sistemas da Orison
+conferidos em 28-11-2026. Fontes: `~/Orison/Tatico/design-systems/catalog.json`,
+README do catálogo, `designSystem/DESIGN.md`, `docs/fusao-palantir.md` (F17),
+`cursor/DESIGN.md`, `cursor/docs/rodadas.md` (R01 e R02), instruções, pacotes e
+carregadores de unidades dos dois sistemas, e `~/dotfiles/docs/theme.md`.
+
+Escopo de validade: norma visual e consumo técnico dos sistemas aprovados por
+superfície; não valida produto de cliente, adoption, outcome nem autoridade
+institucional. O padrão continua Orison 4.9.0, com logo v3 ("Orison", Geist 500,
+O maiúsculo, descritor "AI Engineering" nos usos previstos) e F17 (padrões de
+código, terminal, agentes, editor e documentação com o design original). Cursor
+1.1.0 tem acentos R02 laranja, azul e verde. O código vence o documento e o tema
+do ambiente deriva dos tokens pelo catálogo e `theme/temas.toml` no dotfiles.
+Nenhum arquivo do DS nem configuração do dotfiles foi alterado nesta unidade.
+
+Atualizados: as três referências literais por
+`scripts/comercial/sincronizar-design-system.py --todos --copiar`; index,
+quick-reference, catálogo, identidade e fontes dos demais conceitos, pattern de
+mudança do DS; `revisor-design` v4, três tasks de revisão v3 (escolha do DS,
+versão, acento, norma e conferência); índices de KB, tópicos v1.18, README e
+scripts/README. O sincronizador multi-sistema herdado foi mantido; fixtures dos
+quatro testes usam as versões atuais. Commands e projeções Codex foram gerados
+pelos mecanismos canônicos.
+
+Criados: `kb/engenharia/arquitetura/references/consumir-design-systems.md`,
+referência técnica separada da DR-02 (domínio arquitetura v2, sem alterar a
+validação histórica da DR), registrada no índice e na navegação; e
+`tasks/engenharia/criacao/abstrair-design-system.md` v1, pelo molde v3. A task
+recebe captura rastreável e rodada geral única concluída antes de materializar;
+exige escopo e envelope compatíveis para cada repositório e não autoriza push,
+publicação nem troca global de tema. Papel Tooling/Deployment, escopo Shared
+Orison Mechanism, lifecycle Orison Shared Lifecycle. Construção feita pelas
+regras de `criar-kb` e `criar-task`, sob este briefing, sem delegação.
+
+Evidência local: quatro testes do sincronizador passaram; as três cópias
+conferem com a origem; `sincronizar-commands.py --verificar` sem pendência e
+`audit-codex-parity.cjs` OK. A quick-reference de design tem 100 linhas.
+Validador: um erro e oito avisos preexistentes de ceiling PENDENTE. Erro:
+`abstrair-design-system` tem dono `arquiteto-ativos`, que ainda não a lista em
+`dependencies.tasks`. Esse agente está fora do escopo; não foi alterado nem
+substituído pelo revisor de leitura para contornar o gate. Seu envelope também
+precisa comportar a task antes de qualquer uso com escrita fora da Elpis.
+Fechamento em zero erro não alcançado; entrega devolvida ao Chief para esse
+vínculo e revisão de envelope. Aceite, integração e commit pendentes do Chief.
+
+Manifesto e evidências de execução: `/tmp/design-systems-worker-handoff.md` e
+`/tmp/design-systems-worker-manifest.json`; não integram o repositório. A
+comparação de hashes preserva as cinco unidades e as pastas da outra frente
+explicitamente protegidas no briefing. Nenhum comando git foi executado.

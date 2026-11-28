@@ -24,6 +24,7 @@ dependencies:
     - tasks/engenharia/criacao/registrar-aprendizado-piloto.md
     - tasks/engenharia/criacao/ativar-binding.md
     - tasks/engenharia/criacao/encerrar-abstracao-cli.md
+    - tasks/engenharia/criacao/abstrair-design-system.md
     - tasks/engenharia/seguranca/validar-injecao-de-binding.md
   workflows:
     - workflows/engenharia/criacao/criar-capacidade.yaml
@@ -102,6 +103,14 @@ a validação de leitura com o operador. Para injeção de segredo, a task
 serviço consumidor autorizado. Após a ativação,
 `tasks/engenharia/criacao/encerrar-abstracao-cli.md` registra o software como
 operacional e remove o dossiê inventariado sob a decisão de 08-11-2026.
+
+### Abstrair um Design System
+
+`tasks/engenharia/criacao/abstrair-design-system.md` materializa um sistema
+visual já decidido em rodada geral única no molde do catálogo
+`~/Orison/Tatico/design-systems/`, registra a norma na Elpis por cópia e prepara
+o tema do ambiente no dotfiles. Escrita fora da Elpis só com concessão do Nobel
+para cada repositório; sem ela, a task devolve os alvos ao Chief.
 
 ### Depreciar
 

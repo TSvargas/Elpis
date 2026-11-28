@@ -1,16 +1,16 @@
 # Três camadas
 
 > **Propósito**: por que marca, semântica operacional e evidência têm
-> autoridades diferentes, e como o DS v4.7 impede que estado, risco e cor de
+> autoridades diferentes, e como o DS v4.9 impede que estado, risco e cor de
 > marca virem o mesmo sinal.
 >
 > **Confiança**: 0.85
 >
-> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0), seções
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0), seções
 > Overview, Operational State, Risk Tier, Evidence Stage e Do's and Don'ts;
 > regra própria da Orison mantida pelo Nobel em 07-11-2026
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
 ---
 

@@ -1,0 +1,92 @@
+# Catálogo de Design Systems
+
+> **Propósito**: escolher a norma por superfície e incorporar sistemas futuros
+> sem diluir a identidade nem as regras de prova.
+>
+> **Confiança**: 0.90
+>
+> **Fonte**: `~/Orison/Tatico/design-systems/catalog.json` e `README.md`,
+> `cursor/docs/rodadas.md` (R01, 27-11-2026; R02, 28-11-2026),
+> `~/Orison/Tatico/designSystem/docs/fusao-palantir.md` (F17), cópias locais
+> `references/systems/` e `~/dotfiles/docs/theme.md` (T01 e R02).
+>
+> **Validado em**: 28-11-2026
+
+## Sistemas registrados e escolha
+
+O catálogo é a fonte dos ids, versões, caminhos, superfícies e sistema padrão.
+`orison` aponta por symlink para `../designSystem`; os demais nascem em
+`design-systems/{id}/`. Consulte o catálogo antes de citar versões.
+
+| ID       | Versão conferida | Uso                                                            |
+| -------- | ---------------- | -------------------------------------------------------------- |
+| `orison` | 4.9.0            | Padrão institucional, produto, marca, propostas, decks e mocks |
+| `cursor` | 1.1.0            | Terminal, CLI, agentes, editor, diffs e documentação técnica   |
+
+Sem escolha registrada para a superfície, vale o padrão `orison`. O cursor é um
+sistema da Orison abstraído do Cursor, aprovado pelo Nobel após a R01 em
+27-11-2026; a R02 trouxe três acentos em 28-11-2026. A captura técnica informa a
+abstração; não constitui aprovação. Seu catálogo inclui produto operacional, mas
+isso não troca o padrão institucional sem decisão explícita.
+
+## O que muda por sistema
+
+O Orison mantém neutros frios, ação azul, Montserrat na interface, Hanken nos
+títulos de marca e o filete crimson só na marca. A F17 trouxe os padrões de
+código, terminal, agentes, editor e documentação do cursor revestidos no design
+original do Orison, conforme `designSystem/docs/fusao-palantir.md`. Inclui
+unidades, seção Movimento, fontes OFL auto-hospedadas e vitrine autocontida.
+
+O cursor usa papel quente e obsidiana, botão principal em tinta invertida, Geist
+na interface, JetBrains Mono no código e terminal, fontes OFL auto-hospedadas,
+sintaxe e ANSI derivadas da origem. Geometria, iconografia e movimento seguem
+sua norma; não aplicar Montserrat nem ação azul do Orison como requisitos do
+cursor.
+
+Acentos cursor: laranja padrão, azul e verde. No escuro, o sinal laranja é
+`#ff9159`, mais claro que o anterior. Seleção por `data-accent="blue"` ou
+`"green"`, inclusive em trecho da página; sem atributo vale laranja. Mudam
+sinal, foco, link, cursor, seleção e série em foco; superfícies, status,
+sintaxe, ANSI e séries categóricas permanecem. Consulte os tokens para valores.
+
+## Marca e invariantes
+
+Ambos usam o logo v3 da Orison: "Orison" em Geist 500, caixa baixa com O
+maiúsculo, em contorno; descritor "AI Engineering" em Geist 400 nos usos
+previstos. Arquivos em `~/Orison/Tatico/logos/v3/`; nunca redesenhar nem copiar
+logo ou fonte proprietária da referência estudada.
+
+Estágio de evidência explícito (`CAPABILITY`, `MOCK`, `LIVE`, `ADOPTED`,
+`OUTCOME`), estado separado de risco e reconciliação separada de outcome valem
+em todos os sistemas. Contraste de texto ≥ 4,5:1 e controle/foco ≥ 3:1, dois
+temas e movimento reduzido passam pelos gates do sistema escolhido. A vitrine
+não prova uso nem resultado no cliente.
+
+## Consumo e extensibilidade
+
+Cada sistema entrega `DESIGN.md`, `tokens.css`, `motion-tokens.css`, export
+DTCG, `verify-system.mjs`, unidades e vitrine. O código vence o documento; a
+Elpis espelha a norma por script em `references/systems/{id}.md`. O Orison tem
+também o alias `references/design-system.md`. Quem conduz confere com
+`python3 scripts/comercial/sincronizar-design-system.py --sistema <id>`.
+
+Sistema novo segue captura com evidência, destilação e rodada geral única no
+repositório do DS antes da implementação no molde. Depois de aprovado e
+verificado, entra em `catalog.json`, sincroniza pelo script e ganha tema por
+entrada em `~/dotfiles/theme/temas.toml`, geração e conferência das paletas. O
+método está em `tasks/engenharia/criacao/abstrair-design-system.md`; mudanças
+incrementais seguem
+[mudar o design system](../patterns/mudar-o-design-system.md).
+
+O ambiente consome os tokens pelo catálogo, via `theme/gerar.py`.
+`theme --palantir` corresponde ao Orison; `theme --cursor` retoma a última
+variante, laranja no primeiro uso. `theme --cursor-orange`, `--cursor-blue` e
+`--cursor-green` escolhem explicitamente. Configurar tema exige escopo no
+dotfiles; revisar design na Elpis não concede essa escrita.
+
+## Relacionados
+
+- [Identidade](identidade.md) — logo e marca institucional.
+- [Estágio de evidência](estagio-de-evidencia.md) — prova transversal.
+- Consumo no código:
+  `kb/engenharia/arquitetura/references/consumir-design-systems.md`.

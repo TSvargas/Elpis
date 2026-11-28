@@ -1,15 +1,15 @@
 # Identidade
 
-> **Propósito**: o que é a marca Orison no DS v4.7, onde o crimson pode aparecer
+> **Propósito**: o que é a marca Orison no DS v4.9, onde o crimson pode aparecer
 > e como as peças de comunicação se montam.
 >
 > **Confiança**: 0.85
 >
-> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0), seções
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0), seções
 > Overview, Colors, Typography e Brand Pieces; logo em
-> `~/Orison/Tatico/logos/v2-neutro/` (README da v2)
+> `~/Orison/Tatico/logos/v3/` (rodada 06, 27-11-2026)
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
 ---
 
@@ -29,7 +29,10 @@ confundida com ação, perigo ou resultado.
 
 - **Símbolo D2 "Lâmina":** anéis cortados no eixo, com a linha central passando
   pelo corte. Decidir vem de _de-caedere_, cortar fora.
-- **Wordmark:** Hanken Grotesk 600, caixa alta, tracking de 0,1 em, em contorno.
+- **Wordmark v3:** "Orison", caixa baixa com O maiúsculo, Geist 500, tracking de
+  −0,01 em e kerning da fonte, em contorno. Não é Hanken nem caixa alta.
+- **Descritor:** "AI Engineering", Geist 400 no tom de apoio; só em papel de
+  parede e foto de perfil. Usar os arquivos de `~/Orison/Tatico/logos/v3/`.
 - **Cor:** uma só. A variante crimson do logo foi feita e retirada pelo Nobel;
   pode voltar por decisão dele.
 - **Arquivos:** gerados pelo `exploracao/logo/gerador/` do DS; no site, por
@@ -70,6 +73,8 @@ Os textos das peças no DS são provisórios.
 - Persona de fundador como estratégia de marca, registro civilizacional ou
   merch: mercado e capital da Orison são outros.
 - Sistema visual de terceiro importado inteiro, com ícones e componentes.
+  Sistema abstraído e aprovado no catálogo pode ser escolhido por superfície;
+  preserva a marca Orison e as regras transversais de evidência.
 
 ---
 

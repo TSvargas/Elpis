@@ -1,6 +1,6 @@
 ---
 id: testar-elemento-visual
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/sincronizar-design-system.py
@@ -14,15 +14,15 @@ integrations: []
 # Testar elemento visual
 
 Aplica o gate de simplicidade e reuso antes de criar um componente, efeito,
-movimento, ícone, template ou ativo visual que o Orison Design System v4.7 não
-tem: diz que incerteza ele elimina, se o DS ou algo mais simples já resolve,
-quanto custa em horas Founder, se serve com a mesma semântica a várias
-superfícies e se há gatilho que justifique a complexidade. Passou, o elemento
-vai como rodada de aprovação no DS; nunca direto aos tokens.
+movimento, ícone, template ou ativo visual que o Design System da superfície
+selecionado no catálogo não tem: diz que incerteza ele elimina, se o DS ou algo
+mais simples já resolve, quanto custa em horas Founder, se serve com a mesma
+semântica a várias superfícies e se há gatilho que justifique a complexidade.
+Passou, o elemento vai como rodada de aprovação no DS; nunca direto aos tokens.
 
 Origem: `kb/comercial/design/concepts/custo-de-design.md`, com as seções
-Components, Motion e Icons de `kb/comercial/design/references/design-system.md`
-(`DESIGN.md` v4.7.0).
+Components, Motion e Icons de `kb/comercial/design/references/systems/{id}.md`
+(versão do sistema selecionado).
 
 ## Entradas
 
@@ -36,11 +36,17 @@ Components, Motion e Icons de `kb/comercial/design/references/design-system.md`
 
 ## Pré-condições
 
-- Quem conduz rodou `python3 scripts/comercial/sincronizar-design-system.py` e a
-  cópia está igual à origem; divergente, o veredito avisa e cita a versão da
-  origem.
+- Identificar DS, versão, repositório e `elpis_ref` da superfície em
+  `~/Orison/Tatico/design-systems/catalog.json`. Sem escolha registrada, vale o
+  padrão `orison`; registrar acento quando houver (`cursor`: laranja padrão,
+  azul ou verde). Não aplicar norma do Orison ao cursor.
+- Quem conduz rodou
+  `python3 scripts/comercial/sincronizar-design-system.py --sistema <id>` e a
+  cópia está igual à origem. Divergente ou inacessível, informar a pendência e
+  as versões conhecidas; não declarar conformidade com a norma vigente.
 - `kb/comercial/design/concepts/custo-de-design.md` lido nesta sessão e o
-  catálogo do DS conferido na seção correspondente do `design-system.md`.
+  catálogo do DS conferido na seção correspondente da norma
+  `references/systems/{id}.md`.
 - Este gate não cria nem altera o DS; a mudança segue
   `kb/comercial/design/patterns/mudar-o-design-system.md` e é decisão do Nobel.
 - A hora do Founder segue a tarifa interna provisória da venda até a DR-12.
@@ -62,11 +68,15 @@ Falha: ADIAR o elemento ou usar a alternativa simples.
 
 Confira também:
 
-- Elemento de outro design system só entra como componente isolado, com
-  requisito, teste e direitos; o sistema inteiro, nunca.
-- Movimento comunica transição de estado, continuidade, progresso ou conclusão;
-  menu, dica e popover não se movem; entrada de página, cascata e hero
-  cinematográfico ficam fora; movimento reduzido torna tudo instantâneo.
+- Componente de terceiro exige requisito, teste e direitos. Um sistema abstraído
+  completo só entra pelo catálogo após decisão do Nobel; não importar sistema
+  proprietário nem trocar o padrão institucional por conta própria.
+- Movimento segue a norma do DS escolhido. No Orison, menu, dica e popover não
+  se movem; F17 inclui stream e caret. No cursor, aplicar sua norma de
+  movimento. Nos dois, respeitar movimento reduzido.
+- Se houver marca, conferir logo v3: "Orison" em Geist 500, O maiúsculo,
+  descritor "AI Engineering" nos usos previstos e arquivos em
+  `~/Orison/Tatico/logos/v3/`. Não redesenhar nem copiar marca da origem.
 - Cor, tamanho e raio só por token existente; valor novo é rodada no DS.
 
 Regras:
@@ -76,6 +86,9 @@ Regras:
 - PROSSEGUIR quer dizer levar à rodada de aprovação, não implementar.
 
 ## Critérios de aceite
+
+- [ ] DS, versão, acento e path da cópia identificados pelo catálogo.
+- [ ] Conformidade só declarada após conferência da cópia com a origem.
 
 - [ ] As seis perguntas respondidas, com evidência.
 - [ ] O catálogo do DS conferido na pergunta 2.
@@ -87,7 +100,8 @@ Regras:
 Na resposta, neste formato:
 
 ```text
-Elemento: ... · Referência: ... · Direitos: ... · DS: v{versão da cópia}
+Elemento: ... · Referência: ... · Direitos: ... · DS: {id} v{versão da cópia} · Acento: {acento ou N/A}
+Norma: {elpis_ref} · Sincronização: IGUAL | DIVERGENTE | INACESSÍVEL
 1 Incerteza eliminada: ...
 2 Alternativa mais simples: NENHUMA | {qual, com a seção do DS}
 3 Horas: ... h para fazer · ... h/mês para manter

@@ -6,11 +6,11 @@
 >
 > **Confiança**: 0.85
 >
-> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0), seções Evidence
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0), seções Evidence
 > Stage, Brand Pieces e Do's and Don'ts; regras de claim, demo e referência
 > próprias da Orison, mantidas pelo Nobel em 07-11-2026
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
 ---
 

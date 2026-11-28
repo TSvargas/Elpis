@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.16"
-last_updated: "2026-11-25"
+version: "1.18"
+last_updated: "2026-11-28"
 
 topicos:
   conselho:
@@ -64,7 +64,7 @@ topicos:
     nome: Comercial
     escopo: "Qual conta: aquisição, operação da Selection Function, proposta e conversão."
     # O subtópico design saiu da conversão Palantir em 07-11-2026, por decisão
-    # do Nobel: a fonte dele passou a ser o Orison Design System v4.7.
+    # do Nobel: a fonte dele passou a ser o Orison Design System (então v4.7).
     fontes: [DR-07, DR-08, Orison Design System]
     # Geração de demanda (DC-GC-07-002: problema próprio, com as pesquisas de
     # inbound e outbound, como Full Sales System e Predictable Revenue) e
@@ -101,8 +101,8 @@ topicos:
         fontes: [DR-07]
       design:
         nome: Design, apresentação e narrativa
-        escopo: "Como a Orison se mostra: a norma visual vigente (Orison Design System v4.7, cuja fonte é o repositório do DS) e as regras de evidência da Orison para peças e interfaces. Marca separada de estado, risco e evidência; estágio de evidência em toda peça; demo honesta; loop visível com a falha aberta; teste com operador no celular; design como custo de adoption; narrativa decision-first. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; mudança visual nasce em rodada de aprovação no repositório do DS, não aqui."
-        fontes: [Orison Design System v4.7]
+        escopo: "Como a Orison se mostra: a norma institucional vigente (Orison Design System v4.9.0), o catálogo de Design Systems abstraídos por superfície em ~/Orison/Tatico/design-systems/ (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA), logo v3, F17, acentos cursor R02 e as regras transversais de evidência da Orison para peças e interfaces. Marca separada de estado, risco e evidência; estágio de evidência em toda peça; demo honesta; loop visível com a falha aberta; teste com operador no celular; design como custo de adoption; narrativa decision-first. Alcança superfícies operacionais sem tirar do cliente authority nem meaning; mudança visual nasce no catálogo de DSs, não aqui."
+        fontes: [Orison Design System v4.9.0, DS cursor (Orison) v1.1.0]
 
       inbound:
         nome: Inbound

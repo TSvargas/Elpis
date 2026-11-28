@@ -1,12 +1,32 @@
 # Design · referência rápida
 
-> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0 do repositório do
-> DS, aprovado pelo Nobel em 06-11-2026) e as regras próprias da Orison mantidas
-> em 07-11-2026. Valor exato: o `design-system.md`.
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0, padrão
+> `orison`), `references/systems/cursor.md` (`v1.1.0`) e regras da Orison.
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
-## A norma numa página
+## Catálogo de sistemas (`~/Orison/Tatico/design-systems/`)
+
+- **`orison` (padrão institucional, v4.9.0):** produto operacional, propostas,
+  decks, mocks e marca.
+- **`cursor` (aprovado após R01 em 27-11-2026, v1.1.0):** terminais, CLIs,
+  harnesses agênticos, diffs e docs técnicas (Warm Paper `#f7f7f4`, Obsidian Ink
+  `#14120b`, ANSI 16, spring/shimmer, Quadtree/ASCII/DAG; fontes OFL, sem logo
+  da origem).
+- Sincronização:
+  `python3 scripts/comercial/sincronizar-design-system.py --todos`. As regras de
+  evidência abaixo valem para todos os sistemas.
+
+Logo v3 nos dois: "Orison" em Geist 500, O maiúsculo; descritor "AI Engineering"
+nos usos previstos; arquivos em `~/Orison/Tatico/logos/v3/`. Cursor R02 (28-11):
+laranja padrão (sinal escuro `#ff9159`), azul e verde por `data-accent`; Geist e
+JetBrains Mono OFL. Orison F17: padrões de código, terminal, agentes, editor e
+documentação com seu design original; seção Movimento, fontes OFL
+auto-hospedadas e `dist/showcase.html` sem rede. Ambiente: `theme --palantir`,
+`--cursor`, `--cursor-orange|blue|green`; catálogo e
+`~/dotfiles/theme/temas.toml` geram paletas dos tokens.
+
+## Norma institucional Orison numa página
 
 - **North Star:** "A Bancada de Decisão". A marca é neutra e recua; quem fala é
   a operação.
@@ -53,18 +73,16 @@ cadeado; irreversível pede confirmação digitada.
 
 ## Movimento
 
-Só para estado, continuidade, progresso ou conclusão. Menu, dica e popover não
-se movem. Feedback 120 ms, diálogo 200, gaveta 240, dados 300. Nada de entrada
-de página nem cascata. Movimento reduzido torna tudo instantâneo, inclusive no
-JavaScript.
+No Orison, só para estado, continuidade, progresso ou conclusão. Menu, dica e
+popover não se movem. Feedback 120 ms, diálogo 200, gaveta 240, dados 300; F17
+inclui stream e caret. Nada de entrada de página nem cascata. Movimento reduzido
+torna tudo instantâneo, inclusive no JavaScript.
 
 ## Gates e onde rodam
 
 | Gate                        | Task                     |
 | --------------------------- | ------------------------ |
-| Norma do DS numa tela       | `testar-interface`       |
-| Semântica operacional       | `testar-interface`       |
-| Operador no celular         | `testar-interface`       |
+| Norma, semântica e operador | `testar-interface`       |
 | Evidência e claim de peça   | `testar-peca`            |
 | Simplicidade, custo e reuso | `testar-elemento-visual` |
 | Demo e passagem ao pago     | `testar-mock` (venda)    |
@@ -79,4 +97,4 @@ checkpoint à `testar-viabilidade`.
 2. Toda peça diz o estágio da prova e o que não comprova, no mesmo lugar.
 3. Outcome só com baseline, período, critério, validação e limite.
 4. Operador e aparelho reais decidem se a tela serve.
-5. Mudança visual passa por rodada no DS; a KB só acompanha.
+5. Mudança nasce em rodada no DS; sistema novo entra no catálogo, script e tema.

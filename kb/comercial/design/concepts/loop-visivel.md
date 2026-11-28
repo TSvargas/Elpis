@@ -1,16 +1,16 @@
 # Loop visível
 
-> **Propósito**: como o DS v4.7 torna visível o loop de decisão, da baseline ao
+> **Propósito**: como o DS v4.9 torna visível o loop de decisão, da baseline ao
 > feedback, e o que ainda não se pode alegar sobre isso.
 >
 > **Confiança**: 0.8
 >
-> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0), seções Layout,
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0), seções Layout,
 > Feedback, Bulk Selection, Object View, Proposal Diff, Execution Trace,
 > Lineage, Timeline, Assistant, Set Views e Operational State; regra própria da
 > Orison mantida pelo Nobel em 07-11-2026
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
 ---
 

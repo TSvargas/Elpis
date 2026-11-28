@@ -1,15 +1,15 @@
 # Operador móvel
 
-> **Propósito**: o que o DS v4.7 já garante para a tela no celular e por que
+> **Propósito**: o que o DS v4.9 já garante para a tela no celular e por que
 > isso não dispensa o teste com operador e aparelho reais.
 >
 > **Confiança**: 0.8
 >
-> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.7.0), seções
+> **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0), seções
 > Overview, Typography, Layout, Navigation e Do's and Don'ts; gate do operador
 > móvel, regra própria da Orison mantida pelo Nobel em 07-11-2026
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
 ---
 
@@ -17,7 +17,7 @@
 
 O operador decide a adoption. Uma interface que ele não lê no celular, sob a luz
 e o tempo reais do trabalho, custa erro e abandono, qualquer que seja a
-qualidade visual dela. O DS v4.7 fixa regras que protegem a leitura no aparelho,
+qualidade visual dela. O DS v4.9 fixa regras que protegem a leitura no aparelho,
 mas regra de escala não é teste: nenhuma tela do DS foi usada por um operador de
 PME no celular dele.
 

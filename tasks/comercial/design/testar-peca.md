@@ -1,6 +1,6 @@
 ---
 id: testar-peca
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/sincronizar-design-system.py
@@ -17,12 +17,13 @@ Aplica o gate de evidência e claim a uma peça antes de ela ser publicada ou
 entregue: diz em que estágio de evidência está cada claim, se o rótulo aparece
 onde a promessa é feita, se outcome tem baseline e fonte, se o cliente autorizou
 o que é dele e se as limitações estão no mesmo artefato. Confere também a peça
-contra a norma de peças do Orison Design System v4.7 e devolve o conteúdo
-proposto para o cartão de peça.
+contra a norma de peças do Design System da superfície selecionado no catálogo e
+devolve o conteúdo proposto para o cartão de peça.
 
 Origem: `kb/comercial/design/concepts/estagio-de-evidencia.md`,
-`concepts/narrativa.md` e `concepts/identidade.md`, com a seção Brand Pieces de
-`kb/comercial/design/references/design-system.md` (`DESIGN.md` v4.7.0).
+`concepts/narrativa.md` e `concepts/identidade.md`, com a seção de marca e peças
+da norma selecionada em `kb/comercial/design/references/systems/{id}.md` (versão
+do sistema selecionado).
 
 ## Entradas
 
@@ -36,9 +37,14 @@ Origem: `kb/comercial/design/concepts/estagio-de-evidencia.md`,
 
 ## Pré-condições
 
-- Quem conduz rodou `python3 scripts/comercial/sincronizar-design-system.py` e a
-  cópia está igual à origem; divergente, o veredito avisa e cita a versão da
-  origem.
+- Identificar DS, versão, repositório e `elpis_ref` da superfície em
+  `~/Orison/Tatico/design-systems/catalog.json`. Sem escolha registrada, vale o
+  padrão `orison`; registrar acento quando houver (`cursor`: laranja padrão,
+  azul ou verde). Não aplicar norma do Orison ao cursor.
+- Quem conduz rodou
+  `python3 scripts/comercial/sincronizar-design-system.py --sistema <id>` e a
+  cópia está igual à origem. Divergente ou inacessível, informar a pendência e
+  as versões conhecidas; não declarar conformidade com a norma vigente.
 - `kb/comercial/design/concepts/estagio-de-evidencia.md`,
   `concepts/narrativa.md` e `concepts/identidade.md` lidos nesta sessão.
 - A peça existe; este gate não a escreve nem a reescreve.
@@ -74,9 +80,11 @@ Confira também:
 - **Prova social:** caso de cliente só depois de outcome observado e
   autorização; produção em série de referências espera o gatilho de
   `concepts/estagio-de-evidencia.md`.
-- **Norma de peça do DS:** formato da peça, tema (marca no escuro, leitura no
-  claro), um filete crimson de 3 px e nenhum outro uso de crimson, selo de
-  estágio no número, lockup do sprite, sem hero cinematográfico.
+- **Norma de peça do DS:** formato, tema e selo conforme o sistema escolhido. No
+  Orison, filete crimson de 3 px só na marca; no cursor, marca em tinta sem
+  crimson. Nos dois, logo v3: "Orison" em Geist 500, O maiúsculo, descritor "AI
+  Engineering" nos usos previstos, arquivos em `~/Orison/Tatico/logos/v3/`. Usar
+  sprite/arquivo oficial, sem redesenho nem logo da referência estudada.
 
 Regras:
 
@@ -96,6 +104,9 @@ Regras:
 
 ## Critérios de aceite
 
+- [ ] DS, versão, acento e path da cópia identificados pelo catálogo.
+- [ ] Conformidade só declarada após conferência da cópia com a origem.
+
 - [ ] Cada claim tem estágio, rótulo e evidência apontados.
 - [ ] Nenhum estágio foi dado pela aparência da peça.
 - [ ] Outcome sem baseline, período, critério ou fonte não passa.
@@ -106,7 +117,8 @@ Regras:
 Na resposta, neste formato:
 
 ```text
-Peça: ... · Versão: ... · Superfície: ... · DS: v{versão da cópia}
+Peça: ... · Versão: ... · Superfície: ... · DS: {id} v{versão da cópia} · Acento: {acento ou N/A}
+Norma: {elpis_ref} · Sincronização: IGUAL | DIVERGENTE | INACESSÍVEL
 Claim 1: "..." (onde)
   Estágio: CAPABILITY | MOCK | LIVE | ADOPTED | OUTCOME · evidência: ...
   2 Rótulo na superfície: SIM | NÃO
@@ -125,14 +137,14 @@ Cartão proposto: (conteúdo para artefatos/templates/design/peca.md)
 
 ## Falhas conhecidas
 
-| Falha                                    | Resposta                              |
-| ---------------------------------------- | ------------------------------------- |
-| "Em produção" num mock bem acabado       | Pergunta 1; estágio vem do loop       |
-| Rótulo só no rodapé ou no alt da imagem  | Pergunta 2; na superfície da promessa |
-| Depoimento usado como prova de resultado | Prova social; precisa de medida       |
-| Logo de cliente sem autorização          | Pergunta 6; não publicar              |
-| Limitação só na documentação técnica     | Pergunta 7; trazer para a peça        |
-| "Reduz 30% dos custos" sem baseline      | Pergunta 4; rebaixar ou medir         |
-| "Em operação" com só o PRONTO PARA LIVE  | Regra; falta o First Loop Live        |
-| "Resultado inevitável" no site           | Voz; corrigir antes                   |
-| Título da peça em crimson                | Norma de peça; só o filete de 3 px    |
+| Falha                                    | Resposta                                          |
+| ---------------------------------------- | ------------------------------------------------- |
+| "Em produção" num mock bem acabado       | Pergunta 1; estágio vem do loop                   |
+| Rótulo só no rodapé ou no alt da imagem  | Pergunta 2; na superfície da promessa             |
+| Depoimento usado como prova de resultado | Prova social; precisa de medida                   |
+| Logo de cliente sem autorização          | Pergunta 6; não publicar                          |
+| Limitação só na documentação técnica     | Pergunta 7; trazer para a peça                    |
+| "Reduz 30% dos custos" sem baseline      | Pergunta 4; rebaixar ou medir                     |
+| "Em operação" com só o PRONTO PARA LIVE  | Regra; falta o First Loop Live                    |
+| "Resultado inevitável" no site           | Voz; corrigir antes                               |
+| Título da peça em crimson                | Norma do DS; Orison só filete, cursor sem crimson |

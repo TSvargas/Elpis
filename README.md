@@ -6,23 +6,23 @@ Nobel achar tudo rápido.
 
 ## Comece por aqui
 
-| Quando                                        | Command                                         |
-| --------------------------------------------- | ----------------------------------------------- |
-| Criar ou mudar um ativo                       | `/wf:criar-capacidade`                          |
-| Decidir que forma uma necessidade toma        | `tasks/engenharia/criacao/classificar-ativo.md`                       |
-| Propor camada, agente ou mecanismo novo       | `tasks/conselho/constituicao/testar-simplicidade.md`                     |
-| Dar um mecanismo como completo                | `tasks/conselho/constituicao/verificar-completude.md`                    |
-| Levar uma afirmação arquitetural a canon      | `tasks/conselho/constituicao/testar-afirmacao.md`                        |
-| Criar camada ou módulo de topo                | `tasks/engenharia/arquitetura/testar-camada.md`                           |
-| Reaproveitar ou criar um nome                 | `tasks/engenharia/arquitetura/testar-nome.md`                             |
-| Classificar um artifact existente             | `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`                    |
-| Promover material de outra filebase           | `tasks/engenharia/ciclo-de-vida/testar-promocao.md`                         |
-| Modelar uma peça da Ontology de um loop       | `tasks/engenharia/ontologia/testar-admissao-object.md`                  |
-| Delimitar o primeiro loop de um deployment    | `tasks/campo/implantacao/testar-first-loop.md`                       |
+| Quando                                        | Command                                                                                   |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Criar ou mudar um ativo                       | `/wf:criar-capacidade`                                                                    |
+| Decidir que forma uma necessidade toma        | `tasks/engenharia/criacao/classificar-ativo.md`                                           |
+| Propor camada, agente ou mecanismo novo       | `tasks/conselho/constituicao/testar-simplicidade.md`                                      |
+| Dar um mecanismo como completo                | `tasks/conselho/constituicao/verificar-completude.md`                                     |
+| Levar uma afirmação arquitetural a canon      | `tasks/conselho/constituicao/testar-afirmacao.md`                                         |
+| Criar camada ou módulo de topo                | `tasks/engenharia/arquitetura/testar-camada.md`                                           |
+| Reaproveitar ou criar um nome                 | `tasks/engenharia/arquitetura/testar-nome.md`                                             |
+| Classificar um artifact existente             | `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`                                  |
+| Promover material de outra filebase           | `tasks/engenharia/ciclo-de-vida/testar-promocao.md`                                       |
+| Modelar uma peça da Ontology de um loop       | `tasks/engenharia/ontologia/testar-admissao-object.md`                                    |
+| Delimitar o primeiro loop de um deployment    | `tasks/campo/implantacao/testar-first-loop.md`                                            |
 | Declarar adoption ou resultado de um loop     | `tasks/campo/implantacao/testar-adoption.md`, `tasks/campo/implantacao/testar-outcome.md` |
-| Decidir se uma atividade humana se automatiza | `tasks/campo/funcoes/avaliar-trabalho-humano.md`                 |
-| Registrar um aprendizado de campo             | `tasks/campo/funcoes/testar-aprendizado.md`                      |
-| Encerrar o Project de um deployment           | `tasks/campo/implantacao/testar-encerramento.md`                     |
+| Decidir se uma atividade humana se automatiza | `tasks/campo/funcoes/avaliar-trabalho-humano.md`                                          |
+| Registrar um aprendizado de campo             | `tasks/campo/funcoes/testar-aprendizado.md`                                               |
+| Encerrar o Project de um deployment           | `tasks/campo/implantacao/testar-encerramento.md`                                          |
 
 Agente por command (`/agente:{papel}`) entra na conversa com o contexto dele;
 sem pedido, ele se apresenta e lista as próprias capacidades.
@@ -34,10 +34,16 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - Tópicos: `artefatos/topicos.yaml`.
 - Conversão do Programa Palantir: mapa por unidade em `artefatos/conversao/`;
   fonte em `~/Palantir`.
+- Design Systems: catálogo em `~/Orison/Tatico/design-systems/catalog.json`;
+  Orison 4.9.0 (logo v3 e F17), cursor 1.1.0 (acentos laranja, azul e verde),
+  conferidos em 28-11-2026. Normas em `kb/comercial/design/references/systems/`;
+  consumo no código em
+  `kb/engenharia/arquitetura/references/consumir-design-systems.md`. Tema do
+  ambiente deriva dos tokens pelo dotfiles (`theme/temas.toml`).
 - Registry de KBs: `kb/_index.yaml`. Integrações:
   `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`.
-- Softwares por área (Tech Stack Orison): `artefatos/tech-stack.yaml`; planos
-  em `artefatos/contracts/PLANOS_SERVICOS.yaml`.
+- Softwares por área (Tech Stack Orison): `artefatos/tech-stack.yaml`; planos em
+  `artefatos/contracts/PLANOS_SERVICOS.yaml`.
 - Inventário completo, com validação:
   `python3 scripts/engenharia/validar-ativos.py --listar`.
 
@@ -60,6 +66,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/ativar-binding.md` — Ativar binding · Engenharia › Criação de ativos
 - `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
+- `tasks/engenharia/criacao/abstrair-design-system.md` — Abstrair Design System · Engenharia › Criação de ativos
 - `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina
 
 ### Ontologista — `/agente:ontologista`
@@ -246,7 +253,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/comercial/prospeccao.py` — Monta shortlist e lista de ligação locais e registra contas no CRM por CNPJ.
 - `scripts/comercial/resend.py` — Lê metadados do Resend no domínio aprovado, sem persistir conteúdo.
 - `scripts/comercial/reunioes.py` — Lê reuniões próprias no Fireflies por queries fixas, sem persistir conteúdo.
-- `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza a cópia do DESIGN.md do Orison Design System na KB.
+- `scripts/comercial/sincronizar-design-system.py` — Confere ou atualiza as cópias dos DESIGN.md do catálogo de Design Systems na KB.
 - `scripts/comercial/sites.py` — Lê a home e até duas páginas de contato de um site corporativo público.
 
 ### Controladoria

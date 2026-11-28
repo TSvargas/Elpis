@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -26,7 +27,7 @@ class Sincronizar(unittest.TestCase):
         base = Path(self.tmp.name)
         self.origem = base / "DESIGN.md"
         self.copia = base / "kb" / "design-system.md"
-        self.origem.write_text("---\nversion: 4.7.0\n---\n# DS\n", encoding="utf-8")
+        self.origem.write_text("---\nversion: 4.9.0\n---\n# DS\n", encoding="utf-8")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -46,6 +47,64 @@ class Sincronizar(unittest.TestCase):
     def test_origem_ilegivel(self) -> None:
         self.origem.unlink()
         self.assertEqual(self.rodar(), 2)
+
+    def test_catalogo_multi_sistema(self) -> None:
+        base = Path(self.tmp.name) / "multi"
+        ds_dir = base / "design-systems"
+        elpis_dir = base / "elpis"
+        (ds_dir / "orison").mkdir(parents=True)
+        (ds_dir / "cursor").mkdir(parents=True)
+        (ds_dir / "orison" / "DESIGN.md").write_text("---\nversion: 4.9.0\n---\n# Orison\n", encoding="utf-8")
+        (ds_dir / "cursor" / "DESIGN.md").write_text("---\nversion: 1.1.0\n---\n# Cursor\n", encoding="utf-8")
+        catalogo = ds_dir / "catalog.json"
+        catalogo.write_text(
+            json.dumps(
+                {
+                    "systems": [
+                        {
+                            "id": "orison",
+                            "name": "Orison DS",
+                            "canonical_default": True,
+                            "version": "4.9.0",
+                            "design_md": "orison/DESIGN.md",
+                            "elpis_ref": "kb/comercial/design/references/systems/orison.md",
+                            "legacy_elpis_ref": "kb/comercial/design/references/design-system.md",
+                        },
+                        {
+                            "id": "cursor",
+                            "name": "DS cursor (Orison)",
+                            "canonical_default": False,
+                            "version": "1.1.0",
+                            "design_md": "cursor/DESIGN.md",
+                            "elpis_ref": "kb/comercial/design/references/systems/cursor.md",
+                        },
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        def call(*extra: str) -> tuple[int, str]:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                rc = modulo.main(["--catalogo", str(catalogo), "--raiz-elpis", str(elpis_dir), *extra])
+            return rc, out.getvalue()
+
+        rc_list, texto_list = call("--listar")
+        self.assertEqual(rc_list, 0)
+        self.assertIn("orison [padrão]", texto_list)
+        self.assertIn("cursor:", texto_list)
+
+        self.assertEqual(call("--todos")[0], 1)
+        self.assertEqual(call("--sistema", "cursor", "--copiar")[0], 0)
+        self.assertTrue((elpis_dir / "kb/comercial/design/references/systems/cursor.md").is_file())
+        self.assertEqual(call("--todos")[0], 1)  # orison ainda ausente
+
+        self.assertEqual(call("--copiar")[0], 0)  # copia o padrão (orison + legacy)
+        self.assertTrue((elpis_dir / "kb/comercial/design/references/design-system.md").is_file())
+        self.assertTrue((elpis_dir / "kb/comercial/design/references/systems/orison.md").is_file())
+        self.assertEqual(call("--todos")[0], 0)
+        self.assertEqual(call("--sistema", "inexistente")[0], 2)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 id: testar-interface
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 mecanismo: scripts/comercial/sincronizar-design-system.py
@@ -14,14 +14,15 @@ integrations: []
 # Testar interface
 
 Aplica a uma interface operacional três verificações, com resultados
-independentes: a norma do Orison Design System v4.7, que diz se a tela segue os
-tokens e os padrões aprovados; o gate de semântica operacional, que diz se o
-componente pode ir para a UI operacional; e o gate do operador móvel, que diz se
-o operador de PME consegue usá-lo no celular. Sem registro de teste com
-operador, aparelho ou percepção de cores, declara a falta de evidência.
+independentes: a norma do Design System da superfície selecionado no catálogo,
+que diz se a tela segue os tokens e os padrões aprovados; o gate de semântica
+operacional, que diz se o componente pode ir para a UI operacional; e o gate do
+operador móvel, que diz se o operador de PME consegue usá-lo no celular. Sem
+registro de teste com operador, aparelho ou percepção de cores, declara a falta
+de evidência.
 
-Origem: `kb/comercial/design/references/design-system.md` (`DESIGN.md` v4.7.0) e
-os gates de `kb/comercial/design/concepts/tres-camadas.md` e
+Origem: `kb/comercial/design/references/systems/{id}.md` (versão do sistema
+selecionado) e os gates de `kb/comercial/design/concepts/tres-camadas.md` e
 `kb/comercial/design/concepts/operador-movel.md`.
 
 ## Entradas
@@ -36,12 +37,17 @@ os gates de `kb/comercial/design/concepts/tres-camadas.md` e
 
 ## Pré-condições
 
-- Quem conduz rodou `python3 scripts/comercial/sincronizar-design-system.py` e a
-  cópia está igual à origem; divergente, o veredito avisa e cita a versão da
-  origem.
+- Identificar DS, versão, repositório e `elpis_ref` da superfície em
+  `~/Orison/Tatico/design-systems/catalog.json`. Sem escolha registrada, vale o
+  padrão `orison`; registrar acento quando houver (`cursor`: laranja padrão,
+  azul ou verde). Não aplicar norma do Orison ao cursor.
+- Quem conduz rodou
+  `python3 scripts/comercial/sincronizar-design-system.py --sistema <id>` e a
+  cópia está igual à origem. Divergente ou inacessível, informar a pendência e
+  as versões conhecidas; não declarar conformidade com a norma vigente.
 - `kb/comercial/design/quick-reference.md`, `concepts/tres-camadas.md` e
   `concepts/operador-movel.md` lidos nesta sessão; a seção do componente em
-  `references/design-system.md`, quando houver.
+  `references/systems/{id}.md`, quando houver.
 - O risk tier vem do Action Contract (`kb/engenharia/ontologia/`, PG-GA-03-04);
   esta task o mostra, não o define. Contrato e authority são do `ontologista`;
   adoption e outcome do loop, do `revisor-implantacao`.
@@ -52,19 +58,23 @@ os gates de `kb/comercial/design/concepts/tres-camadas.md` e
 
 ### Resultado 1 · Norma do DS
 
-1. Cor: azul só em ação, link, foco, aba ativa e seleção; verde, laranja e
-   vermelho só em resultado; crimson ausente; cor só por token?
-2. Tipo: Montserrat, números tabulares, nada abaixo de 12 px, corpo de 16 px no
-   celular, sem peso 300?
-3. Forma: superfície reta, controle com 4 px, tag com 3 px, sombra só no que
-   flutua, controle de 36 px e 44 px no toque?
+1. Cor por token e semântica do DS escolhido? No Orison, azul em ação e crimson
+   fora do produto; no cursor, botão em tinta invertida e sinal no acento
+   escolhido. Estado e risco não dependem só de cor.
+2. Tipo e números conforme o DS? Orison: Montserrat, Hanken só em títulos de
+   marca; cursor: Geist e JetBrains Mono, peso 400 nos papéis tipográficos. Nos
+   dois, piso 12 px, números tabulares e corpo móvel legível.
+3. Forma, profundidade e alvos conforme aquela norma? Não impor raio Orison ao
+   cursor; conferir contraste, foco, controles e alvos de toque de 44 px.
 4. Estado e risco nas assinaturas do DS: oito estados com ícone e texto, em
    andamento neutro; risco por forma, "Não classificado" sem contrato?
-5. O padrão usado existe no DS (bancada, página do objeto, quadro, gaveta,
-   diálogo com impacto…)? Elemento fora do catálogo vai à
-   `testar-elemento-visual`.
-6. Movimento só para estado, continuidade ou progresso, e instantâneo com
-   movimento reduzido?
+5. O padrão existe naquele DS? Considerar código, terminal, agente, editor e
+   docs (F17 no Orison), sem importar valores do cursor. Marca presente usa logo
+   v3 da Orison, Geist 500, O maiúsculo, descritor "AI Engineering" nos usos
+   previstos; arquivos em `~/Orison/Tatico/logos/v3/`.
+6. Movimento segue os tokens e os papéis do DS, inclusive F17 quando aplicável,
+   com colapso sob movimento reduzido no CSS e no JavaScript? Elemento ausente
+   vai à `testar-elemento-visual`.
 
 ### Resultado 2 · Semântica operacional
 
@@ -107,8 +117,11 @@ Regras:
 
 ## Critérios de aceite
 
+- [ ] DS, versão, acento e path da cópia identificados pelo catálogo.
+- [ ] Conformidade só declarada após conferência da cópia com a origem.
+
 - [ ] Os três resultados existem e são independentes.
-- [ ] Cada desvio da norma cita a seção do `design-system.md`.
+- [ ] Cada desvio da norma cita a seção da norma `references/systems/{id}.md`.
 - [ ] O risk tier citado vem de um Action Contract ou está marcado ausente.
 - [ ] Nenhum item de teste com usuário passou por inspeção visual.
 
@@ -117,7 +130,8 @@ Regras:
 Na resposta, neste formato:
 
 ```text
-Interface: ... · Action: ... · Usuário: ... · DS: v{versão da cópia}
+Interface: ... · Action: ... · Usuário: ... · DS: {id} v{versão da cópia} · Acento: {acento ou N/A}
+Norma: {elpis_ref} · Sincronização: IGUAL | DIVERGENTE | INACESSÍVEL
 Norma do DS
 1–6: CONFORME | DESVIO ({item}: {o quê}, seção {…})
 Resultado norma: CONFORME | AJUSTAR ({itens})

@@ -1,8 +1,8 @@
 # Arquitetura
 
 > **Propósito**: a arquitetura funcional mínima da Orison, vinda da DR-02 do
-> Gate A: sistema convergente, loop funcional, lógica e IA, composição
-> vertical, promoção, tipo e ciclo de vida, nomes e fronteiras.
+> Gate A: sistema convergente, loop funcional, lógica e IA, composição vertical,
+> promoção, tipo e ciclo de vida, nomes e fronteiras.
 >
 > **Fonte**: `~/Palantir/conversao/dr-02.md` (fechada no Gate A em 28-09-2026
 > após revisão Founder + adversarial; Notion
@@ -26,8 +26,8 @@ composições sobre boundaries compartilhadas. O maior output é o MAP-GA-02-A. 
 maior correção de Ground Truth é vertical ≠ mini-plataforma. O maior descarte é
 a taxonomia de várias "platforms" como blueprint. O maior adiamento é a
 infraestrutura de entrega estilo Apollo. O maior aviso semântico é o nome
-`Connections`, usado para funções diferentes. Nenhuma página canônica de
-Tático, Projetos, Product ou Elpis foi alterada pela DR.
+`Connections`, usado para funções diferentes. Nenhuma página canônica de Tático,
+Projetos, Product ou Elpis foi alterada pela DR.
 
 Registro de fechamento na fonte: aprovada na revisão Founder; revisão
 adversarial incorporada (loop fechado de volta à realidade por writeback e
@@ -59,6 +59,14 @@ como hipótese testável); handoffs preservados para as DR-03/04/05/06/07/11/12.
 
 ---
 
+## Aplicação técnica separada da DR-02
+
+[Consumir Design Systems no código](references/consumir-design-systems.md):
+catálogo, verdade executável dos tokens, export DTCG, unidades, gates e tema do
+ambiente. Fonte: catálogo e repositórios dos DS, F17 e R01/R02, mais
+`~/dotfiles/docs/theme.md`, conferidos em 28-11-2026. Aplicação solicitada pelo
+Nobel nessa data; não altera a fonte nem os gates da DR-02.
+
 ## Ordem de carregamento
 
 | Nível             | Arquivos               | Quando usar                            |
@@ -84,35 +92,35 @@ Termos do programa usados neste domínio, com o estado no Léxico capturado em
 tradução aprovada: vale como linguagem de análise, não como canon. NÃO TRADUZIDO
 e REJEITADO aparecem só como texto da fonte.
 
-| Termo                | Estado        | Uso aqui                                 |
-| -------------------- | ------------- | ---------------------------------------- |
-| Action               | TRADUZIDO     | Mutação técnica governada                |
-| authority            | TRADUZIDO     | Authority, antes da Action               |
-| Connections          | TRADUZIDO     | Só com qualificador (DC-GA-039)          |
-| workflow             | TRADUZIDO     | Operational ou Execution (DC-GA-044)     |
-| integration          | TRADUZIDO     | Access/Integration (camada)              |
-| Function             | TRADUZIDO     | Lógica que propõe, nunca muta            |
-| Ontology             | TRADUZIDO     | Só como texto da fonte (HP-GA-010/011)   |
-| deployment           | TRADUZIDO     | ≠ instalação (DC-GA-037)                 |
-| Productization       | TRADUZIDO     | Uso interno sozinho não é (DC-GA-035)    |
-| promotion            | TRADUZIDO     | Selective Promotion (DR-05/06)           |
-| core                 | TRADUZIDO     | Aposentado; só como texto da fonte       |
-| FDE                  | TRADUZIDO     | Aposentado; só em `Elpis = FDE`, citado  |
-| State                | CANDIDATO     | Representation/State                     |
-| adoption, outcome    | CANDIDATO     | Depois da reconciliation, no loop        |
-| installation         | CANDIDATO     | Bootstrap técnico, medido à parte        |
-| offering, product    | CANDIDATO     | Vertical/offering como composição        |
-| reuse                | CANDIDATO     | Eixo 2 do MAP-GA-02-D                    |
-| lifecycle ownership  | CANDIDATO     | Owner da capability promovida            |
-| write-back, Link     | CANDIDATO     | Writeback no loop; relations (HP-GA-010) |
-| capability           | NÃO TRADUZIDO | Em inglês; não é a "capacidade" da Elpis |
-| agent                | NÃO TRADUZIDO | Termo da fonte; não é o agente da Elpis  |
-| application          | NÃO TRADUZIDO | Superfície que atravessa o loop          |
-| primitive            | NÃO TRADUZIDO | Só na hierarquia descartada              |
-| control plane        | NÃO TRADUZIDO | Só em título citado (DC-GA-036)          |
-| environment          | NÃO TRADUZIDO | Só no gatilho citado da DC-GA-036        |
-| Enterprise OS        | NÃO TRADUZIDO | Observação sobre a Elpis                 |
-| platform/plataforma  | REJEITADO     | Só citado; "plataforma" da Elpis é outro |
+| Termo               | Estado        | Uso aqui                                 |
+| ------------------- | ------------- | ---------------------------------------- |
+| Action              | TRADUZIDO     | Mutação técnica governada                |
+| authority           | TRADUZIDO     | Authority, antes da Action               |
+| Connections         | TRADUZIDO     | Só com qualificador (DC-GA-039)          |
+| workflow            | TRADUZIDO     | Operational ou Execution (DC-GA-044)     |
+| integration         | TRADUZIDO     | Access/Integration (camada)              |
+| Function            | TRADUZIDO     | Lógica que propõe, nunca muta            |
+| Ontology            | TRADUZIDO     | Só como texto da fonte (HP-GA-010/011)   |
+| deployment          | TRADUZIDO     | ≠ instalação (DC-GA-037)                 |
+| Productization      | TRADUZIDO     | Uso interno sozinho não é (DC-GA-035)    |
+| promotion           | TRADUZIDO     | Selective Promotion (DR-05/06)           |
+| core                | TRADUZIDO     | Aposentado; só como texto da fonte       |
+| FDE                 | TRADUZIDO     | Aposentado; só em `Elpis = FDE`, citado  |
+| State               | CANDIDATO     | Representation/State                     |
+| adoption, outcome   | CANDIDATO     | Depois da reconciliation, no loop        |
+| installation        | CANDIDATO     | Bootstrap técnico, medido à parte        |
+| offering, product   | CANDIDATO     | Vertical/offering como composição        |
+| reuse               | CANDIDATO     | Eixo 2 do MAP-GA-02-D                    |
+| lifecycle ownership | CANDIDATO     | Owner da capability promovida            |
+| write-back, Link    | CANDIDATO     | Writeback no loop; relations (HP-GA-010) |
+| capability          | NÃO TRADUZIDO | Em inglês; não é a "capacidade" da Elpis |
+| agent               | NÃO TRADUZIDO | Termo da fonte; não é o agente da Elpis  |
+| application         | NÃO TRADUZIDO | Superfície que atravessa o loop          |
+| primitive           | NÃO TRADUZIDO | Só na hierarquia descartada              |
+| control plane       | NÃO TRADUZIDO | Só em título citado (DC-GA-036)          |
+| environment         | NÃO TRADUZIDO | Só no gatilho citado da DC-GA-036        |
+| Enterprise OS       | NÃO TRADUZIDO | Observação sobre a Elpis                 |
+| platform/plataforma | REJEITADO     | Só citado; "plataforma" da Elpis é outro |
 
 ---
 

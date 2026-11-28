@@ -1,5 +1,5 @@
 ---
-description: "Testa peças, interfaces e elementos visuais contra o Orison Design System v4.7 e as regras de evidência da Orison: estágio de evidência e rótulo de cada claim…"
+description: "Testa peças, interfaces e elementos visuais contra o Design System escolhido para a superfície no catálogo da Orison e as regras transversais de evidência:…"
 argument-hint: "[pedido]"
 ---
 

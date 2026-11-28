@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-25"
+last_updated: "2026-11-28"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -384,12 +384,12 @@ domains:
         note: "Candidatos DC-GC-10-005, 009 e 016, DC-GC-10-018 (ADIAR), DC-GC-10-010 e 014 (DESCARTAR) com premissa, GP-10-001, handoffs, observações sobre a origem (DC-GA-142, Promotion Log, DR-08) e pendências recebidas de unidades anteriores; nada aqui é regra"
   arquitetura:
     name: Arquitetura
-    description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras"
+    description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras; referência técnica separada de consumo de Design Systems pelo catálogo"
     path: engenharia/arquitetura
-    version: v1
+    version: v2
     primary_agent: revisor-arquitetura
     validated: "2026-10-20"
-    source: "~/Palantir/conversao/dr-02.md (Gate A, fechada em 2026-09-28; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-02.md"
+    source: "~/Palantir/conversao/dr-02.md (Gate A, fechada em 2026-09-28; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-02.md; referência consumir-design-systems: pedido do Nobel em 2026-11-28, catálogo e repositórios dos DS, ~/dotfiles/docs/theme.md"
     canon: pendente
     entry_points:
       index: index.md
@@ -418,6 +418,10 @@ domains:
         confidence: 0.85
     patterns: []
     references:
+      - name: consumir-design-systems
+        path: references/consumir-design-systems.md
+        confidence: 0.90
+        note: "Aplicação técnica separada da DR-02, solicitada em 2026-11-28: catálogo, tokens, DTCG, unidades, gates e tema do ambiente; fontes locais conferidas nessa data"
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradições, lacunas, DC-GA-036 (ADIAR), DC-GA-038 (superada), DC-GA-040 (DESCARTAR) e pendências de DRs anteriores com o estado declarado na origem; nada aqui é regra"
@@ -672,12 +676,12 @@ domains:
 
   design:
     name: Design, apresentação e narrativa
-    description: "Como a Orison se mostra, do logo à tela do operador: a norma visual vigente (Orison Design System v4.7, com o DESIGN.md copiado em references/) e as regras de evidência da Orison: marca separada de estado, risco e evidência, estágio de evidência em toda peça, demo honesta, loop visível com a falha aberta, teste com operador no celular, design como custo de adoption, narrativa decision-first com voz proporcional à prova e o caminho de uma mudança visual pelo repositório do DS"
+    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System v4.9.0), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e as regras transversais de evidência da Orison"
     path: comercial/design
-    version: v2
+    version: v4
     primary_agent: revisor-design
-    validated: "2026-11-07"
-    source: "~/Orison/Tatico/designSystem/DESIGN.md v4.7.0 (aprovado pelo Nobel em 2026-11-06; implementação em src/tokens/), copiado em references/design-system.md e conferido por scripts/comercial/sincronizar-design-system.py; regras de evidência, narrativa e teste com operador mantidas pelo Nobel em 2026-11-07 ao estipular o DS; cartão em artefatos/templates/design/"
+    validated: "2026-11-28"
+    source: "Catálogo ~/Orison/Tatico/design-systems/catalog.json (2026-11-28): orison 4.9.0 (logo v3, rodada 06 de 2026-11-27; F17 em 2026-11-27 e 2026-11-28) e DS cursor (Orison) 1.1.0 (v1.0.0 aprovada pelo Nobel após R01 em 2026-11-27; R02 de acentos em 2026-11-28), sincronizados por scripts/comercial/sincronizar-design-system.py; regras transversais de evidência e operador da Orison; ~/dotfiles/docs/theme.md"
     canon: pendente
     entry_points:
       index: index.md
@@ -686,6 +690,9 @@ domains:
       - name: identidade
         path: concepts/identidade.md
         confidence: 0.85
+      - name: catalogo-de-sistemas
+        path: concepts/catalogo-de-sistemas.md
+        confidence: 0.90
       - name: tres-camadas
         path: concepts/tres-camadas.md
         confidence: 0.85
@@ -711,7 +718,13 @@ domains:
     references:
       - name: design-system
         path: references/design-system.md
-        note: "Cópia literal do DESIGN.md v4.7.0 do Orison Design System (tokens no frontmatter, componentes, padrões, assinaturas de estado, risco e evidência, movimento, peças de marca); a origem no repositório do DS vence, e o código do DS vence o documento"
+        note: "Cópia literal canônica do DESIGN.md v4.9.0 do Orison Design System (padrão institucional); a origem vence, e o código vence o documento"
+      - name: systems-orison
+        path: references/systems/orison.md
+        note: "Espelho do Orison Design System v4.9.0 no catálogo multi-sistema (references/systems/)"
+      - name: systems-cursor
+        path: references/systems/cursor.md
+        note: "Cópia literal do DESIGN.md v1.1.0 do DS cursor (Orison) (abstraído de Cursor para superfícies de Terminais, CLI, Diffs e Agentes de IA, sem logo nem fontes proprietárias)"
 
   versionamento:
     name: Versionamento

@@ -6,10 +6,10 @@
 > **Confiança**: 0.8
 >
 > **Fonte**: regra própria da Orison, mantida pelo Nobel em 07-11-2026 ao
-> estipular o DS v4.7; `references/design-system.md` (`DESIGN.md` v4.7.0), seção
+> estipular o DS v4.7; `references/design-system.md` (`DESIGN.md` v4.9.0), seção
 > Brand Pieces, para a abertura das peças
 >
-> **Validado em**: 07-11-2026
+> **Validado em**: 28-11-2026
 
 ---
 

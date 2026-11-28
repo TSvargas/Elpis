@@ -163,10 +163,12 @@ adjudicação que cita o ID encerra pendência recebida. O corpus é estratégic
 não vai a Worker restrito. Mapas e ferramentas de conversão são intermediários:
 saem ao fim da conversão.
 
-Exceção decidida pelo Nobel: `comercial/design` tem como fonte o Orison Design
-System v4.7, com `DESIGN.md` copiado em `kb/comercial/design/references/` e
-conferido por `scripts/comercial/sincronizar-design-system.py`. Não reintroduza
-ali DR-09 nem referências Palantir.
+Exceção decidida pelo Nobel: `comercial/design` tem como fonte os Design
+Systems do catálogo `~/Orison/Tatico/design-systems/catalog.json` (padrão
+institucional `orison`), com cada `DESIGN.md` copiado em
+`kb/comercial/design/references/systems/` e conferido por
+`scripts/comercial/sincronizar-design-system.py --todos`. Versões, só no
+catálogo. Não reintroduza ali DR-09 nem referências Palantir.
 
 ## Segredos e runtimes
 
