@@ -3174,3 +3174,35 @@ publicação com a atualização explícita. Validador com zero erro e oito avis
 preexistentes; sincronização sem pendências. Esta evidência é local e
 determinística. Uma nova rodada com Workers reais e ficha completa permanece
 necessária para demonstrar fechamento sem intervenção do Chief.
+
+## 28-11-2026 · Programa de promoção Dark Factory
+
+Diretriz confirmada por Nobel: executar as cinco etapas abaixo, começando
+pela primeira. A etapa 3 tem prioridade especial. Aprovações reservadas
+continuam humanas; coordenação e revisão por Chief agêntico fazem parte da
+linha. Cada etapa exige evidência própria, sem promoção por quantidade de
+agentes, CLIs ou testes isolados.
+
+1. Fechar uma linha real de ponta a ponta. Usar criar-capacidade com ficha
+   completa, avaliação, projeções, registro e integração. Saída: entrega aceita
+   sem resgate humano rotineiro, preservando decisões reservadas.
+2. Tornar o aceite funcional independente e recorrente. Separar critérios e
+   cenários de avaliação da escrita do construtor. Saída: rejeitar também
+   implementações estruturalmente válidas com comportamento errado.
+3. Sobreviver às interrupções sem perder controle. Prioridade destacada pelo
+   Nobel. Persistir ficha, estado, avaliações e entregas fora de temporários;
+   reconciliar antes de repetir efeitos; preservar limites e rejeitar runtime
+   incompatível. Saída: recuperar interrupções deliberadas sem reconstrução
+   manual da história. Persistência mínima já é condição do próximo piloto.
+4. Medir uma série e governar a promoção. Contar elegíveis, recusas, falhas e
+   abandonos; medir precisão, cobertura autônoma, custo e minutos do Founder.
+   Fixar condições de promoção e suspensão. Trinta casos são proposta inicial,
+   não certificação nem limiar já aprovado.
+5. Comprovar aprendizado e ampliar cobertura. Incidente reproduzível, mudança
+   testada, comparação antes/depois e recorrência no lote seguinte. Expandir
+   por classes somente após demonstrar ganho e declarar limites da cobertura.
+
+Estado: controles e primeiro piloto integrado; nenhuma etapa promovida como
+comprovada integralmente. Fireflies excluído da avaliação. Apify e demais
+CLIs adiados. Próximo trabalho: rodada real com ficha completa, avaliações
+independentes e evidências duráveis desde o início.
