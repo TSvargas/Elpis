@@ -384,12 +384,12 @@ domains:
         note: "Candidatos DC-GC-10-005, 009 e 016, DC-GC-10-018 (ADIAR), DC-GC-10-010 e 014 (DESCARTAR) com premissa, GP-10-001, handoffs, observações sobre a origem (DC-GA-142, Promotion Log, DR-08) e pendências recebidas de unidades anteriores; nada aqui é regra"
   arquitetura:
     name: Arquitetura
-    description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras; referência técnica separada de consumo de Design Systems pelo catálogo"
+    description: "Arquitetura funcional mínima da Orison (DR-02 do Gate A): sistema convergente, loop funcional, lógica e IA, composição vertical, promoção, tipo e ciclo de vida, nomes e fronteiras; referência técnica separada de consumo de Design Systems e biblioteca pelo catálogo"
     path: engenharia/arquitetura
-    version: v2
+    version: v3
     primary_agent: revisor-arquitetura
     validated: "2026-10-20"
-    source: "~/Palantir/conversao/dr-02.md (Gate A, fechada em 2026-09-28; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-02.md; referência consumir-design-systems: pedido do Nobel em 2026-11-28, catálogo e repositórios dos DS, ~/dotfiles/docs/theme.md"
+    source: "~/Palantir/conversao/dr-02.md (Gate A, fechada em 2026-09-28; versão pós-Closure de 2026-10-01); mapa em artefatos/conversao/dr-02.md; referência consumir-design-systems: pedido do Nobel em 2026-11-28, catálogo e repositórios dos DS, ~/dotfiles/docs/theme.md; biblioteca: AGENTS.md do hub e scripts/biblioteca.py em 2026-11-28"
     canon: pendente
     entry_points:
       index: index.md
@@ -421,7 +421,7 @@ domains:
       - name: consumir-design-systems
         path: references/consumir-design-systems.md
         confidence: 0.90
-        note: "Aplicação técnica separada da DR-02, solicitada em 2026-11-28: catálogo, tokens, DTCG, unidades, gates e tema do ambiente; fontes locais conferidas nessa data"
+        note: "Aplicação técnica separada da DR-02, solicitada em 2026-11-28: catálogo, tokens, DTCG, unidades, gates, tema do ambiente e biblioteca (libraries, backend, manifesto e instância); fontes locais conferidas nessa data"
       - name: abertos-na-origem
         path: abertos-na-origem.md
         note: "Hipóteses, contradições, lacunas, DC-GA-036 (ADIAR), DC-GA-038 (superada), DC-GA-040 (DESCARTAR) e pendências de DRs anteriores com o estado declarado na origem; nada aqui é regra"
@@ -676,12 +676,12 @@ domains:
 
   design:
     name: Design, apresentação e narrativa
-    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System v4.9.0), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e as regras transversais de evidência da Orison"
+    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System v4.9.0), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e a biblioteca de itens prontos (libraries, norma → item → instância), com as regras transversais de evidência da Orison"
     path: comercial/design
-    version: v4
+    version: v5
     primary_agent: revisor-design
     validated: "2026-11-28"
-    source: "Catálogo ~/Orison/Tatico/design-systems/catalog.json (2026-11-28): orison 4.9.0 (logo v3, rodada 06 de 2026-11-27; F17 em 2026-11-27 e 2026-11-28) e DS cursor (Orison) 1.1.0 (v1.0.0 aprovada pelo Nobel após R01 em 2026-11-27; R02 de acentos em 2026-11-28), sincronizados por scripts/comercial/sincronizar-design-system.py; regras transversais de evidência e operador da Orison; ~/dotfiles/docs/theme.md"
+    source: "Catálogo ~/Orison/Tatico/design-systems/catalog.json (2026-11-28): orison 4.9.0 (logo v3, rodada 06 de 2026-11-27; F17 em 2026-11-27 e 2026-11-28) e DS cursor (Orison) 1.1.0 (v1.0.0 aprovada pelo Nobel após R01 em 2026-11-27; R02 de acentos em 2026-11-28), sincronizados por scripts/comercial/sincronizar-design-system.py; regras transversais de evidência e operador da Orison; ~/dotfiles/docs/theme.md; biblioteca: AGENTS.md do hub, catalog.json libraries e scripts/biblioteca.py (2026-11-28), decisão do Nobel 1A 2A 3A 4A"
     canon: pendente
     entry_points:
       index: index.md

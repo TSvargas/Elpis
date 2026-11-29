@@ -41,6 +41,28 @@ python3 scripts/comercial/sincronizar-design-system.py --listar           # list
 Toda task de design confere a cópia antes de citar a norma. Mudança visual nova
 ou entrada de novo sistema segue `patterns/mudar-o-design-system.md`.
 
+## Biblioteca de peças prontas
+
+O mesmo catálogo registra a biblioteca em `libraries`, fora de `systems`. A tela
+central `~/Orison/Tatico/design-systems/index.html` leva aos DS e às
+prateleiras; o backend `biblioteca` permite buscar sem navegar pela vitrine.
+Antes de desenhar peça nova, consultar `biblioteca buscar <termos>` e
+`biblioteca mostrar <id>` ou `biblioteca mostrar "Nome do item"`. O manifesto
+`item.md` governa os campos e limites; o exemplo é MOCK, não dado da conta.
+
+A ordem é norma do DS, item da prateleira e instância. Copiar a pasta do item
+para o destino indicado por quem conduz, fora da biblioteca (DC-GA-145).
+Departamento só no conteúdo ou nas etiquetas do hub, nunca em path ou campo
+departamental. O contrato completo e os gates da biblioteca estão no `AGENTS.md`
+do hub; a referência técnica fica em
+`kb/engenharia/arquitetura/references/consumir-design-systems.md`.
+
+`tasks/comercial/design/montar-peca.md`, do `arquiteto-ativos`, prepara a
+instância e a conferência de claims; o `revisor-design` recebe a entrega para o
+gate independente `testar-peca`. Sem dado, usar `SEM EVIDÊNCIA`, nunca analogia.
+Item novo segue `tasks/engenharia/criacao/abstrair-ativo-de-design.md`, também
+do `arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
+
 ---
 
 ## Navegação rápida

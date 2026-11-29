@@ -8,7 +8,8 @@
 > **Fonte**: `~/Orison/Tatico/design-systems/catalog.json` e `README.md`,
 > `cursor/docs/rodadas.md` (R01, 27-11-2026; R02, 28-11-2026),
 > `~/Orison/Tatico/designSystem/docs/fusao-palantir.md` (F17), cópias locais
-> `references/systems/` e `~/dotfiles/docs/theme.md` (T01 e R02).
+> `references/systems/`, `~/dotfiles/docs/theme.md` (T01 e R02) e `AGENTS.md` do
+> hub de Design Systems (biblioteca, 28-11-2026).
 >
 > **Validado em**: 28-11-2026
 
@@ -83,6 +84,34 @@ O ambiente consome os tokens pelo catálogo, via `theme/gerar.py`.
 variante, laranja no primeiro uso. `theme --cursor-orange`, `--cursor-blue` e
 `--cursor-green` escolhem explicitamente. Configurar tema exige escopo no
 dotfiles; revisar design na Elpis não concede essa escrita.
+
+## Biblioteca e instância
+
+O catálogo distingue `systems` (norma) e `libraries` (prateleiras de peças que
+compõem a norma). A tela central `index.html` abre ambos; o CLI `biblioteca` usa
+`scripts/biblioteca.py` e gera `biblioteca/indice.json`. Antes de desenhar peça
+nova, buscar por função com `biblioteca buscar <termos>` e ler o item com
+`biblioteca mostrar <id>` ou `biblioteca mostrar "Nome do item"`; em caso de
+ambiguidade, usar o id exato. `listar`, `buscar` e `mostrar` aceitam `--json`.
+
+Reusar item adequado respeitando `item.md`: campos e limites, `ds`, `ds_versao`,
+formato, status, origem e instruções. `index.html` compõe classes do DS e
+`exemplo.json` é MOCK. A aprovação do item não prova os claims da instância.
+Itens de navegação do tipo `design-systems` não são necessariamente peças
+montáveis. O contrato completo fica no `AGENTS.md` do hub.
+
+A pasta é `biblioteca/<tipo>/<id>/`; departamento só no conteúdo ou em
+etiquetas, nunca em path nem em campo departamental. A instância fica fora da
+biblioteca, no destino indicado por quem conduz (DC-GA-145). Preencher só os
+campos permitidos com fontes da conta; ausências recebem `SEM EVIDÊNCIA`, nunca
+analogia ou número do exemplo. Resolver os recursos do DS no destino e devolver
+a peça ao `revisor-design` para `testar-peca`.
+
+Montagem: `tasks/comercial/design/montar-peca.md`. Item novo:
+`tasks/engenharia/criacao/abstrair-ativo-de-design.md`. Ambos são mantidos pelo
+`arquiteto-ativos`, preservando a revisão somente de leitura do
+`revisor-design`. Sem item adequado, propor abstração; sem componente adequado,
+voltar ao DS por rodada. Não redesenhar token ou componente no item.
 
 ## Relacionados
 

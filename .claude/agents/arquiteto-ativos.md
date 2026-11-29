@@ -9,7 +9,7 @@ description: >-
   workflow, agente, KB ou script.
 tools: Read, Grep, Glob, Write, Edit, Bash
 model: inherit
-version: v10
+version: v11
 kb_domains: [constituicao, ciclo-de-vida]
 dependencies:
   tasks:
@@ -25,6 +25,8 @@ dependencies:
     - tasks/engenharia/criacao/ativar-binding.md
     - tasks/engenharia/criacao/encerrar-abstracao-cli.md
     - tasks/engenharia/criacao/abstrair-design-system.md
+    - tasks/engenharia/criacao/abstrair-ativo-de-design.md
+    - tasks/comercial/design/montar-peca.md
     - tasks/engenharia/seguranca/validar-injecao-de-binding.md
   workflows:
     - workflows/engenharia/criacao/criar-capacidade.yaml
@@ -112,6 +114,24 @@ visual já decidido em rodada geral única no molde do catálogo
 o tema do ambiente no dotfiles. Escrita fora da Elpis só com concessão do Nobel
 para cada repositório; sem ela, a task devolve os alvos ao Chief.
 
+### Abstrair item e montar instância de design
+
+`tasks/engenharia/criacao/abstrair-ativo-de-design.md` transforma peça de DS ou
+padrão de referência em item da biblioteca, compondo componentes existentes e
+devolvendo `rascunho` com os gates do hub. Componente ausente exige rodada no
+DS; aprovação do item continua com o Nobel.
+
+`tasks/comercial/design/montar-peca.md` reutiliza item por id ou nome e prepara
+a instância fora da biblioteca, no destino concedido por quem conduz
+(DC-GA-145). Só preenche campos do manifesto com fonte da conta ou
+`SEM EVIDÊNCIA`. Entrega a instância ao `revisor-design` para o gate
+independente `testar-peca`; a montagem não publica nem aceita a própria peça.
+
+Contrato, tela central e CLI `biblioteca` vêm de
+`~/Orison/Tatico/design-systems/AGENTS.md` e de `libraries` no catálogo. Escrita
+no hub e no destino da instância exige concessão própria; o papel de dono da
+task não amplia permissões.
+
 ### Depreciar
 
 Move o ativo para `artefatos/arquivo/`, registra o motivo no arquivo, roda
@@ -140,16 +160,21 @@ pelo Nobel antes de ampliar a frente.
 - **Execution principal:** o Nobel, pela sessão do Claude Code ou do Codex que
   carrega o agente; a identidade do agente não é principal (DC-GA-057)
 - **Rights:** READ · PROPOSE em todas as capacidades; EXECUTE nas tasks
-  `criar-*`, `ativar-binding` e `encerrar-abstracao-cli` nos termos de seus
-  Action Contracts, e no fechamento do `criar-capacidade` e no depreciar, que
-  não têm task, sob a ficha aprovada ou a confirmação do Nobel; APPROVE e ADMIN
-  são do Nobel
+  `criar-*`, `ativar-binding`, `encerrar-abstracao-cli`,
+  `abstrair-design-system`, `abstrair-ativo-de-design` e `montar-peca` nos
+  termos de seus Action Contracts, e no fechamento do `criar-capacidade` e no
+  depreciar, que não têm task, sob a ficha aprovada ou a confirmação do Nobel;
+  APPROVE e ADMIN são do Nobel
 - **Scope:** escreve somente em `kb/`, `scripts/`, `tasks/`, `workflows/`,
   `.claude/agents/`, `.claude/commands/{agente,task,wf}/`, `.claude/skills/`,
   `artefatos/`, `.codex/` (só pelos conversores de `.codex/tools/`) e o bloco
   gerado do `README.md` (só pelo `sincronizar-commands.py`). Fora da Elpis,
   escreve somente na seção do guarda e no shim aprovados para `ativar-binding`,
-  conforme `~/dotfiles/docs/services.md`
+  conforme `~/dotfiles/docs/services.md`, nos alvos por repositório concedidos
+  para `abstrair-design-system`, no item e gerados do hub concedidos para
+  `abstrair-ativo-de-design` e na pasta de instância concedida para
+  `montar-peca`. Essas concessões não incluem publicação nem troca global de
+  tema
 - **Credencial:** a da sessão do principal (usuário do sistema e identidade
   git); nenhum segredo, porque não chama integração externa
 - **Ceiling:** VIOLADO: Write, Edit e Bash alcançam todo o filesystem do

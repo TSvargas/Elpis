@@ -3206,3 +3206,44 @@ Estado: controles e primeiro piloto integrado; nenhuma etapa promovida como
 comprovada integralmente. Fireflies excluído da avaliação. Apify e demais
 CLIs adiados. Próximo trabalho: rodada real com ficha completa, avaliações
 independentes e evidências duráveis desde o início.
+
+## 28-11-2026 · Consumo da biblioteca de ativos de design
+
+Fonte: `~/Orison/Tatico/design-systems/AGENTS.md`, `catalog.json` (`libraries`
+separado de `systems`), `scripts/biblioteca.py` e modelo
+`biblioteca/banners/banner-editorial/`, lidos em 28-11-2026. Autorização desta
+unidade: briefing do Chief sobre as decisões 1A 2A 3A 4A do Nobel no cartão
+`founder/2026-11-28-biblioteca-de-ativos.md` do hub; sem reabrir essas decisões.
+
+A KB `design` v5 e a referência técnica de `arquitetura` registram norma,
+prateleira e instância, busca por id/nome, manifesto e gates. As tasks novas
+`tasks/comercial/design/montar-peca.md` v1 e
+`tasks/engenharia/criacao/abstrair-ativo-de-design.md` v1 são mantidas pelo
+`arquiteto-ativos` v11: preparação da instância e criação do item, com concessão
+explícita para cada destino fora da Elpis. O `revisor-design` v5 continua
+somente de leitura e confere manifesto, campos/limites, DS/versão, estágio de
+evidência e MOCK. Montagem prepara o checklist de `testar-peca`; o gate
+independente vem na revisão, sem troca de executor ou espera dentro da task.
+
+Escopo de validade: consumo interno do hub e montagem por manifesto; a instância
+fica fora da biblioteca, no destino indicado por quem conduz (DC-GA-145).
+Ausência de dado vira `SEM EVIDÊNCIA`, nunca analogia. Referência de terceiro
+informa padrão; não leva marca, texto ou dado ao item. Item novo permanece
+`rascunho` até o Nobel decidir. Componente novo exige rodada no DS.
+
+Verificação local: `python3 scripts/engenharia/validar-ativos.py` em 0 erro e 8
+avisos preexistentes; os 4 testes de
+`scripts/comercial/testes/sincronizar-design-system-teste.py` passaram.
+`sincronizar-design-system.py --todos` confirmou as três cópias iguais às
+origens. `sincronizar-commands.py`, os dois conversores Codex e a conferência
+`--verificar` foram executados; nenhuma pendência de command. Referência rápida
+com 100 linhas e conceito do catálogo com 121, dentro dos limites.
+
+Limite externo observado: `biblioteca verificar --itens` passou com 17 itens;
+`biblioteca verificar` retornou 1 porque `indice.json` e `index.html` estavam
+desatualizados. `biblioteca construir` não foi executado: escreve no hub, fora
+do escopo desta unidade. A pendência é devolvida ao Chief. Não houve montagem
+real de conta, criação de item, teste visual nem aprovação de peça nesta rodada;
+gates documentais não demonstram esses resultados. Aceite do Chief pendente. A
+conferência por SHA-256 preservou os 440 arquivos já presentes nos caminhos da
+outra frente protegidos pelo briefing. Nenhum comando git foi usado.

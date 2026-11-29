@@ -8,7 +8,8 @@
 > **Fonte**: `~/Orison/Tatico/design-systems/catalog.json` e `README.md`,
 > `AGENTS.md`, `package.json` e `src/load-units.js` dos sistemas `orison` e
 > `cursor`; `designSystem/docs/fusao-palantir.md` (F17, 27 e 28-11-2026);
-> `cursor/docs/rodadas.md` (R01 e R02); `~/dotfiles/docs/theme.md`.
+> `cursor/docs/rodadas.md` (R01 e R02); `~/dotfiles/docs/theme.md`; contrato
+> `AGENTS.md` do hub e `scripts/biblioteca.py` (28-11-2026).
 >
 > **Validado em**: 28-11-2026
 
@@ -41,6 +42,45 @@ A norma para revisão local fica em
 do padrão Orison. `sincronizar-design-system.py --sistema <id>` compara a cópia
 antes de citar regras. Divergência exige corrigir a origem e sincronizar, sem
 editar o espelho à mão.
+
+## Biblioteca: norma, prateleira e instância
+
+`catalog.json` mantém `libraries` separado de `systems`: a biblioteca compõe os
+DS, não é outro sistema visual. Resolver `root`, `index`, `cli`, `hub` e
+`contract` nessa entrada. `index.html` é a tela central gerada para humanos;
+`biblioteca/indice.json` é o índice gerado para consumo por script. O backend é
+`scripts/biblioteca.py`, disponível no PATH como `biblioteca`.
+
+Antes de desenhar outra peça, usar `biblioteca buscar <termos>` e
+`biblioteca mostrar <id>` ou `biblioteca mostrar "Nome do item"`. `listar`
+filtra tipo, etiqueta e DS; `codigo <id> --caminho` resolve o HTML. `buscar`,
+`mostrar` e `listar` têm `--json`. Departamento só entra no conteúdo ou como
+etiqueta do hub, nunca como pasta, namespace ou campo departamental na Elpis. A
+prateleira se organiza em `biblioteca/<tipo>/<id>/`.
+
+O contrato completo está em `~/Orison/Tatico/design-systems/AGENTS.md`:
+`item.md` contém campos, limites, DS, versão, origem e instruções; `index.html`
+compõe classes do DS e marca textos com `data-campo`; `exemplo.json` fornece
+dados MOCK. Itens do tipo `design-systems` são entradas de navegação dos DS; não
+presumir que sejam peças copiáveis. Componente ou token ausente volta ao DS por
+rodada, sem redesenho dentro do item.
+
+Copiar a pasta do item para o destino explicitamente indicado por quem conduz,
+fora da biblioteca (DC-GA-145), preservando a procedência e os limites. A cópia
+deve resolver CSS, fontes e sprite do DS no destino: os caminhos relativos do
+hub não se tornam portáveis só por copiar a pasta. Ajustar apenas referências de
+recursos autorizadas; não duplicar paleta nem transformar a biblioteca em
+depósito de dados da conta. Montagem e revisão seguem
+`tasks/comercial/design/montar-peca.md` e `testar-peca.md`; sem dado da conta,
+`SEM EVIDÊNCIA`, nunca o valor sintético do exemplo como fato.
+
+`biblioteca verificar --itens` confere os itens sem exigir índice e tela
+atualizados. Após criar ou alterar item, `biblioteca construir` valida e gera
+índice e tela; `biblioteca verificar` confere também esses gerados. Os comandos
+equivalentes são `python3 scripts/biblioteca.py ...`, na raiz do hub.
+`construir` escreve no hub e só roda com esse alvo autorizado. Esses gates não
+validam a instância fora da biblioteca, claims da conta nem aprovação do Nobel.
+Método de criação: `tasks/engenharia/criacao/abstrair-ativo-de-design.md`.
 
 ## Tokens e export
 

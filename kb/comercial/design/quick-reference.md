@@ -1,37 +1,43 @@
 # Design · referência rápida
 
 > **Fonte**: `references/design-system.md` (`DESIGN.md` v4.9.0, padrão
-> `orison`), `references/systems/cursor.md` (`v1.1.0`) e regras da Orison.
+> `orison`), `references/systems/cursor.md` (`v1.1.0`), `AGENTS.md` do hub e
+> regras da Orison.
 >
 > **Validado em**: 28-11-2026
 
 ## Catálogo de sistemas (`~/Orison/Tatico/design-systems/`)
 
-- **`orison` (padrão institucional, v4.9.0):** produto operacional, propostas,
-  decks, mocks e marca.
-- **`cursor` (aprovado após R01 em 27-11-2026, v1.1.0):** terminais, CLIs,
-  harnesses agênticos, diffs e docs técnicas (Warm Paper `#f7f7f4`, Obsidian Ink
-  `#14120b`, ANSI 16, spring/shimmer, Quadtree/ASCII/DAG; fontes OFL, sem logo
-  da origem).
-- Sincronização:
-  `python3 scripts/comercial/sincronizar-design-system.py --todos`. As regras de
-  evidência abaixo valem para todos os sistemas.
+- **`orison` (v4.9.0, padrão):** produto, propostas, decks, mocks e marca.
+- **`cursor` (v1.1.0, aprovado após R01 em 27-11-2026):** terminal, CLI,
+  agentes, diffs e docs; Warm Paper `#f7f7f4`, Obsidian Ink `#14120b`, ANSI 16,
+  spring/shimmer, Quadtree/ASCII/DAG; Geist e JetBrains Mono OFL, sem logo da
+  origem.
+- Conferir: `python3 scripts/comercial/sincronizar-design-system.py --todos`.
 
-Logo v3 nos dois: "Orison" em Geist 500, O maiúsculo; descritor "AI Engineering"
-nos usos previstos; arquivos em `~/Orison/Tatico/logos/v3/`. Cursor R02 (28-11):
-laranja padrão (sinal escuro `#ff9159`), azul e verde por `data-accent`; Geist e
-JetBrains Mono OFL. Orison F17: padrões de código, terminal, agentes, editor e
-documentação com seu design original; seção Movimento, fontes OFL
-auto-hospedadas e `dist/showcase.html` sem rede. Ambiente: `theme --palantir`,
-`--cursor`, `--cursor-orange|blue|green`; catálogo e
-`~/dotfiles/theme/temas.toml` geram paletas dos tokens.
+Logo v3: "Orison" em Geist 500, O maiúsculo; descritor "AI Engineering";
+`~/Orison/Tatico/logos/v3/`. Cursor R02 (28-11): laranja padrão `#ff9159` no
+escuro; azul/verde por `data-accent`. F17 no Orison: código, terminal, agentes,
+editor e docs no design original; Movimento, fontes OFL auto-hospedadas e
+`dist/showcase.html` sem rede. Ambiente: `theme --palantir`, `--cursor`,
+`--cursor-orange|blue|green`; catálogo e `~/dotfiles/theme/temas.toml` geram
+paletas.
+
+## Biblioteca: reusar antes de desenhar
+
+`libraries` difere de `systems`; `index.html` é a tela central do hub.
+`biblioteca buscar <termos>`; `biblioteca mostrar <id>` ou `"Nome do item"`. Ler
+`item.md` (campos, limites, DS/versão); `exemplo.json` é MOCK. Instância fora da
+biblioteca, no destino de quem conduz (DC-GA-145); sem dado: `SEM EVIDÊNCIA`,
+nunca analogia. Departamento só no conteúdo/etiqueta, nunca path ou campo
+departamental. Contrato: `AGENTS.md` do hub. `montar-peca` e
+`abstrair-ativo-de-design`: arquiteto; `testar-peca`: revisor. Item novo fica
+`rascunho`; gates: `biblioteca verificar --itens`, `construir`, `verificar`.
 
 ## Norma institucional Orison numa página
 
-- **North Star:** "A Bancada de Decisão". A marca é neutra e recua; quem fala é
-  a operação.
-- **Temas:** um conjunto de tokens, dois temas. Escuro para marca e comunicação,
-  claro para produto.
+- **North Star:** "A Bancada de Decisão". Marca neutra; a operação fala.
+- **Temas:** tokens únicos; escuro para marca/comunicação, claro para produto.
 - **Cor:** neutra fria na tela. Azul só para ação, link, foco, aba ativa e
   seleção. Verde, laranja e vermelho só para resultado. Crimson só identidade:
   um filete de 3 px por peça, nunca ação, erro, risco, dado ou texto.
@@ -80,21 +86,15 @@ torna tudo instantâneo, inclusive no JavaScript.
 
 ## Gates e onde rodam
 
-| Gate                        | Task                     |
-| --------------------------- | ------------------------ |
-| Norma, semântica e operador | `testar-interface`       |
-| Evidência e claim de peça   | `testar-peca`            |
-| Simplicidade, custo e reuso | `testar-elemento-visual` |
-| Demo e passagem ao pago     | `testar-mock` (venda)    |
-
-As três de design são do `revisor-design`; a `testar-mock`, do
-`revisor-comercial`, que leva a parte de caixa à `testar-fechamento` e o
-checkpoint à `testar-viabilidade`.
+`revisor-design`: `testar-interface` (norma, semântica e operador),
+`testar-peca` (evidência e claim) e `testar-elemento-visual` (simplicidade,
+custo e reuso). `revisor-comercial`: `testar-mock` (demo e passagem ao pago),
+com caixa na `testar-fechamento` e checkpoint na `testar-viabilidade`.
 
 ## Regras de bolso
 
-1. Cor de marca não classifica Action; estado e risco são eixos diferentes.
-2. Toda peça diz o estágio da prova e o que não comprova, no mesmo lugar.
-3. Outcome só com baseline, período, critério, validação e limite.
-4. Operador e aparelho reais decidem se a tela serve.
-5. Mudança nasce em rodada no DS; sistema novo entra no catálogo, script e tema.
+Cor de marca não classifica Action; estado e risco são eixos diferentes. Toda
+peça diz o estágio e o que não comprova, no mesmo lugar. Outcome só com
+baseline, período, critério, validação e limite. Operador e aparelho reais
+decidem se a tela serve. Mudança nasce em rodada no DS; sistema novo entra no
+catálogo, script e tema.
