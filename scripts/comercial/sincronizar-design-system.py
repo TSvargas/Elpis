@@ -8,9 +8,9 @@ Uso:
   python3 scripts/comercial/sincronizar-design-system.py --todos [--copiar]  # confere/atualiza todos do catálogo
   python3 scripts/comercial/sincronizar-design-system.py --listar            # lista sistemas registrados
 
-O catálogo vive em `~/Orison/Tatico/design-systems/catalog.json`, onde cada
+O catálogo vive em `~/Orison/Tatico/marketplace-design/catalog.json`, onde cada
 sistema aponta para seu `DESIGN.md` (a origem sempre vence). O sistema padrão
-institucional (`orison`, em `~/Orison/Tatico/designSystem/DESIGN.md`) mantém
+institucional (`orison`, em `~/Orison/Tatico/marketplace-design/sistemas/orison/DESIGN.md`) mantém
 também a cópia histórica em `kb/comercial/design/references/design-system.md`
 além de `kb/comercial/design/references/systems/{id}.md`. Biblioteca padrão.
 
@@ -27,9 +27,9 @@ import re
 import sys
 
 RAIZ = Path(__file__).resolve().parents[2]
-ORIGEM = Path.home() / "Orison" / "Tatico" / "designSystem" / "DESIGN.md"
+ORIGEM = Path.home() / "Orison" / "Tatico" / "marketplace-design" / "sistemas" / "orison" / "DESIGN.md"
 COPIA = RAIZ / "kb" / "comercial" / "design" / "references" / "design-system.md"
-CATALOGO = Path.home() / "Orison" / "Tatico" / "design-systems" / "catalog.json"
+CATALOGO = Path.home() / "Orison" / "Tatico" / "marketplace-design" / "catalog.json"
 
 
 def versao(texto: str) -> str:

@@ -22,7 +22,7 @@ norma na Elpis e prepara seu consumo pelo tema do ambiente. Captura e decisão
 são entradas verificáveis; ausência de aprovação devolve a unidade antes de
 qualquer mutação governada, sem checkpoint humano durante a execução.
 
-Origem: `~/Orison/Tatico/design-systems/README.md`, seção 3, e `catalog.json`,
+Origem: `~/Orison/Tatico/marketplace-design/README.md`, seção 3, e `catalog.json`,
 consultados em 28-11-2026; rodada geral R01 do cursor (27-11-2026), sua R02 e
 `~/dotfiles/docs/theme.md`. Consumo técnico em
 `kb/engenharia/arquitetura/references/consumir-design-systems.md`.
@@ -60,7 +60,7 @@ consultados em 28-11-2026; rodada geral R01 do cursor (27-11-2026), sua R02 e
 ## Action Contract
 
 - **Natureza:** escrita de engenharia local; não é Ontology Action
-- **Alvo e mudança:** diretório `design-systems/{id}/`, entrada em
+- **Alvo e mudança:** diretório `marketplace-design/sistemas/{id}/`, entrada em
   `catalog.json`, cópia da norma e destilação na Elpis, entrada do tema e
   paletas geradas no dotfiles, apenas nos caminhos aprovados no briefing
 - **Execution principal:** o Nobel pela sessão autorizada que executa a unidade;

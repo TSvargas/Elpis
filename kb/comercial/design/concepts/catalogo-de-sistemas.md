@@ -5,19 +5,19 @@
 >
 > **Confiança**: 0.90
 >
-> **Fonte**: `~/Orison/Tatico/design-systems/catalog.json` e `README.md`,
-> `cursor/docs/rodadas.md` (R01, 27-11-2026; R02, 28-11-2026),
-> `~/Orison/Tatico/designSystem/docs/fusao-palantir.md` (F17), cópias locais
+> **Fonte**: `~/Orison/Tatico/marketplace-design/catalog.json` e `README.md`,
+> `sistemas/cursor/docs/rodadas.md` (R01, 27-11-2026; R02, 28-11-2026),
+> `~/Orison/Tatico/marketplace-design/sistemas/orison/docs/fusao-palantir.md` (F17), cópias locais
 > `references/systems/`, `~/dotfiles/docs/theme.md` (T01 e R02) e `AGENTS.md` do
-> hub de Design Systems (biblioteca, 28-11-2026).
+> hub de Design Systems (marketplace, 28-11-2026).
 >
 > **Validado em**: 28-11-2026
 
 ## Sistemas registrados e escolha
 
 O catálogo é a fonte dos ids, versões, caminhos, superfícies e sistema padrão.
-`orison` aponta por symlink para `../designSystem`; os demais nascem em
-`design-systems/{id}/`. Consulte o catálogo antes de citar versões.
+Todos os sistemas ficam em `marketplace-design/sistemas/{id}/`, inclusive
+`orison`. Consulte o catálogo antes de citar versões.
 
 | ID       | Versão conferida | Uso                                                            |
 | -------- | ---------------- | -------------------------------------------------------------- |
@@ -35,7 +35,7 @@ isso não troca o padrão institucional sem decisão explícita.
 O Orison mantém neutros frios, ação azul, Montserrat na interface, Hanken nos
 títulos de marca e o filete crimson só na marca. A F17 trouxe os padrões de
 código, terminal, agentes, editor e documentação do cursor revestidos no design
-original do Orison, conforme `designSystem/docs/fusao-palantir.md`. Inclui
+original do Orison, conforme `sistemas/orison/docs/fusao-palantir.md`. Inclui
 unidades, seção Movimento, fontes OFL auto-hospedadas e vitrine autocontida.
 
 O cursor usa papel quente e obsidiana, botão principal em tinta invertida, Geist
@@ -85,33 +85,33 @@ variante, laranja no primeiro uso. `theme --cursor-orange`, `--cursor-blue` e
 `--cursor-green` escolhem explicitamente. Configurar tema exige escopo no
 dotfiles; revisar design na Elpis não concede essa escrita.
 
-## Biblioteca e instância
+## Marketplace e instância
 
-O catálogo distingue `systems` (norma) e `libraries` (prateleiras de peças que
-compõem a norma). A tela central `index.html` abre ambos; o CLI `biblioteca` usa
-`scripts/biblioteca.py` e gera `biblioteca/indice.json`. Antes de desenhar peça
-nova, buscar por função com `biblioteca buscar <termos>` e ler o item com
-`biblioteca mostrar <id>` ou `biblioteca mostrar "Nome do item"`; em caso de
+O catálogo distingue `systems` (norma) e `marketplace` (produtos). A tela
+estática `index.html` lê a API servida por `marketplace abrir`; o CLI usa
+`scripts/marketplace.py`. `construir` gera a API e pontes. Antes de desenhar peça
+nova, buscar por função com `marketplace buscar <termos>` e ler o produto com
+`marketplace mostrar <id>` ou `marketplace mostrar "Nome do produto"`; em caso de
 ambiguidade, usar o id exato. `listar`, `buscar` e `mostrar` aceitam `--json`.
 
-Reusar item adequado respeitando `item.md`: campos e limites, `ds`, `ds_versao`,
+Reusar produto adequado respeitando `produto.md`: campos e limites, `ds`, `ds_versao`,
 formato, status, origem e instruções. `index.html` compõe classes do DS e
-`exemplo.json` é MOCK. A aprovação do item não prova os claims da instância.
-Itens de navegação do tipo `design-systems` não são necessariamente peças
+`exemplo.json` é MOCK. A aprovação do produto não prova os claims da instância.
+Produtos de navegação da categoria `design-systems` não são necessariamente peças
 montáveis. O contrato completo fica no `AGENTS.md` do hub.
 
-A pasta é `biblioteca/<tipo>/<id>/`; departamento só no conteúdo ou em
-etiquetas, nunca em path nem em campo departamental. A instância fica fora da
-biblioteca, no destino indicado por quem conduz (DC-GA-145). Preencher só os
+A pasta é `produtos/<categoria>/<id>/`; departamento só no conteúdo ou em
+etiquetas, nunca em path nem em campo departamental. A instância fica fora do
+marketplace, no destino indicado por quem conduz (DC-GA-145). Preencher só os
 campos permitidos com fontes da conta; ausências recebem `SEM EVIDÊNCIA`, nunca
 analogia ou número do exemplo. Resolver os recursos do DS no destino e devolver
 a peça ao `revisor-design` para `testar-peca`.
 
-Montagem: `tasks/comercial/design/montar-peca.md`. Item novo:
+Montagem: `tasks/comercial/design/montar-peca.md`. Produto novo:
 `tasks/engenharia/criacao/abstrair-ativo-de-design.md`. Ambos são mantidos pelo
 `arquiteto-ativos`, preservando a revisão somente de leitura do
-`revisor-design`. Sem item adequado, propor abstração; sem componente adequado,
-voltar ao DS por rodada. Não redesenhar token ou componente no item.
+`revisor-design`. Sem produto adequado, propor abstração; sem componente adequado,
+voltar ao DS por rodada. Não redesenhar token ou componente no produto.
 
 ## Relacionados
 

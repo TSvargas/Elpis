@@ -5,11 +5,11 @@
 >
 > **Confiança**: 0.90
 >
-> **Fonte**: `~/Orison/Tatico/design-systems/catalog.json` e `README.md`,
+> **Fonte**: `~/Orison/Tatico/marketplace-design/catalog.json` e `README.md`,
 > `AGENTS.md`, `package.json` e `src/load-units.js` dos sistemas `orison` e
-> `cursor`; `designSystem/docs/fusao-palantir.md` (F17, 27 e 28-11-2026);
-> `cursor/docs/rodadas.md` (R01 e R02); `~/dotfiles/docs/theme.md`; contrato
-> `AGENTS.md` do hub e `scripts/biblioteca.py` (28-11-2026).
+> `cursor`; `sistemas/orison/docs/fusao-palantir.md` (F17, 27 e 28-11-2026);
+> `sistemas/cursor/docs/rodadas.md` (R01 e R02); `~/dotfiles/docs/theme.md`; contrato
+> `AGENTS.md` do hub e `scripts/marketplace.py` (28-11-2026).
 >
 > **Validado em**: 28-11-2026
 
@@ -24,11 +24,10 @@ authority.
 
 ## Resolver pelo catálogo
 
-`~/Orison/Tatico/design-systems/catalog.json` resolve id, versão, raiz,
+`~/Orison/Tatico/marketplace-design/catalog.json` resolve id, versão, raiz,
 `design_md`, `tokens_css`, `motion_css`, `tokens_dtcg` e `elpis_ref`. Caminhos
-são relativos ao diretório do catálogo. `orison` é um symlink para
-`../designSystem`, preservando consumidores existentes. Não fixar um caminho
-novo por marca no código quando o catálogo já o descreve.
+são relativos ao diretório do catálogo. Os sistemas, inclusive `orison`, ficam
+em `sistemas/{id}/`. Não fixar caminho por marca quando o catálogo já o descreve.
 
 Escolher sistema pela superfície e registrar id, versão e eventual acento no
 consumidor. Sem decisão específica, usar `canonical_default`: hoje `orison`
@@ -43,43 +42,43 @@ do padrão Orison. `sincronizar-design-system.py --sistema <id>` compara a cópi
 antes de citar regras. Divergência exige corrigir a origem e sincronizar, sem
 editar o espelho à mão.
 
-## Biblioteca: norma, prateleira e instância
+## Marketplace: norma, prateleira e instância
 
-`catalog.json` mantém `libraries` separado de `systems`: a biblioteca compõe os
-DS, não é outro sistema visual. Resolver `root`, `index`, `cli`, `hub` e
-`contract` nessa entrada. `index.html` é a tela central gerada para humanos;
-`biblioteca/indice.json` é o índice gerado para consumo por script. O backend é
-`scripts/biblioteca.py`, disponível no PATH como `biblioteca`.
+`catalog.json` declara `marketplace` e `systems`. A tela estática `index.html`
+lê a API e exige servidor (`marketplace abrir`). `api/indice.json` é o índice
+compacto; `api/produtos/<id>.json` contém a especificação do produto, incluindo
+campos, arquivos, dependências, tasks da Elpis, origem e instruções. O CLI é
+`scripts/marketplace.py`, disponível como `marketplace`. Produto é pacote
+reutilizável; não é o estágio Product da Orison nem prova productization.
 
-Antes de desenhar outra peça, usar `biblioteca buscar <termos>` e
-`biblioteca mostrar <id>` ou `biblioteca mostrar "Nome do item"`. `listar`
-filtra tipo, etiqueta e DS; `codigo <id> --caminho` resolve o HTML. `buscar`,
+Antes de desenhar outra peça, usar `marketplace buscar <termos>` e
+`marketplace mostrar <id>` ou `marketplace mostrar "Nome do produto"`. `listar`
+filtra categoria, etiqueta e DS; `codigo <id> --caminho` resolve o HTML. `buscar`,
 `mostrar` e `listar` têm `--json`. Departamento só entra no conteúdo ou como
 etiqueta do hub, nunca como pasta, namespace ou campo departamental na Elpis. A
-prateleira se organiza em `biblioteca/<tipo>/<id>/`.
+prateleira se organiza em `produtos/<categoria>/<id>/`.
 
-O contrato completo está em `~/Orison/Tatico/design-systems/AGENTS.md`:
-`item.md` contém campos, limites, DS, versão, origem e instruções; `index.html`
+O contrato completo está em `~/Orison/Tatico/marketplace-design/AGENTS.md`:
+`produto.md` contém campos, limites, DS, versão, origem e instruções; `index.html`
 compõe classes do DS e marca textos com `data-campo`; `exemplo.json` fornece
-dados MOCK. Itens do tipo `design-systems` são entradas de navegação dos DS; não
+dados MOCK. Produtos da categoria `design-systems` são entradas de navegação dos DS; não
 presumir que sejam peças copiáveis. Componente ou token ausente volta ao DS por
 rodada, sem redesenho dentro do item.
 
-Copiar a pasta do item para o destino explicitamente indicado por quem conduz,
-fora da biblioteca (DC-GA-145), preservando a procedência e os limites. A cópia
+Copiar a pasta do produto para o destino explicitamente indicado por quem conduz,
+fora do marketplace (DC-GA-145), preservando a procedência e os limites. A cópia
 deve resolver CSS, fontes e sprite do DS no destino: os caminhos relativos do
 hub não se tornam portáveis só por copiar a pasta. Ajustar apenas referências de
-recursos autorizadas; não duplicar paleta nem transformar a biblioteca em
+recursos autorizadas; não duplicar paleta nem transformar o marketplace em
 depósito de dados da conta. Montagem e revisão seguem
 `tasks/comercial/design/montar-peca.md` e `testar-peca.md`; sem dado da conta,
 `SEM EVIDÊNCIA`, nunca o valor sintético do exemplo como fato.
 
-`biblioteca verificar --itens` confere os itens sem exigir índice e tela
-atualizados. Após criar ou alterar item, `biblioteca construir` valida e gera
-índice e tela; `biblioteca verificar` confere também esses gerados. Os comandos
-equivalentes são `python3 scripts/biblioteca.py ...`, na raiz do hub.
-`construir` escreve no hub e só roda com esse alvo autorizado. Esses gates não
-validam a instância fora da biblioteca, claims da conta nem aprovação do Nobel.
+`marketplace verificar --produtos` confere produtos. Após alterá-los,
+`marketplace construir` gera API e pontes; `marketplace verificar` confere
+também os gerados e as conexões com a Elpis. Equivalente na raiz: 
+`python3 scripts/marketplace.py ...`. Construir exige alvo autorizado. Esses
+gates não validam instância, claims da conta nem aprovação do Nobel.
 Método de criação: `tasks/engenharia/criacao/abstrair-ativo-de-design.md`.
 
 ## Tokens e export

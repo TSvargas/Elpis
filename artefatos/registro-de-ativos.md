@@ -3247,3 +3247,26 @@ real de conta, criação de item, teste visual nem aprovação de peça nesta ro
 gates documentais não demonstram esses resultados. Aceite do Chief pendente. A
 conferência por SHA-256 preservou os 440 arquivos já presentes nos caminhos da
 outra frente protegidos pelo briefing. Nenhum comando git foi usado.
+
+
+## 30-11-2026 · Marketplace de Design
+
+Fonte: `~/Orison/Tatico/marketplace-design/AGENTS.md`, `README.md`,
+`catalog.json` e `scripts/marketplace.py`, consultados em 30-11-2026. O antigo
+hub e a biblioteca passaram ao Marketplace de Design: sistemas em `sistemas/`,
+produtos por categoria, manifesto `produto.md`, API e CLI `marketplace`. A tela
+é estática; `construir` gera API e pontes. Produto é pacote reutilizável, sem
+provar estágio Product ou productization. Gates e autoridade foram preservados.
+
+Atualizados: AGENTS, README, scripts/README, tópicos e índice de KB; index,
+quick-reference, conceito e pattern de design; referência de arquitetura; tasks
+montar-peca, testar-peca, testar-interface, testar-elemento-visual,
+abstrair-ativo-de-design e abstrair-design-system; agentes arquiteto-ativos e
+revisor-design; sincronizador e teste. A atualização efetiva de cada arquivo
+consta da entrega ao Chief. Espelhos e projeções geradas ficaram fora do escopo.
+
+Gates locais: quatro testes do sincronizador passaram; `--todos` confirmou as
+três cópias iguais; `validar-ativos.py` retornou 0 erros e 8 avisos de ceiling
+pendente. O Chief conferiu o delta, regenerou os agentes do Codex (dois TOML),
+rodou o sincronizador de commands (sem mudança) e aceitou a entrega. Gates
+documentais não provam montagem, revisão visual ou aprovação de produto.

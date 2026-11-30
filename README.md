@@ -34,7 +34,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - Tópicos: `artefatos/topicos.yaml`.
 - Conversão do Programa Palantir: mapa por unidade em `artefatos/conversao/`;
   fonte em `~/Palantir`.
-- Design Systems: catálogo em `~/Orison/Tatico/design-systems/catalog.json`;
+- Design Systems: catálogo em `~/Orison/Tatico/marketplace-design/catalog.json`;
   Orison 4.9.0 (logo v3 e F17), cursor 1.1.0 (acentos laranja, azul e verde),
   conferidos em 28-11-2026. Normas em `kb/comercial/design/references/systems/`;
   consumo no código em

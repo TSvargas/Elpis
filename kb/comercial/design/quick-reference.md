@@ -6,7 +6,7 @@
 >
 > **Validado em**: 28-11-2026
 
-## Catálogo de sistemas (`~/Orison/Tatico/design-systems/`)
+## Catálogo de sistemas (`~/Orison/Tatico/marketplace-design/`)
 
 - **`orison` (v4.9.0, padrão):** produto, propostas, decks, mocks e marca.
 - **`cursor` (v1.1.0, aprovado após R01 em 27-11-2026):** terminal, CLI,
@@ -23,16 +23,16 @@ editor e docs no design original; Movimento, fontes OFL auto-hospedadas e
 `--cursor-orange|blue|green`; catálogo e `~/dotfiles/theme/temas.toml` geram
 paletas.
 
-## Biblioteca: reusar antes de desenhar
+## Marketplace: reusar antes de desenhar
 
-`libraries` difere de `systems`; `index.html` é a tela central do hub.
-`biblioteca buscar <termos>`; `biblioteca mostrar <id>` ou `"Nome do item"`. Ler
-`item.md` (campos, limites, DS/versão); `exemplo.json` é MOCK. Instância fora da
-biblioteca, no destino de quem conduz (DC-GA-145); sem dado: `SEM EVIDÊNCIA`,
+`marketplace` e `systems` estão no catálogo; `marketplace abrir` serve a tela.
+`marketplace buscar <termos>`; `marketplace mostrar <id>` ou `"Nome do produto"`. Ler
+`produto.md` (campos, limites, DS/versão); `exemplo.json` é MOCK. Instância fora do
+marketplace, no destino de quem conduz (DC-GA-145); sem dado: `SEM EVIDÊNCIA`,
 nunca analogia. Departamento só no conteúdo/etiqueta, nunca path ou campo
 departamental. Contrato: `AGENTS.md` do hub. `montar-peca` e
-`abstrair-ativo-de-design`: arquiteto; `testar-peca`: revisor. Item novo fica
-`rascunho`; gates: `biblioteca verificar --itens`, `construir`, `verificar`.
+`abstrair-ativo-de-design`: arquiteto; `testar-peca`: revisor. Produto novo fica
+`rascunho`; gates: `marketplace verificar --produtos`, `construir`, `verificar`.
 
 ## Norma institucional Orison numa página
 

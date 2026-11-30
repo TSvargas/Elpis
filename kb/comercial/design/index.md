@@ -7,10 +7,10 @@
 > decisão do cliente; teste com operador no celular; design como custo de
 > adoption.
 >
-> **Fonte**: catálogo `~/Orison/Tatico/design-systems/` (`catalog.json`), com a
+> **Fonte**: catálogo `~/Orison/Tatico/marketplace-design/` (`catalog.json`), com a
 > norma institucional padrão em `references/design-system.md` e
 > `references/systems/orison.md` (`DESIGN.md` v4.9.0 de
-> `~/Orison/Tatico/designSystem/`, base aprovada em 06-11-2026, logo v3 em
+> `~/Orison/Tatico/marketplace-design/sistemas/orison/`, base aprovada em 06-11-2026, logo v3 em
 > 27-11-2026 e F17 em 27 e 28-11-2026) e os sistemas abstraídos por superfície
 > em `references/systems/` (`cursor.md` v1.1.0, aprovação da v1.0.0 após R01 em
 > 27-11-2026, acentos R02 em 28-11-2026). As regras de evidência, narrativa e
@@ -23,8 +23,8 @@
 
 ## Como esta KB se relaciona com os Design Systems
 
-Os repositórios em `~/Orison/Tatico/design-systems/` são a fonte (com `orison`
-apontando para `~/Orison/Tatico/designSystem/`). Em cada sistema, se o código
+O repositório `~/Orison/Tatico/marketplace-design/` é a fonte; os sistemas
+ficam em `sistemas/{id}/`. Em cada sistema, se o código
 (`src/tokens/tokens.css`) e o `DESIGN.md` divergirem, o código vence. Esta KB
 guarda as cópias literais dos `DESIGN.md` para consulta local dos agentes e
 destila as regras transversais da Orison.
@@ -41,26 +41,25 @@ python3 scripts/comercial/sincronizar-design-system.py --listar           # list
 Toda task de design confere a cópia antes de citar a norma. Mudança visual nova
 ou entrada de novo sistema segue `patterns/mudar-o-design-system.md`.
 
-## Biblioteca de peças prontas
+## Marketplace de peças prontas
 
-O mesmo catálogo registra a biblioteca em `libraries`, fora de `systems`. A tela
-central `~/Orison/Tatico/design-systems/index.html` leva aos DS e às
-prateleiras; o backend `biblioteca` permite buscar sem navegar pela vitrine.
-Antes de desenhar peça nova, consultar `biblioteca buscar <termos>` e
-`biblioteca mostrar <id>` ou `biblioteca mostrar "Nome do item"`. O manifesto
-`item.md` governa os campos e limites; o exemplo é MOCK, não dado da conta.
+O catálogo registra `marketplace` e `systems`. A tela estática, servida por
+`marketplace abrir`, lê a API. `index.html` leva aos DS e aos produtos; o backend `marketplace` permite buscar sem navegar pela vitrine.
+Antes de desenhar peça nova, consultar `marketplace buscar <termos>` e
+`marketplace mostrar <id>` ou `marketplace mostrar "Nome do produto"`. O manifesto
+`produto.md` governa os campos e limites; o exemplo é MOCK, não dado da conta.
 
-A ordem é norma do DS, item da prateleira e instância. Copiar a pasta do item
-para o destino indicado por quem conduz, fora da biblioteca (DC-GA-145).
+A ordem é norma do DS, produto da prateleira e instância. Copiar a pasta do produto
+para o destino indicado por quem conduz, fora do marketplace (DC-GA-145).
 Departamento só no conteúdo ou nas etiquetas do hub, nunca em path ou campo
-departamental. O contrato completo e os gates da biblioteca estão no `AGENTS.md`
+departamental. O contrato completo e os gates do marketplace estão no `AGENTS.md`
 do hub; a referência técnica fica em
 `kb/engenharia/arquitetura/references/consumir-design-systems.md`.
 
 `tasks/comercial/design/montar-peca.md`, do `arquiteto-ativos`, prepara a
 instância e a conferência de claims; o `revisor-design` recebe a entrega para o
 gate independente `testar-peca`. Sem dado, usar `SEM EVIDÊNCIA`, nunca analogia.
-Item novo segue `tasks/engenharia/criacao/abstrair-ativo-de-design.md`, também
+Produto novo segue `tasks/engenharia/criacao/abstrair-ativo-de-design.md`, também
 do `arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
 
 ---
@@ -146,7 +145,7 @@ no catálogo e abra só a seção correspondente em `references/systems/{id}.md`
 - **Logo v3:** `~/Orison/Tatico/logos/v3/`; "Orison" em Geist 500, caixa baixa
   com O maiúsculo; descritor "AI Engineering" em Geist 400 nos usos previstos.
 - **F17:** código, terminal, agentes, editor e documentação do cursor no design
-  original do Orison; decisões em `designSystem/docs/fusao-palantir.md`. Inclui
+  original do Orison; decisões em `sistemas/orison/docs/fusao-palantir.md`. Inclui
   unidades, seção Movimento, fontes OFL auto-hospedadas e vitrine autocontida
   `dist/showcase.html`. Não muda o sistema padrão.
 - **Skills:** consumidores de `DESIGN.md` devem receber o sistema e a versão

@@ -37,7 +37,7 @@ Components, Motion e Icons de `kb/comercial/design/references/systems/{id}.md`
 ## Pré-condições
 
 - Identificar DS, versão, repositório e `elpis_ref` da superfície em
-  `~/Orison/Tatico/design-systems/catalog.json`. Sem escolha registrada, vale o
+  `~/Orison/Tatico/marketplace-design/catalog.json`. Sem escolha registrada, vale o
   padrão `orison`; registrar acento quando houver (`cursor`: laranja padrão,
   azul ou verde). Não aplicar norma do Orison ao cursor.
 - Quem conduz rodou

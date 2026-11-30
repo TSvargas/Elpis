@@ -95,7 +95,7 @@ outcome. Regressões do ensaio manual fictício em
 ### Cópia do design system
 
 `scripts/comercial/sincronizar-design-system.py` lê o catálogo
-`~/Orison/Tatico/design-systems/catalog.json` e confere se as cópias em
+`~/Orison/Tatico/marketplace-design/catalog.json` e confere se as cópias em
 `kb/comercial/design/references/` (`design-system.md` e `systems/{id}.md`) são
 iguais aos `DESIGN.md` de origem; aceita `--sistema <id>`, `--todos`, `--listar`
 e `--copiar`. A origem vence; a versão é resolvida no catálogo (em 28-11-2026:

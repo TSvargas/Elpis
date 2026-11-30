@@ -40,7 +40,7 @@ cliente.
 
 - KB `design` (`kb/comercial/design/`): consulte `kb/_index.yaml`, a
   quick-reference e `concepts/catalogo-de-sistemas.md`. Identifique no catálogo
-  `~/Orison/Tatico/design-systems/catalog.json` o DS da superfície, sua versão,
+  `~/Orison/Tatico/marketplace-design/catalog.json` o DS da superfície, sua versão,
   seu acento e sua referência `references/systems/{id}.md`. Sem escolha
   registrada, vale o padrão institucional `orison`.
 - Antes de citar a norma, quem conduz confere a cópia com
@@ -60,13 +60,13 @@ cliente.
   implementação, catálogo e cópia. O tema do ambiente deriva dos tokens pelo
   dotfiles; esta revisão não autoriza alterar tema nem DS.
 - O cartão de peça está em `artefatos/templates/design/peca.md`.
-- Instância da biblioteca: resolver o item por id/nome com a evidência de
-  `biblioteca mostrar` fornecida por quem conduz e ler seu `item.md` no hub.
+- Instância do marketplace: resolver o produto por id/nome com a evidência de
+  `marketplace mostrar` fornecida por quem conduz e ler seu `produto.md` no hub.
   Conferir a instância contra campos, limites, formato, instruções, `ds` e
   `ds_versao`; cotejar com o catálogo e registrar divergência de versão. Não
-  revisar só a aparência nem tomar `status: aprovado` do item como aprovação da
+  revisar só a aparência nem tomar `status: aprovado` do produto como aprovação da
   instância. O exemplo é MOCK e números sintéticos precisam desse rótulo na
-  superfície. A pasta da conta fica fora da biblioteca, no destino indicado por
+  superfície. A pasta da conta fica fora do marketplace, no destino indicado por
   quem conduz (DC-GA-145). Contrato completo no `AGENTS.md` do hub.
 - O risk tier e a authority vêm do Action Contract, que é do `ontologista`;
   adoption, outcome e baseline do loop são do `revisor-implantacao`; mock, caixa
@@ -86,10 +86,10 @@ limitações no mesmo artefato, mais a norma de peças do DS; devolve o cartão 
 peça proposto.
 
 Quando a peça vem de `tasks/comercial/design/montar-peca.md`, receber também o
-manifesto, a origem do item, DS/versão, destino e mapa campo/valor/fonte.
+manifesto, a origem do produto, DS/versão, destino e mapa campo/valor/fonte.
 Apontar campos extras, limites excedidos, versão divergente e mudança de
 composição como desvios. Conferir estágio de cada claim pelos registros da conta
-e MOCK rotulado; `biblioteca verificar` valida a fonte, não a instância nem seus
+e MOCK rotulado; `marketplace verificar` valida a fonte, não a instância nem seus
 claims. A montagem é do `arquiteto-ativos`; este agente só revisa.
 
 ### Testar interface

@@ -5,9 +5,9 @@
 >
 > **Confiança**: 0.85
 >
-> **Fonte**: `~/Orison/Tatico/design-systems/README.md` e `catalog.json`,
-> `cursor/docs/rodadas.md` (R01 e R02),
-> `~/Orison/Tatico/designSystem/docs/fusao-palantir.md` (F17),
+> **Fonte**: `~/Orison/Tatico/marketplace-design/README.md` e `catalog.json`,
+> `sistemas/cursor/docs/rodadas.md` (R01 e R02),
+> `~/Orison/Tatico/marketplace-design/sistemas/orison/docs/fusao-palantir.md` (F17),
 > `~/dotfiles/docs/theme.md` e `scripts/comercial/sincronizar-design-system.py`.
 >
 > **Validado em**: 28-11-2026

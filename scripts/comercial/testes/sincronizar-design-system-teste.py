@@ -50,12 +50,12 @@ class Sincronizar(unittest.TestCase):
 
     def test_catalogo_multi_sistema(self) -> None:
         base = Path(self.tmp.name) / "multi"
-        ds_dir = base / "design-systems"
+        ds_dir = base / "marketplace-design"
         elpis_dir = base / "elpis"
-        (ds_dir / "orison").mkdir(parents=True)
-        (ds_dir / "cursor").mkdir(parents=True)
-        (ds_dir / "orison" / "DESIGN.md").write_text("---\nversion: 4.9.0\n---\n# Orison\n", encoding="utf-8")
-        (ds_dir / "cursor" / "DESIGN.md").write_text("---\nversion: 1.1.0\n---\n# Cursor\n", encoding="utf-8")
+        (ds_dir / "sistemas" / "orison").mkdir(parents=True)
+        (ds_dir / "sistemas" / "cursor").mkdir(parents=True)
+        (ds_dir / "sistemas" / "orison" / "DESIGN.md").write_text("---\nversion: 4.9.0\n---\n# Orison\n", encoding="utf-8")
+        (ds_dir / "sistemas" / "cursor" / "DESIGN.md").write_text("---\nversion: 1.1.0\n---\n# Cursor\n", encoding="utf-8")
         catalogo = ds_dir / "catalog.json"
         catalogo.write_text(
             json.dumps(
@@ -66,7 +66,7 @@ class Sincronizar(unittest.TestCase):
                             "name": "Orison DS",
                             "canonical_default": True,
                             "version": "4.9.0",
-                            "design_md": "orison/DESIGN.md",
+                            "design_md": "sistemas/orison/DESIGN.md",
                             "elpis_ref": "kb/comercial/design/references/systems/orison.md",
                             "legacy_elpis_ref": "kb/comercial/design/references/design-system.md",
                         },
@@ -75,7 +75,7 @@ class Sincronizar(unittest.TestCase):
                             "name": "DS cursor (Orison)",
                             "canonical_default": False,
                             "version": "1.1.0",
-                            "design_md": "cursor/DESIGN.md",
+                            "design_md": "sistemas/cursor/DESIGN.md",
                             "elpis_ref": "kb/comercial/design/references/systems/cursor.md",
                         },
                     ]
