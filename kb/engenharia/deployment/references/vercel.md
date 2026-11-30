@@ -48,6 +48,13 @@ implementa produção, recuperação ou mudança de tráfego. Timeout requer
 reconciliação antes de nova tentativa. Falha de autenticação não autoriza
 publicação temporária sem conta.
 
+Observado em 30-11-2026, no Marketplace de Design: sem `.vercelignore` na pasta
+enviada, a CLI aplica o `.gitignore` do repositório, e a regra `dist/` tirou
+arquivos do upload; grave um `.vercelignore` explícito. Em sessão de agente,
+`vercel project rm <projeto>` recusa sem `--confirm-name <projeto>`, e a recusa
+consome a autorização de uso único do `escrita-externa`. Monte o comando
+completo antes de pedir a autorização.
+
 ## Superfície descoberta e destino funcional
 
 Foram descobertas 82 famílias raiz e 585 entradas, incluindo grupos. A ajuda é

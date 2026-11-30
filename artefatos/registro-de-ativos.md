@@ -3270,3 +3270,9 @@ três cópias iguais; `validar-ativos.py` retornou 0 erros e 8 avisos de ceiling
 pendente. O Chief conferiu o delta, regenerou os agentes do Codex (dois TOML),
 rodou o sincronizador de commands (sem mudança) e aceitou a entrega. Gates
 documentais não provam montagem, revisão visual ou aprovação de produto.
+
+## 30-11-2026 · Referência Vercel: remoção e upload
+
+Piece p-261130-02 (arc-261130-181357-w3): `kb/engenharia/deployment/references/vercel.md`
+registra que `vercel project rm` em sessão de agente exige `--confirm-name` e que
+a pasta enviada precisa de `.vercelignore` explícito. Gate: `validar-ativos.py`.
