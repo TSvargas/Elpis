@@ -37,7 +37,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v9
+version: v10
 
 # Formato por integração:
 #
@@ -523,24 +523,33 @@ integrations:
     Leitor anônimo dos scripts SQL públicos (MIT) da Receita Federal e executor
     SQLite local, sem conta ou credencial.
   scope: >-
-    Base normativa SQLite da Reforma Tributária do Consumo (B0001 a V0073+ e
-    afterMigrate.sql), enquadramento LC 116, NBS 2.0, CST, cClassTrib e cIndOp e
+    Base normativa SQLite da Reforma Tributária do Consumo (B0001 a V0073,
+    beforeMigrate.sql e afterMigrate.sql), enquadramento LC 116, NBS 2.0, CST, cClassTrib e cIndOp e
     simulação determinística de Base de Cálculo Unificada, CBS e IBS na NFS-e
     (Regime Regular e Simples Nacional).
   authority: >-
     Decisões 1A e 1B do Nobel em 23-11-2026 para enquadramento e simulação
-    fiscal em controladoria/fiscal na conta própria.
+    fiscal em controladoria/fiscal na conta própria. Decisão 2A mantém veto como
+    evidência fiscal até reconferência e liberação pelo Nobel.
   barrier: >-
-    scripts/controladoria/rtc.py fixa a origem pública oficial, compila o SQLite
-    em diretório externo à filebase por troca atômica após PRAGMA
-    foreign_key_check e quick_check, corrige o deslocamento de NBSA_ANXO_ID
-    (Issue #19) e executa cálculos puros sem escrita externa.
+    rtc.py restringe o download ao repositório oficial, tag 1.7.2, commit
+    39363aa84103c6d58f7e8e76acb2f592691ec382, e verifica SHA-256 do tarball
+    4d7cc4c5c81c747adefd35d13f2c158f629ec757030da84f6e2870938c9f6954
+    antes de executar SQL. Confere manifesto SQL, 75 arquivos, sequência e
+    callbacks; limites de 8 MiB comprimidos, 4 MiB por SQL e 8 MiB SQL expandidos.
+    Não aceita --url. Entrada --sql-dir exige proveniência explícita e digest,
+    sem atestado automático de origem oficial. Publicação atômica externa à
+    filebase após foreign_key_check e quick_check, esquema 2; consultas são
+    somente leitura. Preserva anexos oficiais com ressalva, sem remendo +1.
+    Recusa classe/regime/vigência/base/domínio não cobertos e multitem, sem
+    valores e com saída não zero. Compra pública só cobre União em 2027-2028.
   ceiling: DENTRO
   ceiling_evidence: >-
-    Fonte pública sob licença MIT sem credencial e banco SQLite local somente
-    leitura nas consultas e simulações. Compilação integral da versão V0073 (55
-    tabelas, 5,5 MB, 0 erro de FK) e suíte offline aprovadas em 23-11-2026.
-  validated: '2026-11-23'
+    Fonte pública MIT sem credencial. Escrita limitada à base SQLite local;
+    consultas e simulações somente leitura. Em 01-12-2026, base temporária V0073
+    recompilada sem remendo, 75 scripts, 5529600 bytes e zero violação de FK.
+    Suíte offline e vetores oficiais do recorte documentado não liberam uso fiscal.
+  validated: '2026-12-01'
   system_owner: Receita Federal do Brasil e SERPRO publicam os repositórios oficiais.
   binding_steward: Orison, por arquiteto-ativos.
   ownership_evidence: >-
@@ -555,11 +564,14 @@ integrations:
     lifecycle: SEM RESPOSTA
   connection-check:
     result: VALIDADA
-    date: '2026-11-23'
+    date: '2026-12-01'
     method: >-
-      Compilação integral da base V0073 por rtc.py atualizar (resultado
-      ATUALIZADA, 74 scripts aplicados, 81 vínculos de NBS_APLICAVEL corrigidos)
-      e consultas de enquadramento LC 116 1.01..1.09 e cálculo ADR003 da NFS-e.
+      Download anônimo do commit fixado e digest conferido; recompilação temporária
+      V0073 com manifesto SQL SHA-256
+      01a71e8c95d4ab4e9f41603d61e3fa48c9bdfe2025c2240d6e4d735c6b4e13e9.
+      T1, T2, T4, T5 e RG12 conferidos offline por vetores oficiais transpostos;
+      T3 e issue_total_cbs recusados por multitem. Não executado motor Java nem
+      validada equivalência integral. Anexos não reconciliados. Veto fiscal mantido.
 
 - id: overture-lugares-publico
   name: Overture Maps Places — base pública de lugares

@@ -3276,3 +3276,17 @@ documentais não provam montagem, revisão visual ou aprovação de produto.
 Piece p-261130-02 (arc-261130-181357-w3): `kb/engenharia/deployment/references/vercel.md`
 registra que `vercel project rm` em sessão de agente exige `--confirm-name` e que
 a pasta enviada precisa de `.vercelignore` explícito. Gate: `validar-ativos.py`.
+
+## 01-12-2026 · RTC recusa em vez de calcular errado (decisão 2A)
+
+Correção da revisão do commit `78cbb36`, decidida pelo Nobel em 23-11-2026 e
+feita pelo Worker profundo no handoff 261201-190138-codex. `rtc.py` recusa, com
+erro tipado, sem valores e com saída não zero, classe tributária, vigência,
+regime, base, domínio e multitem não cobertos; fixa a revisão oficial 1.7.2
+(commit `39363aa8…`, SHA-256 do tarball `4d7cc4c5…`) e não aceita `--url`.
+Tasks `simular-tributacao-rtc` e `atualizar-base-rtc` em v2, KB fiscal e binding
+`receita-rtc` (contratos v10) atualizados por delta. O veto como evidência
+fiscal segue até a reconferência e a liberação pelo Nobel. Gates: suíte
+`rtc-teste.py` com 23 testes, `validar-ativos.py` com 0 erros e 8 avisos
+preexistentes, `md-format --check` nos cinco Markdown. Pendente: motor Java e
+equivalência integral com a suíte oficial.

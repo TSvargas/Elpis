@@ -5,6 +5,12 @@ from __future__ import annotations
 
 from decimal import Decimal
 import json
+import io
+import hashlib
+import sqlite3
+import tarfile
+from contextlib import closing, redirect_stdout
+from unittest.mock import patch
 from pathlib import Path
 import sys
 import tempfile
@@ -64,7 +70,8 @@ CREATE TABLE SITUACAO_TRIBUTARIA (
     SITR_CD TEXT NOT NULL,
     SITR_DESCRICAO TEXT NOT NULL,
     SITR_INICIO_VIGENCIA TEXT NOT NULL,
-    SITR_FIM_VIGENCIA TEXT
+    SITR_FIM_VIGENCIA TEXT,
+    SITR_IND_GIBSCBS INTEGER NOT NULL
 );
 CREATE TABLE TRIBUTO_SITUACAO_TRIBUTARIA (
     TRST_ID INTEGER PRIMARY KEY,
@@ -220,7 +227,7 @@ CREATE TABLE TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL (
 SQL_V0073 = """
 PRAGMA foreign_keys = ON;
 INSERT INTO VERSAO_BASE_DADO (VRBD_DATA, VRBD_DESCRICAO, VRBD_VERSAO_BASE_DADO)
-VALUES ('2026-11-09 00:00:00', 'Base de teste V0073', 'V0073');
+VALUES ('2026-11-09 00:00:00', 'Base de teste V0073', 'V0002');
 
 INSERT INTO TRIBUTO VALUES
 (1, 'Imposto Seletivo', 'IS', 'UNIÃO', '2027-01-01', NULL),
@@ -251,9 +258,9 @@ INSERT INTO ANEXO VALUES
 (817, 'XI', 'Soberania e segurança da informação', '1.1', 'Segurança em Tecnologia da Informação', '2026-01-01', NULL);
 
 INSERT INTO SITUACAO_TRIBUTARIA VALUES
-(1, '000', 'Tributação integral', '2026-01-01', NULL),
-(2, '200', 'Alíquota reduzida', '2026-01-01', NULL),
-(3, '999', 'Situação expirada ou de IS', '2025-01-01', '2025-12-31');
+(1, '000', 'Tributação integral', '2026-01-01', NULL, 1),
+(2, '200', 'Alíquota reduzida', '2026-01-01', NULL, 1),
+(3, '999', 'Situação expirada ou de IS', '2025-01-01', '2025-12-31', 0);
 
 INSERT INTO TRIBUTO_SITUACAO_TRIBUTARIA VALUES
 (1, 1, 2, '2026-01-01', NULL),
@@ -337,6 +344,177 @@ INSERT INTO TRANSICAO_ALIQUOTA_COMPRA_GOV_SIMPLES_NACIONAL VALUES
 """
 
 
+# Entradas transpostas da Receita 1.7.2, commit 39363aa84103c6d58f7e8e76acb2f592691ec382.
+# src/test/resources/entradas/arredondamento; expectativas dos testes Java da mesma revisão.
+CASOS_OFICIAIS = json.loads(r'''
+{
+  "T1": {
+    "id": "arred-rg01",
+    "versao": "0.0.1",
+    "dhFatoGerador": "2026-10-20T10:00:00-03:00",
+    "municipio": 3550308,
+    "uf": "SP",
+    "tpDoc": 55,
+    "itens": [
+      {
+        "numero": 1,
+        "cst": "000",
+        "cClassTrib": "000001",
+        "baseCalculo": 25.0,
+        "ncm": "84713012"
+      }
+    ]
+  },
+  "T2": {
+    "id": "arred-rg02",
+    "versao": "0.0.1",
+    "dhFatoGerador": "2027-03-15T10:00:00-03:00",
+    "municipio": 3550308,
+    "uf": "SP",
+    "tpDoc": 55,
+    "itens": [
+      {
+        "numero": 1,
+        "cst": "000",
+        "cClassTrib": "000001",
+        "baseCalculo": 12.0,
+        "ncm": "84713012",
+        "aliquotasNominais": {
+          "cbs": 8.8,
+          "ibsEstadual": 0.05,
+          "ibsMunicipal": 0.05
+        }
+      }
+    ]
+  },
+  "T3": {
+    "id": "arred-rg03",
+    "versao": "0.0.1",
+    "dhFatoGerador": "2026-10-20T10:00:00-03:00",
+    "municipio": 3550308,
+    "uf": "SP",
+    "tpDoc": 55,
+    "itens": [
+      {
+        "numero": 1,
+        "cst": "000",
+        "cClassTrib": "000001",
+        "baseCalculo": 14.0,
+        "ncm": "84713012"
+      },
+      {
+        "numero": 2,
+        "cst": "000",
+        "cClassTrib": "000001",
+        "baseCalculo": 14.0,
+        "ncm": "84713012"
+      }
+    ]
+  },
+  "T4": {
+    "id": "arred-rg04d",
+    "versao": "0.0.1",
+    "dhFatoGerador": "2027-03-15T10:00:00-03:00",
+    "municipio": 3550308,
+    "uf": "SP",
+    "tpDoc": 55,
+    "itens": [
+      {
+        "numero": 1,
+        "cst": "200",
+        "cClassTrib": "200034",
+        "baseCalculo": 1000000.0,
+        "ncm": "03061200",
+        "aliquotasNominais": {
+          "cbs": 8.8123,
+          "ibsEstadual": 0.05,
+          "ibsMunicipal": 0.05
+        }
+      }
+    ]
+  },
+  "T5": {
+    "id": "arred-rg05",
+    "versao": "0.0.1",
+    "dhFatoGerador": "2027-03-15T10:00:00-03:00",
+    "municipio": 3550308,
+    "uf": "SP",
+    "tpDoc": 55,
+    "itens": [
+      {
+        "numero": 1,
+        "cst": "000",
+        "cClassTrib": "000001",
+        "baseCalculo": 12.0,
+        "ncm": "84713012",
+        "aliquotasNominais": {
+          "cbs": 8.8,
+          "ibsEstadual": 0.05,
+          "ibsMunicipal": 0.05
+        }
+      }
+    ],
+    "gCompraGov": {
+      "tpEnteGov": 1,
+      "tpOperGov": 1
+    }
+  },
+  "issue_total_cbs": {
+    "id": "zz20260000000000001119544",
+    "versao": "0.0.1",
+    "dataHoraEmissao": "2026-11-12T03:00:00Z",
+    "municipio": 4313409,
+    "uf": "RS",
+    "itens": [
+      {
+        "numero": 1,
+        "ncm": "95030010",
+        "cst": "000",
+        "baseCalculo": 2315.79,
+        "quantidade": 1,
+        "unidade": "UN",
+        "tributacaoRegular": {
+          "cst": "000",
+          "cClassTrib": "000000"
+        },
+        "cClassTrib": "000001"
+      },
+      {
+        "numero": 2,
+        "ncm": "95030010",
+        "cst": "000",
+        "baseCalculo": 690.52,
+        "quantidade": 1,
+        "unidade": "UN",
+        "tributacaoRegular": {
+          "cst": "000",
+          "cClassTrib": "000000"
+        },
+        "cClassTrib": "000001"
+      }
+    ]
+  },
+  "RG12_base_unificada_nfse": {
+    "anoFatoGerador": 2026,
+    "opSimpNac": "1",
+    "situacao": "locacao9903",
+    "vServ": 1000.0,
+    "vDescIncond": 0.0,
+    "vISSQN": 0.0,
+    "vPIS": 0.0,
+    "vCOFINS": 0.0,
+    "locacao": {
+      "pCopropriedade": 33.33,
+      "vTotOper": 1000.05,
+      "vDescIncondTot": 0.0,
+      "somaAjustesLocImoveis": 0.0
+    }
+  }
+}
+''')
+TARBALL_OFICIAL = None
+
+
 class RtcTeste(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -346,28 +524,34 @@ class RtcTeste(unittest.TestCase):
         (self.sql_dir / "criacao").mkdir(parents=True)
         (self.sql_dir / "manutencao").mkdir(parents=True)
         (self.sql_dir / "criacao/B0001__base.sql").write_text(SQL_CRIAR, encoding="utf-8")
-        (self.sql_dir / "manutencao/V0073__carga.sql").write_text(SQL_V0073, encoding="utf-8")
+        (self.sql_dir / "manutencao/V0002__carga.sql").write_text(SQL_V0073, encoding="utf-8")
+        (self.sql_dir / "criacao/beforeMigrate.sql").write_text("PRAGMA encoding = 'UTF-8';", encoding="utf-8")
         (self.sql_dir / "criacao/afterMigrate.sql").write_text("ANALYZE;", encoding="utf-8")
         self.dados = self.pasta / "dados"
 
     def executar(self, *args: str) -> dict:
-        return rtc.executar(rtc.argumentos(["--diretorio", str(self.dados), *args]))
+        argumentos = list(args)
+        if args[0] == "atualizar" and "--sql-dir" in args:
+            argumentos += ["--proveniencia", "fixture sintetica rtc-teste.py"]
+        elif args[0] in ("calcular-nfse", "enquadrar") and "--data" not in args:
+            argumentos += ["--data", "2026-12-01"]
+        return rtc.executar(rtc.argumentos(["--diretorio", str(self.dados), *argumentos]))
 
-    def test_compila_base_corrige_issue_19_e_evita_recarga_desnecessaria(self):
+    def test_compila_base_preserva_issue_19_e_evita_recarga_desnecessaria(self):
         recibo = self.executar("atualizar", "--sql-dir", str(self.sql_dir))
         self.assertEqual(recibo["resultado"], "ATUALIZADA")
-        self.assertEqual(recibo["versao_base"], "V0073")
-        self.assertEqual(recibo["correcoes_aplicadas"]["nbs_aplicavel_anxo_id_issue_19"], 1)
+        self.assertEqual(recibo["versao_base"], "V0002")
+        self.assertEqual(recibo["correcoes_aplicadas"], {})
         self.assertEqual(self.executar("atualizar", "--sql-dir", str(self.sql_dir))["resultado"], "JA_ATUALIZADA")
 
         # Issue #7 (prefixo '122011' casando com NBS de 9 dígitos '122011100')
-        # e Issue #19 (NBSA_ANXO_ID corrigido de 730 'Vinhaça' para 731 'Ensino Infantil')
+        # e Issue #19 (NBSA_ANXO_ID de origem preservado; mapeamento ainda não reconciliado)
         enq_edu = self.executar("enquadrar", "--nbs", "122011100", "--cclasstrib", "200028", "--data", "2026-12-01")
         self.assertEqual(len(enq_edu["vinculos_nbs_aplicavel"]), 1)
         vinculo = enq_edu["vinculos_nbs_aplicavel"][0]
-        self.assertEqual(vinculo["anexo_id"], 731)
-        self.assertEqual(vinculo["anexo_numero"], "II")
-        self.assertIn("Ensino Infantil", vinculo["anexo_texto"])
+        self.assertEqual(vinculo["anexo_id"], 730)
+        self.assertEqual(vinculo["anexo_numero"], "IX")
+        self.assertIn("Vinhaça", vinculo["anexo_texto"])
 
     def test_enquadramento_ti_filtra_vigencia_issues_11_e_12(self):
         self.executar("atualizar", "--sql-dir", str(self.sql_dir))
@@ -432,11 +616,9 @@ class RtcTeste(unittest.TestCase):
         # Issue #3 / #10 (parte 2): itens 2315,79 e 690,52 em 2026 (CBS 0,9%)
         # Item 1 = 20,84; Item 2 = 6,21; Total CBS = 27,05 (e não 27,06 sobre 3006,31)
         itens = json.dumps([{"valor_servico": "2315.79"}, {"valor_servico": "690.52"}])
-        issue_total = self.executar("calcular-nfse", "--itens-json", itens, "--data", "2026-12-01")
-        tot_cbs = issue_total["regime_regular"]["totais"]
-        self.assertEqual(tot_cbs["vBCIBSCBS"], "3006.31")
-        self.assertEqual(tot_cbs["vCBS"], "27.05")
-        self.assertEqual(tot_cbs["vIBS"], "3.01")
+        with self.assertRaises(rtc.Falha) as falha:
+            self.executar("calcular-nfse", "--itens-json", itens, "--data", "2026-12-01")
+        self.assertEqual(falha.exception.recibo["erro"], "multiplos_itens_nao_implementado")
 
         # T4: 1.000.000,00 com CBS 8,8123% e redução de 60% (cClassTrib 200044) -> pAliqEfet = 3,5249 -> vCBS = 35249,00
         t4 = self.executar(
@@ -543,5 +725,283 @@ class RtcTeste(unittest.TestCase):
         self.assertEqual(res_sn["totalItem"], "221.00")
 
 
+    def falha_cli(self, codigo, *args):
+        saida = io.StringIO()
+        with redirect_stdout(saida):
+            status = rtc.main(["--diretorio", str(self.dados), "calcular-nfse", *args])
+        recibo = json.loads(saida.getvalue())
+        self.assertNotEqual(status, 0, recibo)
+        self.assertEqual(recibo["resultado"], "FALHOU")
+        self.assertEqual(recibo["erro"], codigo)
+        self.assertFalse(set(recibo) & {"regime_regular", "simples_nacional", "totais", "base_unificada_nfse", "vCBS", "vBC"})
+        return recibo
+
+    def alterar_base(self, sql):
+        with closing(sqlite3.connect(self.dados / rtc.BANCO)) as conexao:
+            conexao.executescript(sql)
+            conexao.commit()
+
+    def test_classe_ausente_expirada_grupo_cst_e_vinculo_sem_valores(self):
+        alteracoes = [
+            "DELETE FROM CLASSIFICACAO_TRIBUTARIA WHERE CLTR_ID=1",
+            "UPDATE CLASSIFICACAO_TRIBUTARIA SET CLTR_FIM_VIGENCIA='2026-11-30' WHERE CLTR_ID=1",
+            "UPDATE SITUACAO_TRIBUTARIA SET SITR_IND_GIBSCBS=0 WHERE SITR_ID=1",
+            "UPDATE SITUACAO_TRIBUTARIA SET SITR_FIM_VIGENCIA='2026-11-30' WHERE SITR_ID=1",
+            "UPDATE TRIBUTO_SITUACAO_TRIBUTARIA SET TRST_FIM_VIGENCIA='2026-11-30' WHERE TRST_SITR_ID=1 AND TRST_TBTO_ID=3",
+            "UPDATE TRIBUTO_SITUACAO_TRIBUTARIA SET TRST_INICIO_VIGENCIA='2027-01-01' WHERE TRST_SITR_ID=1 AND TRST_TBTO_ID=2",
+            "UPDATE TRIBUTO SET TBTO_FIM_VIGENCIA='2026-11-30' WHERE TBTO_ID=4",
+        ]
+        for sql in alteracoes:
+            with self.subTest(sql=sql):
+                self.executar("atualizar", "--sql-dir", str(self.sql_dir), "--forcar")
+                self.alterar_base(sql)
+                self.falha_cli("cclasstrib_invalido_ou_fora_de_vigencia", "--data", "2026-12-01", "--valor-servico", "100")
+
+    def test_isencao_e_classes_sem_pipeline_sao_recusadas(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        for cst, tipo, grupo, erro in [("400", "Sem alíquota", 0, "cclasstrib_invalido_ou_fora_de_vigencia"), ("515", "Padrão", 1, "classe_tributaria_nao_implementada"), ("200", "Fixa", 1, "classe_tributaria_nao_implementada")]:
+            with self.subTest(cst=cst):
+                self.alterar_base(f"UPDATE SITUACAO_TRIBUTARIA SET SITR_CD='{cst}',SITR_IND_GIBSCBS={grupo} WHERE SITR_ID=1; UPDATE CLASSIFICACAO_TRIBUTARIA SET CLTR_TIPO_ALIQUOTA='{tipo}' WHERE CLTR_ID=1")
+                self.falha_cli(erro, "--data", "2026-12-01", "--valor-servico", "100")
+
+    def test_base_negativa_e_ajuste_invalido_interrompem_antes_dos_valores(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        for argumentos in [
+            ["--desconto-incondicional", "101"],
+            ["--desconto-incondicional", "100.0001"],
+            ["--ajustes-json", '[{"tpAjusteBC":"101","vAjusteAplic":"100"}]'],
+            ["--ajustes-json", '[{"tpAjusteBC":"199","vAjusteAplic":"1"}]'],
+        ]:
+            with self.subTest(argumentos=argumentos):
+                self.falha_cli("base_calculo_invalida", "--data", "2026-12-01", "--valor-servico", "100", *argumentos)
+
+    def test_data_obrigatoria_sem_aliquota_de_reposicao(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        self.falha_cli("data_referencia_obrigatoria", "--valor-servico", "100")
+        for data in ("2025-12-31", "2028-01-01"):
+            self.falha_cli("ano_anterior_inicio_rtc" if data < "2026" else "aliquota_referencia_sem_vigencia_ou_ambigua", "--data", data, "--valor-servico", "100")
+        self.alterar_base("DELETE FROM ALIQUOTA_REFERENCIA WHERE ALRE_TBTO_ID=4")
+        self.falha_cli("aliquota_referencia_sem_vigencia_ou_ambigua", "--data", "2026-12-01", "--valor-servico", "100")
+        # Parâmetros explícitos continuam possíveis, sem inventar alíquota de referência.
+        r = self.executar("calcular-nfse", "--data", "2027-01-01", "--valor-servico", "100", "--aliquota-cbs", "8.8", "--aliquota-ibs-uf", "0.05", "--aliquota-ibs-mun", "0.05")
+        self.assertEqual(r["regime_regular"]["totais"]["vIBSMun"], "0.05")
+
+    def test_regime_simples_nao_troca_data_nem_nao_optante(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        comum = ["--regime", "simples", "--valor-servico", "100", "--reg-ap-sn", "1", "--p-cbs-sn", "0.9", "--p-ibs-sn", "0.1", "--fator-r", "s"]
+        self.falha_cli("regime_incoerente", *comum, "--op-simp-nac", "1", "--data", "2027-01-01")
+        self.falha_cli("regime_simples_fora_do_escopo", *comum, "--op-simp-nac", "3", "--data", "2026-12-01")
+        for op, regime, ap in [("2", "regular", "1"), ("1", "regular", "1"), ("3", "regular", "1"), ("3", "regular", "3"), ("3", "simples", "3")]:
+            self.falha_cli("regime_incoerente", "--data", "2027-01-01", "--regime", regime, "--op-simp-nac", op, "--reg-ap-sn", ap)
+        enq = self.executar("enquadrar", "--item-lc116", "1.01", "--data", "2026-12-01")
+        self.assertEqual(enq["atividades_nfse_simples_nacional"], [])
+        with rtc.ler_banco(self.dados) as c:
+            escolha = rtc.escolher_par_aliquotas_sn(c, data_ref="2026-12-01", cativ_sn="09", fator_r=True, impedimento_sublimite=False, fatos={})
+        self.assertFalse(escolha["admissivel"])
+
+    def test_simples_verifica_vigencia_do_cst_e_vinculos(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        self.alterar_base("UPDATE TRIBUTO_SITUACAO_TRIBUTARIA SET TRST_FIM_VIGENCIA='2026-12-31' WHERE TRST_SITR_ID=1 AND TRST_TBTO_ID=4")
+        self.falha_cli("cclasstrib_invalido_ou_fora_de_vigencia", "--data", "2027-01-01", "--regime", "simples", "--op-simp-nac", "3", "--reg-ap-sn", "1", "--fator-r", "s", "--p-cbs-sn", "0.9", "--p-ibs-sn", "0.1")
+
+    def test_multitem_recusado_nos_dois_regimes_com_e_sem_desconto(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        for regime in ("regular", "simples"):
+            for desconto in ("0", "20"):
+                args = ["--regime", regime, "--desconto-incondicional", desconto, "--data", "2027-01-01", "--itens-json", '[{"valor_servico":"100"},{"valor_servico":"100"}]']
+                if regime == "simples":
+                    args += ["--op-simp-nac", "3", "--reg-ap-sn", "1"]
+                self.falha_cli("multiplos_itens_nao_implementado", *args)
+
+    def test_compra_publica_recusa_ente_ou_periodo_nao_coberto(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        for regime in ("regular", "simples"):
+            for ente, data in [(2, "2027-01-01"), (3, "2027-01-01"), (4, "2027-01-01"), (1, "2026-12-01"), (1, "2029-01-01")]:
+                args = ["--regime", regime, "--data", data, "--tp-ente-gov", str(ente), "--valor-servico", "100"]
+                if regime == "simples":
+                    args += ["--op-simp-nac", "3", "--reg-ap-sn", "1"]
+                self.falha_cli("compra_publica_fora_do_escopo", *args)
+
+    def test_escala_e_percentuais_tem_dominio_limitado(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        self.falha_cli("valor_decimal_invalido", "--data", "2026-12-01", "--valor-servico", "1.0050000000000000000000000000001")
+        for campo in ("reducao-cbs", "reducao-ibs-uf", "reducao-ibs-mun", "diferimento", "redutor-compra-gov"):
+            args = ["--data", "2027-01-01", "--valor-servico", "100", f"--{campo}", "100.0001"]
+            if campo == "redutor-compra-gov":
+                args += ["--tp-ente-gov", "1"]
+            self.falha_cli("percentual_fora_do_dominio", *args)
+        r = self.executar("calcular-nfse", "--data", "2026-12-01", "--valor-servico", "1.0051")
+        self.assertEqual(r["base_unificada_nfse"]["base_rg"], "1.01")
+        r = self.executar("calcular-nfse", "--data", "2026-12-01", "--valor-servico", "100", "--diferimento", "100")
+        self.assertEqual(r["regime_regular"]["totais"]["vTotTrib"], "0.00")
+
+    def test_json_numerico_preserva_escala_antes_de_validar(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        for campo, valor in [
+            ("--itens-json", '[{"valor_servico":1.0050000000000000000000000000001}]'),
+            ("--ajustes-json", '[{"tpAjusteBC":"101","vAjusteAplic":0.000000000000000000000001}]'),
+        ]:
+            self.falha_cli("valor_decimal_invalido", "--data", "2026-12-01", "--valor-servico", "100", campo, valor)
+        self.falha_cli("valor_decimal_invalido", "--data", "2026-12-01", "--situacao", "locacao9903", "--locacao-json", '{"vTotOper":1.0050000000000000000000000000001}')
+
+    def test_anexos_94_95_preservam_dado_oficial_sem_remendo(self):
+        p = self.sql_dir / "manutencao/V0002__carga.sql"
+        p.write_text(p.read_text() + "\nINSERT INTO ANEXO VALUES(820,'X','Museus','1','Museus','2026-01-01',NULL),(821,'X','Militares','2','Equipamentos militares','2026-01-01',NULL); INSERT INTO NBS_APLICAVEL VALUES(94,'122011',39,820,'2026-01-01',NULL),(95,'122011',39,821,'2026-01-01',NULL);", encoding="utf-8")
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        with rtc.ler_banco(self.dados) as c:
+            self.assertEqual([tuple(r) for r in c.execute("SELECT NBSA_ID,NBSA_ANXO_ID FROM NBS_APLICAVEL WHERE NBSA_ID IN(1,94,95) ORDER BY NBSA_ID")], [(1,730),(94,820),(95,821)])
+
+    def test_origem_local_exige_proveniencia_e_recompila_delta_de_conteudo(self):
+        with self.assertRaises(rtc.Falha) as f:
+            rtc.atualizar(self.dados, sql_dir=self.sql_dir)
+        self.assertEqual(f.exception.recibo["erro"], "proveniencia_sql_local_obrigatoria")
+        r1 = self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        p = self.sql_dir / "manutencao/V0002__carga.sql"
+        p.write_text(p.read_text() + "\n-- conteudo mudou sem mudar V0002\n", encoding="utf-8")
+        r2 = self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        self.assertEqual(r2["resultado"], "ATUALIZADA")
+        self.assertNotEqual(r1["digest_sql"], r2["digest_sql"])
+
+    def test_proveniencia_alterada_e_versao_sql_divergente_nao_sao_ignoradas(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        r = rtc.atualizar(self.dados, sql_dir=self.sql_dir, proveniencia="outra origem autorizada")
+        self.assertEqual(r["resultado"], "ATUALIZADA")
+        with rtc.ler_banco(self.dados) as c:
+            self.assertEqual(c.execute("SELECT proveniencia FROM ELPIS_METADADOS").fetchone()[0], r["proveniencia"])
+        anterior = (self.dados / rtc.BANCO).read_bytes()
+        p = self.sql_dir / "manutencao/V0002__carga.sql"
+        p.write_text(p.read_text() + "\nUPDATE VERSAO_BASE_DADO SET VRBD_VERSAO_BASE_DADO='V0073';\n")
+        with self.assertRaises(rtc.Falha) as f:
+            self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        self.assertEqual(f.exception.recibo["erro"], "metadados_versao_sql_divergentes")
+        self.assertEqual((self.dados / rtc.BANCO).read_bytes(), anterior)
+
+    def test_parametro_de_outro_regime_nao_e_ignorado(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        self.falha_cli("parametro_incompativel_com_regime", "--data", "2026-12-01", "--p-cbs-sn", "1")
+        for campo in ("reducao-cbs", "diferimento", "redutor-compra-gov", "aliquota-cbs"):
+            self.falha_cli("parametro_incompativel_com_regime", "--data", "2027-01-01", "--regime", "simples", "--op-simp-nac", "3", "--reg-ap-sn", "1", f"--{campo}", "1")
+        self.falha_cli("percentual_fora_do_dominio", "--data", "2027-01-01", "--regime", "simples", "--op-simp-nac", "3", "--reg-ap-sn", "1", "--diferimento", "101")
+
+    def test_callback_sequencia_conjunto_e_tamanho_sao_obrigatorios(self):
+        self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+        anterior = (self.dados / rtc.BANCO).read_bytes()
+        with patch.object(rtc, "LIMITE_ARQUIVO_SQL", 10):
+            with self.assertRaises(rtc.Falha) as f:
+                self.executar("atualizar", "--sql-dir", str(self.sql_dir), "--forcar")
+            self.assertEqual(f.exception.recibo["erro"], "sql_expandido_excede_limite")
+        for nome, conteudo, codigo in [("manutencao/V0004__salto.sql", "SELECT 1;", "sequencia_migracoes_invalida"), ("criacao/intruso.sql", "SELECT 1;", "conjunto_sql_invalido")]:
+            alvo = self.sql_dir / nome
+            alvo.write_text(conteudo)
+            with self.assertRaises(rtc.Falha) as f:
+                self.executar("atualizar", "--sql-dir", str(self.sql_dir), "--forcar")
+            self.assertEqual(f.exception.recibo["erro"], codigo)
+            # Cada contraprova usa uma árvore nova; o banco publicado continua intacto.
+            alvo.rename(self.pasta / alvo.name)
+        (self.sql_dir / "criacao/afterMigrate.sql").rename(self.pasta / "afterMigrate.sql")
+        with self.assertRaises(rtc.Falha) as f:
+            self.executar("atualizar", "--sql-dir", str(self.sql_dir), "--forcar")
+        self.assertEqual(f.exception.recibo["erro"], "callback_sql_ausente")
+        self.assertEqual((self.dados / rtc.BANCO).read_bytes(), anterior)
+
+    def test_origem_remota_restrita_e_digest_antes_de_sql(self):
+        with patch.object(rtc, "build_opener") as abrir:
+            with self.assertRaises(rtc.Falha) as f:
+                rtc.baixar_sql_tarball("https://github.com/atacante/repo", self.pasta / "src")
+            self.assertEqual(f.exception.recibo["erro"], "origem_rtc_nao_aprovada")
+            abrir.assert_not_called()
+        with self.assertRaises(rtc.Falha) as f:
+            rtc.extrair_sql_tarball(b"nao e repositorio", self.pasta / "src")
+        self.assertEqual(f.exception.recibo["erro"], "digest_tarball_divergente")
+        redir = rtc.RedirecionamentoSeguro()
+        self.assertIsNone(redir.redirect_request(None, None, 302, "", {}, "https://codeload.github.com/atacante/repo/tar.gz/main"))
+
+    def test_tarball_limita_expansao_tipo_conjunto_e_digest_do_callback(self):
+        prefixo = f"calculadora-rtc-regime-regular-{rtc.REVISAO_OFICIAL}/flyway/sql/"
+        def arquivo(alterar):
+            dados = io.BytesIO()
+            with tarfile.open(fileobj=dados, mode="w:gz") as tar:
+                nomes = ["criacao/B0001__base.sql", "criacao/beforeMigrate.sql", "criacao/afterMigrate.sql"] + [f"manutencao/V{i:04d}__carga.sql" for i in range(2, 74)]
+                for numero, nome in enumerate(nomes):
+                    info = tarfile.TarInfo(prefixo + nome)
+                    conteudo = b"SELECT 1;"
+                    info.size = len(conteudo)
+                    alterar(info, numero)
+                    tar.addfile(info, io.BytesIO(conteudo) if info.isfile() else None)
+            return dados.getvalue()
+        casos = [
+            (lambda m,n: setattr(m,"type",tarfile.SYMTYPE) if n==0 else None, "membro_sql_invalido"),
+            (lambda m,n: setattr(m,"name",prefixo+"criacao/afterMigrate.sql") if n==0 else None, "conjunto_sql_invalido"),
+            (lambda m,n: None, "digest_sql_divergente"),
+        ]
+        for alterar, codigo in casos:
+            bruto = arquivo(alterar)
+            with self.subTest(codigo=codigo), patch.object(rtc,"SHA256_TARBALL",hashlib.sha256(bruto).hexdigest()):
+                with self.assertRaises(rtc.Falha) as f:
+                    rtc.extrair_sql_tarball(bruto, self.pasta / codigo)
+                self.assertEqual(f.exception.recibo["erro"],codigo)
+        bruto = arquivo(lambda m,n: None)
+        with patch.object(rtc,"SHA256_TARBALL",hashlib.sha256(bruto).hexdigest()), patch.object(rtc,"LIMITE_SQL_EXPANDIDO",1):
+            with self.assertRaises(rtc.Falha) as f:
+                rtc.extrair_sql_tarball(bruto,self.pasta / "expansao")
+            self.assertEqual(f.exception.recibo["erro"],"sql_expandido_excede_limite")
+        self.assertFalse((self.pasta / "expansao").exists())
+
+    def test_base_antiga_com_remendo_exige_reconstrucao(self):
+        self.dados.mkdir()
+        with closing(sqlite3.connect(self.dados / rtc.BANCO)) as c:
+            c.execute("CREATE TABLE ELPIS_METADADOS (versao_base TEXT, versao_esquema INTEGER)")
+            c.execute("INSERT INTO ELPIS_METADADOS VALUES ('V0073', 1)")
+            c.commit()
+        self.falha_cli("base_rtc_requer_reconstrucao", "--data", "2026-12-01")
+
+    def test_casos_oficiais_fixados_offline(self):
+        # Sem parâmetro adicional, roda os vetores transpostos na base sintética.
+        # Com --tarball-oficial, confere as entradas e roda na base oficial integral.
+        if TARBALL_OFICIAL is not None:
+            bruto = TARBALL_OFICIAL.read_bytes()
+            sql = rtc.extrair_sql_tarball(bruto, self.pasta / "oficial")
+            with tarfile.open(fileobj=io.BytesIO(bruto), mode="r:gz") as tar:
+                for nome, esperado in CASOS_OFICIAIS.items():
+                    caminho = f"calculadora-rtc-regime-regular-{rtc.REVISAO_OFICIAL}/src/test/resources/entradas/arredondamento/{nome}.json"
+                    self.assertEqual(json.load(tar.extractfile(caminho)), esperado)
+            rtc.atualizar(self.dados, sql_dir=sql, proveniencia=f"ReceitaFederal 1.7.2 {rtc.REVISAO_OFICIAL} sha256:{rtc.SHA256_TARBALL}")
+        else:
+            self.executar("atualizar", "--sql-dir", str(self.sql_dir))
+            self.alterar_base("INSERT INTO CLASSIFICACAO_TRIBUTARIA SELECT 45,'200034',CLTR_DESCRICAO,CLTR_MEMORIA_CALCULO,CLTR_SITR_ID,CLTR_TIPO_ALIQUOTA,CLTR_INICIO_VIGENCIA,CLTR_FIM_VIGENCIA,CLTR_TPRBSN FROM CLASSIFICACAO_TRIBUTARIA WHERE CLTR_ID=39; INSERT INTO PERCENTUAL_REDUCAO SELECT PERE_ID+100,45,PERE_TBTO_ID,PERE_VALOR,PERE_INICIO_VIGENCIA,PERE_FIM_VIGENCIA FROM PERCENTUAL_REDUCAO WHERE PERE_CLTR_ID=39")
+        esperado = {"T1": ("0.22", "0.02", "0.00", "0.02"), "T2": ("1.06", "0.01", "0.01", "0.02"), "T4": ("35249.00", "200.00", "200.00", "400.00"), "T5": ("1.07", "0.00", "0.00", "0.00")}
+        for nome, pedido in CASOS_OFICIAIS.items():
+            if "itens" not in pedido:
+                continue
+            with self.subTest(oficial=nome):
+                data = pedido.get("dhFatoGerador", pedido.get("dataHoraEmissao", "2026-11-12"))[:10]
+                if len(pedido["itens"]) != 1:
+                    itens = json.dumps([{"valor_servico": str(i["baseCalculo"])} for i in pedido["itens"]])
+                    self.falha_cli("multiplos_itens_nao_implementado", "--data", data, "--itens-json", itens)
+                    continue
+                item = pedido["itens"][0]
+                args = ["--data", data, "--valor-servico", str(item["baseCalculo"]), "--cclasstrib", item["cClassTrib"]]
+                if "aliquotasNominais" in item:
+                    a = item["aliquotasNominais"]
+                    args += ["--aliquota-cbs", str(a["cbs"]), "--aliquota-ibs-uf", str(a["ibsEstadual"]), "--aliquota-ibs-mun", str(a["ibsMunicipal"])]
+                if "gCompraGov" in pedido:
+                    args += ["--tp-ente-gov", str(pedido["gCompraGov"]["tpEnteGov"])]
+                r = self.executar("calcular-nfse", *args)
+                t = r["regime_regular"]["totais"]
+                self.assertEqual(tuple(t[k] for k in ("vCBS", "vIBSUF", "vIBSMun", "vIBS")), esperado[nome])
+                item_saida = r["regime_regular"]["itens"][0]
+                if nome == "T4":
+                    self.assertEqual(item_saida["gCBS"]["gRed"]["pAliqEfet"], "3.5249")
+                if nome == "T5":
+                    self.assertEqual(item_saida["gTribCompraGov"]["vTribCBS"], "1.06")
+        pedido = CASOS_OFICIAIS["RG12_base_unificada_nfse"]
+        r = self.executar("calcular-nfse", "--data", "2026-12-01", "--valor-servico", str(pedido["vServ"]), "--situacao", pedido["situacao"], "--locacao-json", json.dumps(pedido["locacao"]))
+        self.assertEqual(r["base_unificada_nfse"]["base_rg"], "333.32")
+
+
 if __name__ == "__main__":
+    if "--tarball-oficial" in sys.argv:
+        pos = sys.argv.index("--tarball-oficial")
+        TARBALL_OFICIAL = Path(sys.argv[pos + 1])
+        del sys.argv[pos:pos + 2]
     unittest.main()

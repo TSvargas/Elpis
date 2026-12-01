@@ -2,9 +2,9 @@
 """Enquadramento e simulação de CBS e IBS da Reforma Tributária (RTC) na NFS-e.
 
 Compila e atualiza localmente a base normativa SQLite oficial da Receita Federal
-(migrações Flyway B0001..V0073+ e afterMigrate.sql) usando apenas Python 3 e
-sqlite3 da biblioteca padrão, aplicando correções de integridade mapeadas na
-comunidade (Issue #19 de NBS_APLICAVEL). Consulta o enquadramento de serviços
+(migrações Flyway B0001..V0073 e callbacks beforeMigrate/afterMigrate) usando apenas Python 3 e
+sqlite3 da biblioteca padrão, preservando os dados da revisão oficial fixada.
+Consulta o enquadramento de serviços
 (LC 116, NBS 2.0, CST, cClassTrib e cIndOp) e calcula a Base de Cálculo
 Unificada da NFS-e, a CBS e o IBS no Regime Regular e no Simples Nacional
 seguindo a política numérica ADR003 (Decimal exato e ROUND_HALF_EVEN único por
@@ -16,8 +16,9 @@ from __future__ import annotations
 import argparse
 from contextlib import closing, contextmanager
 from datetime import date
-from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN
+from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, localcontext
 import fcntl
+import hashlib
 from http.client import HTTPException
 import io
 import json
@@ -37,11 +38,17 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
 
 
-URL_TARBALL = "https://codeload.github.com/ReceitaFederal/calculadora-rtc-regime-regular/tar.gz/refs/heads/main"
+REVISAO_OFICIAL = "39363aa84103c6d58f7e8e76acb2f592691ec382"  # tag 1.7.2
+SHA256_TARBALL = "4d7cc4c5c81c747adefd35d13f2c158f629ec757030da84f6e2870938c9f6954"
+SHA256_SQL = "01a71e8c95d4ab4e9f41603d61e3fa48c9bdfe2025c2240d6e4d735c6b4e13e9"
+URL_TARBALL = f"https://codeload.github.com/ReceitaFederal/calculadora-rtc-regime-regular/tar.gz/{REVISAO_OFICIAL}"
+LIMITE_ARQUIVO_SQL = 4 * 1024 * 1024
+LIMITE_SQL_EXPANDIDO = 8 * 1024 * 1024
+LIMITE_TARBALL = 8 * 1024 * 1024
 BANCO = "rtc.sqlite"
-VERSAO_ESQUEMA = 1
+VERSAO_ESQUEMA = 2
 DATA_ISO = re.compile(r"[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])")
-VALOR_DECIMAL = re.compile(r"-?[0-9]{1,13}(\.[0-9]{1,34})?")
+VALOR_DECIMAL = re.compile(r"-?[0-9]{1,13}(\.[0-9]{1,4})?")
 CENTAVO = Decimal("0.01")
 QUATRO_CASAS = Decimal("0.0001")
 CEM = Decimal("100")
@@ -81,17 +88,13 @@ class Falha(Exception):
 
 class RedirecionamentoSeguro(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not newurl.startswith(("https://codeload.github.com/", "https://github.com/")):
+        if newurl != URL_TARBALL:
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def diretorio_padrao() -> Path:
     return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "orison/controladoria"
-
-
-def cache_rtc() -> Path:
-    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "orison/rtc"
 
 
 @contextmanager
@@ -142,19 +145,61 @@ def decimal_seguro(valor: object, campo: str, *, permitir_negativo: bool = False
         raise Falha("valor_ausente", campo=campo)
     texto = str(valor).strip()
     if not VALOR_DECIMAL.fullmatch(texto):
-        raise Falha("valor_decimal_invalido", campo=campo, valor=texto)
+        raise Falha("valor_decimal_invalido", campo=campo)
     try:
         numero = Decimal(texto)
     except InvalidOperation:
-        raise Falha("valor_decimal_invalido", campo=campo, valor=texto) from None
+        raise Falha("valor_decimal_invalido", campo=campo) from None
     if not permitir_negativo and numero < ZERO:
-        raise Falha("valor_negativo_invalido", campo=campo, valor=texto)
+        raise Falha("valor_negativo_invalido", campo=campo)
     return numero
+
+
+def percentual(valor: object, campo: str) -> Decimal:
+    numero = decimal_seguro(valor, campo)
+    if numero > CEM:
+        raise Falha("percentual_fora_do_dominio", campo=campo)
+    return numero
+
+
+def validar_compra_publica(ente: int | None, data_ref: str | None):
+    if ente is not None and (ente != 1 or not data_ref or not "2027-01-01" <= data_ref <= "2028-12-31"):
+        raise Falha("compra_publica_fora_do_escopo", data=data_ref, ente=ente)
+
+
+def classificacao_calculavel(conexao: sqlite3.Connection, codigo: str, data_ref: str) -> sqlite3.Row:
+    linhas = conexao.execute(
+        """SELECT ct.CLTR_ID, ct.CLTR_TPRBSN, ct.CLTR_TIPO_ALIQUOTA, st.SITR_CD,
+                  st.SITR_IND_GIBSCBS
+             FROM CLASSIFICACAO_TRIBUTARIA ct
+             JOIN SITUACAO_TRIBUTARIA st ON st.SITR_ID = ct.CLTR_SITR_ID
+            WHERE ct.CLTR_CD = ?
+              AND ? BETWEEN ct.CLTR_INICIO_VIGENCIA AND COALESCE(ct.CLTR_FIM_VIGENCIA, ?)
+              AND ? BETWEEN st.SITR_INICIO_VIGENCIA AND COALESCE(st.SITR_FIM_VIGENCIA, ?)
+              AND st.SITR_IND_GIBSCBS = 1
+              AND NOT EXISTS (
+                  SELECT 1 FROM TRIBUTO t WHERE t.TBTO_ID IN (2, 3, 4)
+                  AND (NOT (? BETWEEN t.TBTO_INICIO_VIGENCIA AND COALESCE(t.TBTO_FIM_VIGENCIA, ?))
+                    OR NOT EXISTS (
+                      SELECT 1 FROM TRIBUTO_SITUACAO_TRIBUTARIA tst
+                       WHERE tst.TRST_SITR_ID = st.SITR_ID AND tst.TRST_TBTO_ID = t.TBTO_ID
+                         AND ? BETWEEN tst.TRST_INICIO_VIGENCIA AND COALESCE(tst.TRST_FIM_VIGENCIA, ?)))
+              )
+              AND (SELECT count(*) FROM TRIBUTO WHERE TBTO_ID IN (2, 3, 4)) = 3""",
+        (codigo, *([data_ref] * 8)),
+    ).fetchall()
+    if len(linhas) != 1:
+        raise Falha("cclasstrib_invalido_ou_fora_de_vigencia", cclasstrib=codigo, data=data_ref)
+    linha = linhas[0]
+    # Somente tributação ad valorem simples; outras regras exigem pipeline próprio.
+    if linha["SITR_CD"] not in ("000", "200") or linha["CLTR_TIPO_ALIQUOTA"] != "Padrão":
+        raise Falha("classe_tributaria_nao_implementada", cclasstrib=codigo)
+    return linha
 
 
 def validar_data(texto: str | None) -> str:
     if not texto:
-        return date.today().isoformat()
+        raise Falha("data_referencia_obrigatoria")
     limpo = texto.strip()
     if not DATA_ISO.fullmatch(limpo):
         raise Falha("data_invalida", data=texto)
@@ -185,71 +230,102 @@ def ordem_migracao(caminho: Path) -> int:
     return int(prefixo[1:])
 
 
-def localizar_migracoes(pasta_sql: Path) -> tuple[list[Path], list[Path], Path | None, str]:
+def localizar_migracoes(pasta_sql: Path) -> tuple[list[Path], list[Path], Path, str]:
     criacao = pasta_sql / "criacao"
     manutencao = pasta_sql / "manutencao"
     if not criacao.is_dir() or not manutencao.is_dir():
         raise Falha("diretorio_sql_invalido", sql_dir=str(pasta_sql))
     bases = sorted(criacao.glob("B*.sql"), key=ordem_migracao)
     versoes = sorted(manutencao.glob("V*.sql"), key=ordem_migracao)
-    if not bases or not versoes:
-        raise Falha("migracoes_sql_ausentes", sql_dir=str(pasta_sql))
+    if len(bases) != 1 or ordem_migracao(bases[0]) != 1 or not versoes:
+        raise Falha("sequencia_migracoes_invalida")
+    numeros = [ordem_migracao(p) for p in versoes]
+    if any(numero != indice for indice, numero in enumerate(numeros, start=2)):
+        raise Falha("sequencia_migracoes_invalida")
     after = criacao / "afterMigrate.sql"
-    ultima_versao = f"V{ordem_migracao(versoes[-1]):04d}"
-    return bases, versoes, (after if after.is_file() else None), ultima_versao
+    before = criacao / "beforeMigrate.sql"
+    if not after.is_file() or not before.is_file():
+        raise Falha("callback_sql_ausente")
+    esperados = set([*bases, *versoes, before, after])
+    arquivos = set(p for p in pasta_sql.rglob("*") if not p.is_dir())
+    if arquivos != esperados or any(p.is_symlink() for p in pasta_sql.rglob("*")):
+        raise Falha("conjunto_sql_invalido")
+    tamanhos = [p.stat().st_size for p in arquivos]
+    if max(tamanhos) > LIMITE_ARQUIVO_SQL or sum(tamanhos) > LIMITE_SQL_EXPANDIDO:
+        raise Falha("sql_expandido_excede_limite")
+    return bases, versoes, after, f"V{numeros[-1]:04d}"
+
+
+def digest_sql(pasta_sql: Path) -> str:
+    localizar_migracoes(pasta_sql)
+    manifesto = "".join(
+        f"{p.relative_to(pasta_sql).as_posix()}\0{hashlib.sha256(p.read_bytes()).hexdigest()}\n"
+        for p in sorted(pasta_sql.rglob("*.sql"))
+    )
+    return hashlib.sha256(manifesto.encode()).hexdigest()
+
+
+def extrair_sql_tarball(bruto: bytes, destino: Path) -> Path:
+    if len(bruto) > LIMITE_TARBALL:
+        raise Falha("tarball_excede_limite")
+    if hashlib.sha256(bruto).hexdigest() != SHA256_TARBALL:
+        raise Falha("digest_tarball_divergente")
+    prefixo = f"calculadora-rtc-regime-regular-{REVISAO_OFICIAL}/flyway/sql/"
+    with tarfile.open(fileobj=io.BytesIO(bruto), mode="r:gz") as tar:
+        membros = [m for m in tar.getmembers() if m.name.startswith(prefixo) and not m.isdir()]
+        nomes = [m.name for m in membros]
+        if len(membros) != 75 or len(set(nomes)) != len(nomes):
+            raise Falha("conjunto_sql_invalido")
+        if any(not m.isfile() or m.size > LIMITE_ARQUIVO_SQL for m in membros):
+            raise Falha("membro_sql_invalido")
+        if sum(m.size for m in membros) > LIMITE_SQL_EXPANDIDO:
+            raise Falha("sql_expandido_excede_limite")
+        for membro in membros:
+            relativo = Path(membro.name.removeprefix(prefixo))
+            if relativo.is_absolute() or ".." in relativo.parts:
+                raise Falha("tarball_caminho_inseguro")
+            alvo = destino / relativo
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            with tar.extractfile(membro) as extraido:
+                conteudo = extraido.read(LIMITE_ARQUIVO_SQL + 1)
+            if len(conteudo) != membro.size or len(conteudo) > LIMITE_ARQUIVO_SQL:
+                raise Falha("membro_sql_invalido")
+            alvo.write_bytes(conteudo)
+    if digest_sql(destino) != SHA256_SQL:
+        raise Falha("digest_sql_divergente")
+    return destino
 
 
 def baixar_sql_tarball(url: str, destino_extracao: Path) -> Path:
-    pasta_cache = cache_rtc()
-    pasta_cache.mkdir(mode=0o700, parents=True, exist_ok=True)
-    arquivo_tar = pasta_cache / "calculadora-rtc-regime-regular.tar.gz"
-    headers = {"User-Agent": "Orison-Elpis-RTC/1.0"}
-    with build_opener(RedirecionamentoSeguro()).open(Request(url, headers=headers), timeout=120) as resposta:
-        if resposta.status != 200:
-            raise Falha("http_falhou", http=resposta.status)
-        bruto = resposta.read(64 * 1024 * 1024 + 1)
-        if len(bruto) > 64 * 1024 * 1024:
-            raise Falha("tarball_excede_limite")
-        arquivo_tar.write_bytes(bruto)
-    with tarfile.open(fileobj=io.BytesIO(bruto), mode="r:gz") as tar:
-        for membro in tar.getmembers():
-            if "/flyway/sql/" not in membro.name or ".." in Path(membro.name).parts:
-                continue
-            relativo = Path(*Path(membro.name).parts[1:])
-            alvo = (destino_extracao / relativo).resolve()
-            if not alvo.is_relative_to(destino_extracao.resolve()):
-                raise Falha("tarball_caminho_inseguro", membro=membro.name)
-            if membro.isdir():
-                alvo.mkdir(parents=True, exist_ok=True)
-            elif membro.isfile():
-                alvo.parent.mkdir(parents=True, exist_ok=True)
-                extraido = tar.extractfile(membro)
-                if extraido is not None:
-                    alvo.write_bytes(extraido.read())
-    sql_dir = destino_extracao / "flyway/sql"
-    if not sql_dir.is_dir():
-        raise Falha("diretorio_sql_ausente_no_tarball")
-    return sql_dir
+    if url != URL_TARBALL:
+        raise Falha("origem_rtc_nao_aprovada")
+    headers = {"User-Agent": "Orison-Elpis-RTC/2.0"}
+    with build_opener(RedirecionamentoSeguro()).open(Request(url, headers=headers), timeout=60) as resposta:
+        if resposta.status != 200 or resposta.geturl() != URL_TARBALL:
+            raise Falha("origem_ou_resposta_rtc_invalida")
+        bruto = resposta.read(LIMITE_TARBALL + 1)
+    return extrair_sql_tarball(bruto, destino_extracao)
 
 
-def publicada(diretorio: Path) -> tuple[str, int] | None:
+def publicada(diretorio: Path) -> tuple[str, int, str, str] | None:
     caminho = diretorio / BANCO
     if not caminho.is_file():
         return None
     try:
         with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as conexao:
             linha = conexao.execute(
-                "SELECT versao_base, versao_esquema FROM ELPIS_METADADOS"
+                "SELECT versao_base, versao_esquema, digest_sql, proveniencia FROM ELPIS_METADADOS"
             ).fetchone()
     except sqlite3.Error:
         return None
-    return (str(linha[0]), int(linha[1])) if linha else None
+    return (str(linha[0]), int(linha[1]), str(linha[2]), str(linha[3])) if linha else None
 
 
-def compilar_banco(conexao: sqlite3.Connection, pasta_sql: Path) -> dict[str, object]:
+def compilar_banco(conexao: sqlite3.Connection, pasta_sql: Path, proveniencia: str) -> dict[str, object]:
     bases, versoes, after, ultima_versao = localizar_migracoes(pasta_sql)
     conexao.executescript("PRAGMA foreign_keys = OFF; PRAGMA synchronous = OFF; PRAGMA journal_mode = MEMORY;")
-    scripts = [*bases, *versoes]
+    digest = digest_sql(pasta_sql)
+    scripts = [pasta_sql / "criacao/beforeMigrate.sql", *bases, *versoes]
     for script in scripts:
         conexao.execute("PRAGMA foreign_keys = OFF;")
         sql = re.sub(
@@ -259,47 +335,34 @@ def compilar_banco(conexao: sqlite3.Connection, pasta_sql: Path) -> dict[str, ob
             flags=re.IGNORECASE,
         )
         conexao.executescript(sql)
-    if after is not None:
-        conexao.execute("PRAGMA foreign_keys = OFF;")
-        conexao.executescript(after.read_text(encoding="utf-8"))
+    conexao.execute("PRAGMA foreign_keys = OFF;")
+    conexao.executescript(after.read_text(encoding="utf-8"))
 
-    # Correção da Issue #19 (calculadora-rtc-regime-regular): na carga B0001,
-    # os vínculos de NBS_APLICAVEL (NBSA_ID 1..94, exceto 18) ficaram deslocados
-    # em -1 no NBSA_ANXO_ID (ex.: 122011 Educação apontava para ANXO_ID 730 "Vinhaça").
+    # Preserve os vínculos oficiais: a Issue #19 não constitui migração validada.
     with conexao:
-        cursor = conexao.execute(
-            """UPDATE NBS_APLICAVEL
-                  SET NBSA_ANXO_ID = NBSA_ANXO_ID + 1
-                WHERE NBSA_ID BETWEEN 1 AND 94
-                  AND NBSA_ID != 18
-                  AND NBSA_ANXO_ID BETWEEN 730 AND 820
-                  AND (SELECT ANXO_NUMERO FROM ANEXO WHERE ANXO_ID = NBS_APLICAVEL.NBSA_ANXO_ID) = 'IX'
-                  AND (SELECT ANXO_NUMERO FROM ANEXO WHERE ANXO_ID = NBS_APLICAVEL.NBSA_ANXO_ID + 1) = 'II'
-                   OR (NBSA_ID BETWEEN 1 AND 94
-                       AND NBSA_ID != 18
-                       AND NBSA_ANXO_ID BETWEEN 730 AND 820
-                       AND EXISTS (SELECT 1 FROM ANEXO WHERE ANXO_ID = 730 AND ANXO_TEXTO_ITEM LIKE '%Vinhaça%')
-                       AND EXISTS (SELECT 1 FROM ANEXO WHERE ANXO_ID = NBS_APLICAVEL.NBSA_ANXO_ID + 1))"""
-        )
-        corrigidos_issue_19 = cursor.rowcount
+        corrigidos_issue_19 = 0
         versao_row = conexao.execute(
             "SELECT VRBD_VERSAO_BASE_DADO, VRBD_DATA FROM VERSAO_BASE_DADO ORDER BY VRBD_ID DESC LIMIT 1"
         ).fetchone()
-        versao_base = str(versao_row[0]) if versao_row else ultima_versao
-        data_base = str(versao_row[1]).split()[0] if versao_row and versao_row[1] else date.today().isoformat()
+        if not versao_row or str(versao_row[0]) != ultima_versao or not versao_row[1]:
+            raise Falha("metadados_versao_sql_divergentes")
+        versao_base = str(versao_row[0])
+        data_base = validar_data(str(versao_row[1]).split()[0])
         conexao.execute(
             """CREATE TABLE IF NOT EXISTS ELPIS_METADADOS (
                    versao_base TEXT NOT NULL,
                    data_base TEXT NOT NULL,
                    versao_esquema INTEGER NOT NULL,
                    scripts_aplicados INTEGER NOT NULL,
-                   corrigidos_issue_19 INTEGER NOT NULL
+                   corrigidos_issue_19 INTEGER NOT NULL,
+                   digest_sql TEXT NOT NULL,
+                   proveniencia TEXT NOT NULL
                )"""
         )
         conexao.execute("DELETE FROM ELPIS_METADADOS")
         conexao.execute(
-            "INSERT INTO ELPIS_METADADOS VALUES (?, ?, ?, ?, ?)",
-            (versao_base, data_base, VERSAO_ESQUEMA, len(scripts) + int(after is not None), corrigidos_issue_19),
+            "INSERT INTO ELPIS_METADADOS VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (versao_base, data_base, VERSAO_ESQUEMA, len(scripts) + 1, corrigidos_issue_19, digest, proveniencia),
         )
 
     conexao.executescript("PRAGMA journal_mode = DELETE; PRAGMA foreign_keys = ON;")
@@ -325,27 +388,43 @@ def compilar_banco(conexao: sqlite3.Connection, pasta_sql: Path) -> dict[str, ob
         "versao_base": versao_base,
         "data_base": data_base,
         "versao_esquema": VERSAO_ESQUEMA,
-        "scripts_aplicados": len(scripts) + int(after is not None),
-        "correcoes_aplicadas": {"nbs_aplicavel_anxo_id_issue_19": corrigidos_issue_19},
+        "scripts_aplicados": len(scripts) + 1,
+        "correcoes_aplicadas": {},
+        "digest_sql": digest,
+        "proveniencia": proveniencia,
+        "ressalvas": ["anexos_oficiais_nao_reconciliados_issue_19"],
         "contagens": contagens,
     }
 
 
-def atualizar(diretorio: Path, *, sql_dir: Path | None = None, url: str = URL_TARBALL, forcar: bool = False) -> dict:
+def atualizar(diretorio: Path, *, sql_dir: Path | None = None, url: str = URL_TARBALL, proveniencia: str | None = None, forcar: bool = False) -> dict:
+    if url != URL_TARBALL:
+        raise Falha("origem_rtc_nao_aprovada")
+    if sql_dir is not None and not (proveniencia and proveniencia.strip()):
+        raise Falha("proveniencia_sql_local_obrigatoria")
+    origem = f"local:{proveniencia.strip()}" if sql_dir is not None else f"oficial:{REVISAO_OFICIAL}:sha256:{SHA256_TARBALL}"
     with travar(diretorio, "atualizar-rtc.lock"):
         with tempfile.TemporaryDirectory(prefix=".rtc-carga-", dir=diretorio) as pasta_temp:
             temp = Path(pasta_temp)
             origem_sql = sql_dir.expanduser().resolve() if sql_dir is not None else baixar_sql_tarball(url, temp / "src")
+            # Compile uma cópia estável; a origem local não pode mudar entre digest e execução.
+            if sql_dir is not None:
+                localizar_migracoes(origem_sql)
+                shutil.copytree(origem_sql, temp / "sql-local")
+                origem_sql = temp / "sql-local"
             _, _, _, ultima_versao = localizar_migracoes(origem_sql)
-            if not forcar and publicada(diretorio) == (ultima_versao, VERSAO_ESQUEMA):
+            digest = digest_sql(origem_sql)
+            if not forcar and publicada(diretorio) == (ultima_versao, VERSAO_ESQUEMA, digest, origem):
                 return {
                     "resultado": "JA_ATUALIZADA",
                     "versao_base": ultima_versao,
                     "versao_esquema": VERSAO_ESQUEMA,
+                    "digest_sql": digest,
+                    "proveniencia": origem,
                 }
             caminho_banco = temp / BANCO
             with closing(sqlite3.connect(caminho_banco)) as conexao:
-                resumo = compilar_banco(conexao, origem_sql)
+                resumo = compilar_banco(conexao, origem_sql, origem)
             tamanho = caminho_banco.stat().st_size
             with caminho_banco.open("rb") as arq:
                 os.fsync(arq.fileno())
@@ -365,6 +444,12 @@ def ler_banco(diretorio: Path):
         raise Falha("base_rtc_ausente")
     with closing(sqlite3.connect(caminho.resolve().as_uri() + "?mode=ro", uri=True)) as conexao:
         conexao.row_factory = sqlite3.Row
+        try:
+            meta = conexao.execute("SELECT versao_esquema, digest_sql, proveniencia FROM ELPIS_METADADOS").fetchone()
+        except sqlite3.Error:
+            raise Falha("base_rtc_requer_reconstrucao") from None
+        if meta is None or meta[0] != VERSAO_ESQUEMA or not meta[1] or not meta[2]:
+            raise Falha("base_rtc_requer_reconstrucao")
         yield conexao
 
 
@@ -440,6 +525,7 @@ def enquadrar(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict[str
         "? BETWEEN nbs.NBS_INICIO_VIGENCIA AND COALESCE(nbs.NBS_FIM_VIGENCIA, ?)",
         "? BETWEEN io.IOIC_INICIO_VIGENCIA AND COALESCE(io.IOIC_FIM_VIGENCIA, ?)",
         "? BETWEEN ct.CLTR_INICIO_VIGENCIA AND COALESCE(ct.CLTR_FIM_VIGENCIA, ?)",
+        "st.SITR_IND_GIBSCBS = 1",
         "? BETWEEN st.SITR_INICIO_VIGENCIA AND COALESCE(st.SITR_FIM_VIGENCIA, ?)",
         """EXISTS (
                SELECT 1 FROM TRIBUTO_SITUACAO_TRIBUTARIA tst
@@ -527,12 +613,13 @@ def enquadrar(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict[str
         )
 
     # Se a busca filtrou apenas NBS ou cClassTrib fora da matriz LC 116 (ex.: Educação 122011000 / 200028),
-    # expõe também os vínculos diretos de NBS_APLICAVEL com prefixo corrigido (Issues #7, #11, #12, #19).
+    # expõe também os vínculos diretos de NBS_APLICAVEL com casamento por prefixo (Issues #7, #11, #12); conserva os anexos da origem.
     vinculos_nbs_aplicavel = []
     if nbs_filtro or cclasstrib_filtro:
         cond_nbs = [
             "? BETWEEN n.NBSA_INICIO_VIGENCIA AND COALESCE(n.NBSA_FIM_VIGENCIA, ?)",
             "? BETWEEN ct.CLTR_INICIO_VIGENCIA AND COALESCE(ct.CLTR_FIM_VIGENCIA, ?)",
+            "st.SITR_IND_GIBSCBS = 1",
             "? BETWEEN st.SITR_INICIO_VIGENCIA AND COALESCE(st.SITR_FIM_VIGENCIA, ?)",
             "? BETWEEN nbs.NBS_INICIO_VIGENCIA AND COALESCE(nbs.NBS_FIM_VIGENCIA, ?)",
             "length(nbs.NBS_CD) = 9",
@@ -586,7 +673,7 @@ def enquadrar(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict[str
                 }
             )
 
-    data_sn = max(data_ref, "2027-01-01")
+    data_sn = data_ref
     atividades_sn = [
         {
             "cativ_sn": str(l["ATSN_CATIVSN"]),
@@ -610,10 +697,12 @@ def enquadrar(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict[str
         ).fetchall()
     ]
 
-    versao_row = conexao.execute("SELECT versao_base FROM ELPIS_METADADOS").fetchone()
+    versao_row = conexao.execute("SELECT versao_base, digest_sql, proveniencia FROM ELPIS_METADADOS").fetchone()
     resposta: dict[str, object] = {
         "resultado": "CONSULTADO",
         "versao_base": str(versao_row[0]) if versao_row else None,
+        "digest_sql": versao_row[1] if versao_row else None,
+        "proveniencia": versao_row[2] if versao_row else None,
         "data_referencia": data_ref,
         "combinacoes": combinacoes,
         "vinculos_nbs_aplicavel": vinculos_nbs_aplicavel,
@@ -702,7 +791,7 @@ def calcular_base_unificada_nfse(
     deduz_cofins = cofins if ano_fato_gerador < ANO_EXTINCAO_PIS_COFINS else ZERO
 
     if situacao == "locacao9903" and isinstance(locacao, dict):
-        fator = decimal_seguro(locacao.get("pCopropriedade", "100"), "pCopropriedade") / CEM
+        fator = percentual(locacao.get("pCopropriedade", "100"), "pCopropriedade") / CEM
         v_tot_oper = decimal_seguro(locacao.get("vTotOper", valor_servico), "vTotOper")
         v_desc_tot = decimal_seguro(locacao.get("vDescIncondTot", desconto_incondicional), "vDescIncondTot")
         v_ajuste_loc = decimal_seguro(locacao.get("somaAjustesLocImoveis", "0"), "somaAjustesLocImoveis")
@@ -710,14 +799,14 @@ def calcular_base_unificada_nfse(
     else:
         base_rg_exata = valor_servico - desconto_incondicional - soma_ibs_cbs - deduz_iss - deduz_pis - deduz_cofins
 
+    if base_rg_exata < ZERO:
+        raise Falha("base_calculo_invalida", codigos=["BASE-NEGATIVA"])
     base_rg_final = arred2(base_rg_exata)
-    if base_rg_final < ZERO:
-        erros.append({"codigo": "BASE-NEGATIVA", "mensagem": f"Base de cálculo RG negativa: {texto2(base_rg_final)}"})
 
     base_sn_final: Decimal | None = None
     if op_simp_nac in (3, 4) and reg_ap_sn is not None:
         if situacao == "locacao9903" and isinstance(locacao, dict):
-            fator = decimal_seguro(locacao.get("pCopropriedade", "100"), "pCopropriedade") / CEM
+            fator = percentual(locacao.get("pCopropriedade", "100"), "pCopropriedade") / CEM
             v_tot_oper = decimal_seguro(locacao.get("vTotOper", valor_servico), "vTotOper")
             v_desc_tot = decimal_seguro(locacao.get("vDescIncondTot", desconto_incondicional), "vDescIncondTot")
             base_sn_exata = (fator * v_tot_oper) - (fator * v_desc_tot) - soma_ibs_cbs
@@ -726,12 +815,14 @@ def calcular_base_unificada_nfse(
         if situacao == "salao-parceiro" and reg_ap_sn != 3:
             base_sn_exata -= soma_parceiro
         base_sn_final = arred2(base_sn_exata)
-        if base_sn_final < ZERO:
+        if base_sn_exata < ZERO:
             erros.append({"codigo": "BASE-NEGATIVA", "mensagem": f"Base de cálculo SN negativa: {texto2(base_sn_final)}"})
 
     if op_simp_nac == 4:
         avisos.append("Optante pendente: cálculo realizado com ressalva")
 
+    if erros:
+        raise Falha("base_calculo_invalida", codigos=[e["codigo"] for e in erros])
     return {
         "base_rg": base_rg_final,
         "base_sn": base_sn_final,
@@ -741,6 +832,7 @@ def calcular_base_unificada_nfse(
 
 
 def aliquotas_referencia(conexao: sqlite3.Connection, data_ref: str) -> dict[int, Decimal]:
+    data_ref = validar_data(data_ref)
     linhas = conexao.execute(
         """SELECT ALRE_TBTO_ID AS tbto_id, ALRE_VALOR AS valor
              FROM ALIQUOTA_REFERENCIA
@@ -748,11 +840,9 @@ def aliquotas_referencia(conexao: sqlite3.Connection, data_ref: str) -> dict[int
         (data_ref, data_ref),
     ).fetchall()
     mapa = {int(l["tbto_id"]): Decimal(str(l["valor"])) for l in linhas}
-    return {
-        2: mapa.get(2, Decimal("0.9")),
-        3: mapa.get(3, Decimal("0.1")),
-        4: mapa.get(4, Decimal("0.0")),
-    }
+    if any(sum(int(l["tbto_id"]) == t for l in linhas) != 1 for t in (2, 3, 4)):
+        raise Falha("aliquota_referencia_sem_vigencia_ou_ambigua", data=data_ref)
+    return {t: mapa[t] for t in (2, 3, 4)}
 
 
 def calcular_item_regime_regular(
@@ -769,7 +859,13 @@ def calcular_item_regime_regular(
     p_dif_cbs: Decimal = ZERO,
     p_dif_ibs_uf: Decimal = ZERO,
     p_dif_ibs_mun: Decimal = ZERO,
+    data_ref: str | None = None,
 ) -> dict[str, object]:
+    for nome, valor in (("red_cbs", red_cbs), ("red_ibs_uf", red_ibs_uf), ("red_ibs_mun", red_ibs_mun), ("p_redutor_gov", p_redutor_gov), ("p_dif_cbs", p_dif_cbs), ("p_dif_ibs_uf", p_dif_ibs_uf), ("p_dif_ibs_mun", p_dif_ibs_mun)):
+        percentual(valor, nome)
+    if v_bc_entrada < ZERO:
+        raise Falha("base_calculo_invalida", codigos=["BASE-NEGATIVA"])
+    validar_compra_publica(tp_ente_gov, data_ref)
     # ADR003: vBC arredondada a 2 casas antes de multiplicar; alíquotas e alíquotas efetivas a 4 casas.
     v_bc = arred2(v_bc_entrada)
     p_cbs = arred4(p_cbs_nom)
@@ -863,7 +959,7 @@ def escolher_par_aliquotas_sn(
     impedimento_sublimite: bool,
     fatos: dict[str, int],
 ) -> dict[str, object]:
-    data_sn = max(data_ref, "2027-01-01")
+    data_sn = validar_data(data_ref)
     codigo = f"0{cativ_sn}" if len(cativ_sn) == 1 and cativ_sn.isdigit() else cativ_sn
     atividade = conexao.execute(
         """SELECT ATSN_ID, ATSN_CATIVSN, ATSN_DESCRICAO, ATSN_ANEXO_SEM_FATOR_R,
@@ -959,7 +1055,8 @@ def calcular_nfse_simples(
     impedimento_sublimite: bool = False,
     casas_aliquota: int | None = 2,
 ) -> dict[str, object]:
-    data_sn = max(data_ref, "2027-01-01")
+    data_sn = validar_data(data_ref)
+    validar_compra_publica(tp_ente_gov, data_sn)
     enquadramento = conexao.execute(
         """SELECT r.RASN_CD, r.RASN_DESCRICAO, r.RASN_IN_CALCULA_TRIBUTOS,
                   r.RASN_IN_GERA_IBS, r.RASN_DESTINO_DEVIDO, r.RASN_DESTINO_PENDENTE_SUSPENSO
@@ -975,20 +1072,11 @@ def calcular_nfse_simples(
     if enquadramento is None:
         raise Falha("regime_simples_fora_do_escopo", op_simp_nac=op_simp_nac, reg_ap_sn=reg_ap_sn)
 
-    cltr = conexao.execute(
-        """SELECT ct.CLTR_ID, ct.CLTR_TPRBSN
-             FROM CLASSIFICACAO_TRIBUTARIA ct
-             JOIN SITUACAO_TRIBUTARIA st ON st.SITR_ID = ct.CLTR_SITR_ID
-             JOIN TRIBUTO_SITUACAO_TRIBUTARIA tst ON tst.TRST_SITR_ID = st.SITR_ID AND tst.TRST_TBTO_ID = 2
-            WHERE ct.CLTR_CD = ?
-              AND ? BETWEEN ct.CLTR_INICIO_VIGENCIA AND COALESCE(ct.CLTR_FIM_VIGENCIA, ?)
-            LIMIT 1""",
-        (cclasstrib, data_ref, data_ref),
-    ).fetchone()
-    if cltr is None:
-        raise Falha("cclasstrib_invalido_ou_fora_de_vigencia", cclasstrib=cclasstrib, data=data_ref)
+    cltr = classificacao_calculavel(conexao, cclasstrib, data_ref)
 
-    tp_rbsn = int(cltr["CLTR_TPRBSN"]) if cltr["CLTR_TPRBSN"] is not None else 1
+    if cltr["CLTR_TPRBSN"] is None:
+        raise Falha("tprbsn_sem_parametrizacao")
+    tp_rbsn = int(cltr["CLTR_TPRBSN"])
     tipo_receita = conexao.execute(
         """SELECT TRBS_CD, TRBS_DESCRICAO, TRBS_IN_COMPOE_RECEITA, TRBS_FATOR_RECEITA,
                   TRBS_IN_PENDENTE_SUSPENSO, TRBS_IN_EXIGE_ALIQUOTA
@@ -1121,16 +1209,41 @@ def calcular_nfse(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict
     data_ref = validar_data(args.data)
     ano = int(data_ref[:4])
     cclasstrib = (args.cclasstrib or "000001").strip()
-    docs_ajuste = json.loads(args.ajustes_json) if args.ajustes_json else []
-    locacao = json.loads(args.locacao_json) if args.locacao_json else None
+    docs_ajuste = json.loads(args.ajustes_json, parse_float=Decimal) if args.ajustes_json else []
+    locacao = json.loads(args.locacao_json, parse_float=Decimal) if args.locacao_json else None
     if not isinstance(docs_ajuste, list) or (locacao is not None and not isinstance(locacao, dict)):
         raise Falha("json_entrada_invalido")
 
+    if args.regime == "simples":
+        if args.op_simp_nac not in (3, 4) or args.reg_ap_sn not in (1, 2):
+            raise Falha("regime_incoerente")
+    elif args.op_simp_nac != 1 or args.reg_ap_sn is not None:
+        # IBS/CBS fora do Simples ainda exige a reconciliação própria do regime misto.
+        raise Falha("regime_incoerente")
+    for campo in ("reducao_cbs", "reducao_ibs_uf", "reducao_ibs_mun", "redutor_compra_gov", "diferimento"):
+        if getattr(args, campo) is not None:
+            percentual(getattr(args, campo), campo)
+    if args.regime == "simples" and (
+        any(v is not None for v in (args.aliquota_cbs, args.aliquota_ibs_uf, args.aliquota_ibs_mun, args.reducao_cbs, args.reducao_ibs_uf, args.reducao_ibs_mun))
+        or Decimal(args.redutor_compra_gov) != ZERO or Decimal(args.diferimento) != ZERO
+    ):
+        raise Falha("parametro_incompativel_com_regime")
+    if args.regime == "regular" and any(v is not None for v in (args.p_cbs_sn, args.p_ibs_sn)):
+        raise Falha("parametro_incompativel_com_regime")
+    validar_compra_publica(args.tp_ente_gov, data_ref)
+    if args.tp_ente_gov is None and decimal_seguro(args.redutor_compra_gov, "redutor_compra_gov") != ZERO:
+        raise Falha("redutor_sem_compra_publica")
+    if any(not isinstance(d, dict) for d in docs_ajuste):
+        raise Falha("json_entrada_invalido")
     if args.itens_json:
-        brutos = json.loads(args.itens_json)
+        brutos = json.loads(args.itens_json, parse_float=Decimal)
         if not isinstance(brutos, list) or not brutos:
             raise Falha("itens_json_invalido")
-        itens_entrada = [decimal_seguro(item.get("valor_servico"), "valor_servico") for item in brutos]
+        if len(brutos) != 1:
+            raise Falha("multiplos_itens_nao_implementado")
+        if not isinstance(brutos[0], dict) or set(brutos[0]) != {"valor_servico"}:
+            raise Falha("item_json_fora_do_escopo")
+        itens_entrada = [decimal_seguro(brutos[0].get("valor_servico"), "valor_servico")]
     else:
         itens_entrada = [decimal_seguro(args.valor_servico, "valor_servico")]
 
@@ -1148,10 +1261,13 @@ def calcular_nfse(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict
         locacao=locacao,
     )
 
-    versao_row = conexao.execute("SELECT versao_base FROM ELPIS_METADADOS").fetchone()
+    versao_row = conexao.execute("SELECT versao_base, digest_sql, proveniencia FROM ELPIS_METADADOS").fetchone()
     resposta: dict[str, object] = {
         "resultado": "CALCULADO",
+        "uso_fiscal": "VEDADO_ATE_LIBERACAO_NOBEL",
         "versao_base": str(versao_row[0]) if versao_row else None,
+        "digest_sql": versao_row[1] if versao_row else None,
+        "proveniencia": versao_row[2] if versao_row else None,
         "data_referencia": data_ref,
         "regime": args.regime,
         "cclasstrib": cclasstrib,
@@ -1163,33 +1279,24 @@ def calcular_nfse(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict
         },
     }
 
-    if args.op_simp_nac == 2:
-        return resposta
-
     if args.regime == "regular":
-        refs = aliquotas_referencia(conexao, data_ref)
+        refs = aliquotas_referencia(conexao, data_ref) if any(v is None for v in (args.aliquota_cbs, args.aliquota_ibs_uf, args.aliquota_ibs_mun)) else {}
         p_cbs = decimal_seguro(args.aliquota_cbs, "aliquota_cbs") if args.aliquota_cbs is not None else refs[2]
         p_ibs_uf = decimal_seguro(args.aliquota_ibs_uf, "aliquota_ibs_uf") if args.aliquota_ibs_uf is not None else refs[3]
         p_ibs_mun = decimal_seguro(args.aliquota_ibs_mun, "aliquota_ibs_mun") if args.aliquota_ibs_mun is not None else refs[4]
 
-        cltr_row = conexao.execute(
-            """SELECT ct.CLTR_ID
-                 FROM CLASSIFICACAO_TRIBUTARIA ct
-                 JOIN SITUACAO_TRIBUTARIA st ON st.SITR_ID = ct.CLTR_SITR_ID
-                 JOIN TRIBUTO_SITUACAO_TRIBUTARIA tst ON tst.TRST_SITR_ID = st.SITR_ID AND tst.TRST_TBTO_ID = 2
-                WHERE ct.CLTR_CD = ?
-                  AND ? BETWEEN ct.CLTR_INICIO_VIGENCIA AND COALESCE(ct.CLTR_FIM_VIGENCIA, ?)
-                LIMIT 1""",
-            (cclasstrib, data_ref, data_ref),
-        ).fetchone()
-        reds_banco = reducoes_por_classificacao(conexao, int(cltr_row["CLTR_ID"]), data_ref) if cltr_row else {}
-        red_cbs = decimal_seguro(args.reducao_cbs, "reducao_cbs") if args.reducao_cbs is not None else Decimal(str(reds_banco.get("CBS", 0.0)))
-        red_ibs_uf = decimal_seguro(args.reducao_ibs_uf, "reducao_ibs_uf") if args.reducao_ibs_uf is not None else Decimal(str(reds_banco.get("IBSUF", 0.0)))
-        red_ibs_mun = decimal_seguro(args.reducao_ibs_mun, "reducao_ibs_mun") if args.reducao_ibs_mun is not None else Decimal(str(reds_banco.get("IBSMun", 0.0)))
-        p_red_gov = decimal_seguro(args.redutor_compra_gov, "redutor_compra_gov")
-        p_dif = decimal_seguro(args.diferimento, "diferimento")
+        cltr_row = classificacao_calculavel(conexao, cclasstrib, data_ref)
+        reds_banco = reducoes_por_classificacao(conexao, int(cltr_row["CLTR_ID"]), data_ref)
+        reducoes = []
+        for sigla, entrada in (("CBS", args.reducao_cbs), ("IBSUF", args.reducao_ibs_uf), ("IBSMun", args.reducao_ibs_mun)):
+            if entrada is None and sigla not in reds_banco:
+                raise Falha("reducao_sem_parametrizacao_vigente", tributo=sigla)
+            reducoes.append(percentual(entrada if entrada is not None else str(reds_banco[sigla]), f"reducao_{sigla}"))
+        red_cbs, red_ibs_uf, red_ibs_mun = reducoes
+        p_red_gov = percentual(args.redutor_compra_gov, "redutor_compra_gov")
+        p_dif = percentual(args.diferimento, "diferimento")
 
-        bases_itens = [base_unificada["base_rg"]] if len(itens_entrada) == 1 else itens_entrada
+        bases_itens = [base_unificada["base_rg"]]
         itens_calculados = [
             calcular_item_regime_regular(
                 v_bc_entrada=b,
@@ -1204,6 +1311,7 @@ def calcular_nfse(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict
                 p_dif_cbs=p_dif,
                 p_dif_ibs_uf=p_dif,
                 p_dif_ibs_mun=p_dif,
+                data_ref=data_ref,
             )
             for b in bases_itens
         ]
@@ -1229,10 +1337,10 @@ def calcular_nfse(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict
         return resposta
 
     # Regime Simples Nacional
-    op_sn = args.op_simp_nac if args.op_simp_nac in (3, 4) else 3
-    reg_ap = args.reg_ap_sn if args.reg_ap_sn is not None else 1
+    op_sn = args.op_simp_nac
+    reg_ap = args.reg_ap_sn
     reg_trib = args.reg_ap_trib_sn if args.reg_ap_trib_sn is not None else 1
-    base_sn = base_unificada["base_sn"] if base_unificada["base_sn"] is not None else arred2(itens_entrada[0])
+    base_sn = base_unificada["base_sn"]
     fator_r = None if args.fator_r is None else (args.fator_r == "s")
     p_cbs_sn = decimal_seguro(args.p_cbs_sn, "p_cbs_sn") if args.p_cbs_sn is not None else None
     p_ibs_sn = decimal_seguro(args.p_ibs_sn, "p_ibs_sn") if args.p_ibs_sn is not None else None
@@ -1255,6 +1363,8 @@ def calcular_nfse(conexao: sqlite3.Connection, args: argparse.Namespace) -> dict
         tp_ente_gov=args.tp_ente_gov,
         impedimento_sublimite=args.impedimento_sublimite,
     )
+    if resposta["simples_nacional"].get("estado_item") != "CALCULADO":
+        raise Falha("simples_nao_calculavel", motivo=resposta["simples_nacional"].get("motivo_estado"))
     return resposta
 
 
@@ -1265,7 +1375,7 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
 
     carga = sub.add_parser("atualizar", allow_abbrev=False, help="compilar e publicar a base SQLite oficial da RTC")
     carga.add_argument("--sql-dir", type=Path, help="diretório local contendo criacao/ e manutencao/")
-    carga.add_argument("--url", default=URL_TARBALL, help="URL do tarball oficial do repositório da Receita Federal")
+    carga.add_argument("--proveniencia", help="origem e revisão da entrada SQL local autorizada")
     carga.add_argument("--forcar", action="store_true", help="recompilar mesmo se a versão já estiver publicada")
 
     enq = sub.add_parser("enquadrar", allow_abbrev=False, help="consultar enquadramento LC 116, NBS, CST, cClassTrib e cIndOp")
@@ -1273,15 +1383,15 @@ def argumentos(argv: list[str] | None = None) -> argparse.Namespace:
     enq.add_argument("--nbs", help="código NBS de 9 dígitos (ex.: 115021000)")
     enq.add_argument("--cclasstrib", help="código de classificação tributária de 6 dígitos (ex.: 000001)")
     enq.add_argument("--cindop", help="código do indicador de operação de 6 dígitos (ex.: 100301)")
-    enq.add_argument("--data", default="2026-12-01", help="data de vigência em AAAA-MM-DD")
+    enq.add_argument("--data", help="data de vigência em AAAA-MM-DD")
     enq.add_argument("--limite", type=int, default=50)
 
     calc = sub.add_parser("calcular-nfse", allow_abbrev=False, help="calcular base unificada da NFS-e, CBS e IBS")
     calc.add_argument("--regime", choices=("regular", "simples"), default="regular")
-    calc.add_argument("--data", default="2026-12-01", help="data do fato gerador em AAAA-MM-DD")
+    calc.add_argument("--data", help="data do fato gerador em AAAA-MM-DD")
     calc.add_argument("--cclasstrib", default="000001")
     calc.add_argument("--valor-servico", default="0.00")
-    calc.add_argument("--itens-json", help="lista JSON de itens [{'valor_servico': '...'}] para operação multi-item")
+    calc.add_argument("--itens-json", help="lista JSON com um item [{'valor_servico': '...'}]; multitem recusado")
     calc.add_argument("--desconto-incondicional", default="0.00")
     calc.add_argument("--iss", default="0.00")
     calc.add_argument("--pis", default="0.00")
@@ -1321,11 +1431,13 @@ def executar(args: argparse.Namespace) -> dict[str, object]:
     if diretorio.is_relative_to(Path(__file__).resolve().parents[2]):
         raise Falha("diretorio_de_dados_dentro_da_elpis")
     if args.operacao == "atualizar":
-        return atualizar(diretorio, sql_dir=args.sql_dir, url=args.url, forcar=args.forcar)
+        return atualizar(diretorio, sql_dir=args.sql_dir, proveniencia=args.proveniencia, forcar=args.forcar)
     with ler_banco(diretorio) as conexao:
         if args.operacao == "enquadrar":
             return enquadrar(conexao, args)
-        return calcular_nfse(conexao, args)
+        with localcontext() as contexto:
+            contexto.prec = 128
+            return calcular_nfse(conexao, args)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1337,7 +1449,7 @@ def main(argv: list[str] | None = None) -> int:
         recibo = Falha("http_falhou", http=erro.code).recibo
     except (URLError, HTTPException, TimeoutError):
         recibo = Falha("rede_falhou").recibo
-    except (ValueError, json.JSONDecodeError, tarfile.TarError):
+    except (ValueError, InvalidOperation, json.JSONDecodeError, tarfile.TarError):
         recibo = Falha("entrada_ou_resposta_invalida").recibo
     except sqlite3.Error as erro:
         recibo = Falha("sqlite_falhou", sqlite=getattr(erro, "sqlite_errorname", None)).recibo

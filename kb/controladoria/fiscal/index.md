@@ -6,21 +6,23 @@
 > própria.
 >
 > **Fonte:** decisão 1A e 1B do Nobel em 23-11-2026 e repositórios oficiais da
-> Receita Federal ([regime regular 1.7.2][rtc-rg],
-> [Simples Nacional 1.0.2][rtc-sn] e [gerador DANFSE][rtc-danfse]).
+> Receita Federal ([regime regular 1.7.2][rtc-rg], [Simples Nacional
+> 1.0.2][rtc-sn] e [gerador DANFSE][rtc-danfse]).
 >
-> **Evidência:** base SQLite compilada localmente (`V0073`), correções de
-> integridade validadas e suíte de regressão offline aprovada.
+> **Evidência técnica:** base temporária V0073 da revisão 1.7.2 fixada por
+> commit e digest; suíte offline com recusas e vetores oficiais transpostos. Os
+> anexos da origem continuam ressalvados. Veto fiscal da decisão 2A mantido;
+> liberação depende do Nobel.
 
 ## Navegação
 
 - [Referência rápida](quick-reference.md): comandos do mecanismo `rtc.py`,
   enquadramento de serviços de TI (`1.01` a `1.09`) e regras de arredondamento.
 - [Reforma Tributária (RTC) — base normativa e cálculo](references/reforma-tributaria-rtc.md):
-  esquema SQLite oficial, cruzamento `cTribNac` ↔ `NBS` ↔ `CST` ↔ `cClassTrib`
-  ↔ `cIndOp`, política numérica `ADR003`, cálculo unificado da NFS-e no Regime
+  esquema SQLite oficial, cruzamento `cTribNac` ↔ `NBS` ↔ `CST` ↔ `cClassTrib` ↔
+  `cIndOp`, política numérica `ADR003`, cálculo unificado da NFS-e no Regime
   Regular e no Simples Nacional, regras das NTs 008/009 e correções das issues
-  da comunidade.
+  da comunidade e limites da implementação local.
 
 ## Fronteira
 

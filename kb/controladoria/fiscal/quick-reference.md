@@ -19,7 +19,7 @@ oficiais, liberadas pelo Nobel.
 ```sh
 python3 scripts/controladoria/rtc.py atualizar
 python3 scripts/controladoria/rtc.py enquadrar --item-lc116 1.01 --data 2026-12-01
-python3 scripts/controladoria/rtc.py enquadrar --item-lc116 1.03 --nbs 115022000 --cclasstrib 000001 --cindop 100301
+python3 scripts/controladoria/rtc.py enquadrar --item-lc116 1.03 --nbs 115022000 --cclasstrib 000001 --cindop 100301 --data 2026-12-01
 python3 scripts/controladoria/rtc.py calcular-nfse --regime regular --valor-servico 10000.00 --iss 200.00 --pis 65.00 --cofins 300.00 --data 2026-12-01
 python3 scripts/controladoria/rtc.py calcular-nfse --regime simples --valor-servico 10000.00 --op-simp-nac 3 --reg-ap-sn 1 --reg-ap-trib-sn 1 --cativ-sn 09 --fator-r s --p-cbs-sn 0.90 --p-ibs-sn 0.10 --trib-issqn 1 --tp-ret-issqn 1 --data 2027-01-15
 ```
@@ -27,7 +27,10 @@ python3 scripts/controladoria/rtc.py calcular-nfse --regime simples --valor-serv
 O banco padrão fica em `$XDG_DATA_HOME/orison/controladoria/rtc.sqlite` ou
 `~/.local/share/orison/controladoria/rtc.sqlite` (fora da filebase). Use
 `--diretorio` antes do subcomando para apontar outro armazenamento e `--sql-dir`
-em `atualizar` para compilar a partir de uma árvore local de migrações SQL.
+em `atualizar`, com `--proveniencia "ORIGEM REVISAO"`, para entrada local
+autorizada. Origem remota: 1.7.2, commit
+`39363aa84103c6d58f7e8e76acb2f592691ec382`; digests na referência completa. Base
+antiga exige reconstrução; o operador decide quando substituir a sua base.
 
 ## Enquadramento B2B de TI e IA (LC 116 `1.01` a `1.09`)
 
@@ -61,3 +64,16 @@ em `atualizar` para compilar a partir de uma árvore local de migrações SQL.
 - **Invariante de soma:** `vIBS = vIBSUF + vIBSMun` (soma das parcelas já
   arredondadas) e o total da nota é a soma exata dos valores publicados nos
   itens.
+
+## Recusas obrigatórias
+
+`--data` é obrigatório. Não há alíquota de reposição nem antecipação do Simples
+para 2027. Recusa retorna `FALHOU`, erro tipado, sem base/total e código não
+zero. Multitem, regime incoerente, classe sem vigência simultânea de CST e
+vínculos, fora de `SITR_IND_GIBSCBS` ou sem pipeline implementado são recusados.
+Cálculo regular cobre CST `000`/`200`, alíquota `Padrão`. Anexos são dados de
+origem, com ressalva da Issue #19; não são correções validadas.
+
+Compra pública: apenas União em 2027–2028. Entradas: até 13 dígitos inteiros e 4
+casas decimais; redução, redutor e diferimento entre 0 e 100. Mesmo calculado, o
+JSON conserva `uso_fiscal: VEDADO_ATE_LIBERACAO_NOBEL`.
