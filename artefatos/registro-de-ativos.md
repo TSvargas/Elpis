@@ -3478,3 +3478,14 @@ atualizar f469ea1fef2f03d4f24979f53c6f0cba4902152883020d2f255a8a752700868c .code
 atualizar af4c22d5d0c83a7d9a254cc6cba4130a123647981febc86a325b8ba751e637df .codex/agents/arquiteto-ativos.toml
 atualizar 3a6f996981ab47037cfded81c627969764d0a15a7a813a08fece1f300660e1b2 README.md
 ```
+
+## 01-12-2026 · Base da ficha: teste de script novo e rebase
+
+Pieces p-261201-01 e p-261201-02 (arc-261201-220540-w2): nas construções de
+Supabase e TestSprite, as fichas criavam script sem declarar o teste e traziam o
+`antes` de hubs alterados desde 23-11-2026; o Chief corrigiu as duas à mão.
+`validar-ativos.py --conferir-base` agora recusa script novo sem
+`scripts/<area>/testes/<nome>-teste.py` declarado, e `--rebasear-base FICHA`
+recalcula o `antes` de arquivos alterados por terceiros, recusando destino que já
+traga literal da entrega. `classificar-ativo` v10 descreve os dois. Gates: suíte
+`validar-ativos-teste.py` com dois testes novos e `validar-ativos.py` com 0 erros.

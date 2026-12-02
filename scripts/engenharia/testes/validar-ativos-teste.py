@@ -166,7 +166,8 @@ class AtivosTeste(unittest.TestCase):
         self.assertEqual(self.gerar(verificar=True), 0)
 
     def test_escopos_por_etapa_na_base_conferida(self):
-        caminhos = {"kb": ["kb/_index.yaml"], "script": ["scripts/engenharia/util.py"],
+        caminhos = {"kb": ["kb/_index.yaml"],
+                    "script": ["scripts/engenharia/util.py", "scripts/engenharia/testes/util-teste.py"],
                     "tasks": ["tasks/engenharia/t.md"], "workflow": ["workflows/engenharia/w.yaml"],
                     "agente": [".claude/agents/papel.md"],
                     "fechar": ["README.md", ".codex/agents/papel.toml", validador.REGISTRO]}
@@ -189,6 +190,29 @@ class AtivosTeste(unittest.TestCase):
         for fora in ("scripts/*.py", ".codex/config.toml", "founder/decisao.md", "workflows/.estado/p.md"):
             with self.subTest(fora=fora), self.assertRaises(ValueError):
                 validador.escopos_de_criacao([{"acao": "criar", "path": fora}])
+
+    def test_base_exige_teste_de_script_novo(self):
+        unidades = [{"acao": "criar", "path": "scripts/engenharia/novo.py", "contem": ["x"]}]
+        ficha = self.escrever("ficha.md", "```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```")
+        with self.assertRaisesRegex(ValueError, "sem teste declarado"):
+            validador.conferir_ficha(self.raiz, ficha, "base")
+        unidades.append({"acao": "criar", "path": "scripts/engenharia/testes/novo-teste.py", "contem": ["x"]})
+        ficha.write_text("```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```")
+        validador.conferir_ficha(self.raiz, ficha, "base")
+
+    def test_rebasear_base_so_sem_entrega_parcial(self):
+        hub = self.escrever("artefatos/hub.md", "versão da ficha")
+        unidades = [{"acao": "atualizar", "path": "artefatos/hub.md",
+                     "antes": hashlib.sha256(hub.read_bytes()).hexdigest(), "contem": ["entrega nova"]}]
+        ficha = self.escrever("ficha.md", "texto\n```elpis-entrega-v1\n" + json.dumps(unidades) + "\n```\nfim\n")
+        self.assertEqual(validador.rebasear_base(self.raiz, ficha), "base em dia")
+        hub.write_text("versão alheia posterior")
+        self.assertIn("rebase artefatos/hub.md", validador.rebasear_base(self.raiz, ficha))
+        validador.conferir_ficha(self.raiz, ficha, "base")
+        self.assertTrue(ficha.read_text().endswith("```\nfim\n"))
+        hub.write_text("versão alheia com entrega nova")
+        with self.assertRaisesRegex(ValueError, "parte da entrega"):
+            validador.rebasear_base(self.raiz, ficha)
 
     def test_entrega_por_unidade_na_ficha_aprovada(self):
         antes = self.escrever("scripts/engenharia/ajustar.py", "antigo")

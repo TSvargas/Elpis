@@ -194,6 +194,49 @@ def escopos_de_criacao(unidades: list[dict]) -> dict[str, list[str]]:
     return escopos
 
 
+def exigir_teste_de_script_novo(unidades: list[dict]) -> None:
+    """Script novo nasce com o teste declarado na mesma ficha (piece p-261201-01)."""
+    declarados = {un["path"] for un in unidades if un["acao"] != "descartar"}
+    for un in unidades:
+        partes = Path(un["path"]).parts
+        if (un["acao"] == "criar" and len(partes) == 3 and partes[0] == "scripts"
+                and partes[2].endswith(".py")):
+            teste = f"scripts/{partes[1]}/testes/{partes[2][:-3]}-teste.py"
+            if teste not in declarados:
+                raise ValueError(f"{un['path']}: script novo sem teste declarado ({teste})")
+
+
+def rebasear_base(raiz: Path, ficha: Path) -> str:
+    """Atualiza o antes de arquivos alterados por terceiros desde a ficha (piece p-261201-02).
+
+    Recusa quando o destino já traz literal da entrega: pode ser entrega parcial.
+    """
+    texto_ficha = ficha.read_bytes().decode("utf-8")
+    unidades = unidades_da_ficha(texto_ficha.encode("utf-8"))
+    linhas = []
+    for un in unidades:
+        if un["acao"] != "atualizar":
+            continue
+        atual = caminho_local(raiz, un["path"]).read_bytes()
+        digest = hashlib.sha256(atual).hexdigest()
+        if digest == un["antes"]:
+            continue
+        conteudo = atual.decode("utf-8", errors="replace")
+        if un.get("sha256") == digest or any(t in conteudo for t in un.get("contem", [])):
+            raise ValueError(f"{un['path']}: destino já traz parte da entrega; conferir à mão")
+        linhas.append(f"rebase {un['path']} {un['antes'][:12]} -> {digest[:12]}")
+        un["antes"] = digest
+    if not linhas:
+        return "base em dia"
+    abertura = "```elpis-entrega-v1\n"
+    inicio = texto_ficha.index(abertura) + len(abertura)
+    fim = texto_ficha.index("\n```", inicio)
+    novo = texto_ficha[:inicio] + json.dumps(unidades, ensure_ascii=False, indent=2) + texto_ficha[fim:]
+    ficha.write_text(novo, encoding="utf-8")
+    linhas.append("sha256-ficha " + hashlib.sha256(novo.encode("utf-8")).hexdigest())
+    return "\n".join(linhas)
+
+
 def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = None,
                    *, emitir_escopos: bool = False) -> str:
     if not ficha.is_file():
@@ -218,6 +261,8 @@ def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = No
     if esperado is not None and esperado != digest:
         raise ValueError("o conteúdo lido diverge do SHA-256 aprovado da ficha")
     unidades = unidades_da_ficha(bruto)
+    if fase == "base":
+        exigir_teste_de_script_novo(unidades)
     recibo = ["```elpis-recibo-v1", f"ficha-sha256 {digest}"]
     erros = []
     for un in unidades:
@@ -746,11 +791,20 @@ def main() -> int:
     parser.add_argument("--sha256-ficha", help="SHA-256 aprovado ou @wf para ler a decisão corrente")
     for flag in ("conferir-base", "emitir-recibo", "conferir-entrega"):
         fases.add_argument("--" + flag, metavar="FICHA", type=Path)
+    fases.add_argument("--rebasear-base", metavar="FICHA", type=Path,
+                       help="atualiza o antes de arquivos alterados por terceiros, sem entrega parcial")
     parser.add_argument("--emitir-escopos", action="store_true",
                         help="após conferir a base, imprimir os arquivos por Worker em JSON")
     args = parser.parse_args()
     if args.emitir_escopos and not args.conferir_base:
         parser.error("--emitir-escopos exige --conferir-base")
+    if args.rebasear_base:
+        try:
+            print(rebasear_base(args.raiz, args.rebasear_base))
+        except (OSError, ValueError) as exc:
+            print(f"erro: {exc}")
+            return 1
+        return 0
     if args.conferir_base or args.emitir_recibo:
         try:
             print(conferir_ficha(args.raiz, args.conferir_base or args.emitir_recibo,
