@@ -70,6 +70,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/criacao/abstrair-ativo-de-design.md` — Abstrair ativo de design · Engenharia › Criação de ativos
 - `tasks/comercial/design/montar-peca.md` — Montar peça · Comercial › Design, apresentação e narrativa
 - `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina
+- `tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md` — Validar conexão de testes de aplicações · Engenharia › Segurança · TestSprite — testes de aplicações próprias
 
 ### Ontologista — `/agente:ontologista`
 
@@ -274,6 +275,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
 - `scripts/engenharia/sincronizar-commands.py` — Gera commands e índice de ativos; preserva manuais e verifica pendências.
 - `scripts/engenharia/supabase-deployment.py` — Consulta somente o projeto Supabase próprio identificado no atestado protegido.
+- `scripts/engenharia/testes-aplicacoes.py` — Lê metadados TestSprite do workspace e projeto sintético atestados.
 - `scripts/engenharia/validar-ativos.py` — Valida contratos e referências dos ativos Orison; --listar mostra inventário.
 - `scripts/engenharia/verificar-cobertura.py` — Confere IDs, handoffs e destinos de um mapa de conversão Palantir.
 

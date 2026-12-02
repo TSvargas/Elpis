@@ -81,31 +81,42 @@ serviço consumidor autorizado. Após a ativação,
 `tasks/engenharia/criacao/encerrar-abstracao-cli.md` registra o software como
 operacional e remove o dossiê inventariado sob a decisão de 08-11-2026.
 
+### Validar conexão de testes de aplicações
+
+`tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md` confere
+identidade e metadados do workspace próprio e projeto sintético atestados no
+binding `testsprite-orison`. Executa somente as três leituras pelo consumidor
+protegido, após credenciar e sob os gates de ativação com o Nobel. Identidade
+exige concessão por uso; sem atestado ou ceiling comprovado, devolve PENDENTE.
+TestSprite é rota primária; a rota secundária local fica para rodada própria.
+Não executa testes, gera conteúdo, faz upload ou trata aplicação de cliente sem
+DPA, contrato e delegação próprios.
+
 ### Abstrair um Design System
 
 `tasks/engenharia/criacao/abstrair-design-system.md` materializa um sistema
 visual já decidido em rodada geral única no molde do catálogo
-`~/Orison/Tatico/marketplace-design/`, registra a norma na Elpis por cópia e prepara
-o tema do ambiente no dotfiles. Escrita fora da Elpis só com concessão do Nobel
-para cada repositório; sem ela, a task devolve os alvos ao Chief.
+`~/Orison/Tatico/marketplace-design/`, registra a norma na Elpis por cópia e
+prepara o tema do ambiente no dotfiles. Escrita fora da Elpis só com concessão
+do Nobel para cada repositório; sem ela, a task devolve os alvos ao Chief.
 
 ### Abstrair produto e montar instância de design
 
 `tasks/engenharia/criacao/abstrair-ativo-de-design.md` transforma peça de DS ou
-padrão de referência em produto do marketplace, compondo componentes existentes e
-devolvendo `rascunho` com os gates do hub. Componente ausente exige rodada no
+padrão de referência em produto do marketplace, compondo componentes existentes
+e devolvendo `rascunho` com os gates do hub. Componente ausente exige rodada no
 DS; aprovação do produto continua com o Nobel.
 
-`tasks/comercial/design/montar-peca.md` reutiliza produto por id ou nome e prepara
-a instância fora do marketplace, no destino concedido por quem conduz
+`tasks/comercial/design/montar-peca.md` reutiliza produto por id ou nome e
+prepara a instância fora do marketplace, no destino concedido por quem conduz
 (DC-GA-145). Só preenche campos do manifesto com fonte da conta ou
 `SEM EVIDÊNCIA`. Entrega a instância ao `revisor-design` para o gate
 independente `testar-peca`; a montagem não publica nem aceita a própria peça.
 
 Contrato, tela central e CLI `marketplace` vêm de
-`~/Orison/Tatico/marketplace-design/AGENTS.md` e de `marketplace` no catálogo. Escrita
-no hub e no destino da instância exige concessão própria; o papel de dono da
-task não amplia permissões.
+`~/Orison/Tatico/marketplace-design/AGENTS.md` e de `marketplace` no catálogo.
+Escrita no hub e no destino da instância exige concessão própria; o papel de
+dono da task não amplia permissões.
 
 ### Depreciar
 
@@ -133,7 +144,8 @@ pelo Nobel antes de ampliar a frente.
 - **Legitimidade:** o Nobel decide ficha, tópico e o que entra; o arquiteto
   mantém a diretriz como lifecycle owner, sem legitimar regra nova
 - **Execution principal:** o Nobel, pela sessão do Claude Code ou do Codex que
-  carrega o agente; a identidade do agente não é principal (DC-GA-057)
+  carrega o agente; na API TestSprite, o principal da chave no atestado
+  protegido. A identidade do agente não é principal (DC-GA-057)
 - **Rights:** READ · PROPOSE em todas as capacidades; EXECUTE nas tasks
   `criar-*`, `ativar-binding`, `encerrar-abstracao-cli`,
   `abstrair-design-system`, `abstrair-ativo-de-design` e `montar-peca` nos
@@ -146,22 +158,35 @@ pelo Nobel antes de ampliar a frente.
   gerado do `README.md` (só pelo `sincronizar-commands.py`). Fora da Elpis,
   escreve somente na seção do guarda e no shim aprovados para `ativar-binding`,
   conforme `~/dotfiles/docs/services.md`, nos alvos por repositório concedidos
-  para `abstrair-design-system`, no produto e gerados do marketplace concedidos para
-  `abstrair-ativo-de-design` e na pasta de instância concedida para
+  para `abstrair-design-system`, no produto e gerados do marketplace concedidos
+  para `abstrair-ativo-de-design` e na pasta de instância concedida para
   `montar-peca`. Essas concessões não incluem publicação nem troca global de
   tema
 - **Credencial:** a da sessão do principal (usuário do sistema e identidade
-  git); nenhum segredo, porque não chama integração externa
+  git). Na validação TestSprite, somente `TESTSPRITE_API_KEY` por `secret-run`
+  no consumidor protegido, após os gates da task; nunca lê ou registra valor
 - **Ceiling:** VIOLADO: Write, Edit e Bash alcançam todo o filesystem do
   usuário, além do Scope. As barreiras ficam fora do agente: permissões do
   runtime, diff e validador antes do commit, e o push feito pelo Nobel
+
+## Integrações
+
+`testsprite-orison`, API pelo mecanismo
+`scripts/engenharia/testes-aplicacoes.py`. Somente workspace próprio e projeto
+sintético atestados, runtime `claude`, identidade reservada por uso e duas
+listagens de metadados. Binding PENDENTE, com `validated: null`; construção não
+autoriza consulta real. Provar guarda, atestado e consumidor protegidos em
+ativar; nenhum bypass por CLI, MCP, REST, perfil, cofre ou injeção direta.
+Capacidade técnica não concede autoridade.
 
 ## Limites
 
 - Infira a necessidade do pedido e do contexto; pergunte só quando a resposta
   mudar a forma do ativo ou o dono.
 - Na ativação, coordena a consulta autenticada pela task do operador. O Nobel
-  faz login ou confirma a credencial. O arquiteto não chama a conta.
+  faz login ou confirma a credencial. Na validação TestSprite, executa somente a
+  task de leitura acima, sob concessão e os gates do binding. Nas demais
+  integrações, o arquiteto não chama a conta.
 - Não altera `.claude/settings.json`, hooks nem permissões: propõe ao Nobel.
 - Não edita as ferramentas de `.codex/tools/`.
 

@@ -702,8 +702,13 @@ softwares:
         testsprite 0.16.0, oficial; chave no perfil local, workspace Orison
         (owner), conferida por testsprite doctor em 21-11-2026. A skill de
         verificação para agentes não está instalada.
+      api: fachada /api/cli/v1 por HTTPS direto (scripts/engenharia/testes-aplicacoes.py)
+    elpis:
+      capacidade: engenharia/seguranca
+      agente: arquiteto-ativos
+      binding: testsprite-orison
     plano: PENDENTE declarar (testsprite usage mostra crédito e plano).
-    estado: instalado
+    estado: abstraido
     nota: >-
       Papel e área definidos pelo Nobel em 19-11-2026. Em 01-12-2026 o Nobel o
       fez rota primária de testes (ficha 1A 2A 3A: HTTPS direto com três

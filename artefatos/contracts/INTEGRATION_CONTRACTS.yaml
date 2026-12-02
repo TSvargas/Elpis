@@ -37,7 +37,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v11
+version: v12
 
 # Formato por integração:
 #
@@ -338,6 +338,71 @@ integrations:
   kb_domain: deployment
   api-version: Management API v1; recorte CLI v2.107.0, sem execução autenticada.
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#supabase
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: External/System Owner
+
+- id: testsprite-orison
+  name: TestSprite — testes de aplicações próprias
+  transport: api
+  tool_prefix: testes-aplicacoes.py
+  runtime: [claude]
+  identity: >-
+    Proposta: chave dedicada ao workspace próprio, item TestSprite Orison —
+    leitura de testes, variável TESTSPRITE_API_KEY por secret-run, somente
+    read:me, read:projects e read:tests. Vínculo workspace-key:{key_id},
+    usuário, titularidade, role, emissão reduzida e validade a atestar pelo
+    Nobel em credenciar. Sem perfil ou sessão nativa da CLI.
+  capabilities: >-
+    scripts/engenharia/testes-aplicacoes.py admite identificar-workspace,
+    listar-projetos e listar-testes. Três GETs na fachada /api/cli/v1 em
+    api.testsprite.com:443, projeção mínima de IDs e escopos. Sem upload,
+    geração, execução paga, reteste, túnel, CI, billing ou escrita na V1.
+  scope: >-
+    Metadados do workspace próprio e único projeto sintético atestado pelo
+    Nobel. Projetos fora do atestado não saem na projeção; testes precisam
+    provar projectId. Sem conteúdo, código, resultados ou downloads.
+    Aplicação de cliente exige DPA antes, contrato e delegação próprios;
+    conta de cliente fica fora deste binding.
+  authority: >-
+    Decisão 2A de 19-11-2026 e ficha aprovada em 01-12-2026, rodada
+    abstrair-cli-testsprite-261123: respostas 1A, 2A e 3A, HTTPS direto,
+    chave dedicada reduzida, workspace próprio, projeto sintético, metadados.
+    Identificar-workspace é reservado por concessão do Nobel por uso;
+    listagens são leituras após ativação. Consultar-uso continua reservado
+    sem rota. Chave ampla exige nova decisão. Construção não ativa a conta.
+  barrier: >-
+    Guarda [testsprite-orison] antes de secret-run e após entrada fechada.
+    Atestado proposto /etc/orison/engenharia/testsprite-orison.toml fixa host,
+    runtime, principal, item e IDs de chave, usuário, workspace e projeto;
+    arquivo e pais root, sem symlink nem escrita por grupo/outros.
+    HTTPSConnection, TLS padrão, GETs fixos, sem proxy, opções livres ou
+    redirecionamento. Todo 3xx falha antes do corpo; 429 preserva Retry-After
+    seguro, sem retry. Corpo até 64 KiB e no máximo dez páginas de cem itens.
+    Consumidor limpa overrides e projeta só IDs e escopos; ausência de vínculo
+    ou lista vazia fica inconclusiva. Guarda, atestado e consumidor protegido
+    não foram instalados na construção. Ativar deve provar separação do
+    principal e ausência de contorno por binário, REST, MCP, perfil, cofre,
+    environment e secret-run direto. Não herda exceções Resend/Hostinger.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Só testes offline com transporte falso. Faltam emissão mínima,
+    titularidade, host e projeto atestados, prova de guarda e isolamento,
+    entitlement e três leituras reais autorizadas. HTTP 200 sem org.id,
+    orgId ou projectId observáveis não prova vínculo. Chave ampla não atende
+    a decisão 2A desta ficha; manter pendente até decisão específica.
+  validated: null
+  system_owner: TestSprite opera o serviço; workspace próprio Orison a atestar pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    Mapa declara workspace próprio, Nobel owner e doctor histórico de
+    21-11-2026; ficha escolhida em 01-12-2026. Titularidade, principal e
+    projeto sintético reais permanecem PENDENTES em credenciar e ativar.
+  validation: tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md
+  kb_domain: seguranca
+  api-version: Fachada /api/cli/v1; contrato estático da CLI 0.16.0, sem leitura real.
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#testsprite
   artifact-classification:
     role: Access/Integration
     scope: External Binding

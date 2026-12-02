@@ -25,5 +25,6 @@ capacidades abaixo com o command do workflow ou o path da task e pergunte qual e
 - `tasks/engenharia/criacao/abstrair-ativo-de-design.md` — Abstrair ativo de design · Engenharia › Criação de ativos
 - `tasks/comercial/design/montar-peca.md` — Montar peça · Comercial › Design, apresentação e narrativa
 - `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina
+- `tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md` — Validar conexão de testes de aplicações · Engenharia › Segurança · TestSprite — testes de aplicações próprias
 
 <!-- gerado por scripts/engenharia/sincronizar-commands.py; edite o ativo de origem -->

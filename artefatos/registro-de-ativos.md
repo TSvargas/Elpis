@@ -3380,3 +3380,101 @@ atualizar f60a69187ec02fe86e91e8fa1a005f0714db9dbba7906815c2397d6bf99cde13 .code
 atualizar 69795537d2f03bcb80f09f66754c553bd94a9762ff6d27bd9844d13fa35cda83 .codex/agents/operador-deploy.toml
 atualizar fcf868a099919b67703d1d9eeafc164794162b28f65036070ffb466a4d441de9 README.md
 ```
+
+
+## 01-12-2026 — TestSprite, construção da V1 de leitura (aceite pendente)
+
+Origem: ficha aprovada pelo Nobel em 01-12-2026, rodada
+`abstrair-cli-testsprite-261123`, inventário de 23-11-2026 e documentação
+TestSprite 0.16.0. Decisões 1A, 2A e 3A: HTTPS direto, chave dedicada mínima,
+workspace próprio, projeto sintético atestado e somente metadados. TestSprite
+é a rota primária de testes de aplicações; Playwright ou equivalente local é
+rota secundária planejada em rodada própria, sem implementação nesta unidade.
+Aplicação de cliente exige DPA antes, contrato e delegação próprios. Parecer
+de planos aceito: MEDIR; sem compra, execução paga ou consumo de créditos.
+
+Criados `scripts/engenharia/testes-aplicacoes.py`, sua suíte offline,
+`tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md`, referência
+TestSprite e pattern verificar-aplicacao-orison na KB Segurança. Atualizados
+por delta `kb/_index.yaml`, entrada e referência rápida de Segurança,
+`arquiteto-ativos` v12 e contratos v12. Commands, catálogo README e projeção
+Codex regenerados pelos mecanismos canônicos; nenhum gerado foi editado à
+mão. Os 14 destinos e todos os literais de `elpis-entrega-v1` foram conferidos
+localmente; o registro é o 15º arquivo do escopo. Recibo de construção,
+`--conferir-entrega`, cobertura e aceite continuam com o Chief.
+
+O mecanismo admite só identificar-workspace, listar-projetos e listar-testes,
+com guarda e atestado antes de secret-run TESTSPRITE_API_KEY. Usa
+HTTPSConnection em api.testsprite.com:443, métodos GET e caminhos da fachada
+/api/cli/v1 fixos, corpo até 64 KiB e paginação até dez páginas de cem itens.
+Cursor é codificado na query da mesma rota; não vira URL. Todo 3xx falha antes
+do corpo e de Location; 401, 403, 404 e 429 saem tipados, com Retry-After
+seguro e sem retry. Projeções contêm só IDs e escopos; não há rota de upload,
+geração, execução, reteste, túnel, CI, billing, download ou escrita.
+
+Contrato conferido estaticamente em response-schemas.js, auth.d.ts,
+test.d.ts e chamadas de listagem de project.js/test.js do pacote distribuído
+0.16.0. A identidade exige userId, keyId, org.id e o conjunto exato read:me,
+read:projects, read:tests. O projeto exige id e orgId; cada teste exige
+projectId. Campo ausente, lista vazia, cursor repetido, ID duplicado e limite
+de páginas ficam inconclusivos. Essa postura preserva a exigência da ficha
+de observar o vínculo em vez de aceitar a query como prova. A superfície
+real e o entitlement da fachada permanecem PENDENTES.
+
+Gates locais: verificar suite passou os 20 testes offline, incluindo 1.500
+combinações de 3xx/Location nas três operações, projeções, erros HTTP,
+paginação, ausência de variável, entrada vedada, guarda sem concessão,
+atestado, limite de corpo e emissor/parser HTTPS com socket em memória.
+O primeiro ensaio falhou por substituir a classe HTTPSConnection usada pelo
+super interno da biblioteca; corrigido o dublê, a suíte passou. Nenhum I/O
+real de rede, subprocesso operacional ou segredo foi permitido pela suíte.
+Validar-ativos retornou 0 erros e 10 avisos, contra 0 erros e 9 avisos na
+base; o novo aviso é testsprite-orison PENDENTE. Sincronizar --verificar
+retornou 0 mudanças. Espelho Claude/Codex e sintaxe TOML foram conferidos.
+
+Md-format --write e --check passaram nos seis Markdown humanos de agente,
+task e KB. A referência rápida tem 39 linhas e o pattern 77, dentro dos
+limites. Check integral adicional do README retornou aviso de formatação;
+seu bloco de catálogo é gerado e foi preservado. Corrigir gerador ou política
+de formatação é pendência do Chief fora desta unidade, não motivo para
+reformatar gerados ou este registro append-only. O sandbox recusou a primeira
+escrita Codex com EROFS; os conversores rodaram depois com a permissão
+necessária e trava que recusa escrita fora dos dois destinos autorizados.
+
+Classificação do mecanismo e task: Tooling/Deployment × Shared Orison
+Mechanism × Orison Shared Lifecycle. Binding: Access/Integration × External
+Binding × External/System Owner, com stewardship do arquiteto-ativos.
+Escopo de validade: preparação de conexão e leitura de metadados da conta
+própria, sem resultado de teste de aplicação ou authority de cliente.
+
+Binding testsprite-orison permanece ceiling PENDENTE e validated nulo.
+Credenciar deve atestar titularidade, host, IDs de usuário/chave/workspace/
+projeto, emissão da chave mínima, role e validade. Ativar deve provar guarda,
+atestado e consumidor protegidos, separação do principal, impossibilidade
+de bypass e três leituras reais com recibo sanitizado da rodada. Chave ampla
+exige nova decisão explícita. Não houve chamada autenticada, uso de CLI
+testsprite/supabase, leitura de sessão, perfil, environment real, cofre ou
+valor de segredo; tampouco instalação, remoção, delegação ou comando git.
+O atestado proposto não foi instalado. Esta entrada não é recibo nem aceite.
+
+Gates do Chief: suíte com 20 testes offline, `validar-ativos.py` com 0 erros e
+10 avisos (o novo é o binding PENDENTE), `md-format --check` nos seis Markdown
+humanos e `--conferir-entrega`. Aceito no handoff 261201-222442-codex.
+
+```elpis-recibo-v1
+ficha-sha256 4c556dd7ffaaf1bd535a269a0ce84441eff8dc7849b22423d783244dc3843111
+atualizar 1f65d9190e6a4998f25c0a6f5e2d7cc698e5c9de13026c3a64e2cbb81b9b5c31 kb/_index.yaml
+atualizar ffeb2640b4fcdec74a3c0a0e8fd983ebfee59415ba6664b10fa39eb2a7889fdf kb/engenharia/seguranca/index.md
+atualizar 4bf5fe361a9cbd6db41ba256f0a2b81571fd0a04938129bf1fac29ba558af898 kb/engenharia/seguranca/quick-reference.md
+criar 10a5b0ea5c3b3fbbe54afa41a205f27e845f63f18793ebd51a33a6af74dac53f kb/engenharia/seguranca/references/testsprite.md
+criar b166e8a13b57c16b353bf0bbb60da9c2269e0b02964ea8e07cf6d1e1ba48761c kb/engenharia/seguranca/patterns/verificar-aplicacao-orison.md
+criar 8222c651cb58ae8b56e286ee2a725f13162648a112941d6e7e3f99ca7ef0361a scripts/engenharia/testes-aplicacoes.py
+criar 7352992f203607e262549ff1ec272ad4600ca6b84272d8b395eb5e809d633684 scripts/engenharia/testes/testes-aplicacoes-teste.py
+criar 3cabb32a168cc5130ff623ed4967986347b415dc214e2f0b72686f8266b6869e tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md
+atualizar 10b261cb12fe99a7eff7cf70b6b57a8159366ab5edbbdd279b88659e0349121e .claude/agents/arquiteto-ativos.md
+atualizar fb882edfafe41abc524cfb63e1af315985d73d68d5a29aeec67f880f43564f64 artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+atualizar f469ea1fef2f03d4f24979f53c6f0cba4902152883020d2f255a8a752700868c .claude/commands/agente/arquiteto-ativos.md
+atualizar f469ea1fef2f03d4f24979f53c6f0cba4902152883020d2f255a8a752700868c .codex/commands/agente/arquiteto-ativos.md
+atualizar af4c22d5d0c83a7d9a254cc6cba4130a123647981febc86a325b8ba751e637df .codex/agents/arquiteto-ativos.toml
+atualizar 3a6f996981ab47037cfded81c627969764d0a15a7a813a08fece1f300660e1b2 README.md
+```

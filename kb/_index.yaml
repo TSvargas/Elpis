@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -868,13 +868,15 @@ domains:
 
   seguranca:
     name: Segurança
-    description: Injeção de segredos e verificação do alcance da credencial.
+    description: Injeção de segredos, alcance da credencial e verificação de aplicações.
     path: engenharia/seguranca
-    version: v1
+    version: v2
     primary_agent: arquiteto-ativos
-    validated: '2026-11-20'
+    validated: '2026-12-01'
     source: Decisão do Nobel em 20-11-2026, ajuda bws 2.1.0 e dotfiles.
       Validação documental e offline.
+      TestSprite 0.16.0 e ficha aprovada pelo Nobel em 01-12-2026;
+      conexão real e ativação PENDENTES.
     artifact-classification:
       role: Tooling/Deployment
       scope: Shared Orison Mechanism
@@ -883,11 +885,17 @@ domains:
       index: index.md
       quick_reference: quick-reference.md
     concepts: []
-    patterns: []
+    patterns:
+    - name: verificar-aplicacao-orison
+      path: patterns/verificar-aplicacao-orison.md
+      confidence: 0.85
     references:
     - name: bitwarden
       path: references/bitwarden.md
       note: Transporte, efeito e limites do adaptador.
+    - name: testsprite
+      path: references/testsprite.md
+      note: Rota primária de testes; V1 só lê metadados. Binding PENDENTE.
 
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como
