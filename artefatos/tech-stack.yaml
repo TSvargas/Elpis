@@ -78,7 +78,6 @@ owner: arquiteto-ativos
 # mesmo dia o Nobel adiou a fronteira de isolamento das chaves e liberou a
 # leitura de conteúdo da caixa sem ela, depois do ensaio de efeitos incidentais.
 fila:
-- supabase
 - testsprite
 - whatsapp
 - playwright

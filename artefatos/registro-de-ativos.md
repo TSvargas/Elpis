@@ -3501,3 +3501,18 @@ Orison, us-east-1, `ACTIVE_HEALTHY`, com identificadores iguais ao atestado.
 Decisão 1A do Nobel dispensa o isolamento do Execution Principal. Gate:
 `validar-ativos.py --conferir-ativacao` reconciliou ficha de ativação, recibo
 (SHA-256 `2e29d0f005ad…`) e binding; 0 erros e 9 avisos preexistentes.
+
+## 01-12-2026 · Encerramento da rodada Supabase
+
+Marca `encerramento-supabase-261201`. Rodada `abstrair-cli-supabase-261123`
+encerrada: CLI supabase 2.107.0 (binários iguais ao pacote Debian oficial),
+manifesto de captura SHA-256 `4a08e2a54b3330d9…`, recorte, inventário de 101 folhas,
+classificação, planos e ficha aprovada (5B). Destinos: adaptador
+`scripts/engenharia/supabase-deployment.py` e teste, referência
+`kb/engenharia/deployment/references/supabase.md`, task
+`validar-conexao-deploy`, agente `operador-deploy`, binding
+`supabase-deployment` DENTRO e entrada `supabase` em
+`PLANOS_SERVICOS.yaml`. Lacunas que seguem nos destinos: escopo efetivo do
+PAT segundo a emissão declarada, elegibilidade regional e rotas de escrita
+(reservadas). Tech-stack com Supabase operacional e fila sem a rodada,
+SHA-256 `1817e0c7ec73c391…`. O dossiê sai por manifesto.

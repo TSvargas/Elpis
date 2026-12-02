@@ -701,3 +701,152 @@ services:
       - https://resend.com/docs/dashboard/domains/regions
       - https://resend.com/security/gdpr
       - https://resend.com/legal/acceptable-use
+  supabase:
+    function: engenharia/deployment; banco, Auth, Storage e funções de aplicações
+    researched-at: '2026-12-01'
+    current-plan: Free declarado; PAT granular emitido no Free pelo Nobel em 2026-12-01
+    plan-evidence: Briefing e recorte de 2026-11-23; sem consulta autenticada nesta pesquisa.
+    observed-balance: null
+    observed-usage: PENDENTE
+    declared-project:
+      region: us-east-1
+      status: pausado em 2026-11-21 (declarado)
+      observed-now: ACTIVE_HEALTHY na leitura de 2026-12-01 (supabase-deployment)
+    plans:
+      Free:
+        usd-month: 0
+        active-projects: 2
+        inactivity-window-days: 7
+        database-mb-per-project: 500
+        egress-gb-month: 5
+        cached-egress-gb-month: 5
+        storage-gb: 1
+        auth-mau-month: 50000
+        function-invocations-month: 500000
+        functions-per-project: 100
+        automatic-backups: false
+        pitr: false
+      Pro:
+        usd-month-from: 25
+        compute-credit-usd-month: 10
+        active-projects-max: PENDENTE
+        inactivity-pause: false
+        disk-gb-per-project: 8
+        egress-gb-month: 250
+        cached-egress-gb-month: 250
+        storage-gb: 100
+        auth-mau-month: 100000
+        function-invocations-month: 2000000
+        functions-per-project: 1000
+        backup-retention-days: 7
+        spend-cap: Parcial, ligado por padrão; exclui compute e adicionais.
+      Team:
+        usd-month-from: 599
+        inherits-usage-reference: Pro
+        functions-per-project: 2000
+        backup-retention-days: 14
+        spend-cap: Não disponível
+      Enterprise:
+        price-and-quotas: PENDENTE, contrato
+        backup-reference: Guia até 30 dias; contrato efetivo PENDENTE.
+        functions-per-project: Sem teto anunciado; runtime continua limitado.
+    regions: Guia geral inclui sa-east-1; elegibilidade por plano e conta PENDENTE.
+    pat: Granular por recurso/permissão; emitido no Free em 2026-12-01. Não confundir com role humana Team.
+    rate-limits: Gestão 120/min por usuário, escopo e endpoint; PATs do usuário compartilham; exceções menores.
+    overage-reference: Pro/Team gp3 0.125 USD/GB-mês, egress 0.09 e cache 0.03 USD/GB, Storage 0.0213 USD/GB-mês, MAU 0.00325 USD, funções 2 USD/pacote de milhão.
+    terms: Preço mensal por organização; compute por hora, crédito não cumulativo; impostos/câmbio PENDENTES. Hospedagem de cliente só por exceção declarada.
+    unknown: [plano e uso efetivos, gasto, escopo emitido do PAT, elegibilidade regional por plano, teto de projetos e PATs, contrato Enterprise, encargos, margem, tempo poupado]
+    decision: MANTER Free sem produção; AVALIAR UPGRADE com continuidade necessária ou gargalo medido.
+    refresh-trigger: Primeira aplicação ativa, exceção de hospedagem, 80% de franquia, nova tarifa/plano, PITR, 403 ou 429.
+    sources:
+      - https://supabase.com/pricing
+      - https://supabase.com/docs/guides/platform/billing-on-supabase
+      - https://supabase.com/docs/guides/platform/personal-access-tokens
+      - https://supabase.com/docs/reference/api/introduction
+      - https://supabase.com/docs/guides/platform/regions
+      - https://supabase.com/docs/guides/platform/free-project-pausing
+      - https://supabase.com/docs/guides/platform/backups
+      - https://supabase.com/docs/guides/platform/cost-control
+      - https://supabase.com/docs/guides/functions/limits
+      - https://supabase.com/docs/guides/platform/manage-your-usage/compute
+      - https://supabase.com/docs/guides/platform/manage-your-usage/edge-function-invocations
+      - https://supabase.com/docs/guides/platform/manage-your-usage/storage-size
+  testsprite:
+    function: engenharia/seguranca; testes de aplicações entregues e reteste de proibições afetadas
+    researched-at: '2026-12-01'
+    current-plan: PENDENTE
+    plan-evidence: Plano e créditos não declarados no briefing; Free é só cenário.
+    observed-balance: null
+    observed-usage: PENDENTE
+    plans:
+      Free:
+        usd-month: 0
+        credits-month-reference: 150
+        seats: Owner e Viewers; membros com escrita exigem pago.
+        environments: 1
+        projects-max: PENDENTE
+        test-lists: 1
+        run-history-days: 30
+      Starter:
+        usd-seat-month: 19
+        credits-seat-month-reference: 400
+        seats-min: 1
+        environments: 1
+        projects-max: PENDENTE
+        test-lists: 5
+        schedules: 5
+        run-history-days: 30
+        trial: Primeiro mês mensal grátis para primeiro assinante elegível; confirmação PENDENTE.
+      Standard:
+        usd-seat-month: 39
+        credits-seat-month-reference: 800
+        seats-min: 1
+        environments: 3
+        projects-max: PENDENTE
+        test-lists: 10
+        schedules: 10
+        run-history-days: 90
+      Pro:
+        usd-seat-month: 69
+        credits-seat-month-reference: 1600
+        seats-min: 1
+        environments: Sem teto anunciado
+        projects-max: PENDENTE
+        run-history: Sem prazo final anunciado; eliminação completa PENDENTE.
+      Enterprise:
+        advertised-usd-seat-month-from: 199
+        seats-min: 10
+        credits-month-from: 5000
+        credit-pool-and-contract: PENDENTE
+        projects-max: PENDENTE
+        environments: Sem teto anunciado
+        run-history: Sem prazo final anunciado; contrato PENDENTE.
+    pricing-caveat: Página aberta tem cinco planos e anual 35%; artigo de junho tem quatro, Standard 69/1600 e anual 30%. Oferta efetiva PENDENTE.
+    credit-rates-reference:
+      source-version: CLI v0.16.0
+      frontend-case-run: 0.5
+      backend-case-run: 0.2
+      prd-document-registration: 0.5
+      api-doc-upload: 0
+      legacy: FE rerun V2 gratuito na tag; geração efetiva PENDENTE.
+      generation-and-total-run-ceiling: PENDENTE
+    access: CLI/MCP anunciados em Free/Starter/Standard/Pro; Enterprise customizado. API genérica e entitlement HTTPS direto por plano PENDENTES.
+    facade: /api/cli/v1; OpenAPI e estabilidade pública PENDENTES; não usar CLI original autenticada.
+    rate-limits: Tag informa 60 disparos/min por chave; demais janelas e diferenças de plano PENDENTES.
+    terms: Pago por assento; anual, tributos, recarga, expiração e teto PENDENTES. Dados do alvo e evidências vão à nuvem; conteúdo de cliente exige previsão contratual e delegação.
+    retention-caveat: Histórico do produto não equivale a eliminação. Política geral cita EUA e retenção após relação comercial sem prazo numérico.
+    unknown: [plano e créditos reais, membros e projetos máximos, geração de cobrança, tarifa completa, entitlement e estabilidade da fachada, chave restrita, DPA e treinamento, recarga, compromisso anual, tempo poupado]
+    decision: MEDIR; preservar Simplicity ADIAR. Sem aplicação entregue, não justificar assinatura.
+    refresh-trigger: Primeira aplicação entregue, contrato de conteúdo, três rotas confirmadas, 80% da franquia, nova tarifa/plano/versão, 403 ou 429.
+    sources:
+      - https://www.testsprite.com/pricing
+      - https://docs.testsprite.com/web-portal/admin/workspaces
+      - https://docs.testsprite.com/web-portal/admin/api-keys
+      - https://raw.githubusercontent.com/TestSprite/testsprite-cli/v0.16.0/DOCUMENTATION.md
+      - https://docs.testsprite.com/llms.txt
+      - https://docs.testsprite.com/cli/getting-started/overview
+      - https://www.testsprite.com/blog/how-much-does-testsprite-cost
+      - https://www.testsprite.com/privacy
+      - https://www.testsprite.com/terms
+      - https://docs.testsprite.com/web-portal/setup/project-sources
+      - https://docs.testsprite.com/web-portal/core/ui/agent-exploration
