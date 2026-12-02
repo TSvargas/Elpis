@@ -3290,3 +3290,18 @@ fiscal segue até a reconferência e a liberação pelo Nobel. Gates: suíte
 `rtc-teste.py` com 23 testes, `validar-ativos.py` com 0 erros e 8 avisos
 preexistentes, `md-format --check` nos cinco Markdown. Pendente: motor Java e
 equivalência integral com a suíte oficial.
+
+## 01-12-2026 · Apollo fora da cadeia e decisões de stack
+
+Teste de `people search` no Free devolveu 403 `API_INACCESSIBLE` (endpoint fora
+do plano; planos pagos têm API completa). Por decisão do Nobel, o Apollo fica
+fora da cadeia de prospecção, que roda completa sem ele, e entra por necessidade
+ou upgrade. `kb/comercial/outbound/references/apollo.md` e o binding
+`apollo-outbound` registram o teste, o binding DENTRO desde 19-11-2026 e a CLI
+2.2.0 instalada desde 23-11-2026, com a família `agent` barrada pelo guarda até o
+reinventário. `artefatos/tech-stack.yaml` registra as decisões do mesmo dia:
+WhatsApp planejado (Cloud API direto com a Meta, BSP de contingência, exceção de
+trânsito aceita, ativação com o chip da Orison), TestSprite como rota primária
+de testes, Playwright candidato a rota secundária, Supabase com abstração
+completa no Free; fila com supabase, testsprite, whatsapp e playwright. Gate:
+`validar-ativos.py` com 0 erros e 8 avisos preexistentes.

@@ -3,22 +3,25 @@
 > **Propósito**: selecionar comandos, efeitos e custos sem organizar ativos pela
 > marca.
 >
-> **Confiança**: 0.85 para sintaxe local; acesso real e saldo não verificados.
+> **Confiança**: 0.85 para sintaxe local da 2.1.0; acesso validado em 19-11-2026
+> e busca de pessoas testada em 01-12-2026.
 >
 > **Fonte**: Apollo CLI 2.1.0, 101 ajudas locais em 09-11-2026; [CLI
 > oficial][cli], [créditos][credits], [rate limits][rates] e [acesso][access].
 > Skill existente `apollo-cli` v4.0.0, baseada na tag oficial v2.1.0; nenhuma
 > nova instalação.
 >
-> **Validado em**: 09-11-2026, documental.
+> **Validado em**: 09-11-2026 (documental), 19-11-2026 (identidade e créditos) e
+> 01-12-2026 (busca no Free).
 
 ## Caminho mínimo
 
-Binding `apollo-outbound`, PENDENTE. CLI usa OAuth gerenciado; pode renovar o
-token e escrever em configuração local. Não ler arquivos de credenciais, debug,
-environment ou valores de tokens. Login permanece ação do Nobel. Esse transporte
-é documentado explicitamente, sem inventar variável de API ou converter OAuth em
-segredo de argumento. Mudança de política de credenciais pede decisão.
+Binding `apollo-outbound`, DENTRO desde 19-11-2026. CLI usa OAuth gerenciado;
+pode renovar o token e escrever em configuração local. Não ler arquivos de
+credenciais, debug, environment ou valores de tokens. Login permanece ação do
+Nobel. Esse transporte é documentado explicitamente, sem inventar variável de
+API ou converter OAuth em segredo de argumento. Mudança de política de
+credenciais pede decisão.
 
 Após ceiling DENTRO e autorização, `apollo auth whoami` confere identidade.
 `Not logged in.` pode sair com código 0: conteúdo, não exit code, decide.
@@ -39,13 +42,15 @@ evidência antes do lote; sem isso, bloquear execução. `--reveal-personal-emai
 não faz parte do caminho padrão. Bulk aceita arquivo, mas não reduz custo por
 pessoa nem dispensa deduplicação e orçamento.
 
-## Acesso e divergência
+## Acesso no Free
 
-Nobel declarou Free. O registro local `~/dotfiles/docs/services.md`, posição de
-06-10-2026, relata 403 API_INACCESSIBLE para people search/employees. A fonte
-oficial atual permite certas operações Free com email corporativo. Não houve
-nova chamada: não concluir que o bloqueio persiste ou foi resolvido. Revalidar
-elegibilidade em uso autorizado; 403 interrompe, sem fallback por MCP/API.
+No Free, `people search` devolve 403 `API_INACCESSIBLE`: o endpoint
+`mixed_people/api_search` fica fora do plano e todo plano pago tem API completa
+(teste de 01-12-2026, que confirma o registro de 06-10-2026 em
+`~/dotfiles/docs/services.md`). Enriquecimento não foi testado no Free porque
+gasta crédito. Por decisão do Nobel em 01-12-2026, o Apollo fica fora da cadeia
+de prospecção, que roda completa sem ele, e entra por necessidade ou upgrade de
+plano. 403 interrompe, sem fallback por MCP/API.
 
 [Planos][plans], preços provisórios, créditos e rate limits ficam no catálogo
 `artefatos/contracts/PLANOS_SERVICOS.yaml`. Algumas tabelas públicas são
@@ -54,8 +59,11 @@ operacional.
 
 ## Superfície descoberta e destino
 
-Uma raiz, 20 famílias, 80 folhas. `help` é utilitário de navegação. Não se
-presume completude de comandos ocultos. Consultar ajuda da versão antes do uso.
+Uma raiz, 20 famílias, 80 folhas na 2.1.0. `help` é utilitário de navegação. A
+estação tem a 2.2.0 desde 23-11-2026 (instalador pinado); a família nova `agent`
+e as opções novas ficam barradas pelo guarda até o reinventário no upgrade. Não
+se presume completude de comandos ocultos. Consultar ajuda da versão antes do
+uso.
 
 - Prospecção: people (search, employees, enrich, bulk-enrich, email, get),
   companies (search, enrich, bulk-enrich, get, jobs), news search.

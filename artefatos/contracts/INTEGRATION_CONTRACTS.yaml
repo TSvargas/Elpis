@@ -323,8 +323,9 @@ integrations:
     identity: conta Orison (auth whoami)
     credits: 75 créditos de lead restantes e 0 usados; ciclo de 14-11-2026 a 14-12-2026
     people-search-rate-limit: 50/min, 200/h e 600/dia, coerente com o Free
-    people-search: 'NÃO TESTADA: o 403 de 06-10-2026 segue sem reprodução; o teste
-      pertence a pesquisar-prospects-outbound.'
+    people-search: '403 API_INACCESSIBLE em 01-12-2026: o endpoint mixed_people/api_search
+      fica fora do Free. Fora da cadeia até necessidade ou upgrade (Nobel, 01-12-2026).
+      CLI 2.2.0 instalada desde 23-11-2026; família agent barrada pelo guarda.'
     method: CLI pelo shim em sessão de agente; saída projetada, sem payload bruto.
 
 - id: receita-cnpj-publico

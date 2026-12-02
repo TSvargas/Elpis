@@ -37,7 +37,7 @@
 # entitlement.
 
 version: v2
-updated: '2026-11-23'
+updated: '2026-12-01'
 owner: arquiteto-ativos
 
 # Ordem das próximas rodadas de abstrair-cli v3, venda e caixa primeiro.
@@ -80,6 +80,8 @@ owner: arquiteto-ativos
 fila:
 - supabase
 - testsprite
+- whatsapp
+- playwright
 
 softwares:
 
@@ -120,7 +122,7 @@ softwares:
     papel: Descoberta e enriquecimento seletivo de prospects.
     areas: [comercial/outbound, comercial/market-prior]
     interface:
-      cli: apollo 2.1.0, oficial
+      cli: apollo 2.2.0 instalada (pinada em 23-11-2026); abstração validada na 2.1.0
       mcp: oficial (mcp.apollo.io), como fallback
     elpis:
       capacidade: comercial/outbound
@@ -129,8 +131,12 @@ softwares:
     plano: Free; 75 créditos no ciclo até 14-12-2026 (PLANOS_SERVICOS#apollo).
     estado: operacional
     nota: >-
-      Ativado em 19-11-2026. A busca de pessoas devolveu 403 no Free em
-      06-10-2026 (services.md); a divergência segue sem reprodução.
+      Ativado em 19-11-2026 (identidade e uso). No Free a busca de pessoas
+      devolve 403 API_INACCESSIBLE: o endpoint fica fora do plano e todo plano
+      pago tem API completa (reconfirmado em 01-12-2026). Fora da cadeia de
+      prospecção, que roda completa sem ele; a abstração entra por necessidade
+      ou upgrade de plano (Nobel, 01-12-2026). A família agent da 2.2.0 fica
+      barrada pelo guarda como operação desconhecida até o reinventário.
 
   receita-cnpj:
     papel: >-
@@ -367,14 +373,27 @@ softwares:
       administração pelo binding hostinger-conta.
 
   whatsapp:
-    papel: Conversa com prospect após interação e com cliente.
-    areas: [comercial/outbound, campo/discovery, campo/implantacao, campo/relacoes]
+    papel: >-
+      Canal principal de conversa da Orison com prospects, clientes, equipes de
+      campo e parceiros.
+    areas: [comercial/outbound, comercial/crm, campo/discovery, campo/implantacao, campo/relacoes]
     interface:
-      app: desktop
-    estado: manual
+      app: WhatsApp Business no celular do Nobel; chip do número da Orison a comprar
+      api: Cloud API oficial da Meta em coexistência com o app
+      mcp: oficial da Meta (whatsapp_business_tools), só para administrar templates
+    estado: planejado
     nota: >-
-      Sem CLI oficial; biblioteca não oficial arrisca banimento do número. A
-      Cloud API oficial cobra por mensagem e só se paga com volume.
+      Decisões do Nobel em 01-12-2026: 2A (Cloud API direto com a Meta, por app
+      próprio de Tech Provider; BSP sem mensalidade, como Gupshup, de
+      contingência) e 3A (mensagens transitam pela Meta e por um receptor no
+      Cloudflare Worker com retenção curta antes de chegar à estação; exceção de
+      trânsito aceita). Processo e conexões abstraídos antes do chip; ativação
+      quando o chip da Orison estiver no WhatsApp Business do celular do Nobel.
+      O desenho aceita vários números no mesmo portfólio; o número pessoal entra
+      só por escolha do Nobel e exige o app Business. Grupos ficam no celular.
+      Rota não oficial (dispositivo vinculado) e controle de tela descartados:
+      violam os termos e arriscam o número. Dossiê em
+      artefatos/temporarios/whatsapp/.
 
   # Controladoria ------------------------------------------------------------
 
@@ -632,6 +651,12 @@ softwares:
       Free; projeto Orison em us-east-1, inativo (pausado) em 21-11-2026. O
       Free pausa após 7 dias sem consulta ao banco; Pro a US$ 25/mês.
     estado: instalado
+    nota: >-
+      Decisão do Nobel em 01-12-2026 (5B): abstração completa até o binding
+      operacional, mantendo o Free. Ficha: leitura do projeto por HTTPS direto
+      com PAT granular; pausar e retomar ficam reservados por concessão. Planos
+      aceitos em 01-12-2026: MANTER Free; Pro só quando uma aplicação não puder
+      pausar.
     dados: sa-east-1 disponível. Dado de cliente fica local por padrão; hospedado só por exceção declarada.
 
   bitwarden:
@@ -674,7 +699,25 @@ softwares:
         verificação para agentes não está instalada.
     plano: PENDENTE declarar (testsprite usage mostra crédito e plano).
     estado: instalado
-    nota: Papel e área definidos pelo Nobel em 19-11-2026; na fila desde 21-11-2026.
+    nota: >-
+      Papel e área definidos pelo Nobel em 19-11-2026. Em 01-12-2026 o Nobel o
+      fez rota primária de testes (ficha 1A 2A 3A: HTTPS direto com três
+      leituras, chave dedicada de leitura, workspace próprio e projeto
+      sintético, só metadados na primeira etapa), com Playwright ou equivalente
+      local como rota secundária. Planos aceitos: Free com 150 créditos por mês;
+      dados do alvo vão a servidores nos EUA sem DPA, então aplicação de cliente
+      exige contrato antes.
+
+  playwright:
+    papel: >-
+      Rota secundária de testes de aplicações, local e sem envio de dados, ao
+      lado do TestSprite (decisão do Nobel em 01-12-2026: várias portas
+      abertas).
+    areas: [engenharia/seguranca]
+    interface:
+      cli: PENDENTE (Playwright ou equivalente, escolhido na rodada)
+    plano: Código aberto, sem custo de licença.
+    estado: candidato
 
 # Adiados até haver aplicação entregue a cliente: Sentry (erros), Grafana Cloud
 # (observabilidade com região em São Paulo), Langfuse (rastreio de LLM) e
