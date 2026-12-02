@@ -3519,3 +3519,10 @@ SHA-256 `1817e0c7ec73c391…`. O dossiê sai por manifesto.
 
 Encerramento `encerramento-supabase-261201` aplicado: 188 arquivos do dossiê
 removidos pelo manifesto, destinos preservados e `validar-ativos.py` com 0 erros.
+
+## 01-12-2026 · Ativação: rota da chave no secret-run
+
+Piece p-261201-03 (arc-261201-230405-w2): a primeira leitura do Supabase falhou
+porque a chave nova não tinha rota em `segredos.toml`. `ativar-binding` v3 exige
+a rota `NOME = "área"` antes da primeira leitura. Gate: `validar-ativos.py` com
+0 erros.

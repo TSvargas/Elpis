@@ -1,6 +1,6 @@
 ---
 id: ativar-binding
-version: v2
+version: v3
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -30,7 +30,10 @@ autorização de leitura antes da primeira mutação. Para conta de cliente, obt
 a delegação do cliente. Se faltar evidência, preserve a pendência.
 
 Use apenas a referência da credencial via `secret-run` ou o login nativo feito
-pelo Nobel. O condutor não faz login, não lê o cofre nem acessa valores.
+pelo Nobel. O condutor não faz login, não lê o cofre nem acessa valores. Chave
+nova no Secrets Manager precisa da rota `NOME = "área"` em
+`~/dotfiles/servicos/.config/orison/segredos.toml` antes da primeira leitura;
+sem ela, o `secret-run` procura o nome no Password Manager e falha.
 
 ## Action Contract
 
