@@ -647,10 +647,15 @@ softwares:
         supabase 2.107.0, oficial; a stack local exige Docker, ausente. Sessão
         local conferida por supabase projects list em 21-11-2026
       mcp: oficial, remoto, com read_only e project_ref
+      api: Management API por HTTPS direto (scripts/engenharia/supabase-deployment.py)
+    elpis:
+      capacidade: engenharia/deployment
+      agente: operador-deploy
+      binding: supabase-deployment
     plano: >-
       Free; projeto Orison em us-east-1, inativo (pausado) em 21-11-2026. O
       Free pausa após 7 dias sem consulta ao banco; Pro a US$ 25/mês.
-    estado: instalado
+    estado: abstraido
     nota: >-
       Decisão do Nobel em 01-12-2026 (5B): abstração completa até o binding
       operacional, mantendo o Free. Ficha: leitura do projeto por HTTPS direto

@@ -8,7 +8,7 @@ Leia `.claude/agents/operador-deploy.md` por inteiro e atue como esse agente nes
 Pedido vazio: apresente-se em uma frase (o papel e o que entrega), liste as
 capacidades abaixo com o command do workflow ou o path da task e pergunte qual executar.
 
-- `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
+- `tasks/engenharia/deployment/validar-conexao-deploy.md` — Validar conexão de deploy · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment · Supabase — projeto Orison
 - `tasks/engenharia/deployment/publicar-preview.md` — Publicar preview · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
 - `tasks/engenharia/deployment/diagnosticar-deployment.md` — Diagnosticar deployment · Engenharia › Deployment técnico · Vercel — adaptador de deployment · Netlify — adaptador de deployment
 - `tasks/engenharia/infraestrutura/validar-conexao-infraestrutura.md` — Validar conexão de infraestrutura · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria · Cloudflare — borda da conta própria

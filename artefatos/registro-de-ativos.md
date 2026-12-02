@@ -3305,3 +3305,78 @@ trânsito aceita, ativação com o chip da Orison), TestSprite como rota primár
 de testes, Playwright candidato a rota secundária, Supabase com abstração
 completa no Free; fila com supabase, testsprite, whatsapp e playwright. Gate:
 `validar-ativos.py` com 0 erros e 8 avisos preexistentes.
+
+## 01-12-2026 · Supabase: construção V1 de leitura de projeto
+
+Rodada `abstrair-cli-supabase-261123`, passo construir de `abstrair-cli` v8.
+Fonte: ficha aprovada pelo Nobel em 01-12-2026, CLI v2.107.0 (release de
+17-06-2026, commit `73d91d2`), Management API e PAT granular. Decisão: V1 por
+HTTPS direto, projeto Orison existente em us-east-1 e MANTER Free. O recorte
+tem 101 folhas canônicas: 34 leituras, 3 escritas locais e 64 reservas, mais
+7 aliases. A classificação não autoriza execução da CLI autenticada.
+
+Criados `scripts/engenharia/supabase-deployment.py`, sua suíte offline e
+`kb/engenharia/deployment/references/supabase.md`. Atualizados por delta índice
+de KB, entrada e referência rápida de deployment, `validar-conexao-deploy` v3,
+`operador-deploy` v5 e contratos v11. Commands, índice do README e projeção
+Codex foram regenerados pelos mecanismos existentes. Os 13 itens e literais
+de `elpis-entrega-v1` foram conferidos localmente; `--conferir-entrega` e o
+recibo de construção cabem ao Chief, assim como a entrada no mapa de stack.
+
+O adaptador admite somente `consultar-projeto`: GET de host e porta fixos,
+guarda e atestado antes de `secret-run SUPABASE_ORISON_READ_PAT`, limite de
+resposta e projeção de ref, organization_slug, nome, região e status. Todo
+3xx é recusado antes do corpo, sem seguir Location. 401, 403, 404 e 429 têm
+erro tipado, preservando Retry-After válido, sem retry. Projeto pausado não
+dispara restauração. Pausar, retomar e demais escritas continuam reservados
+por concessão, sem rota nesta versão.
+
+Gates locais: `verificar suite` passou os 18 testes da suíte Supabase,
+incluindo 400 combinações de 3xx/Location, alvo divergente, pausa, tamanho,
+timeout, guarda, atestado e ausência da variável. `validar-ativos.py`: 0 erros
+e 9 avisos, contra 0 erros e 8 avisos na base; o aviso novo é o ceiling
+PENDENTE deste binding. `sincronizar-commands.py --verificar`: 0 mudanças.
+Os dois conversores Codex rodaram; espelho de command e sintaxe TOML foram
+conferidos. `md-format --write` e `--check` passaram nos cinco Markdown
+humanos de agente, task e KB. O check integral permanece reprovado nos quatro
+arquivos que já falhavam antes da edição: README, os dois commands gerados e
+este registro. Não foi reformatado conteúdo gerado nem histórico append-only;
+o ajuste do gerador/formatador fica fora do escopo desta unidade.
+
+Classificação dos ativos de tooling: Tooling/Deployment × Shared Orison
+Mechanism × Orison Shared Lifecycle. Binding: Access/Integration × External
+Binding × External/System Owner, com stewardship do arquiteto-ativos e
+operação pelo operador-deploy. Projeções: Tooling/Deployment × External
+Binding × External/System Owner. Escopo de validade: pré-checagem de um único
+projeto próprio; sem operação de banco ou autoridade sobre dados de cliente.
+
+Binding `supabase-deployment` permanece `ceiling: PENDENTE`, `validated: null`.
+Não houve chamada autenticada, uso de supabase/testsprite, leitura de sessão,
+cofre ou valores de segredos, instalação, remoção ou comando git. Credenciar
+deve atestar titularidade, emissão, escopo, validade, item e o par ref e
+organization_slug. Ativar deve provar guarda, atestado e consumidor protegidos,
+separação do principal e leitura real pela ficha aprovada; 200 isolado não
+identifica o PAT. O caminho de atestado proposto no script não foi instalado.
+Testes offline não validam esses gates. Revisão, cobertura, recibo e aceite do
+Chief permanecem pendentes; esta entrada não os substitui.
+
+Gates do Chief: suíte com 18 testes offline, `validar-ativos.py` com 0 erros e 9
+avisos (o novo é o binding PENDENTE), `md-format --check` nos Markdown humanos
+e `--conferir-entrega`. Aceito no handoff 261201-221210-codex.
+
+```elpis-recibo-v1
+ficha-sha256 371fd7af15308b4641cee7d66f469346cc0828903f4a89fc9ccffcdab3a79234
+atualizar 6a2273a9cec2c7b74a78dbfa56e540da516a6c733c2a26f478d3cc7c4cd6e8b2 kb/_index.yaml
+atualizar fa04f33e884116fc9f8e11cac99f8dadb7cc792f522a582c2e0c06148be9c1d2 kb/engenharia/deployment/index.md
+atualizar 4ad14fa79b34c817f72a9a76e1ce690304bf57f5472a60e59307e9f68f1355d3 kb/engenharia/deployment/quick-reference.md
+criar 676a2a6e22d5fb8c3b1fd701c87e04d8d652cf085ed9f66292df33597a3bcd98 kb/engenharia/deployment/references/supabase.md
+criar e75873936b52c0d226a082b6812507be5a1aeb392734a9167ec671b068c3e8ee scripts/engenharia/supabase-deployment.py
+criar acc26c0e986cc08cb3919e6dea4fc80b069c3c7837d296274d108f835d9d89bf scripts/engenharia/testes/supabase-deployment-teste.py
+atualizar af29f1017056b95897fa27308504ce87c6c080163f5747b5accad40821b8a6a2 tasks/engenharia/deployment/validar-conexao-deploy.md
+atualizar c6f691a17d1a1e2ab8d5ec344f956fe92f37a12536c1095eecb1db74ecf69f5f .claude/agents/operador-deploy.md
+atualizar ac3dbedfd278e2c4818a9ed08c36dce23f17c2330a03a00d10f373f992cc707a artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+atualizar f60a69187ec02fe86e91e8fa1a005f0714db9dbba7906815c2397d6bf99cde13 .claude/commands/agente/operador-deploy.md
+atualizar f60a69187ec02fe86e91e8fa1a005f0714db9dbba7906815c2397d6bf99cde13 .codex/commands/agente/operador-deploy.md
+atualizar 69795537d2f03bcb80f09f66754c553bd94a9762ff6d27bd9844d13fa35cda83 .codex/agents/operador-deploy.toml
+atualizar fcf868a099919b67703d1d9eeafc164794162b28f65036070ffb466a4d441de9 README.md
+```

@@ -37,7 +37,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v10
+version: v11
 
 # Formato por integração:
 #
@@ -281,6 +281,67 @@ integrations:
     role: Access/Integration
     scope: External Binding
     lifecycle: SEM RESPOSTA
+
+- id: supabase-deployment
+  name: Supabase — projeto Orison
+  transport: api
+  tool_prefix: supabase-deployment.py
+  runtime: [claude]
+  identity: >-
+    Proposta: PAT granular, principal pat:supabase-orison-leitura, item
+    supabase-orison-leitura, variável SUPABASE_ORISON_READ_PAT por secret-run
+    em consumidor controlado. Titular, validade, coleção, emissão no Free e
+    vínculo entre item, principal e processo ainda precisam de atestação.
+    A sessão nativa e a CLI autenticada não integram este caminho.
+  capabilities: >-
+    scripts/engenharia/supabase-deployment.py admite somente consultar-projeto,
+    GET https://api.supabase.com/v1/projects/{ref}, com projeção de ref,
+    organization_slug, name, region e status. Projeto pausado é relatado sem
+    restauração. Nenhuma rota de escrita ou consulta genérica nesta V1.
+  scope: >-
+    READ no único projeto próprio Orison atestado pelo Nobel, declarado em
+    us-east-1 e Free. ref e organization_slug reais entram em credenciar.
+    Permissão Project Settings (Read), código project_admin_read, limitada
+    ao projeto. Sem inventário amplo, SQL, dados, chaves ou administração.
+  authority: >-
+    Decisão 2A de 19-11-2026 para conta própria e ficha aprovada pelo Nobel
+    em 01-12-2026, rodada abstrair-cli-supabase-261123: leitura por HTTPS
+    direto, projeto existente e MANTER Free. Pausar, retomar e demais escritas
+    seguem reservados por concessão por operação. Construção não ativa conta.
+  barrier: >-
+    Guarda [supabase-deployment] por operação, antes de secret-run e após
+    validar entrada; atestado protegido fixa ref, organization_slug,
+    principal e item. Caminho proposto /etc/orison/supabase-deployment.toml,
+    dono root, sem symlink ou escrita por grupo/outros, inclusive nos pais.
+    HTTPSConnection em host/porta fixos, GET único, TLS padrão, timeout,
+    limite de corpo e recusa de todo 3xx antes do corpo, sem seguir Location.
+    Consumidor limpa ambiente e projeta somente os campos admitidos.
+    Guarda, atestado e consumidor não foram instalados por esta construção.
+    Ativar deve provar que o agente não troca consumidor, binário, host,
+    proxy, atestado, método ou alvo e não obtém o PAT diretamente por
+    secret-run, ambiente, cofre, chaveiro, CLI, REST ou MCP. Viabilidade e
+    caminho concreto do executor PENDENTES; testes offline não os comprovam.
+  ceiling: PENDENTE
+  ceiling_evidence: >-
+    Construção validada somente com transporte falso. Faltam emissão e
+    atestação da credencial mínima, ref e organization_slug, isolamento,
+    guarda efetivo e leitura real autorizada. Um 200 prova acesso ao alvo,
+    não identidade ou alcance do PAT. Não se aplica a exceção da caixa.
+  validated: null
+  system_owner: Supabase opera a plataforma; titularidade da Orison a atestar pelo Nobel.
+  binding_steward: Orison, por arquiteto-ativos. Operação pelo operador-deploy.
+  ownership_evidence: >-
+    Projeto Orison próprio, Free, us-east-1 e pausado declarado para
+    21-11-2026; escolhido na ficha de 01-12-2026. Não houve leitura real.
+    Titularidade e par de identidade permanecem PENDENTES em credenciar.
+  validation: tasks/engenharia/deployment/validar-conexao-deploy.md
+  kb_domain: deployment
+  api-version: Management API v1; recorte CLI v2.107.0, sem execução autenticada.
+  plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#supabase
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: External/System Owner
 
 - id: apollo-outbound
   name: Apollo — adaptador de outbound (operacional)

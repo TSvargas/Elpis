@@ -1,6 +1,6 @@
 # Deployment — referência rápida
 
-> **Atualizado**: 08-11-2026.
+> **Atualizado**: 01-12-2026, delta Supabase construído offline.
 >
 > **Fonte**: decisão do Nobel de 08-11-2026; ajuda Vercel 65.12.1 e Netlify
 > 27.16.2, referências oficiais nos adaptadores deste domínio.
@@ -13,7 +13,9 @@
 - Diagnóstico: `diagnosticar-deployment` entrega evidência e hipótese; não faz
   rerun, rollback, correção ou promoção implícitos.
 - Binding PENDENTE ou VIOLADO: não chamar a conta, inclusive em leitura.
-- Identidade: sessão local da CLI aberta pelo Nobel; sem token no cofre.
+- Vercel e Netlify: sessão local da CLI aberta pelo Nobel; sem token no cofre.
+- Supabase: PAT granular `SUPABASE_ORISON_READ_PAT` por `secret-run`, somente no
+  consumidor controlado após credenciar e ativar; nunca usar a sessão da CLI.
 - Autenticação válida não prova projeto correto nem autoridade suficiente.
 - Preview/draft é escrita externa e pode ficar público. Exige autorização.
 - Não usar produção, publicação anônima ou criação de projeto como fallback.
@@ -27,6 +29,11 @@
 
 ## Diferenças de adaptador
 
+- Supabase: `supabase-deployment` admite somente `consultar-projeto`, por
+  `python3 scripts/engenharia/supabase-deployment.py consultar-projeto`. Alvo
+  vem do atestado protegido; host e GET fixos, todo 3xx recusado. A saída limita
+  `ref`, `organization_slug`, nome, região e status. Projeto pausado não é
+  retomado. Binding PENDENTE; veja [Supabase](references/supabase.md).
 - Cloudflare Pages: sites e demos comerciais; `init`, `build` e `dev` locais são
   livres. Deploy, projeto e `--dry-run` exigem concessão. Binding pendente; veja
   [Cloudflare](references/cloudflare-pages.md).
@@ -51,6 +58,9 @@
   plano elegível. Não escolher upgrade sem decisão do Nobel.
 - Netlify Free: confirmar modelo legado/atual e saldo; preview não cobra deploy,
   mas tráfego/compute podem consumir créditos e pausa atinge toda a equipe.
+- Supabase: MANTER Free, decisão de 01-12-2026. Projeto próprio em us-east-1 e
+  pausado é declaração anterior, a conferir na ativação. Pausar, retomar,
+  provisionar, migrar região ou fazer upgrade exigem concessão própria.
 - Catálogo: `artefatos/contracts/PLANOS_SERVICOS.yaml`; atualização e cálculo:
   `/task:avaliar-plano-servico`. Plano mudado invalida retrato anterior.
 

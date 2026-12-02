@@ -784,7 +784,7 @@ domains:
     description: Alvo, preview e diagnóstico técnico; CLIs como adaptadores da capacidade
       funcional.
     path: engenharia/deployment
-    version: v2
+    version: v3
     primary_agent: operador-deploy
     validated: '2026-11-08'
     source: Decisão do Nobel em 08-11-2026; ajuda Vercel 65.12.1 e Netlify 27.16.2;
@@ -812,6 +812,9 @@ domains:
     - name: cloudflare-pages
       path: references/cloudflare-pages.md
       note: Pages e Workers; binding pendente.
+    - name: supabase
+      path: references/supabase.md
+      note: Um projeto próprio por HTTPS direto; construção offline, binding PENDENTE.
 
   outbound:
     name: Outbound
