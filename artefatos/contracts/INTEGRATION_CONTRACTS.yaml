@@ -288,10 +288,10 @@ integrations:
   tool_prefix: supabase-deployment.py
   runtime: [claude]
   identity: >-
-    Proposta: PAT granular, principal pat:supabase-orison-leitura, item
-    supabase-orison-leitura, variável SUPABASE_ORISON_READ_PAT por secret-run
-    em consumidor controlado. Titular, validade, coleção, emissão no Free e
-    vínculo entre item, principal e processo ainda precisam de atestação.
+    PAT granular emitido pelo Nobel em 01-12-2026, no Secrets Manager (área
+    engenharia), principal pat:supabase-orison-leitura, item
+    supabase-orison-leitura, variável SUPABASE_ORISON_READ_PAT, injetada por
+    secret-run só no consumidor do adaptador, depois do guarda e do atestado.
     A sessão nativa e a CLI autenticada não integram este caminho.
   capabilities: >-
     scripts/engenharia/supabase-deployment.py admite somente consultar-projeto,
@@ -300,7 +300,8 @@ integrations:
     restauração. Nenhuma rota de escrita ou consulta genérica nesta V1.
   scope: >-
     READ no único projeto próprio Orison atestado pelo Nobel, declarado em
-    us-east-1 e Free. ref e organization_slug reais entram em credenciar.
+    us-east-1 e Free; ref nljddpkknribjnkmwbre e organization_slug
+    ysyiqekenlyhzjqphsox atestados pelo Nobel em 01-12-2026.
     Permissão Project Settings (Read), código project_admin_read, limitada
     ao projeto. Sem inventário amplo, SQL, dados, chaves ou administração.
   authority: >-
@@ -311,33 +312,38 @@ integrations:
   barrier: >-
     Guarda [supabase-deployment] por operação, antes de secret-run e após
     validar entrada; atestado protegido fixa ref, organization_slug,
-    principal e item. Caminho proposto /etc/orison/supabase-deployment.toml,
+    principal e item. Atestado em /etc/orison/supabase-deployment.toml,
     dono root, sem symlink ou escrita por grupo/outros, inclusive nos pais.
     HTTPSConnection em host/porta fixos, GET único, TLS padrão, timeout,
     limite de corpo e recusa de todo 3xx antes do corpo, sem seguir Location.
     Consumidor limpa ambiente e projeta somente os campos admitidos.
-    Guarda, atestado e consumidor não foram instalados por esta construção.
-    Ativar deve provar que o agente não troca consumidor, binário, host,
-    proxy, atestado, método ou alvo e não obtém o PAT diretamente por
-    secret-run, ambiente, cofre, chaveiro, CLI, REST ou MCP. Viabilidade e
-    caminho concreto do executor PENDENTES; testes offline não os comprovam.
-  ceiling: PENDENTE
+    Guarda no escrita.toml (dotfiles 6017eca) e atestado root instalados em
+    01-12-2026. Isolamento do Execution Principal dispensado pela decisão 1A
+    do Nobel (01-12-2026), como na caixa comercial: o agente alcança
+    secret-run, e o PAT só lê um projeto.
+  ceiling: DENTRO
   ceiling_evidence: >-
-    Construção validada somente com transporte falso. Faltam emissão e
-    atestação da credencial mínima, ref e organization_slug, isolamento,
-    guarda efetivo e leitura real autorizada. Um 200 prova acesso ao alvo,
-    não identidade ou alcance do PAT. Não se aplica a exceção da caixa.
-  validated: null
+    PAT de leitura de um projeto, dentro da delegação 2A e da ficha 5B; o
+    guarda só libera consultar-projeto e o atestado root fixa o alvo.
+    Exceção de isolamento 1A de 01-12-2026. Leitura real validada na mesma
+    data; o alcance do PAT segue a declaração do Nobel na emissão.
+  validated: '2026-12-01'
   system_owner: Supabase opera a plataforma; titularidade da Orison a atestar pelo Nobel.
   binding_steward: Orison, por arquiteto-ativos. Operação pelo operador-deploy.
   ownership_evidence: >-
-    Projeto Orison próprio, Free, us-east-1 e pausado declarado para
-    21-11-2026; escolhido na ficha de 01-12-2026. Não houve leitura real.
-    Titularidade e par de identidade permanecem PENDENTES em credenciar.
+    Projeto Orison próprio, Free, escolhido na ficha de 01-12-2026. A leitura
+    de 01-12-2026 confirmou nome Orison, us-east-1 e ACTIVE_HEALTHY, com ref
+    e organization_slug iguais ao atestado.
   validation: tasks/engenharia/deployment/validar-conexao-deploy.md
   kb_domain: deployment
   api-version: Management API v1; recorte CLI v2.107.0, sem execução autenticada.
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#supabase
+  connection-check:
+    result: VALIDADA
+    date: '2026-12-01'
+    identity: projeto Orison, ref e organization_slug iguais ao atestado, us-east-1, ACTIVE_HEALTHY
+    method: supabase-deployment.py consultar-projeto, com guarda, atestado e secret-run internos; saída projetada
+    receipt-sha256: 2e29d0f005add8ff5103ac50c09cbbe5764397f36a86eefe02395945e45d1152
   artifact-classification:
     role: Access/Integration
     scope: External Binding

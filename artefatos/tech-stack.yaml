@@ -656,9 +656,10 @@ softwares:
       agente: operador-deploy
       binding: supabase-deployment
     plano: >-
-      Free; projeto Orison em us-east-1, inativo (pausado) em 21-11-2026. O
-      Free pausa após 7 dias sem consulta ao banco; Pro a US$ 25/mês.
-    estado: abstraido
+      Free; projeto Orison em us-east-1, ACTIVE_HEALTHY na leitura de
+      01-12-2026. O Free pausa após 7 dias sem consulta ao banco; Pro a US$
+      25/mês.
+    estado: operacional
     nota: >-
       Decisão do Nobel em 01-12-2026 (5B): abstração completa até o binding
       operacional, mantendo o Free. Ficha: leitura do projeto por HTTPS direto

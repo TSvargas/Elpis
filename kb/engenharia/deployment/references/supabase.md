@@ -50,25 +50,33 @@ de terminal e chaves JSON duplicadas são recusados. `INACTIVE` é aceito como
 estado de projeto pausado, sem restaurá-lo. `OK` significa leitura conferida do
 alvo; não prova alcance, identidade do PAT, disponibilidade ou binding VALIDADO.
 
-## Credencial e atestado pendentes
+## Credencial e atestado
+
+Ativado em 01-12-2026: PAT granular do Nobel no Secrets Manager (área
+`engenharia`, roteado em `segredos.toml`), atestado root instalado com `ref` e
+`organization_slug` e primeira leitura VALIDADA (Orison, us-east-1,
+`ACTIVE_HEALTHY`). O isolamento do Execution Principal foi dispensado pela
+decisão 1A do Nobel, como na caixa comercial. O projeto Free volta a pausar
+depois de 7 dias sem consulta ao banco; a leitura da Management API não conta
+como atividade.
 
 Referência proposta: item `supabase-orison-leitura`, variável
 `SUPABASE_ORISON_READ_PAT`, principal `pat:supabase-orison-leitura`. PAT
 granular com validade delimitada, restrito ao único projeto próprio atestado,
 permissão Project Settings (Read), código `project_admin_read`. Não usar PAT
 amplo, service-role, senha Postgres, API Keys, API Key Secrets ou sessão nativa.
-Emissão efetiva no Free, titular, validade, coleção e referência do item ainda
-precisam ser atestados pelo Nobel, sem expor valores.
+O Nobel emitiu o PAT no Free; titular, validade e alcance seguem a declaração
+dele na emissão, sem expor valores.
 
 O script propõe `/etc/orison/supabase-deployment.toml`: arquivo regular, dono
 root, sem escrita por grupo/outros, sem symlink e com pais igualmente
-protegidos. Nenhum arquivo ou configuração de runtime é instalado nesta rodada.
-O esquema fechado contém `binding`, `runtime`, `principal`, `item`, `alvo`,
-`estado`, `ref` e `organization_slug`. Os valores fixos são
-`supabase-deployment`, `claude`, `pat:supabase-orison-leitura`,
-`supabase-orison-leitura` e `projeto-supabase:orison`, respectivamente. Os dois
-identificadores reais entram apenas em credenciar. Não vêm de argumento ou
-variável de ambiente. Estado ausente ou PENDENTE bloqueia a execução.
+protegidos. O arquivo foi instalado pelo Nobel em 01-12-2026. O esquema fechado
+contém `binding`, `runtime`, `principal`, `item`, `alvo`, `estado`, `ref` e
+`organization_slug`. Os valores fixos são `supabase-deployment`, `claude`,
+`pat:supabase-orison-leitura`, `supabase-orison-leitura` e
+`projeto-supabase:orison`, respectivamente. Os dois identificadores reais entram
+apenas em credenciar. Não vêm de argumento ou variável de ambiente. Estado
+ausente ou PENDENTE bloqueia a execução.
 
 `VALIDACAO` reserva a primeira leitura à ficha de ativação aprovada pelo Nobel;
 `DENTRO` destina-se ao uso após os gates. Nenhum desses marcadores no arquivo

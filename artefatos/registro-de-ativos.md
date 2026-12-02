@@ -3489,3 +3489,15 @@ Supabase e TestSprite, as fichas criavam script sem declarar o teste e traziam o
 recalcula o `antes` de arquivos alterados por terceiros, recusando destino que já
 traga literal da entrega. `classificar-ativo` v10 descreve os dois. Gates: suíte
 `validar-ativos-teste.py` com dois testes novos e `validar-ativos.py` com 0 erros.
+
+## 01-12-2026 · Supabase ativado (leitura do projeto)
+
+Binding `supabase-deployment` DENTRO e validado em 01-12-2026 pela task
+`validar-conexao-deploy`: o Nobel emitiu o PAT granular, deu `ref` e
+`organization_slug` e instalou o atestado root; o guarda ganhou a seção no
+`escrita.toml` e o `segredos.toml` roteia `SUPABASE_ORISON_READ_PAT` e
+`TESTSPRITE_API_KEY` à área engenharia (dotfiles). A primeira leitura devolveu
+Orison, us-east-1, `ACTIVE_HEALTHY`, com identificadores iguais ao atestado.
+Decisão 1A do Nobel dispensa o isolamento do Execution Principal. Gate:
+`validar-ativos.py --conferir-ativacao` reconciliou ficha de ativação, recibo
+(SHA-256 `2e29d0f005ad…`) e binding; 0 erros e 9 avisos preexistentes.
