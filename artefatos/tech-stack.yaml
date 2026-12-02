@@ -390,9 +390,10 @@ softwares:
       trânsito aceita). Processo e conexões abstraídos antes do chip; ativação
       quando o chip da Orison estiver no WhatsApp Business do celular do Nobel.
       Só o número da Orison entra no sistema; o pessoal do Nobel fica no
-      WhatsApp comum, fora dele (Nobel, 01-12-2026). Pendentes com o Nobel: o
-      chip e a conta raiz do Facebook para o portfólio empresarial, que também
-      servirá ao Meta Ads. Grupos ficam no celular.
+      WhatsApp comum, fora dele (Nobel, 01-12-2026). Portfólio empresarial
+      criado por perfil antigo de pessoa de confiança, que segue titular, com a
+      Orison como administradora por e-mail (3A); serve também ao Meta Ads.
+      Pendentes com o Nobel: o chip e o portfólio. Grupos ficam no celular.
       Rota não oficial (dispositivo vinculado) e controle de tela descartados:
       violam os termos e arriscam o número. Dossiê em
       artefatos/temporarios/whatsapp/.
@@ -718,7 +719,8 @@ softwares:
       sintético, só metadados na primeira etapa), com Playwright ou equivalente
       local como rota secundária. Planos aceitos: Free com 150 créditos por mês;
       dados do alvo vão a servidores nos EUA sem DPA, então aplicação de cliente
-      exige contrato antes.
+      exige contrato antes. Chave TESTSPRITE_API_KEY no cofre; ativação com o
+      primeiro app a testar (Nobel, 01-12-2026, 2A).
 
   playwright:
     papel: >-
