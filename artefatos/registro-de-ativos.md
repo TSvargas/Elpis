@@ -3516,3 +3516,6 @@ classificação, planos e ficha aprovada (5B). Destinos: adaptador
 PAT segundo a emissão declarada, elegibilidade regional e rotas de escrita
 (reservadas). Tech-stack com Supabase operacional e fila sem a rodada,
 SHA-256 `1817e0c7ec73c391…`. O dossiê sai por manifesto.
+
+Encerramento `encerramento-supabase-261201` aplicado: 188 arquivos do dossiê
+removidos pelo manifesto, destinos preservados e `validar-ativos.py` com 0 erros.
