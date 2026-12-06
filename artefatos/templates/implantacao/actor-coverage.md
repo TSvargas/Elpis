@@ -1,10 +1,11 @@
 # Actor Coverage · {loop}
 
 Cartão da DR-04 (DC-GA-074, MAP-GA-04-C, PG-GA-04-02, F-GA-04-27) e da DR-05
-(PG-GA-05-01, DC-GA-094, DC-GA-097, MAP-GA-05-C), versão 2. Conferido por
+(PG-GA-05-01, DC-GA-094, DC-GA-097, MAP-GA-05-C), versão 3; a seção Nível de uso
+segue a decisão provisória do Nobel de 06-12-2026. Conferido por
 `tasks/campo/implantacao/testar-atores.md`. As funções do cliente pertencem ao
-cliente ou à instituição-alvo; a Orison não ocupa nenhuma. Operator, adoption
-e SME são CANDIDATO no Léxico.
+cliente ou à instituição-alvo; a Orison não ocupa nenhuma. Operator, adoption e
+SME são CANDIDATO no Léxico.
 
 ## Funções do cliente
 
@@ -28,8 +29,8 @@ Regra local: o que o cliente decidiu ou forneceu, e em que função.
 
 ## Funções de campo (PG-GA-05-01)
 
-Cada pergunta tem resposta própria; as linhas 2 a 4 podem citar a tabela de
-cima como evidência, sem declarar equivalência.
+Cada pergunta tem resposta própria; as linhas 2 a 4 podem citar a tabela de cima
+como evidência, sem declarar equivalência.
 
 | Pergunta                            | Resposta                                                                       | Evidência      | Estado                 |
 | ----------------------------------- | ------------------------------------------------------------------------------ | -------------- | ---------------------- |
@@ -43,6 +44,16 @@ cima como evidência, sem declarar equivalência.
 
 Função institucional órfã não pode ser preenchida pela Orison. As linhas 5 a 7
 são da Orison; PENDENTE nelas é pendência da Orison, não função órfã.
+
+## Nível de uso
+
+Guia: `kb/campo/implantacao/concepts/nivel-de-uso.md`. Uma linha por ator que
+usará a tela, classificado pela observação de uma tarefa real. O nível é interno
+e não aparece para a pessoa; authority não determina o nível.
+
+| Pessoa | Função ou papel   | Nível                  | Aparelho principal     | Tarefas do loop e exceções | Evidência da classificação      |
+| ------ | ----------------- | ---------------------- | ---------------------- | -------------------------- | ------------------------------- |
+| {nome} | {função ou papel} | {1 · 2 · 3 · PENDENTE} | {celular · computador} | {tarefas · exceções}       | {tarefa observada · DD-MM-AAAA} |
 
 ## O que a Orison faz neste loop
 

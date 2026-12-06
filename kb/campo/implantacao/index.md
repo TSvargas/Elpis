@@ -16,18 +16,18 @@
 ## Pergunta que a DR responde
 
 O que precisa ser verdade, em sequência causal, para que uma capability Orison
-deixe de ser software disponível e se torne mudança operacional real, e qual é
-o menor lifecycle capaz de governar isso sem transformar deployment em
-burocracia?
+deixe de ser software disponível e se torne mudança operacional real, e qual é o
+menor lifecycle capaz de governar isso sem transformar deployment em burocracia?
 
-A resposta da DR: Projetos deixa de ser uma fábrica que compila `Template →
-Blueprint → Sistema rodando` e passa a fechar loops operacionais completos. O
-maior output é o MAP-GA-04-A (Deployment Lifecycle Orison v0). A maior correção
-da Ground Truth é trocar "100% ready para o Project" por prontidão do first
-loop e trocar "sistema rodando" como terminal por adoption, outcome e feedback.
-A tensão mais importante vai à DR-06: o macro administrativo pode sobreviver
-sem ser confundido com o lifecycle causal. Nenhuma página canônica de
-Projetos, Product, Elpis/Umbrella, Tático ou Controladoria foi alterada pela DR.
+A resposta da DR: Projetos deixa de ser uma fábrica que compila
+`Template → Blueprint → Sistema rodando` e passa a fechar loops operacionais
+completos. O maior output é o MAP-GA-04-A (Deployment Lifecycle Orison v0). A
+maior correção da Ground Truth é trocar "100% ready para o Project" por
+prontidão do first loop e trocar "sistema rodando" como terminal por adoption,
+outcome e feedback. A tensão mais importante vai à DR-06: o macro administrativo
+pode sobreviver sem ser confundido com o lifecycle causal. Nenhuma página
+canônica de Projetos, Product, Elpis/Umbrella, Tático ou Controladoria foi
+alterada pela DR.
 
 Registro de fechamento na fonte: aprovada na revisão Founder; revisão
 adversarial incorporada (success criterion obrigatório e ex ante; baseline
@@ -47,6 +47,7 @@ revalidation e Operational × Execution Workflow.
 | `concepts/loop-operacional.md`        | MAP-GA-04-A, fechamento do loop                     |
 | `concepts/first-loop.md`              | Scope compression, First Loop Contract              |
 | `concepts/cobertura-institucional.md` | Quatro funções do cliente, prontidão                |
+| `concepts/nivel-de-uso.md`            | Classificação da forma de tela para cada ator       |
 | `concepts/representacao-e-logica.md`  | Meaning conjunto, revalidação semântica             |
 | `concepts/acao-operacional.md`        | MAP-GA-04-E, mudança mínima de Operational Workflow |
 | `concepts/production.md`              | Production Readiness                                |

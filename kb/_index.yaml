@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-12-01"
+last_updated: "2026-12-06"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -491,6 +491,9 @@ domains:
         confidence: 0.85
       - name: cobertura-institucional
         path: concepts/cobertura-institucional.md
+        confidence: 0.85
+      - name: nivel-de-uso
+        path: concepts/nivel-de-uso.md
         confidence: 0.85
       - name: representacao-e-logica
         path: concepts/representacao-e-logica.md

@@ -3526,3 +3526,16 @@ Piece p-261201-03 (arc-261201-230405-w2): a primeira leitura do Supabase falhou
 porque a chave nova não tinha rota em `segredos.toml`. `ativar-binding` v3 exige
 a rota `NOME = "área"` antes da primeira leitura. Gate: `validar-ativos.py` com
 0 erros.
+
+## 06-12-2026 · Nível de uso no Campo
+
+Conceito `nivel-de-uso` v1 na KB `implantacao`, com entrada no índice e na
+referência rápida; `testar-atores` v4 registra nível, aparelho, tarefas,
+exceções e evidência por ator na seção Nível de uso do cartão `actor-coverage`
+v3. Origem: decisão provisória
+do Nobel, item 3 da Fila em `~/Orison/Tatico/marketplace-design/AGENTS.md`, e
+pesquisa `~/Palantir/pesquisas/niveis-de-uso/` de 06-12-2026. A pesquisa é
+síntese com limites declarados; os limiares são recomendação, não norma. Escopo:
+orientação interna de implantação, sem avaliação de RH ou transferência de
+authority do cliente. Declaração de níveis no marketplace e seleção na montagem
+da instância permanecem NOT IMPLEMENTED. Aplicação em campo pendente.

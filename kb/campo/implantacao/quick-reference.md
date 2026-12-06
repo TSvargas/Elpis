@@ -29,13 +29,16 @@
 - **DC-GA-089** (CONVERTER/REFINAR) Outcome antes de testimonial.
 - **DC-GA-090** (TESTAR/REFINAR) Macro Product → Integration → Project.
 
-Linguagem: adoption, outcome, operator, production e installation são
-CANDIDATO; capability é NÃO TRADUZIDO; deployment é TRADUZIDO (implantação).
-"Contract" aqui é contract técnico ou operacional, não o Contract jurídico.
+Linguagem: adoption, outcome, operator, production e installation são CANDIDATO;
+capability é NÃO TRADUZIDO; deployment é TRADUZIDO (implantação). "Contract"
+aqui é contract técnico ou operacional, não o Contract jurídico.
 
 ---
 
 ## Decisões frequentes
+
+[Nível de uso](concepts/nivel-de-uso.md): Campo registra evidência por ator;
+authority não determina nível. Seleção de telas: **NOT IMPLEMENTED**.
 
 | Situação                              | Faça                               |
 | ------------------------------------- | ---------------------------------- |
@@ -57,9 +60,9 @@ Cartões: `artefatos/templates/implantacao/`. Condução manual:
 
 DESCARTAR: deployment definido por installation ou configuration; "sistema
 rodando" como sinônimo de transformação completa; prontidão da conta inteira
-antes do primeiro loop; quatro cargos obrigatórios; conservação do Operational Workflow como
-regra absoluta; training ou checklist como prova de adoption; testimonial como
-prova de outcome; promessa genérica de "X dias" sem milestone.
+antes do primeiro loop; quatro cargos obrigatórios; conservação do Operational
+Workflow como regra absoluta; training ou checklist como prova de adoption;
+testimonial como prova de outcome; promessa genérica de "X dias" sem milestone.
 
 ADIAR: os T-\* detalhados desde o primeiro deployment; attribution estatística
 sofisticada para todo caso; change management da organização inteira; processo
@@ -69,8 +72,7 @@ CONVERTER ou ADAPTAR agora: deployment como loop; first loop; cobertura por
 função; acesso técnico ≠ direito institucional; validação semântica conjunta;
 bootstrap separado do tempo de deployment; ação operacional sem exigir Action
 técnica; production ≠ adoption; evidência de adoption e de outcome; feedback e
-rework; revalidação semântica; diagnóstico em três sistemas; relógios
-separados.
+rework; revalidação semântica; diagnóstico em três sistemas; relógios separados.
 
 ---
 

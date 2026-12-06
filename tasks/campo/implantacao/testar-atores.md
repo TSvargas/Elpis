@@ -1,6 +1,6 @@
 ---
 id: testar-atores
-version: v3
+version: v4
 executor: chief
 perfil: padrao
 agents: [revisor-implantacao]
@@ -14,15 +14,16 @@ integrations: []
 
 Aplica o Actor Coverage Gate (PG-GA-04-02) e o Field Function Coverage Gate
 (PG-GA-05-01) ao first loop, antes do build: confere se as funções
-institucionais estão cobertas por pessoas do cliente, quem concede access, o
-que exige humano Orison e o que a Umbrella codifica, e preenche o cartão de
-Actor Coverage.
+institucionais estão cobertas por pessoas do cliente, quem concede access, o que
+exige humano Orison e o que a Umbrella codifica, e preenche o cartão de Actor
+Coverage.
 
 Origem: PG-GA-04-02, DC-GA-074, MAP-GA-04-C, F-GA-04-05, F-GA-04-06 e
 F-GA-04-27, em `~/Palantir/conversao/dr-04.md`; PG-GA-05-01, DC-GA-094,
 DC-GA-097, MAP-GA-05-C e F-GA-05-04 a 08, em `~/Palantir/conversao/dr-05.md`;
 PG-GC-10-04 (item 1), F-GC-10-05 e DC-GC-10-002, em
-`~/Palantir/conversao/dr-10.md`.
+`~/Palantir/conversao/dr-10.md`; decisão provisória do Nobel em 06-12-2026, item
+3 da Fila em `~/Orison/Tatico/marketplace-design/AGENTS.md`.
 
 Linguagem: operator, adoption, outcome e SME são CANDIDATO no Léxico; FDE é
 TRADUZIDO como Field System e não aparece como papel.
@@ -37,6 +38,7 @@ TRADUZIDO como Field System e não aparece como papel.
 ## Pré-condições
 
 - `kb/campo/implantacao/concepts/cobertura-institucional.md`,
+  `kb/campo/implantacao/concepts/nivel-de-uso.md`,
   `kb/campo/funcoes/concepts/cliente-humano-sistema.md` e o cartão
   `artefatos/templates/implantacao/actor-coverage.md` lidos nesta sessão.
 
@@ -64,6 +66,16 @@ semantic authority nem workflow authority sobre o Operational Workflow
 DC-GC-07-026, `testar-pre-venda`) não substituem esta cobertura, que vem antes
 do build.
 
+Para cada ator que usará a tela, preencha a seção Nível de uso do cartão com
+pessoa e função, nível 1, 2 ou 3, aparelho principal, tarefas do loop e suas
+exceções, e evidência da classificação. Observe tarefa real no aparelho de
+trabalho; registre resultado, dificuldades e conhecimento demonstrado. Se faltar
+evidência, registre nível PENDENTE e obtenha observação; não infira pelo cargo
+ou por autodeclaração. A authority identifica decisões e ações permitidas, não
+determina familiaridade nem nível. Para nível 1, confira que a entrega cobre
+também as exceções pertinentes, como devolver, corrigir e pedir ajuda. Siga o
+guia de nível de uso e mantenha a classificação interna.
+
 ### Field Function Coverage (PG-GA-05-01)
 
 Responda às sete perguntas do gate, cada uma com resposta própria e evidência:
@@ -78,8 +90,8 @@ Responda às sete perguntas do gate, cada uma com resposta própria e evidência
 
 Função institucional órfã **não pode ser preenchida pela Orison** (regra do
 gate). Access é customer-owned: a instituição concede consent, credentials,
-network/data rights e disponibilidade de pessoas (F-GA-05-04). O builder
-propõe meaning; o semantic owner do cliente legitima (F-GA-05-05).
+network/data rights e disponibilidade de pessoas (F-GA-05-04). O builder propõe
+meaning; o semantic owner do cliente legitima (F-GA-05-05).
 
 ### PG-GC-10-04 · item 1 (DR-10)
 
@@ -99,19 +111,19 @@ owner apontado pela Orison responde NÃO.
 
 ### Regras locais, não da fonte
 
-- As perguntas 2 a 4 do PG-GA-05-01 podem citar como evidência a linha do
-  Actor Coverage, mas cada uma tem resposta própria: o gate da DR-05 não
-  declara "operational authority" igual a Operational Owner, nem
-  operator/adopter igual a Operator.
-- Access sem pessoa do cliente é função órfã e blocker, como as quatro do
-  Actor Coverage.
-- As perguntas 5 a 7 são da Orison: a 5 nomeia a ambiguidade e quem a trata, a
-  6 classifica o trabalho pela Codifiability Frontier (A–E, DC-GA-095) e a 7
+- As perguntas 2 a 4 do PG-GA-05-01 podem citar como evidência a linha do Actor
+  Coverage, mas cada uma tem resposta própria: o gate da DR-05 não declara
+  "operational authority" igual a Operational Owner, nem operator/adopter igual
+  a Operator.
+- Access sem pessoa do cliente é função órfã e blocker, como as quatro do Actor
+  Coverage.
+- As perguntas 5 a 7 são da Orison: a 5 nomeia a ambiguidade e quem a trata, a 6
+  classifica o trabalho pela Codifiability Frontier (A–E, DC-GA-095) e a 7
   nomeia quem responde pelo engineering outcome. Resposta vazia nelas é
-  pendência da Orison, não função institucional órfã, mas o resultado do
-  Field Function Coverage é BLOCKER (pendência da Orison: ...) até ela ser
-  resolvida. A pergunta 5 aceita "nenhuma ambiguidade identificada", com a
-  justificativa; não invente ambiguidade para preencher.
+  pendência da Orison, não função institucional órfã, mas o resultado do Field
+  Function Coverage é BLOCKER (pendência da Orison: ...) até ela ser resolvida.
+  A pergunta 5 aceita "nenhuma ambiguidade identificada", com a justificativa;
+  não invente ambiguidade para preencher.
 - Função atribuída à Elpis conta como órfã. Função atribuída a alguém da Orison
   conta como órfã num cliente externo.
 - Loop interno: a Orison é a instituição-alvo, e o Nobel pode cobrir funções,
@@ -119,8 +131,8 @@ owner apontado pela Orison responde NÃO.
   Esta regra vale para todas as tasks e cartões da implantação.
 - Registre, para cada decisão ou evidência já dada, quem a deu e em que função.
 - Candidato a script, depois da primeira execução manual conferida: as cinco
-  linhas do cliente preenchidas (as quatro funções e access) e nenhuma pessoa
-  da Orison fora do loop interno.
+  linhas do cliente preenchidas (as quatro funções e access) e nenhuma pessoa da
+  Orison fora do loop interno.
 
 ## Critérios de aceite
 
@@ -131,6 +143,8 @@ owner apontado pela Orison responde NÃO.
 - [ ] Nenhuma função do cliente ocupada pela Orison passou como coberta.
 - [ ] Os dois resultados são COBERTO ou BLOCKER, e o cartão está preenchido.
 - [ ] O item 1 do PG-GC-10-04 tem resposta própria, SIM ou NÃO, com evidência.
+- [ ] Cada ator que usará a tela tem nível ou PENDENTE, aparelho, tarefas,
+      exceções e evidência registrados no cartão.
 
 ## Saída
 
