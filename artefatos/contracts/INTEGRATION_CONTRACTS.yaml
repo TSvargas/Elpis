@@ -1043,7 +1043,7 @@ integrations:
     result: VALIDADA
     date: '2026-11-20'
     rows: Contas 0, Contatos 1 e Oportunidades 1 na consulta de uma linha.
-    writes: 'Testadas ao vivo em 24-11-2026 na conta Bluesmart Energia Solar:
+    writes: 'Testadas ao vivo em 24-11-2026 na conta de cliente externo:
       registrar-conta CRIADO e anotar-conta ANOTADA com 24 blocos lidos de
       volta; a repetição devolveu JA_ANOTADA. Recibos sanitizados no dossiê
       local da pesquisa pré-reunião.'
@@ -1172,7 +1172,7 @@ integrations:
   - codex
   identity: PENDENTE; BM Orison ainda não criada. META_ADS_ORISON_TOKEN é nome candidato
     via secret-run, não referência instalada.
-  scope: Somente BM, conta e ids Orison aprovados; sem conta/MCP/token Bluesmart ou
+  scope: Somente BM, conta e ids Orison aprovados; sem conta/MCP/token de cliente externo ou
     wrapper genérico não validado.
   authority: Nobel aprova plano e efeitos concretos; ficha e nomenclatura de 10-11-2026
     autorizam criação documental, não conta.
@@ -1184,7 +1184,7 @@ integrations:
   system_owner: Meta fornecedor; titularidade e conta Orison ainda pendentes.
   binding_steward: PENDENTE; arquiteto mantém ativos internos, não presume stewardship
     de conta.
-  ownership_evidence: Nobel informa conta/BM Orison futura; MCP conectado é Bluesmart
+  ownership_evidence: Nobel informa conta/BM Orison futura; MCP conectado pertence a uma conta de cliente externo, não à Orison
     e não foi consultado.
   validation: tasks/comercial/inbound/validar-conexao-inbound.md
   kb_domain: inbound

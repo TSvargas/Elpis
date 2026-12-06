@@ -1,6 +1,6 @@
 # Verificação dos ativos de inteligência
 
-Os scripts portam o leitor, o validador e o gerador de commands da Bluesmart
+Os scripts portam o leitor, o validador e o gerador de commands do repositório anterior
 para os contratos da Elpis. Usam o Python 3 do sistema, a biblioteca padrão e
 `yaml.safe_load`, fornecido pelo pacote de sistema `python3-yaml`. Não precisam
 de ambiente virtual nem de pacotes instalados por pip.

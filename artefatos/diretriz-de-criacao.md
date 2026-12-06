@@ -5,7 +5,7 @@ ativo novo da Elpis e para a atualização dos existentes. Os moldes dizem como
 preencher (princípios em [README.md](README.md)); esta diretriz diz qual molde
 usar, em que ordem e com que regras.
 
-Origem: versão de teste criada e usada na Bluesmart em 18-10-2026 e 19-10-2026,
+Origem: versão de teste criada e usada no repositório anterior em 18-10-2026 e 19-10-2026,
 promovida em 19-10-2026 com as correções da revisão do Codex.
 
 Lifecycle owner: `arquiteto-ativos`, que versiona, mantém a compatibilidade com

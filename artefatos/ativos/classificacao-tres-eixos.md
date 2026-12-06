@@ -78,17 +78,17 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 - Absorve incompatibilidade e external change: `arquiteto-ativos`, com o
   validador e os testes
 - Decide deprecation: o Nobel
-- Specificity: SEM RESPOSTA — a divergência com a cópia da Bluesmart (abaixo)
+- Specificity: SEM RESPOSTA — a divergência com a cópia do repositório anterior (abaixo)
   não foi examinada; pode ser A, D ou E
 - Binding: NÃO SE APLICA
 - Evidência: linha "Lifecycle owner" da diretriz; entrada de 19-10-2026 do
   registro de ativos (promoção da camada de criação)
-- Observação: a camada nasceu em `~/Bluesmart` e foi promovida em 19-10-2026. A
-  cópia anterior segue lá (`~/Bluesmart/artefatos/diretriz-de-criacao.md`,
-  `~/Bluesmart/tasks/criar-*.md`, só nomes conferidos) e divergiu da da Elpis.
+- Observação: a camada nasceu em `<repositório-anterior>` e foi promovida em 19-10-2026. A
+  cópia anterior segue lá (`<repositório-anterior>/artefatos/diretriz-de-criacao.md`,
+  `<repositório-anterior>/tasks/criar-*.md`, só nomes conferidos) e divergiu da da Elpis.
   São duas obrigações paralelas sob a mesma Orison (F-GA-06-28, MC-06-009).
   Decisão do Nobel em 25-10-2026: as duas seguem em paralelo, porque o contexto
-  da Bluesmart é outro
+  do repositório anterior é outro
 
 ### 4 · Registros provisórios de decisão
 
@@ -313,7 +313,7 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 - Specificity: A — tooling interno de aquisição, adaptador separado do papel
 - Binding: NÃO É BINDING; Meta declarativo pendente no grupo 11
 - Evidência: ficha aprovada; ajuda local, sem BM ou operação remota. Inspiração
-  Bluesmart não é promoção de regra de cliente nem Domain Pattern validado.
+  no repositório anterior não é promoção de regra de cliente nem Domain Pattern validado.
 - Observação: KB grupo 1, projeções grupo 8; outbound renomeia grupo 12 sem
   ampliar escopo a envio ou CRM.
 
@@ -329,7 +329,7 @@ Os ativos não são uniformes: há um registro temporário com papel de
 Representation/State (4), dois grupos temporários (6 e 7), uma ligação viva com
 runtimes externos (8), espelhos sem consumo demonstrado (8b) e três pontos com
 cópia paralela ou sem mantenedor (3, 9 e o husky). O Nobel decidiu os três em
-25-10-2026: a cópia da Bluesmart segue em paralelo, as skills ficam como estão,
+25-10-2026: a cópia do repositório anterior segue em paralelo, as skills ficam como estão,
 e o husky saiu do repositório (`package.json`, `package-lock.json`, `.husky/`, o
 `node_modules` local e o `core.hooksPath` do Git). A specificity ficou sem exame
 na maior parte dos grupos: duplicação, abstração ausente e dívida pedem leitura
@@ -340,5 +340,5 @@ do conteúdo, que esta classificação não fez.
 - Fontes consultadas: `git ls-files`, `AGENTS.md`,
   `artefatos/diretriz-de-criacao.md`, `artefatos/registro-de-ativos.md`,
   `artefatos/decisoes-doutrina.md`, `kb/_index.yaml`, `.codex/README.md`,
-  `.husky/pre-commit` (antes da remoção), nomes de arquivo em `~/Bluesmart/`
+  `.husky/pre-commit` (antes da remoção), nomes de arquivo em `<repositório-anterior>/`
 - Dados fictícios: NÃO

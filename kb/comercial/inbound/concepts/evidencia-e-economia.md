@@ -7,7 +7,7 @@
 > observada.
 >
 > **Fonte**: decisão do Nobel, 10-11-2026; leitura crítica dos ativos de
-> performance da Bluesmart, revisão 35e323a; avaliar-plano-servico da Elpis.
+> performance do repositório anterior, revisão 35e323a; avaliar-plano-servico da Elpis.
 >
 > **Validado em**: 10-11-2026, cenários aritméticos locais.
 

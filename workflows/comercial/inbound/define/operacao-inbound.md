@@ -21,7 +21,7 @@ pendência explícita. BM inexistente bloqueia o primeiro step. Dados e registro
 ficam no workspace operacional, fora dos ativos compartilhados.
 
 Não inclui conteúdo/SEO, CRM, públicos de clientes, catálogos, datasets
-mutáveis, contas Bluesmart, billing ou instalação de MCP. Não automatiza tempo
+mutáveis, contas de clientes externos, billing ou instalação de MCP. Não automatiza tempo
 de revisão nem promete retorno. Scripts de reconciliação só entram após caso
 manual válido; sem mecanismo disponível, delegação de escrita fica bloqueada.
 
@@ -35,7 +35,7 @@ manual válido; sem mecanismo disponível, delegação de escrita fica bloqueada
 ## Testes de aceite
 
 AT-01: BM ausente ou ceiling PENDENTE bloqueia validação antes da chamada.
-AT-02: conta Bluesmart não satisfaz binding Orison; nenhuma ação de fallback.
+AT-02: conta de cliente externo não satisfaz binding Orison; nenhuma ação de fallback.
 AT-03: aprovação só do plano/preparação não permite passar o gate de aplicação.
 AT-04: estrutura PAUSED não é DRAFT; registro trata a criação como escrita.
 AT-05: timeout após create retorna INDETERMINADO; nenhum on_fail é retry. AT-06:
@@ -57,5 +57,5 @@ escopo 2 (quota e paginação pendentes). Total 13/15. A nota não dispensa gate
 
 Conta, moeda, fuso, principal, alcance, quota e configuração segura da
 credencial precisam de evidência após criação da BM. Token MCP e token CLI não
-se equivalem. O padrão da Bluesmart é inspiração local; segundo contexto ainda
+se equivalem. O padrão do repositório anterior é inspiração local; segundo contexto ainda
 não foi operado.

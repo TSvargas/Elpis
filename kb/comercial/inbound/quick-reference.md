@@ -15,7 +15,7 @@
    humano (`reservado`) e rotear apenas sinais de média/alta intenção no ICP
    (`--linkedin <url>`) para qualificação em `comercial/outbound`.
 
-Sem BM Orison, nenhuma consulta ou escrita. Login MCP Bluesmart não é binding
+Sem BM Orison, nenhuma consulta ou escrita. Login MCP da conta de cliente externo não é binding
 Orison nem token da CLI. Nunca usar conta do cliente como fallback. CLI PAUSED
 não é MCP DRAFT. --no-input não representa aprovação. Tool desconhecida ou
 schema divergente interrompe a operação; não instalar hook por inferência.

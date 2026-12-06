@@ -93,7 +93,7 @@ registro de campo de MC-02-001 e DC-GA-045; o gate final de lifecycle da DR-06
 
 Em 10-2026 a Elpis promove material de outras filebases registrando origem,
 escopo de validade e teste em `artefatos/registro-de-ativos.md` (a diretriz de
-criação veio da Bluesmart em 19-10-2026). Por decisão do Nobel em 20-10-2026, a
+criação veio do repositório anterior em 19-10-2026). Por decisão do Nobel em 20-10-2026, a
 evidência de promoção, inclusive a recusa, entra nesse mesmo registro, com os
 campos de MC-02-001 e DC-GA-045.
 

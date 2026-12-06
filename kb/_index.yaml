@@ -97,7 +97,7 @@ domains:
     primary_agent: operador-inbound
     validated: '2026-11-19'
     source: Nobel, ficha e nomes aprovados em 10-11-2026 e pesquisa LinkedIn CLI First em 19-11-2026;
-      CLI 1.1.0, inspiração Bluesmart 35e323a e documentação oficial Posts API LinkedIn.
+      CLI 1.1.0, inspiração no repositório anterior 35e323a e documentação oficial Posts API LinkedIn.
     canon: Decisão operacional; não promove doutrina ampla ou padrão universal.
     artifact-classification:
       role: Tooling/Deployment

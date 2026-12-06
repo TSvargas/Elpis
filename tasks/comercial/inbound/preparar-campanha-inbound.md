@@ -32,7 +32,7 @@ Plano aprovado, conta, peças aprovadas, limites, delegação HIGH e workspace.
 Binding meta-inbound-orison com principal, ownership, steward, conta Orison,
 moeda/fuso, permissões e ceiling DENTRO comprovados antes da primeira chamada.
 PENDENTE permite apenas evidência fornecida e proposta offline. BM ainda não
-criada nesta rodada; conta Bluesmart não é alternativa. Credencial segregada por
+criada nesta rodada; conta de cliente externo não é alternativa. Credencial segregada por
 secret-run e alvo explícito; nunca auth status, debug, leitura de segredos ou
 wrapper genérico sem validação. Não configurar MCP nem autenticar por esta task.
 

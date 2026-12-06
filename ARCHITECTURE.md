@@ -527,7 +527,7 @@ contrária à política de segredos; as convenções vivem no `AGENTS.md`
 ### Decisão: Tópicos funcionais do Gate A (19-10-2026)
 
 **Rationale:** Decisão do Nobel para a nova Elpis, com volume de ativos maior
-que o da Bluesmart. Conselho, Comercial, Campo e Engenharia seguem o loop mestre
+que o do repositório anterior. Conselho, Comercial, Campo e Engenharia seguem o loop mestre
 do Gate A (MAP-GA-CC-A), não as áreas da Orison. Tópico agrupa para navegação e
 não concede autoridade (DC-GA-003, DC-GA-110); commands e agentes ficam sem
 tópico. Revisado pelo Codex em 19-10-2026. Refina a decisão de 12-10-2026
@@ -547,7 +547,7 @@ campo (`handoffs`) com contrato em `WORKFLOW_CONTRACTS.yaml`
 
 ### Decisão: Índice de ativos no README e greeting com capacidades (20-10-2026)
 
-**Rationale:** Padrão validado na Bluesmart, pedido do Nobel. O README lista os
+**Rationale:** Padrão validado no repositório anterior, pedido do Nobel. O README lista os
 ativos por agente, as KBs e os scripts num bloco gerado; o command de cada
 agente embute as capacidades, que o agente lista ao ser chamado sem pedido. O
 índice fica no README, não aqui: este documento é o mapa estável e aponta, e o
@@ -611,12 +611,12 @@ valor está na injeção condicional por gatilho
 
 ### Decisão: Commands gerados por tipo de ativo (19-10-2026)
 
-**Rationale:** Validado na Bluesmart (18-10-2026 e 19-10-2026). Todo agente,
+**Rationale:** Validado no repositório anterior (18-10-2026 e 19-10-2026). Todo agente,
 workflow e task tem command (`/agente:{papel}`, `/wf:{processo}`, `/task:{id}`),
 decisão do Nobel; o namespace por tipo organiza o menu. Substitui a decisão
 anterior de command só para gesto de rotina
 
-### Decisão: Diretriz e camada de criação promovidas da Bluesmart (19-10-2026)
+### Decisão: Diretriz e camada de criação promovidas do repositório anterior (19-10-2026)
 
 **Rationale:** A escada task → workflow, o agente como dono, a ordem de criação
 e a validação por script foram construídas e usadas num cliente real, com
@@ -626,7 +626,7 @@ conjunto no fechamento, gates obrigatórios, proveniência por unidade)
 
 ### Decisão: Datas em DD-MM-AAAA no texto (19-10-2026)
 
-**Rationale:** Padrão adotado na Bluesmart a pedido do Nobel. Nome de arquivo e
+**Rationale:** Padrão adotado no repositório anterior a pedido do Nobel. Nome de arquivo e
 campo de máquina ficam em AAAA-MM-DD, que ordena
 
 ### Decisão: Versionamento por substituição

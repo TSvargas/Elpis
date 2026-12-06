@@ -62,7 +62,7 @@ preparação e aplicação separadas. Uso só analítico não escreve na conta.
 - **Scope:** conta Orison e ids autorizados, cinco tasks e workflow; sem contas
   de cliente, CRM, público de clientes, catálogo, mutação de dataset ou billing.
 - **Credencial:** referência segregada via secret-run, nunca valor ou debug. MCP
-  Bluesmart não é transporte desta capacidade. Sem autenticar ou relogar.
+  da conta de cliente externo não é transporte desta capacidade. Sem autenticar ou relogar.
 - **Ceiling:** PENDENTE bloqueia uso remoto. Sessão local excede Scope (VIOLADO
   local); sandbox, permissões e diff são barreiras, tools não limita credencial.
 

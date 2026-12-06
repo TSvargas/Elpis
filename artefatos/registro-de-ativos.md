@@ -36,13 +36,13 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   (linha Fonte, datas DD-MM-AAAA), DEFINE e command; `WORKFLOW_CONTRACTS.yaml`
   (sem fallback para o AIOX, contrato de estado); conversor
   `.codex/tools/convert-claude-agents.cjs` (descrição em `>-`).
-- Origem: `~/Bluesmart/artefatos/diretriz-de-criacao.md`, `tasks/criar-*.md`,
+- Origem: `<repositório-anterior>/artefatos/diretriz-de-criacao.md`, `tasks/criar-*.md`,
   `tasks/classificar-ativo.md`, `workflows/criar-capacidade.yaml`,
   `.claude/agents/arquiteto-de-ativos.md` e `scripts/` (versões de 18-10-2026 e
   19-10-2026). Retirados: Meta Ads, espelho Trello, `.venv` e commands para todo
   ativo.
 - Escopo de validade: geral (camada de criação da Elpis).
-- Teste: na Bluesmart, bootstrap de 5 agentes, 37 tasks e 5 workflows com o
+- Teste: no repositório anterior, bootstrap de 5 agentes, 37 tasks e 5 workflows com o
   validador em 0 erro (18-10-2026 e 19-10-2026). Na Elpis, casos sintéticos de
   `scripts/testes/` (ver Validador).
 - Revisão: Codex, parecer independente (despacho `261019-190531-codex`).
@@ -161,7 +161,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 
 ## 20-10-2026 · Índice de ativos, greeting dos agentes e cobertura da conversão
 
-- Necessidade: seguir o padrão da Bluesmart (ativos listados para o Nobel e
+- Necessidade: seguir o padrão do repositório anterior (ativos listados para o Nobel e
   agentes que citam as capacidades no greeting), pedido do Nobel, retroativo e
   padrão para as próximas DRs; e trocar a conferência manual de cobertura do
   piloto por um script.
@@ -173,8 +173,8 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `scripts/README.md`; `arquiteto-de-ativos` (dono da nova task); diretriz,
   `AGENTS.md`, `ARCHITECTURE.md`, molde de agente e `criar-capacidade`
   (fechamento atualiza commands, greeting e índice).
-- Origem: `~/Bluesmart/scripts/sincronizar-commands.py` (funções `indice`,
-  `linha`, `titulo`, `atualizar_readme`) e `~/Bluesmart/README.md`, versão de
+- Origem: `<repositório-anterior>/scripts/sincronizar-commands.py` (funções `indice`,
+  `linha`, `titulo`, `atualizar_readme`) e `<repositório-anterior>/README.md`, versão de
   19-10-2026; o script de cobertura reproduz a conferência manual da DR-00.1.
 - Escopo de validade: geral (camada de criação). O script e a task de cobertura
   valem só durante a conversão Palantir.
@@ -208,7 +208,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Escopo de validade: geral (doutrina da Orison). Canon na Ontology em código
   pendente.
 - Teste: cobertura de 61 IDs, 9 handoffs e 117 destinos, 0 erro. As cinco tasks
-  executadas pelo Codex: Selection Gate sobre Bluesmart × leads Meta Ads →
+  executadas pelo Codex: Selection Gate sobre cliente externo × leads Meta Ads →
   PENDENTE (cinco vetos sem evidência: economia do mercado, observabilidade do
   resultado, acesso a dados, capacidade de mudança e capacidade econômica da
   conta), com primeiro loop candidato; Doctrine Reality Test sobre a regra de
@@ -282,7 +282,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   NÃO CRIAR por evidência insuficiente, sem revogar a decisão de construir (a
   proposta precisa trazer constraint, contract e owner quando a construção
   começar); `verificar-cobertura.py` → TOOLING INTERNO; diretriz de criação
-  vinda da Bluesmart, em avaliação retrospectiva → evidência incompleta
+  vinda do repositório anterior, em avaliação retrospectiva → evidência incompleta
   (lifecycle owner e custo de manutenção não registrados), pendência levada ao
   Nobel; oferta sintética para clínicas odontológicas → composição proposta, sem
   inventário do que já existe; subtópico "interfaces" → ADIAR O NOME;
@@ -296,7 +296,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 ## 20-10-2026 · Lifecycle owner da diretriz de criação
 
 - Necessidade: a avaliação retrospectiva da promoção da diretriz de criação,
-  vinda da Bluesmart (`testar-promocao`, revisão do Codex de 20-10-2026),
+  vinda do repositório anterior (`testar-promocao`, revisão do Codex de 20-10-2026),
   encontrou evidência incompleta: lifecycle owner e custo de manutenção não
   registrados.
 - Ativos atualizados: `artefatos/diretriz-de-criacao.md` (linha de lifecycle
@@ -304,7 +304,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
 - Origem: decisão do Nobel em 20-10-2026.
 - Escopo de validade: geral.
 - Evidência de promoção (retrospectiva; a promoção de 19-10-2026 continua):
-  recurrence em dois contextos, a Bluesmart e a Elpis; invariant nas regras de
+  recurrence em dois contextos, o cliente externo e a Elpis; invariant nas regras de
   classificação e criação, sem Meta Ads, espelho Trello nem paths do cliente;
   segundo alvo na Elpis, por uso documentado (três unidades da conversão criadas
   por ela); lifecycle owner `arquiteto-de-ativos`; custo de manutenção por delta
@@ -733,7 +733,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
     cliente) e um baixo (`workflow` sem qualificador), todos acolhidos; 30 casos
     adversariais do validador sem brecha nos campos novos.
 - Observações para o Nobel, da classificação dos ativos: a cópia anterior da
-  camada de criação em `~/Bluesmart` divergiu da Elpis (duas obrigações
+  camada de criação em `<repositório-anterior>` divergiu da Elpis (duas obrigações
   paralelas); as skills `mcp-builder` e `skill-creator` não têm quem atualize a
   cópia; o husky não tem função observada.
 - Validador: 0 erro e 0 aviso (5 agentes, 38 tasks, 1 workflow, 7 KBs);
@@ -753,7 +753,7 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
     retirado; decisões registradas), `testar-promocao` (regra de roteamento
     confirmada) e o mapa `artefatos/conversao/dr-06.md`.
 - Origem: decisões do Nobel em 25-10-2026: a cópia da camada de criação em
-  `~/Bluesmart` segue em paralelo, porque o contexto é outro; as skills
+  `<repositório-anterior>` segue em paralelo, porque o contexto é outro; as skills
   `mcp-builder` e `skill-creator` ficam como estão; o husky sai, com tudo o que
   é dele; o desfecho "domain" da candidatura refaz a fase 1 dentro do domínio
   antes do gate final.
@@ -1481,14 +1481,14 @@ conta acessado. SHA-256 do inventário de captura:
 a354a109c70e7d76593cde328567b2b68d52c6760b91790bc47b30031e3e36d0. SHA-256 do
 mapa funcional original (nomes corrigidos pela decisão acima):
 f12e52c5cc1700cdb8fa7e8c5482f55fddc37e7903a56cdf976ecd485566b105. SHA-256 do
-manifesto de origem Bluesmart:
+manifesto de origem no repositório anterior:
 2f40514a5ad7568164a0b314825eb8c901016c69a66a80ef33d57d1de3d4a85e.
 
-Bluesmart, revisão 35e323a: agentes trafego/performance, workflow sessao-meta,
+Repositório anterior, revisão 35e323a: agentes trafego/performance, workflow sessao-meta,
 tasks planejar-sessao-meta/exportar-insights-meta, KBs de efeitos e performance,
 guia de integração, classificador de tools e hook lidos como inspiração. Sem
 cópia direta de código/conteúdo, dados, IDs de conta, thresholds, público,
-marca, regras CTWA ou Trello. Nenhum arquivo Bluesmart alterado. Invariantes:
+marca, regras CTWA ou Trello. Nenhum arquivo do repositório anterior alterado. Invariantes:
 plano antes da escrita, gates por efeito, fonte junto da conclusão e
 reconciliação antes de retry. Não transportar DRAFT do MCP para PAUSED da CLI.
 
@@ -1510,7 +1510,7 @@ operação 100: margem 600 gera saldo 0/ROI 0; margem 900 gera saldo 300/ROI 0,5
 Calcular-valor-plano reproduziu resultados; não são orçamento ou retorno real.
 
 Binding meta-inbound-orison permanece PENDENTE, validated null. Nome candidato
-META_ADS_ORISON_TOKEN não prova existência. MCP/token da Bluesmart não são
+META_ADS_ORISON_TOKEN não prova existência. MCP/token da conta de cliente externo não são
 fallback. Nenhuma configuração MCP, permissão, hook, campanha ou gasto alterado.
 HIGH exige delegação específica, leitura de volta e comparação disponíveis; sem
 mecanismo determinístico, execução delegada de escrita retorna ao humano.
@@ -1527,7 +1527,7 @@ preservados. — [Codex · 10-11-2026]
 
 Limpeza efetiva META-INBOUND-OUTBOUND-2026-11-10: 82 arquivos temporários e
 manifesto removidos pelo script nativo. Dossiê ausente; 51 destinos duráveis
-íntegros por SHA-256 na leitura de volta. Nenhum dado da Bluesmart ou fonte
+íntegros por SHA-256 na leitura de volta. Nenhum dado do repositório anterior ou fonte
 ainda em uso removido; sem cópia bruta arquivada. — [Codex · 10-11-2026]
 
 ## 19-11-2026 · Inteligência LinkedIn CLI First em outbound e inbound
@@ -2767,7 +2767,7 @@ volta e repetição idempotente por CNPJ × título (`JA_ANOTADA`). Notion API
 100 blocos e 2.000 caracteres por bloco). Gate do Chief: suítes de CRM (21) e
 prospecção (24) OK por `verificar gate`; commands, projeção Codex e espelho dos
 commands regenerados (`convert-claude-commands.cjs` incluso). A primeira escrita
-real no Notion fica para o teste com a Bluesmart. — [Claude · 24-11-2026]
+real no Notion fica para o teste com o cliente externo. — [Claude · 24-11-2026]
 
 ```elpis-recibo-v1
 ficha-sha256 18ca22ec6ec7f12b5f7b7fe3a71f9fffcbc106c34ff2f797152da32f3f1ba2e9
@@ -2795,7 +2795,7 @@ validar-ativos com 0 erro. Nomes de sócio seguem só nos arquivos locais, nunca
 no CRM. — [Claude · 24-11-2026]
 
 Primeiro uso real da `pesquisar-conta-pre-reuniao` em 24-11-2026, com a
-Bluesmart Energia Solar (CNPJ 35.835.258/0001-92), sem reunião marcada, como
+conta de cliente externo, sem reunião marcada, como
 teste autorizado pelo Nobel (3A: cadastrar a conta no CRM para testar a nota).
 Dossiê 0600 em `~/.local/share/orison/prospeccao/pre-reuniao/`, com cadastro,
 quadro local, setor pela base da Receita (CNAE 4321500: 90.921 matrizes ativas
@@ -2812,8 +2812,8 @@ pública, e o CNAE 4321500 não isola energia solar. — [Claude · 24-11-2026]
 
 `pesquisar-conta-pre-reuniao` v2, `registrar-crm` v3 e `operador-outbound` v5,
 por decisões do Nobel em 24-11-2026 depois do primeiro teste. (1) Site e redes
-sempre compõem a pesquisa: o teste com a Bluesmart não achou
-`bluesmartsolar.com.br`. Causa mapeada: o buscador do agente não indexa o
+sempre compõem a pesquisa: o teste com o cliente externo não achou
+o domínio do cliente externo. Causa mapeada: o buscador do agente não indexa o
 domínio (nem a busca pelo domínio exato o devolve) nem os perfis sociais; a
 Overture não tinha casamento; a v1 só dizia "WebSearch e WebFetch" e pressupunha
 a URL do site; e o Chief aceitou "não localizado" depois de três buscas. A v2
@@ -2831,8 +2831,8 @@ sócios fora do CRM fica revista só para essa nota; o cadastro de contas pela
 shortlist não muda. Nova versão no mesmo dia usa o sufixo "· revisão N". —
 [Claude · 24-11-2026]
 
-Revisão 2 do teste da `pesquisar-conta-pre-reuniao` com a Bluesmart, já na v2,
-em 24-11-2026: o procedimento novo achou `bluesmartsolar.com.br` por domínio
+Revisão 2 do teste da `pesquisar-conta-pre-reuniao` com o cliente externo, já na v2,
+em 24-11-2026: o procedimento novo achou o domínio do cliente externo por domínio
 candidato, com identidade pelo CNPJ exibido no site (o titular no RDAP é pessoa
 física diferente do sócio); `sites.py` trouxe Instagram, Facebook, WhatsApp e
 e-mail de vendas; LinkedIn ficou sem resultado na busca e o perfil no Google sem

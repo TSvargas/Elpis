@@ -98,7 +98,7 @@ def executavel(arvore: ast.Module) -> bool:
 
 
 def indice(inv: Inventario) -> str:
-    """Porta o bloco de índice da Bluesmart para tópicos e registros da Elpis."""
+    """Porta o bloco de índice do repositório anterior para tópicos e registros da Elpis."""
     partes = [INICIO, "", "## Ativos por agente", ""]
     usados = set()
     for agente in sorted(inv.agentes, key=lambda a: a.nome):

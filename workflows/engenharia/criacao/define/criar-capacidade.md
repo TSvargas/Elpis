@@ -100,8 +100,8 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 | A-002 | Agentes e workflows têm command; tasks usam path  | Commands não aparecem        | [x]      |
 | A-003 | Validação só no fechamento basta para papel novo   | Ativo intermediário confunde | [ ]      |
 
-A-001 foi coberta pelos testes de `scripts/engenharia/testes/`; A-002, na
-Bluesmart em 18-10-2026.
+A-001 foi coberta pelos testes de `scripts/engenharia/testes/`; A-002, no
+repositório anterior em 18-10-2026.
 
 ## Clarity Score
 
@@ -110,7 +110,7 @@ acionável). Mínimo 12/15 para executar.
 
 | Elemento                             | Nota      | Justificativa                                        |
 | ------------------------------------ | --------- | ---------------------------------------------------- |
-| Problema                             | 3         | Dor concreta, observada no bootstrap da Bluesmart    |
+| Problema                             | 3         | Dor concreta, observada no bootstrap do repositório anterior    |
 | Para quem                            | 3         | Três papéis claros                                   |
 | Objetivos                            | 3         | MUST verificáveis                                    |
 | Critérios de sucesso                 | 2         | Falta métrica de qualidade além do validador         |

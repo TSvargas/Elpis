@@ -3,7 +3,7 @@
 > **Propósito**: atrair demanda e medir aquisição com orçamento e evidência.
 >
 > **Fonte**: ficha aprovada e nomenclatura do Nobel em 10-11-2026; ajuda Meta
-> Ads CLI 1.1.0; aprendizado local Bluesmart classificado na referência e
+> Ads CLI 1.1.0; aprendizado local do repositório anterior classificado na referência e
 > pesquisa LinkedIn CLI First de 19-11-2026.
 >
 > **Validado em**: 19-11-2026, documental; sem BM Orison ou teste autenticado.

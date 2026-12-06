@@ -31,7 +31,7 @@ Binding validado, conta, período, nível, métricas, limite e workspace.
 Binding meta-inbound-orison com principal, ownership, steward, conta Orison,
 moeda/fuso, permissões e ceiling DENTRO comprovados antes da primeira chamada.
 PENDENTE permite apenas evidência fornecida e proposta offline. BM ainda não
-criada nesta rodada; conta Bluesmart não é alternativa. Credencial segregada por
+criada nesta rodada; conta de cliente externo não é alternativa. Credencial segregada por
 secret-run e alvo explícito; nunca auth status, debug, leitura de segredos ou
 wrapper genérico sem validação. Não configurar MCP nem autenticar por esta task.
 
@@ -52,7 +52,7 @@ wrapper genérico sem validação. Não configurar MCP nem autenticar por esta t
    médias de recortes. Separar clique/conversa, lead qualificado, venda e
    margem. Falta de rastreamento não vira receita inferida.
 5. Entregar hipótese e limites, sem mutação. Guidance é insumo; estudo em curso
-   exige preservação do desenho. Não reusar thresholds da Bluesmart.
+   exige preservação do desenho. Não reusar thresholds do cliente externo.
 
 ## Critérios de aceite
 

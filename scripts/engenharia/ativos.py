@@ -1,4 +1,4 @@
-"""Leitura comum dos ativos Orison, portada dos scripts da Bluesmart.
+"""Leitura comum dos ativos Orison, portada dos scripts do repositório anterior.
 
 YAML é lido com safe_load. Toda raiz é explícita, permitindo fixtures sem
 alterar o workspace. Moldes e READMEs não entram no inventário.

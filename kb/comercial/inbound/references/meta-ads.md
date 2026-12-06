@@ -11,7 +11,7 @@ Fonte: CLI instalada meta-ads 1.1.0, Python 3.13/uv;
 consulta de conta. Executável meta; wrapper meta-ads injeta variável genérica
 META_ADS_ACCESS_TOKEN por secret-run e não foi executado. Não usar esse wrapper
 para a Orison sem comprovar conta/credencial. Metadados públicos indicavam
-1.3.1; guia Bluesmart citava 1.2.0. Escopo testado permanece 1.1.0, sem upgrade.
+1.3.1; guia do repositório anterior citava 1.2.0. Escopo testado permanece 1.1.0, sem upgrade.
 
 Inventário cobre raiz, ads, auth, auth status e 14 famílias de ads:
 adaccount/page para identidade e ativos; campaign/adset/ad/creative para
@@ -56,7 +56,7 @@ retry.
 ## CLI, MCP e isolamento
 
 CLI cria campanhas pausadas por default, mas aceita ACTIVE; exigir PAUSED na
-preparação e ler de volta. PAUSED não é DRAFT. O MCP da Bluesmart está conectado
+preparação e ler de volta. PAUSED não é DRAFT. O MCP da conta de cliente externo está conectado
 segundo Nobel e não pertence à Orison. Não consumir, reautenticar, remover,
 alterar permissões ou testar esse servidor. MCP Orison futuro exige entrada,
 consentimento, alvo e validação próprios após criação da BM. O login MCP não
@@ -71,12 +71,12 @@ ou login:
 [configuração](https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-cli/setup/configuration),
 [limites API](https://developers.facebook.com/docs/marketing-api/overview/rate-limiting/),
 [AI connectors](https://www.facebook.com/business/news/meta-ads-ai-connectors).
-Beta gratuito citado historicamente pela Bluesmart não foi confirmado como preço
+Beta gratuito citado historicamente pelo cliente externo não foi confirmado como preço
 atual. Não preencher acesso, quota ou custo desconhecidos com ilimitado/0.
 
 ## Proveniência e teste de promoção
 
-Inspiração: ~/Bluesmart, revisão 35e323a; agentes trafego/performance,
+Inspiração: repositório anterior, revisão 35e323a; agentes trafego/performance,
 workflows/sessao-meta.yaml, tasks/planejar-sessao-meta.md e
 exportar-insights-meta.md, kb/meta-ads/concepts/efeito-das-escritas.md,
 kb/gestao-de-trafego/concepts/leitura-de-performance.md e guia
@@ -86,6 +86,6 @@ CTWA e Trello ficam lá.
 
 Trace de testar-promocao: evidência local, sem segundo contexto real executado;
 invariantes candidatos e Orison plausível, ainda sem BM. Decisão keep local para
-os artifacts Bluesmart; tooling interno novo autorizado pelo Nobel, sem alegar
+os artifacts do repositório anterior; tooling interno novo autorizado pelo Nobel, sem alegar
 Domain Pattern ou promoção universal. Manutenção interna é do arquiteto-ativos;
 nenhum novo dever contratual com o cliente foi assumido.
