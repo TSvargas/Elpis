@@ -4,7 +4,7 @@
 > `orison`), `references/systems/cursor.md` (`v1.1.0`), `AGENTS.md` do hub e
 > regras da Orison.
 >
-> **Validado em**: 28-11-2026
+> **Validado em**: 09-12-2026
 
 ## Catálogo de sistemas (`~/Orison/Tatico/marketplace-design/`)
 
@@ -86,10 +86,7 @@ torna tudo instantâneo, inclusive no JavaScript.
 
 ## Gates e onde rodam
 
-`revisor-design`: `testar-interface` (norma, semântica e operador),
-`testar-peca` (evidência e claim) e `testar-elemento-visual` (simplicidade,
-custo e reuso). `revisor-comercial`: `testar-mock` (demo e passagem ao pago),
-com caixa na `testar-fechamento` e checkpoint na `testar-viabilidade`.
+`revisor-design`: `testar-interface` (norma, semântica e operador), `testar-peca` (evidência/claim) e `testar-elemento-visual` (custo/reuso). `revisor-comercial`: `testar-mock`, `testar-fechamento`, `testar-viabilidade`. Telas 3D (`engenharia/design-3d`): `operador-design-3d` (`kb/engenharia/design-3d/`); uso comercial segue `patterns/usar-3d-em-pecas-e-demos.md`.
 
 ## Regras de bolso
 

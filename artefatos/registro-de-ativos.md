@@ -3618,3 +3618,55 @@ criar b5397f80aefd018b9f3841269df280779037fe2242e52611dda276744c82ebe5 .claude/c
 criar b5397f80aefd018b9f3841269df280779037fe2242e52611dda276744c82ebe5 .codex/commands/wf/manter-saude.md
 atualizar 22247460c0ef3d395fe3e730032cbdff2199f89a2a743c81b5c91cae772f0af0 README.md
 ```
+
+## 09-12-2026 · Capacidade de Design 3D (`engenharia/design-3d` e ponte comercial)
+
+- Necessidade: abstrair na Elpis as lições práticas de modelagem procedural,
+  movimentação, interatividade espacial, otimização WebGL2 e auditoria visual
+  validadas no lote de 4 interfaces da tag `3d` do Marketplace de Design,
+  concentrando a engenharia das telas 3D em `engenharia/design-3d` e adicionando
+  adaptação comercial em `comercial/design` (decisão do Nobel em 09-12-2026).
+- Ativos criados:
+  - subtópico `engenharia/design-3d` em `artefatos/topicos.yaml` (v1.20);
+  - `.claude/agents/operador-design-3d.md` (e projeção `.codex/agents/operador-design-3d.toml`,
+    commands `.claude/commands/agente/operador-design-3d.md` e
+    `.codex/commands/agente/operador-design-3d.md`);
+  - `tasks/engenharia/design-3d/projetar-cena-3d.md`;
+  - `tasks/engenharia/design-3d/construir-interface-3d.md`;
+  - `tasks/engenharia/design-3d/otimizar-motor-3d.md`;
+  - `tasks/engenharia/design-3d/auditar-interface-3d.md`;
+  - KB `design-3d` em `kb/engenharia/design-3d/` (`index.md`,
+    `quick-reference.md`, `concepts/arquitetura-3d-web.md`,
+    `concepts/modelagem-procedural-3d.md`,
+    `patterns/modelagem-e-materiais-3d.md`,
+    `patterns/movimentacao-e-interatividade-3d.md`,
+    `patterns/otimizacao-e-auditoria-webgl2.md`);
+  - ponte comercial `kb/comercial/design/patterns/usar-3d-em-pecas-e-demos.md`.
+- Ativos atualizados: `artefatos/topicos.yaml` (v1.20), `kb/_index.yaml`
+  (domínio novo `design-3d` v1 e atualização do domínio `design` v6 com a ponte
+  comercial), `kb/comercial/design/index.md`,
+  `kb/comercial/design/quick-reference.md` e índice automático de `README.md`.
+- Origem: `~/Orison/Tatico/marketplace-design/` commits `446ecdb` e `cbe4026`
+  (`gemeo-digital-operacional`, `gestao-de-linhas-3d`,
+  `diagnostico-estrutural-3d`, `microrrede-de-energia-3d`, tag `3d`, 09-12-2026);
+  pedido e decisão de organização do Nobel em 09-12-2026. Recorrência: 4
+  interfaces 3D construídas, remodeladas e auditadas em 4 arquétipos distintos;
+  invariantes: WebGL2 zero-dependência, 7 arquivos, tokens vivos do DS, fallback
+  2D, `reduced-motion`, orçamento ≤ 18 draw calls, auditoria visual headless e
+  rótulo `MOCK`/`CAPABILITY` no uso comercial; lifecycle owner:
+  `operador-design-3d` (revisão independente mantida em `revisor-design` e
+  `revisor-comercial`).
+- Classificação: Tooling/Deployment × Shared Orison Mechanism × Orison Shared
+  Lifecycle.
+- Escopo de validade: telas operacionais 3D em engenharia (Marketplace de Design
+  e aplicações da Orison) e adaptação para demos, mocks neutros, decks e sites
+  comerciais (sem conceder aprovação de produto nem escrita em DS).
+- Teste: todas as 4 telas de origem validadas via `marketplace verificar` (80
+  produtos íntegros) e auditoria Chrome Headless WebGL2 (0 erros, 0 overflow,
+  9–16 draw calls); limites de linhas, frontmatter, Action Contracts, Envelope
+  de authority e paridade Codex checados pelos validadores da Elpis.
+- Validador: `python3 scripts/engenharia/validar-ativos.py` em 0 erro(s),
+  `sincronizar-commands.py --verificar` OK, `audit-codex-parity.cjs` OK e
+  `checar-saude.py --rapido` com 0 achados nos ativos de design 3D.
+
+— [Antigravity · 09-12-2026]

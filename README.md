@@ -124,6 +124,13 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/infraestrutura/configurar-vps.md` — Configurar VPS · Engenharia › Infraestrutura · Hostinger — infraestrutura da conta própria
 - `tasks/engenharia/versionamento/validar-conexao-versionamento.md` — Validar conexão de versionamento · Engenharia › Versionamento · GitHub — versionamento da conta própria
 
+### Operador de design 3D — `/agente:operador-design-3d`
+
+- `tasks/engenharia/design-3d/projetar-cena-3d.md` — Projetar cena 3D · Engenharia › Design e interfaces 3D
+- `tasks/engenharia/design-3d/construir-interface-3d.md` — Construir interface 3D · Engenharia › Design e interfaces 3D
+- `tasks/engenharia/design-3d/otimizar-motor-3d.md` — Otimizar motor 3D · Engenharia › Design e interfaces 3D
+- `tasks/engenharia/design-3d/auditar-interface-3d.md` — Auditar interface 3D · Engenharia › Design e interfaces 3D
+
 ### Operador de inbound — `/agente:operador-inbound`
 
 - `/wf:operacao-inbound` — Operação de inbound · Comercial › Inbound
@@ -245,6 +252,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/engenharia/infraestrutura/` — Infraestrutura
 - `kb/engenharia/deployment/` — Deployment técnico
 - `kb/engenharia/seguranca/` — Segurança
+- `kb/engenharia/design-3d/` — Design e interfaces 3D
 
 ## Scripts
 

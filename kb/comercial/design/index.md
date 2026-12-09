@@ -17,7 +17,7 @@
 > teste com operador são próprias da Orison e transversais a todo sistema. Canon
 > na Ontology em código: pendente.
 >
-> **Validado em**: 28-11-2026
+> **Validado em**: 09-12-2026
 
 ---
 
@@ -76,14 +76,15 @@ do `arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
 | `concepts/estagio-de-evidencia.md` | Estágios, claims, outcome, demo honesta       |
 | `concepts/loop-visivel.md`         | Bancada, cadeia de estado, falha aberta       |
 | `concepts/operador-movel.md`       | Regras móveis do DS e teste com operador      |
-| `concepts/custo-de-design.md`      | Custo de adoption, movimento, reuso           |
-| `concepts/narrativa.md`            | Decision-first, voz proporcional à prova      |
+| `concepts/custo-de-design.md` | Custo de adoption, movimento, reuso |
+| `concepts/narrativa.md` | Decision-first, voz proporcional à prova |
 
 ### Padrões (< 200 linhas cada)
 
-| Arquivo                             | O que cobre                                  |
-| ----------------------------------- | -------------------------------------------- |
+| Arquivo | O que cobre |
+| --- | --- |
 | `patterns/mudar-o-design-system.md` | Mudança no DS vigente e registro no catálogo |
+| `patterns/usar-3d-em-pecas-e-demos.md` | Adaptação comercial de telas 3D (demos, mocks, decks e sites) |
 
 ### Referências
 
@@ -116,9 +117,10 @@ no catálogo e abra só a seção correspondente em `references/systems/{id}.md`
 
 | Agente                | Arquivos primários               | Quando carrega         |
 | --------------------- | -------------------------------- | ---------------------- |
-| `revisor-design`      | quick-reference, concept, cartão | Em cada task de design |
-| `revisor-comercial`   | `estagio-de-evidencia`           | Na `testar-mock`       |
-| `revisor-implantacao` | `loop-visivel`, `operador-movel` | Em adoption e outcome  |
+| `revisor-design` | quick-reference, concept, cartão | Em cada task de design |
+| `operador-design-3d` | `patterns/usar-3d-em-pecas-e-demos.md` + `kb/engenharia/design-3d/` | Telas 3D operacionais e adaptação comercial |
+| `revisor-comercial` | `estagio-de-evidencia`, `usar-3d-em-pecas-e-demos` | Na `testar-mock` (2D e 3D) |
+| `revisor-implantacao` | `loop-visivel`, `operador-movel` | Em adoption e outcome |
 
 ---
 
@@ -158,6 +160,9 @@ no catálogo e abra só a seção correspondente em `references/systems/{id}.md`
 
 ## Dependências externas
 
+- `kb/engenharia/design-3d/` — engenharia de interfaces 3D WebGL2
+  zero-dependência (modelagem, materiais, movimentação, interatividade,
+  otimização e auditoria headless) sob o `operador-design-3d`.
 - `kb/comercial/venda/` — mock neutro, paid-first, checkpoint de viabilidade e
   prova social.
 - `kb/engenharia/ontologia/` — Action Contract, risk tier, authority e

@@ -33,8 +33,8 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.19"
-last_updated: "2026-11-28"
+version: "1.20"
+last_updated: "2026-12-09"
 
 topicos:
   conselho:
@@ -192,6 +192,10 @@ topicos:
         nome: Segurança
         escopo: Injeção de segredos, guarda da CLI e validação da credencial no processo consumidor.
         fontes: ["Nobel, 20-11-2026"]
+      design-3d:
+        nome: Design e interfaces 3D
+        escopo: "Engenharia de interfaces e cenas 3D WebGL2 zero-dependência para a Orison (principalmente telas operacionais, com adaptação guiada para demos, mocks e peças comerciais): modelagem procedural em 3 escalas, materiais no shader, SDF + Plexus, câmera amortecida, interatividade bidirecional 2D↔3D, otimização GPU e auditoria visual headless. Não substitui a norma visual do DS nem os gates de marca/evidência em comercial/design. Decisão do Nobel em 09-12-2026."
+        fontes: ["Nobel, 09-12-2026", "Marketplace de Design · tag 3d (commits 446ecdb e cbe4026)"]
 
   elpis:
     nome: Elpis
