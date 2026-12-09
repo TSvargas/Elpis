@@ -157,7 +157,7 @@ nunca se reproduz.
 - `kb/campo/funcoes/` e `kb/engenharia/ciclo-de-vida/` — LEARN, promoção
   seletiva e stewardship técnico customer-specific (DC-GA-119).
 - `kb/conselho/constituicao/` — os três ramos do mapa mestre (Closure Check).
-- `kb/comercial/design/` — o Orison Design System v4.7 e as regras de
+- `kb/comercial/design/` — o Orison Design System, conforme o catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json) e as regras de
   evidência: estágio em toda peça, demo honesta, prova social com outcome e
   autorização, narrativa decision-first.
 - `kb/conselho/competencia-decisoria/` — a DR-10 mantém o paid-first: fórmula e

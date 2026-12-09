@@ -5,7 +5,7 @@
 > **Fonte:** decisão do Nobel de 20-11-2026 e
 > [referência oficial](https://docs.asaas.com/reference).
 >
-> **Evidência:** documentação e teste offline. Ativação pendente.
+> **Evidência:** documentação e teste offline. Estado no registro de integrações.
 
 A [referência rápida](quick-reference.md) reúne a fronteira operacional do
 binding `asaas-controladoria`, consultado pelo operador-controladoria. O

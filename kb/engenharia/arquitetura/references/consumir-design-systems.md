@@ -9,7 +9,7 @@
 > `AGENTS.md`, `package.json` e `src/load-units.js` dos sistemas `orison` e
 > `cursor`; `sistemas/orison/docs/fusao-palantir.md` (F17, 27 e 28-11-2026);
 > `sistemas/cursor/docs/rodadas.md` (R01 e R02); `~/dotfiles/docs/theme.md`; contrato
-> `AGENTS.md` do hub e `scripts/marketplace.py` (28-11-2026).
+> `AGENTS.md` do hub e `~/Orison/Tatico/marketplace-design/scripts/marketplace.py` (28-11-2026).
 >
 > **Validado em**: 28-11-2026
 
@@ -48,7 +48,7 @@ editar o espelho à mão.
 lê a API e exige servidor (`marketplace abrir`). `api/indice.json` é o índice
 compacto; `api/produtos/<id>.json` contém a especificação do produto, incluindo
 campos, arquivos, dependências, tasks da Elpis, origem e instruções. O CLI é
-`scripts/marketplace.py`, disponível como `marketplace`. Produto é pacote
+`~/Orison/Tatico/marketplace-design/scripts/marketplace.py`, disponível como `marketplace`. Produto é pacote
 reutilizável; não é o estágio Product da Orison nem prova productization.
 
 Antes de desenhar outra peça, usar `marketplace buscar <termos>` e

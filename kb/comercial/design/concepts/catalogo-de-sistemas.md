@@ -89,7 +89,7 @@ dotfiles; revisar design na Elpis não concede essa escrita.
 
 O catálogo distingue `systems` (norma) e `marketplace` (produtos). A tela
 estática `index.html` lê a API servida por `marketplace abrir`; o CLI usa
-`scripts/marketplace.py`. `construir` gera a API e pontes. Antes de desenhar peça
+`~/Orison/Tatico/marketplace-design/scripts/marketplace.py`. `construir` gera a API e pontes. Antes de desenhar peça
 nova, buscar por função com `marketplace buscar <termos>` e ler o produto com
 `marketplace mostrar <id>` ou `marketplace mostrar "Nome do produto"`; em caso de
 ambiguidade, usar o id exato. `listar`, `buscar` e `mostrar` aceitam `--json`.

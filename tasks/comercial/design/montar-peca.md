@@ -1,6 +1,6 @@
 ---
 id: montar-peca
-version: v1
+version: v2
 executor: worker
 perfil: padrao
 mecanismo: scripts/comercial/sincronizar-design-system.py
@@ -22,7 +22,7 @@ marketplace. O `arquiteto-ativos` mantém a montagem; a entrega segue para o
 `revisor-design`, que aplica `testar-peca` em execução independente.
 
 Origem: `~/Orison/Tatico/marketplace-design/AGENTS.md`, `catalog.json`, backend
-`scripts/marketplace.py` e manifesto
+`~/Orison/Tatico/marketplace-design/scripts/marketplace.py` e manifesto
 `produtos/banners/banner-editorial/produto.md`, consultados em 28-11-2026; regras
 de evidência da KB `design` e `tasks/comercial/design/testar-peca.md`.
 

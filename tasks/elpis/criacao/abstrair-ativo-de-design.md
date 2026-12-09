@@ -1,6 +1,6 @@
 ---
 id: abstrair-ativo-de-design
-version: v1
+version: v2
 executor: worker
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -22,7 +22,7 @@ em referência de terceiro. Entrega composição no DS com manifesto e exemplo
 MOCK, em `rascunho` para decisão posterior do Nobel.
 
 Origem: `~/Orison/Tatico/marketplace-design/AGENTS.md`, `catalog.json`,
-`scripts/marketplace.py` e modelo `produtos/banners/banner-editorial/`,
+`~/Orison/Tatico/marketplace-design/scripts/marketplace.py` e modelo `produtos/banners/banner-editorial/`,
 consultados em 28-11-2026; consumo técnico em
 `kb/engenharia/arquitetura/references/consumir-design-systems.md`.
 

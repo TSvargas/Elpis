@@ -8,7 +8,7 @@ shared. A implementação e seus resultados ficam em `~/Palantir/piloto`.
 ## Como consultar
 
 Os contratos de entrada estão em
-`~/Palantir/pesquisas/base-teorica-piloto-2026-10-26.md`, nos requisitos R01–R16
+`~/Palantir/pesquisas/foundry-aip/anotacoes/base-teorica-piloto-2026-10-26.md`, nos requisitos R01–R16
 e no complemento de runtime. O README e a matriz de cobertura do piloto devem
 apontar para código, versões e testes. Os números no estado datado abaixo
 referenciam sua evidência; não transformam ausência de prova em aprovação.

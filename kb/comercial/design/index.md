@@ -1,7 +1,7 @@
 # Design, apresentação e narrativa
 
 > **Propósito**: como a Orison se mostra, do logo à tela do operador. Reúne a
-> norma visual vigente, o Orison Design System v4.9, e as regras de como uma
+> norma visual vigente, o Orison Design System, conforme o catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json), e as regras de como uma
 > peça ou uma interface mostra decisões e evidência: marca separada de estado,
 > risco e evidência; estágio de evidência em toda peça; narrativa que abre pela
 > decisão do cliente; teste com operador no celular; design como custo de

@@ -8,7 +8,7 @@
 >
 > **Fonte**: decisão de Nobel na sessão de 27-10-2026; DR-06 em
 > `~/Palantir/conversao/dr-06.md`; contratos F01–F08 e H01–H10 em
-> `~/Palantir/pesquisas/base-teorica-piloto-2026-10-26.md` (26-10-2026).
+> `~/Palantir/pesquisas/foundry-aip/anotacoes/base-teorica-piloto-2026-10-26.md` (26-10-2026).
 >
 > **Validado em**: 27-10-2026, leitura e consistência documental.
 

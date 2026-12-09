@@ -177,11 +177,11 @@ domains:
     references:
     - name: notion-crm
       path: references/notion-crm.md
-      note: Documentação e teste offline. Validação autenticada pendente.
+      note: Documentação e teste offline. Estado no registro de integrações.
     - name: resend
       path: references/resend.md
       confidence: 0.9
-      note: Documental em 23-11-2026. Ativação pendente.
+      note: Documental em 23-11-2026. Estado no registro de integrações.
     - name: hostinger-mail
       path: references/hostinger-mail.md
       confidence: 0.9
@@ -679,7 +679,7 @@ domains:
 
   design:
     name: Design, apresentação e narrativa
-    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System v4.9.0), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e o Marketplace de Design (norma → produto → instância), com as regras transversais de evidência da Orison"
+    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System, conforme o catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json)), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e o Marketplace de Design (norma → produto → instância), com as regras transversais de evidência da Orison"
     path: comercial/design
     version: v5
     primary_agent: revisor-design
@@ -724,7 +724,7 @@ domains:
         note: "Cópia literal canônica do DESIGN.md v4.9.0 do Orison Design System (padrão institucional); a origem vence, e o código vence o documento"
       - name: systems-orison
         path: references/systems/orison.md
-        note: "Espelho do Orison Design System v4.9.0 no catálogo multi-sistema (references/systems/)"
+        note: "Espelho do Orison Design System, conforme o catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json) no catálogo multi-sistema (references/systems/)"
       - name: systems-cursor
         path: references/systems/cursor.md
         note: "Cópia literal do DESIGN.md v1.1.0 do DS cursor (Orison) (abstraído de Cursor para superfícies de Terminais, CLI, Diffs e Agentes de IA, sem logo nem fontes proprietárias)"
