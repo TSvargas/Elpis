@@ -80,7 +80,7 @@ cartões. Feriados podem atrasar a série.
 
 | Fase    | Teste ou execução                                                | Previsão    |
 | ------- | ---------------------------------------------------------------- | ----------- |
-| F1      | Linha v6, construção, avaliação lacrada, primeira jardinagem     | 10–11/12    |
+| F1      | Linha v9, construção, avaliação lacrada, primeira jardinagem     | 09–10/12    |
 | F4 + F5 | Matriz de falhas numa cópia; 10 ou mais canários; troca simulada | 12–16/12    |
 | F2 + F3 | Três fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
 | F6      | Timers e parada automática com relógio acelerado; operação real  | 18–20/12    |
@@ -113,6 +113,21 @@ próprio (handoff com `--dir` fora do projeto, separado dos construtores); o
 Chief fixa o contrato na ficha e confere o hash, sem escrever esse código (piece
 p-261209-01: na F1, fazê-lo à mão custou 493.500 tokens de saída do Chief).
 
+Critérios absorvidos do `revfactory/harness` (análise aceita em 09-12-2026,
+handoff `261209-113607-codex`):
+
+- QA de fronteira, lendo produtor e consumidor juntos: ficha e escopo, saída do
+  Worker e gate, gate e revisão, estado e apresentação.
+- Revisão adversarial com evidência e contraexemplo por achado, classificado em
+  confirmado, refutado ou incerto. Voto entre revisores não prova nada.
+- Crítico de completude no aceite: esperado, examinado, excluído, falhou e
+  incerto.
+- Versão congelada pelos SHA-256 que o `wf` já registra nas saídas.
+
+A F1 expôs duas lacunas da linha, a corrigir antes das três fichas. O gate de
+cada passo não confere os critérios da ficha nas próprias unidades: três desvios
+só apareceram na conferência final. O fechamento passa sem recibo.
+
 ### F3 — Higiene de contexto
 
 Frase de precedência nos arquivos globais, `AGENTS.md` como mapa, memória com um
@@ -136,6 +151,13 @@ versão detectada pela dimensão de toolchain. Livro de premissas para hooks,
 regras e etapas. Na próxima troca de modelo, retirar um componente por vez e
 registrar o que sustenta carga.
 
+Do mesmo catálogo vêm três práticas:
+
+- avaliação de acionamento por skill, com positivos e quase-acertos;
+- A/B com e sem a skill em braços isolados, corrigido por script, com a falha de
+  um braço contada no denominador;
+- conjunto final reservado, que nunca escolhe a versão.
+
 ### F6 — Agenda e parada automática
 
 Timers por rotina (o desenho de arcs agendados já aprovado), checagem rápida
@@ -148,6 +170,10 @@ cada peça entra por decisão do Nobel.
 Série auditável na classe interna, com denominador que inclui recusas, falhas e
 abandonos. O Nobel decide a promoção com os critérios abaixo.
 
+A observação passa ao Elpis CC, por decisão do Nobel (1B, 09-12-2026). É uma
+página local que mostra rodada, quem age e evidência a partir dos estados que já
+existem. Não substitui o registro auditável da série.
+
 ### F8 — Aprender e ampliar
 
 Pieces viram mudanças falsificáveis: falha reproduzida, candidata, teste e
@@ -155,6 +181,15 @@ persistência no lote seguinte. A segunda classe começa em sombra, com
 conciliação de recebíveis próprios sem mutação. A terceira exige repo do
 produto, release reproduzível, operação independente da fábrica e uma instância
 sintética com segundo deployment, conforme os capítulos de produto e instâncias.
+
+A retro absorve do `evolve`:
+
+- a comparação entre a versão anterior e a atual;
+- a causa generalizada;
+- o contraexemplo que a correção deve resolver;
+- o feedback rejeitado, com motivo.
+
+Mudança estrutural continua fora da retro.
 
 ## Critérios propostos de promoção por classe
 
