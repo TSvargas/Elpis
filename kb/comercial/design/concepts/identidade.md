@@ -1,6 +1,7 @@
 # Identidade
 
-> **Propósito**: o que é a marca Orison no DS v4.9, onde o crimson pode aparecer
+> **Propósito**: o que é a marca Orison no DS, conforme o catálogo de design,
+> onde o crimson pode aparecer
 > e como as peças de comunicação se montam.
 >
 > **Confiança**: 0.85
@@ -15,8 +16,9 @@
 
 ## Visão geral
 
-A marca da Orison é neutra e recua: quem fala é a operação do cliente. O DS v4
-separa a identidade da semântica do produto. A marca vive no tema escuro, nas
+A marca da Orison é neutra e recua: quem fala é a operação do cliente. O DS,
+conforme o catálogo de design, separa a identidade da semântica do produto. A
+marca vive no tema escuro, nas
 peças de comunicação e no logo; a tela de produto é clara e não usa cor de marca
 para dizer nada. Isso protege o operador: nenhuma cor de identidade pode ser
 confundida com ação, perigo ou resultado.

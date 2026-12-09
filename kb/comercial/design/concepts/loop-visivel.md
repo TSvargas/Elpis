@@ -1,7 +1,8 @@
 # Loop visível
 
-> **Propósito**: como o DS v4.9 torna visível o loop de decisão, da baseline ao
-> feedback, e o que ainda não se pode alegar sobre isso.
+> **Propósito**: como o DS, conforme o catálogo de design, torna visível o loop
+> de decisão, da baseline ao feedback, e o que ainda não se pode alegar sobre
+> isso.
 >
 > **Confiança**: 0.8
 >

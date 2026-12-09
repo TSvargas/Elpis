@@ -1,6 +1,6 @@
 ---
 id: construir-interface-3d
-version: v1
+version: v2
 executor: worker
 perfil: profundo
 mecanismo: scripts/comercial/sincronizar-design-system.py
@@ -24,8 +24,10 @@ com foco principal em telas operacionais e suporte a adaptação para demos e
 mocks comerciais, seguindo o contrato do Marketplace de Design (`orison`/`cursor`,
 temas claro/escuro, acentos, desktop/celular e níveis 1–3), em status `rascunho`.
 
-Origem: `~/Orison/Tatico/marketplace-design/AGENTS.md`, `scripts/marketplace.py`,
-`scripts/ponte.py` e as 4 interfaces validadas da tag `3d` (commits `446ecdb` e
+Origem: `~/Orison/Tatico/marketplace-design/AGENTS.md`,
+`~/Orison/Tatico/marketplace-design/scripts/marketplace.py`,
+`~/Orison/Tatico/marketplace-design/scripts/ponte.py` e as 4 interfaces
+validadas da tag `3d` (commits `446ecdb` e
 `cbe4026`, 09-12-2026); receitas em `kb/engenharia/design-3d/patterns/` e ponte
 comercial em `kb/comercial/design/patterns/usar-3d-em-pecas-e-demos.md`.
 

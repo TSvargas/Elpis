@@ -1,8 +1,8 @@
 # Três camadas
 
 > **Propósito**: por que marca, semântica operacional e evidência têm
-> autoridades diferentes, e como o DS v4.9 impede que estado, risco e cor de
-> marca virem o mesmo sinal.
+> autoridades diferentes, e como o DS, conforme o catálogo de design, impede que
+> estado, risco e cor de marca virem o mesmo sinal.
 >
 > **Confiança**: 0.85
 >

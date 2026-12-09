@@ -80,4 +80,5 @@
 - `kb/comercial/design/` — norma dos Design Systems (`orison` e `cursor`),
   custo de design, três camadas e uso comercial de 3D em peças e demos.
 - `~/Orison/Tatico/marketplace-design/` — fonte dos 4 produtos da tag `3d`,
-  `AGENTS.md`, `catalog.json` e `scripts/marketplace.py`.
+  `AGENTS.md`, `catalog.json` e
+  `~/Orison/Tatico/marketplace-design/scripts/marketplace.py`.

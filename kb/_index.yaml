@@ -820,7 +820,7 @@ domains:
       note: Pages e Workers; binding pendente.
     - name: supabase
       path: references/supabase.md
-      note: Um projeto próprio por HTTPS direto; construção offline, binding PENDENTE.
+      note: Um projeto próprio por HTTPS direto; construção offline, estado no registro de integrações.
 
   outbound:
     name: Outbound

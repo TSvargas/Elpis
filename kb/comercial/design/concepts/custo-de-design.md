@@ -31,7 +31,8 @@ abstraídos e aprovados pertencem ao catálogo, com escolha por superfície.
 
 As regras seguintes são do Orison; cursor segue sua própria norma sincronizada.
 
-O DS v4.9 limita o movimento a estado, continuidade, progresso e conclusão:
+O DS, conforme o catálogo de design, limita o movimento a estado, continuidade,
+progresso e conclusão:
 
 - Feedback de 120 ms (hover, pressão, chevron de seção).
 - Menu, dica e popover sem movimento; a dica só mantém o atraso de 300 ms.

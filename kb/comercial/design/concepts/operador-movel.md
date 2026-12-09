@@ -1,7 +1,8 @@
 # Operador móvel
 
-> **Propósito**: o que o DS v4.9 já garante para a tela no celular e por que
-> isso não dispensa o teste com operador e aparelho reais.
+> **Propósito**: o que o DS, conforme o catálogo de design, já garante para a
+> tela no celular e por que isso não dispensa o teste com operador e aparelho
+> reais.
 >
 > **Confiança**: 0.8
 >
@@ -17,9 +18,9 @@
 
 O operador decide a adoption. Uma interface que ele não lê no celular, sob a luz
 e o tempo reais do trabalho, custa erro e abandono, qualquer que seja a
-qualidade visual dela. O DS v4.9 fixa regras que protegem a leitura no aparelho,
-mas regra de escala não é teste: nenhuma tela do DS foi usada por um operador de
-PME no celular dele.
+qualidade visual dela. O DS, conforme o catálogo de design, fixa regras que
+protegem a leitura no aparelho, mas regra de escala não é teste: nenhuma tela do
+DS foi usada por um operador de PME no celular dele.
 
 ---
 
