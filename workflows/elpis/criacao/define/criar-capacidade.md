@@ -53,9 +53,12 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
       conferida. Camada vazia não despacha. Alteração observada fora do escopo
       impede o avanço antes do gate ou do aceite do Worker.
 - [ ] `materializar` grava, antes dos Workers, só a unidade a criar cujo
-      conteúdo integral é um bloco da ficha com o SHA-256 da unidade. Os passos
-      `script` e `fechar` exigem Worker com shell. Passo de Worker devolvido ou
-      reprovado no gate tenta de novo, até duas voltas, com o motivo anterior.
+      conteúdo integral é um bloco da ficha com o SHA-256 da unidade. O gate de
+      cada passo de Worker confere os critérios da ficha nas próprias unidades.
+      `script` ainda para para a revisão do Chief depois do gate. `fechar` só se
+      cumpre com o recibo da ficha no registro. Os passos `script` e `fechar`
+      exigem Worker com shell. Passo de Worker devolvido ou reprovado no gate
+      tenta de novo, até duas voltas, com o motivo anterior.
 - [ ] Entrada em `artefatos/registro-de-ativos.md` com a origem de cada unidade
       promovida.
 

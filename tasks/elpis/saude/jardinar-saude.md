@@ -1,6 +1,6 @@
 ---
 id: jardinar-saude
-version: v1
+version: v2
 executor: worker
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -20,7 +20,7 @@ como elegíveis, só nos arquivos do escopo publicado, e lista o resto com motiv
 
 | Entrada                                   | Origem                     | Obrigatória |
 | ----------------------------------------- | -------------------------- | ----------- |
-| Relatório `antes.json`                    | passo `checar`             | sim         |
+| `relatorio` (`antes.json`)                | passo `checar`             | sim         |
 | Escopo publicado (lista de arquivos)      | passo `checar`             | sim         |
 | Relatório `depois.json`, com `comparacao` | passo `rechecar`, na volta | não         |
 
@@ -64,7 +64,8 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
    como manda a diretriz de criação.
 3. Proibido: reescrever parágrafo, apagar frase ou seção, acrescentar menção de
    ausência, cerca ou placeholder para calar achado, editar ledger, criar
-   exceção ou tocar arquivo fora do escopo.
+   exceção ou tocar arquivo fora do escopo. Fato de frescor é corrigido, nunca
+   removido pela exclusão da frase inteira.
 4. De volta do `rechecar`, leia `comparacao` em `depois.json` e desfaça ou corrija
    o que regrediu.
 5. Rode `python3 scripts/engenharia/validar-ativos.py`; erro causado pela edição
@@ -75,7 +76,11 @@ Linguagem: write-back e Audit são CANDIDATO no Léxico.
 | REF-QUEBRADA                      | Troca a referência pela `sugestao`                                 | Sugestão muda o sentido da frase          |
 | REF-AMBIGUA                       | Troca pelo caminho completo da `sugestao`                          | —                                         |
 | FRESCOR-ESTADO-CONTRADIZ-REGISTRO | Troca a frase de pendência por "estado no registro de integrações" | A frase afirma outra coisa além do estado |
-| FRESCOR-FATO-FORA-DO-DONO         | Remove o valor e aponta para o dono nomeado no detalhe             | A remoção muda o sentido                  |
+| FRESCOR-FATO-FORA-DO-DONO         | Remove o valor e remete ao nome curto do dono, conforme exemplo abaixo | A remoção muda o sentido               |
+
+Para fato com dono, use o nome curto, por exemplo "conforme o catálogo de
+design", sem parênteses dentro de parênteses. Mantenha a prosa tocada em até
+80 colunas.
 
 ## Critérios de aceite
 

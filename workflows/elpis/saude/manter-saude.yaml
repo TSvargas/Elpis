@@ -1,10 +1,11 @@
 id: "manter-saude"
 name: "Manter a saúde da Elpis"
-version: v1
+version: v2
 description: >-
   Mantém a saúde da Elpis contra doc rot e context rot: mede seis dimensões
   pelo script, corrige por regra só os achados elegíveis no escopo publicado,
-  mede de novo e passa o resultado a um Chief independente. Use semanalmente ou
+  mede de novo e passa o resultado a um Chief independente. Use a cada ficha
+  fechada pela linha de criação ou a cada 20 commits, o que vier primeiro, e
   antes de provar uma fase da promoção a Dark Factory. As entradas `pasta`
   (por exemplo $HOME/.local/state/orison-saude/AAAA-MM-DD) e `historico`
   ($HOME/.local/state/orison-saude/historico.jsonl) são obrigatórias, absolutas
@@ -32,6 +33,8 @@ steps:
     executor: worker
     escopo_de: checar
     perfil: padrao
+    requer: [shell]
+    inputs: {relatorio: "{pasta}/antes.json"}
     mecanismo: scripts/engenharia/validar-ativos.py
     agent: "tecnico-elpis"
     task: "tasks/elpis/saude/jardinar-saude.md"
@@ -42,24 +45,31 @@ steps:
 
   - id: rechecar
     executor: mecanismo
-    mecanismo: [scripts/engenharia/checar-saude.py, --json, "{pasta}/depois.json", --historico, "{historico}", --comparar, "{pasta}/antes.json", --gate, novos]
+    mecanismo: [scripts/engenharia/checar-saude.py, --json, "{pasta}/depois.json", --historico, "{historico}", --comparar, "{pasta}/antes.json", --gate, novos-no-escopo]
     agent: "tecnico-elpis"
     inline: true
     does: "Mede de novo e compara com o relatório antes: novos, resolvidos e regressões."
-    gate: "Nenhum P0 ou P1 novo e nenhuma regressão (--gate novos com código 0)."
+    gate: "Nenhum P0 ou P1 novo ou agravado e nenhuma regressão nos arquivos do escopo publicado, com a política inalterada (--gate novos-no-escopo com código 0); o que surgir fora do escopo vai ao aceitar."
     on_fail: return_to:jardinar
 
   - id: aceitar
     executor: chief
     perfil: padrao
+    requer: [shell]
+    inputs: {antes: "{pasta}/antes.json", depois: "{pasta}/depois.json"}
     agent: "tecnico-elpis"
     inline: true
     does: >-
       Revisa, só em leitura, o diff contra antes.json e depois.json: cada
       achado dado como corrigido saiu, a edição ficou no trecho do achado,
-      nada fora do escopo mudou e cada item listado tem motivo. Devolve com o
+      o Worker não mudou nada fora do escopo e cada item listado tem motivo.
+      Devolve com o
       achado que falhou. Aceita com a lista para o condutor (itens fora do
       escopo, P0, exceções propostas) e as decisões do Nobel.
+      Lista para o condutor os achados de `comparacao.fora_do_escopo`, inclusive
+      de outras sessões ou entregas paralelas, sem devolvê-los ao Worker.
+      Confere que cada achado `FRESCOR-*` resolvido foi corrigido, não apagado
+      com a frase.
     gate: "Veredito ACEITAR com evidência por achado; o condutor confere em aguardando-revisao."
     on_fail: return_to:jardinar
 

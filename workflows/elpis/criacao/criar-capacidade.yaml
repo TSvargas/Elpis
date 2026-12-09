@@ -1,6 +1,6 @@
 id: "criar-capacidade"
 name: "Criar capacidade"
-version: v9
+version: v10
 description: >-
   Transforma uma necessidade de trabalho, ou material de outra filebase, em
   ativos de inteligência (KB, script, task, workflow, agente e commands),
@@ -49,8 +49,9 @@ steps:
     gate: "Toda unidade gravada coincide com o SHA-256 da ficha; nenhuma outra é tocada."
     on_fail: escalate
 
-  # Na construção, só referências pendentes da ficha aprovada viram avisos. O passo
-  # script fica sem mecanismo: para em aguardando-revisao para o Chief conferir o
+  # Na construção, só referências pendentes de outros passos da ficha aprovada
+  # viram avisos. O gate confere os critérios das unidades do próprio passo. O
+  # script para em aguardando-revisao depois do gate para o Chief conferir o
   # resultado manual de referência, que o validador não mede. Os passos script e
   # fechar declaram requer: [shell], porque o Worker roda suítes, gerador e
   # conversores durante a produção; o roteador exclui motor sem shell. Passo de
@@ -60,14 +61,14 @@ steps:
     executor: worker
     escopo_de: conferir-base
     perfil: padrao
-    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
+    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf", --passo, kb]
     agent: "arquiteto-ativos"
     task: "tasks/elpis/criacao/criar-kb.md"
     does: "Cria ou atualiza as unidades de KB da ficha. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
     outputs: ["arquivos de kb/", "kb/_index.yaml"]
-    gate: "unidades de KB criadas, dentro do limite e registradas em kb/_index.yaml"
+    gate: "unidades de KB da ficha com os critérios cumpridos, dentro do limite e registradas em kb/_index.yaml"
     on_fail: retry
 
   - id: script
@@ -75,55 +76,57 @@ steps:
     escopo_de: conferir-base
     perfil: profundo
     requer: [shell]
+    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf", --passo, script]
+    revisao: chief
     agent: "arquiteto-ativos"
     task: "tasks/elpis/criacao/criar-script.md"
     does: "Cria os scripts da ficha cujo passo já rodou à mão, com as suítes declaradas, e roda script e suítes até passarem. A regra de não fazer git nem remoção protege o repositório do projeto: git só de leitura na raiz e repositórios e pastas temporários que os testes criam e apagam fora do projeto fazem parte deste passo. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
     outputs: ["scripts/"]
-    gate: "cada script reproduz o resultado manual de referência"
+    gate: "critérios da ficha cumpridos nas unidades do passo e cada script reproduz o resultado manual de referência"
     on_fail: retry
 
   - id: tasks
     executor: worker
     escopo_de: conferir-base
     perfil: padrao
-    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
+    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf", --passo, tasks]
     agent: "arquiteto-ativos"
     task: "tasks/elpis/criacao/criar-task.md"
     does: "Cria ou atualiza as tasks da ficha. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
     outputs: ["tasks/"]
-    gate: "toda task da ficha existe com frontmatter completo e as seções do molde"
+    gate: "toda task da ficha cumpre os critérios, com frontmatter completo e as seções do molde"
     on_fail: retry
 
   - id: workflow
     executor: worker
     escopo_de: conferir-base
     perfil: padrao
-    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
+    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf", --passo, workflow]
     agent: "arquiteto-ativos"
     task: "tasks/elpis/criacao/criar-workflow.md"
     does: "Cria ou atualiza workflow e DEFINE da ficha. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
     outputs: ["workflows/{topico}/{subtopico}/", "workflows/{topico}/{subtopico}/define/"]
-    gate: "DEFINE com Clarity Score de pelo menos 12/15 e todo step com gate e on_fail"
+    gate: "workflow e DEFINE da ficha cumprem os critérios; DEFINE com Clarity Score de pelo menos 12/15 e todo step com gate e on_fail"
     on_fail: retry
 
   - id: agente
     executor: worker
     escopo_de: conferir-base
     perfil: padrao
-    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
+    mecanismo: [scripts/engenharia/validar-ativos.py, --pendentes-da-ficha, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf", --passo, agente]
     agent: "arquiteto-ativos"
     task: "tasks/elpis/criacao/criar-agente.md"
     does: "Cria o agente novo ou atualiza o dono existente. Pula se não houver."
     inputs:
       unidades: "{steps.classificar.outputs.ficha}"
     outputs: [".claude/agents/"]
-    gate: "toda capacidade do agente aponta para task ou workflow da ficha ou existente"
+    gate: "o agente da ficha cumpre os critérios; toda capacidade aponta para task ou workflow da ficha ou existente"
     on_fail: retry
 
   - id: fechar
@@ -131,7 +134,7 @@ steps:
     escopo_de: conferir-base
     perfil: padrao
     requer: [shell]
-    mecanismo: scripts/engenharia/validar-ativos.py
+    mecanismo: [scripts/engenharia/validar-ativos.py, --conferir-entrega, "{steps.classificar.outputs.ficha}", --sha256-ficha, "@wf"]
     agent: "arquiteto-ativos"
     inline: true
     inputs:
@@ -147,7 +150,7 @@ steps:
       o bloco gerado por validar-ativos.py --emitir-recibo FICHA. Se o comando
       recusar a entrega, relata as unidades pendentes ao condutor.
     outputs: [".claude/commands/", ".codex/agents/", "artefatos/registro-de-ativos.md"]
-    gate: "validar-ativos com 0 erro e entrada da capacidade no registro"
+    gate: "validar-ativos com 0 erro, critérios de toda unidade cumpridos e recibo da ficha na entrada do registro"
     on_fail: retry
 
   - id: conferir-entrega

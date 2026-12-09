@@ -384,8 +384,57 @@ class SaudeTeste(unittest.TestCase):
         self.assertTrue((self.base / 'hist.jsonl').is_file())
 
     def test_gate_novos_sem_base(self):
-        self.rodar('--gate', 'novos', codigo=2)
+        for gate in ('novos', 'novos-no-escopo'):
+            self.rodar('--gate', gate, codigo=2)
         self.assertFalse(self.relatorio.exists())
+
+    def test_novos_por_escopo(self):
+        self.escrever('kb/novo/alvo.md', 'ok')
+        self.escrever('dentro.md', '`kb/velho/alvo.md`')
+        base = self.base_comparacao()
+        self.escrever('fora.md', '`kb/ausente.md`')
+        r, saida = self.rodar('--comparar', str(base), '--gate', 'novos-no-escopo', dimensoes=['referencias'])
+        self.assertEqual(r['comparacao']['fora_do_escopo'][0]['path'], 'fora.md')
+        self.assertIn('fora do escopo', saida.stderr)
+        self.escrever('dentro.md', '`kb/velho/alvo.md` `kb/ausente.md`')
+        self.rodar('--comparar', str(base), '--gate', 'novos-no-escopo', codigo=3, dimensoes=['referencias'])
+
+    def test_regressoes_por_escopo(self):
+        self.escrever('kb/novo/alvo.md', 'ok')
+        for nome in ('dentro.md', 'fora.md'):
+            self.escrever(nome, '`kb/velho/alvo.md`')
+        base = self.base_comparacao()
+        dados = json.loads(base.read_text())
+        dados['achados'] = [a for a in dados['achados'] if a['path'] != 'fora.md']
+        base.write_text(json.dumps(dados))
+        self.escrever('fora.md', '`kb/{omitido}.md`')
+        r, _ = self.rodar('--comparar', str(base), '--gate', 'novos-no-escopo', dimensoes=['referencias'])
+        self.assertTrue(any(x['path'] == 'fora.md' for x in r['comparacao']['fora_do_escopo']))
+        self.escrever('dentro.md', '`kb/{omitido}.md`')
+        self.rodar('--comparar', str(base), '--gate', 'novos-no-escopo', codigo=3, dimensoes=['referencias'])
+        self.escrever('dentro.md', '`kb/velho/alvo.md`')
+        self.rodar('--comparar', str(base), '--gate', 'novos', codigo=3, dimensoes=['referencias'])
+
+    def test_agravado_e_politica_divergente(self):
+        self.escrever('kb/novo/alvo.md', 'ok')
+        self.escrever('doc.md', '`kb/velho/alvo.md`')
+        base = self.base_comparacao()
+        dados = json.loads(base.read_text())
+        dados['achados'][0]['severidade'] = 'P2'
+        base.write_text(json.dumps(dados))
+        for gate in ('novos', 'novos-no-escopo'):
+            r, _ = self.rodar('--comparar', str(base), '--gate', gate, codigo=3, dimensoes=['referencias'])
+            self.assertEqual((r['comparacao']['agravados'][0]['antes'],
+                              r['comparacao']['agravados'][0]['depois']), ('P2', 'P1'))
+        dados['achados'][0]['severidade'] = 'P1'
+        dados['politica_sha256'] = 'outra'
+        base.write_text(json.dumps(dados))
+        for gate in ('novos', 'novos-no-escopo'):
+            r, saida = self.rodar('--comparar', str(base), '--gate', gate, codigo=3, dimensoes=['referencias'])
+            self.assertTrue(r['comparacao']['politica_divergente'])
+            self.assertIn('política mudou entre as medições', saida.stderr)
+        _, saida = self.rodar('--comparar', str(base), dimensoes=['referencias'])
+        self.assertIn('política mudou entre as medições', saida.stderr)
 
     def test_comparacao_novos_resolvidos_e_correcao_real(self):
         self.escrever('kb/novo/alvo.md', 'ok')

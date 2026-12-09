@@ -313,6 +313,65 @@ class AtivosTeste(unittest.TestCase):
         pendentes = validador.pendentes_da_ficha(self.raiz, ficha, sha_ficha)
         self.assertEqual(set(pendentes), {unidades[i]["path"] for i in (0, 1, 3, 5)})
 
+    def test_passo_kb_exige_criterio_da_unidade(self):
+        self.valido()
+        path = "kb/engenharia/teste/concepts/um.md"
+        ficha, digest = self.ficha([{"acao": "atualizar", "path": path, "antes": "0" * 64,
+                                    "contem": ["Teste.", "critério da ficha"]}])
+        args = ("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        parcial = self.cli_validador(*args)
+        self.assertEqual(parcial.returncode, 0, parcial.stdout + parcial.stderr)
+        recusado = self.cli_validador(*args, "--passo", "kb")
+        self.assertEqual(recusado.returncode, 1, recusado.stdout + recusado.stderr)
+        self.assertIn(f"erro: passo kb: {path}: critério de conteúdo 2 ausente", recusado.stdout)
+
+    def test_passo_kb_tolera_task_pendente(self):
+        self.valido()
+        ficha, digest = self.ficha([
+            {"acao": "criar", "path": "kb/engenharia/teste/concepts/um.md", "contem": ["Teste."]},
+            {"acao": "atualizar", "path": self.T, "antes": "0" * 64, "contem": ["critério da ficha"]},
+            {"acao": "descartar", "path": "kb/engenharia/teste/ignorado.md",
+             "antes": None, "motivo": "Coberto"},
+        ])
+        args = ("--pendentes-da-ficha", ficha, "--sha256-ficha", digest, "--passo")
+        kb = self.cli_validador(*args, "kb")
+        self.assertEqual(kb.returncode, 0, kb.stdout + kb.stderr)
+        tasks = self.cli_validador(*args, "tasks")
+        self.assertEqual(tasks.returncode, 1, tasks.stdout + tasks.stderr)
+        self.assertIn(f"erro: passo tasks: {self.T}: critério de conteúdo 1 ausente", tasks.stdout)
+
+    def test_passo_identifica_hash_divergente_e_arquivo_ausente(self):
+        self.valido()
+        path = "kb/engenharia/teste/concepts/um.md"
+        ausente = "kb/engenharia/teste/references/ausente.md"
+        diretorio = "kb/engenharia/teste/references/diretorio.md"
+        (self.raiz / diretorio).mkdir()
+        ficha, digest = self.ficha([
+            {"acao": "criar", "path": path, "sha256": "0" * 64},
+            {"acao": "criar", "path": ausente, "contem": ["feito"]},
+            {"acao": "criar", "path": diretorio, "sha256": "0" * 64},
+        ])
+        recusado = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest,
+                                      "--passo", "kb")
+        self.assertEqual(recusado.returncode, 1, recusado.stdout + recusado.stderr)
+        self.assertEqual(recusado.stdout.splitlines(), [
+            f"erro: passo kb: {path}: SHA-256 final divergente",
+            f"erro: passo kb: {ausente}: arquivo regular ausente",
+            f"erro: passo kb: {diretorio}: arquivo regular ausente",
+        ])
+
+    def test_passo_exige_pendentes_e_recusa_fechar(self):
+        ficha, digest = self.ficha([{"acao": "criar", "path": "artefatos/futuro.txt", "contem": ["feito"]}])
+        for extras in ((), ("--conferir-entrega", ficha)):
+            with self.subTest(extras=extras):
+                resultado = self.cli_validador(*extras, "--passo", "kb")
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn("--passo exige --pendentes-da-ficha", resultado.stderr)
+        resultado = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest,
+                                      "--passo", "fechar")
+        self.assertEqual(resultado.returncode, 2)
+        self.assertIn("invalid choice: 'fechar'", resultado.stderr)
+
     def test_pendentes_sha_divergente_nao_valida(self):
         ficha, _ = self.ficha([{"acao": "criar", "path": ".claude/agents/autor.md",
                                 "contem": ["feito"]}])
@@ -334,6 +393,18 @@ class AtivosTeste(unittest.TestCase):
                                  "historico": [{"arquivos": {"ficha": {
                                      "arquivo": str(ficha.resolve()), "sha256": digest}}}]}}}
         estado_dir = self.raiz / "estado-wf"
+        self.escrever(f"estado-wf/{self.raiz.name}/criar-capacidade.json", json.dumps(estado_base))
+        with mock.patch.dict(validador.os.environ, {"WF_ESTADO": str(estado_dir)}):
+            args = ("--pendentes-da-ficha", ficha, "--sha256-ficha", "@wf")
+            corrente = self.cli_validador(*args, "--passo", "tasks")
+            self.assertEqual(corrente.returncode, 0, corrente.stdout + corrente.stderr)
+            argv = ["validar-ativos.py", "--raiz", str(self.raiz), *map(str, args), "--passo", "kb"]
+            saida = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(saida), \
+                    mock.patch.object(validador, "carregar") as carregar_mock:
+                self.assertEqual(validador.main(), 1)
+            carregar_mock.assert_not_called()
+            self.assertEqual(saida.getvalue(), "erro: passo kb diverge do passo corrente tasks\n")
         for etapa in ("kb", "script", "tasks", "workflow", "agente", "fechar", "classificar", "conferir-base", "conferir-entrega"):
             with self.subTest(etapa=etapa):
                 estado = json.loads(json.dumps(estado_base))
@@ -364,6 +435,35 @@ class AtivosTeste(unittest.TestCase):
                 self.assertEqual(recusado.returncode, 1, recusado.stdout + recusado.stderr)
                 self.assertTrue(recusado.stdout.startswith("erro: "), recusado.stdout)
                 self.assertNotIn("erro(s)", recusado.stdout)
+
+    def test_entrega_wf_aceita_fechar_e_exige_recibo(self):
+        self.valido()
+        self.escrever("artefatos/saida.txt", "feito")
+        ficha, digest = self.ficha([{"acao": "criar", "path": "artefatos/saida.txt", "contem": ["feito"]}])
+        recibo = validador.conferir_ficha(self.raiz, ficha, "recibo", digest)
+        registro = self.escrever(validador.REGISTRO, recibo + "\n")
+        estado = {"raiz": str(self.raiz.resolve()), "estado": "rodando", "atual": "fechar",
+                  "steps": {"classificar": {"estado": "cumprido", "resposta": "1A",
+                            "historico": [{"arquivos": {"ficha": {
+                                "arquivo": str(ficha.resolve()), "sha256": digest}}}]}}}
+        estado_dir = self.raiz / "estado-wf"
+        for etapa in ("fechar", "conferir-entrega", "agente"):
+            with self.subTest(etapa=etapa):
+                estado["atual"] = etapa
+                self.escrever(f"estado-wf/{self.raiz.name}/criar-capacidade.json", json.dumps(estado))
+                with mock.patch.dict(validador.os.environ, {"WF_ESTADO": str(estado_dir)}):
+                    resultado = self.cli_validador("--conferir-entrega", ficha, "--sha256-ficha", "@wf")
+                self.assertEqual(resultado.returncode, int(etapa == "agente"),
+                                 resultado.stdout + resultado.stderr)
+                if etapa == "agente":
+                    self.assertIn("ficha fora da decisão ou do passo corrente", resultado.stdout)
+        estado["atual"] = "fechar"
+        self.escrever(f"estado-wf/{self.raiz.name}/criar-capacidade.json", json.dumps(estado))
+        registro.write_text("# Registro\n", encoding="utf-8")
+        with mock.patch.dict(validador.os.environ, {"WF_ESTADO": str(estado_dir)}):
+            resultado = self.cli_validador("--conferir-entrega", ficha, "--sha256-ficha", "@wf")
+        self.assertEqual(resultado.returncode, 1, resultado.stdout + resultado.stderr)
+        self.assertIn("recibo ausente, repetido ou divergente", resultado.stdout)
 
     def test_pendentes_exige_sha_e_exclui_outras_fases(self):
         ficha, digest = self.ficha([{"acao": "criar", "path": "artefatos/futuro.txt", "contem": ["feito"]}])

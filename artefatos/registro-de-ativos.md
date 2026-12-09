@@ -3670,3 +3670,46 @@ atualizar 22247460c0ef3d395fe3e730032cbdff2199f89a2a743c81b5c91cae772f0af0 READM
   `checar-saude.py --rapido` com 0 achados nos ativos de design 3D.
 
 — [Antigravity · 09-12-2026]
+
+## 09-12-2026 · Saúde da Elpis (F1): fechamento e linha v10
+
+Fechamento da F1 do programa Dark Factory. A primeira jardinagem real, execução
+`1796829733457516152` (commit `8c856af`), levou P1 de 37 para 28 e P2 de 27
+para 23; o aceite não achou P0 nem propôs exceção. Os P1 restantes estavam em
+arquivos vedados à jardinagem. O Chief os corrigiu por handoff
+(`261209-153136-claude`, commit `101721e`): notas de integração alinhadas ao
+registro, versões de DS fora do dono, fontes Palantir que mudaram de lugar e
+referências ao que saiu da máquina reescritas como fato histórico. Referências e
+frescor ficaram em 0 P1.
+
+Revisão adversarial (`261209-153150-claude`, só leitura): script e jardinagem
+aceitos; workflow e agente devolvidos. Acolhido: `requer: [shell]` em
+`jardinar` e `aceitar`; entradas explícitas `antes.json` e `depois.json`; achado
+novo fora do escopo vai ao aceite em vez de voltar ao Worker
+(`--gate novos-no-escopo`); agravados e política divergente na comparação;
+limite e envelope do agente; cadência por volume; texto fixo para o fato com
+dono; premissa A-002 validada. Refutado por teste: as cinco suítes com HTTP em
+loopback passam com HOME vazio e ambiente mínimo, sem credencial real. Adiado:
+`resume.state_file` segue a convenção do molde, a tratar na F3.
+
+Decisões do Nobel 1A e 2A (09-12-2026), aplicadas em `SAUDE.yaml`:
+`tasks/elpis/`, `workflows/elpis/` e `scripts/README.md` saem do escopo da
+jardinagem; o detector passa a ver pendência de binding, conexão e guarda e a
+forma "DS vN". Medida numa cópia antes de valer: um falso positivo, a nota do
+fireflies que repete a pendência do contrato, saiu com o ajuste do padrão;
+ficaram sete achados verdadeiros para a próxima jardinagem.
+
+Linha de criação v10, com as duas lacunas da F1 previstas para a F2.
+`validar-ativos.py --passo` faz o gate de cada passo de Worker conferir os
+critérios da ficha nas próprias unidades. O `script` ganha esse gate e ainda
+para para a revisão do Chief, pelo campo `revisao: chief` do `wf` (dotfiles
+`d39c329`). O `fechar` usa `--conferir-entrega` e só se cumpre com o recibo no
+registro.
+
+Gates: `validar-ativos-teste.py` com 116 testes, `checar-saude-teste.py` com 37,
+`tests/wf.sh` aprovado, `validar-ativos.py` com 0 erros e 9 avisos e `wf plano`
+dos dois workflows válido. Construção por Workers Codex em clones temporários
+(`261209-154957-codex`, `261209-155003-codex`, `261209-155020-codex` e
+`261209-155430-codex`), integrada pelo Chief. Versões: `manter-saude` v2,
+`tecnico-elpis` v2, `jardinar-saude` v2 e `criar-capacidade` v10. Pendente: a
+segunda jardinagem real, já com o workflow v2, para fechar os sete achados.

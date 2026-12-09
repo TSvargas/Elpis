@@ -4,7 +4,7 @@
 Uso:
     python3 scripts/engenharia/checar-saude.py [--raiz DIR] [--politica ARQ] [--memoria DIR]
         [--dimensao NOME ...] [--rapido] [--hoje AAAA-MM-DD] [--json ARQ] [--historico ARQ]
-        [--comparar RELATORIO] [--gate P0|P1|novos] [--emitir-escopos PASSO]
+        [--comparar RELATORIO] [--gate P0|P1|novos|novos-no-escopo] [--emitir-escopos PASSO]
 Fonte: ficha saude-elpis v3, 09-12-2026, e artefatos/contracts/SAUDE.yaml.
 Efeito: leitura local, sem rede ou credencial; executa apenas git e os comandos
 explicitados pela política. Escreve somente --json e --historico. Para retomar,
@@ -584,6 +584,10 @@ def comparar(atual, base, path_base, raiz):
     antes = {a['id']: a for a in base['achados'] if a['codigo'] in comuns}
     depois = {a['id']: a for a in atual['achados'] if a['codigo'] in comuns}
     novos, resolvidos = sorted(depois.keys() - antes.keys()), sorted(antes.keys() - depois.keys())
+    agravados = [{'id': ident, 'antes': antes[ident]['severidade'],
+                  'depois': depois[ident]['severidade']}
+                 for ident in sorted(antes.keys() & depois.keys())
+                 if depois[ident]['severidade'] < antes[ident]['severidade']]
     regressoes = []
     for ident in resolvidos:
         achado = antes[ident]
@@ -597,7 +601,9 @@ def comparar(atual, base, path_base, raiz):
         antes_n = base['pulados'].get(path, 0)
         if depois_n > antes_n:
             regressoes.append({'tipo': 'pulados', 'path': path, 'antes': antes_n, 'depois': depois_n})
-    return {'base': str(path_base), 'novos': novos, 'resolvidos': resolvidos, 'regressoes': regressoes}
+    return {'base': str(path_base), 'novos': novos, 'resolvidos': resolvidos,
+            'regressoes': regressoes, 'agravados': agravados,
+            'politica_divergente': base['politica_sha256'] != atual['politica_sha256']}
 
 
 def escopos(relatorio, raiz, politica):
@@ -640,10 +646,11 @@ def main():
     parser.add_argument('--hoje', type=date.fromisoformat, default=date.today())
     for nome in ('json', 'historico', 'comparar', 'emitir-escopos'):
         parser.add_argument('--' + nome)
-    parser.add_argument('--gate', choices=('P0', 'P1', 'novos'))
+    parser.add_argument('--gate', choices=('P0', 'P1', 'novos', 'novos-no-escopo'),
+                        help='limite de severidade ou novidade; gates de novidade exigem --comparar')
     args = parser.parse_args()
-    if args.gate == 'novos' and not args.comparar:
-        parser.error('--gate novos exige --comparar')
+    if args.gate in ('novos', 'novos-no-escopo') and not args.comparar:
+        parser.error(f'--gate {args.gate} exige --comparar')
     try:
         raiz = absoluto(args.raiz)
         if not raiz.is_dir():
@@ -671,6 +678,22 @@ def main():
         }
         if base_path:
             relatorio['comparacao'] = comparar(relatorio, base, base_path, raiz)
+            comp = relatorio['comparacao']
+            escopo = set(escopos(base, raiz, p))
+            por_id = {a['id']: a for a in achados}
+            fora = []
+            for tipo in ('novos', 'agravados'):
+                for item in comp[tipo]:
+                    ident = item if tipo == 'novos' else item['id']
+                    if por_id[ident]['path'] not in escopo:
+                        fora.append({'tipo': tipo, 'path': por_id[ident]['path'], 'id': ident})
+            fora.extend({'tipo': 'regressao', **item} for item in comp['regressoes']
+                        if item['path'] not in escopo)
+            comp['fora_do_escopo'] = fora
+            if comp['politica_divergente']:
+                print('aviso: política mudou entre as medições', file=sys.stderr)
+            for item in fora:
+                print(f"aviso: fora do escopo: {item}", file=sys.stderr)
         destinos = {nome: absoluto(getattr(args, nome)) for nome in ('json', 'historico') if getattr(args, nome)}
         # Evita transformar a checagem em edição de insumos, inclusive por symlink.
         for destino in destinos.values():
@@ -705,9 +728,14 @@ def main():
             return 3
         if args.gate == 'P1' and (relatorio['resumo']['P0'] or relatorio['resumo']['P1']):
             return 3
-        if args.gate == 'novos':
+        if args.gate in ('novos', 'novos-no-escopo'):
             comp = relatorio['comparacao']
-            if comp['regressoes'] or any(a['id'] in comp['novos'] and a['severidade'] in ('P0', 'P1') for a in achados):
+            ids = set(comp['novos']) | {a['id'] for a in comp['agravados']}
+            no_escopo = lambda path: args.gate == 'novos' or path in escopo
+            if (comp['politica_divergente']
+                    or any(no_escopo(r['path']) for r in comp['regressoes'])
+                    or any(a['id'] in ids and a['severidade'] in ('P0', 'P1')
+                           and no_escopo(a['path']) for a in achados)):
                 return 3
         return 0
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError,

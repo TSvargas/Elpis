@@ -161,9 +161,9 @@ Do mesmo catálogo vêm três práticas:
 ### F6 — Agenda e parada automática
 
 Timers por rotina (o desenho de arcs agendados já aprovado), checagem rápida
-diária e `manter-saude` semanal. O executor de workflow passa a recusar rodada
-autônoma com P0. O Founder recebe só cartões. Mexe em hooks e no `dotfiles`;
-cada peça entra por decisão do Nobel.
+diária e `manter-saude` na cadência por volume da seção "Compressão". O
+executor de workflow passa a recusar rodada autônoma com P0. O Founder recebe
+só cartões. Mexe em hooks e no `dotfiles`; cada peça entra por decisão do Nobel.
 
 ### F7 — Série e promoção
 

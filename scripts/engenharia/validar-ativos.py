@@ -238,7 +238,7 @@ def rebasear_base(raiz: Path, ficha: Path) -> str:
 
 
 def ler_ficha_conferida(raiz: Path, ficha: Path, fase: str,
-                       esperado: str | None) -> tuple[str, list[dict]]:
+                       esperado: str | None, *, passo: str | None = None) -> tuple[str, list[dict]]:
     """Confere a versão aprovada e o passo autorizado antes de consumir a ficha."""
     if not ficha.is_file():
         raise ValueError("ficha ausente ou não é arquivo regular")
@@ -249,9 +249,11 @@ def ler_ficha_conferida(raiz: Path, ficha: Path, fase: str,
         try:
             produtor = estado["steps"]["classificar"]
             evidencia = produtor["historico"][-1]["arquivos"]["ficha"]
-            passos = {"base": ("conferir-base",), "entrega": ("conferir-entrega",),
+            passos = {"base": ("conferir-base",), "entrega": ("conferir-entrega", "fechar"),
                       "materializar": ("materializar",),
                       "pendentes": ("kb", "script", "tasks", "workflow", "agente")}[fase]
+            if passo is not None and passo != estado["atual"]:
+                raise ValueError(f"passo {passo} diverge do passo corrente {estado['atual']}")
             if (estado["raiz"] != str(raiz.resolve()) or estado["atual"] not in passos
                     or estado["estado"] != "rodando" or produtor["estado"] != "cumprido"
                     or produtor["resposta"] != "1A" or evidencia["arquivo"] != str(ficha.resolve())):
@@ -266,10 +268,13 @@ def ler_ficha_conferida(raiz: Path, ficha: Path, fase: str,
     return digest, unidades_da_ficha(bruto)
 
 
-def pendentes_da_ficha(raiz: Path, ficha: Path, esperado: str) -> dict[str, dict]:
+def pendentes_da_ficha(raiz: Path, ficha: Path, esperado: str,
+                       *, passo: str | None = None) -> dict[str, dict]:
     """Restringe a tolerância às unidades aprovadas que ainda não cumprem a entrega."""
-    _, unidades = ler_ficha_conferida(raiz, ficha, "pendentes", esperado)
+    _, unidades = ler_ficha_conferida(raiz, ficha, "pendentes", esperado, passo=passo)
+    escopo = set(escopos_de_criacao(unidades)[passo]) if passo else set()
     pendentes = {}
+    erros = []
     for un in unidades:
         if un["acao"] == "descartar":
             continue
@@ -282,6 +287,17 @@ def pendentes_da_ficha(raiz: Path, ficha: Path, esperado: str) -> dict[str, dict
                     else all(t.encode("utf-8") in dados for t in un["contem"])):
                 continue
         pendentes[un["path"]] = un
+        if un["path"] in escopo:
+            if not destino.is_file():
+                motivo = "arquivo regular ausente"
+            elif "sha256" in un:
+                motivo = "SHA-256 final divergente"
+            else:
+                i = next(i for i, t in enumerate(un["contem"], 1) if t.encode("utf-8") not in dados)
+                motivo = f"critério de conteúdo {i} ausente"
+            erros.append(f"passo {passo}: {un['path']}: {motivo}")
+    if erros:
+        raise ValueError("\n".join(erros))
     return pendentes
 
 
@@ -893,6 +909,8 @@ def main() -> int:
     fases.add_argument("--conferir-ativacao", nargs=3, metavar=("RODADA", "FICHA", "RECIBO"),
                         help="confere o recibo de leitura sanitizado com a ficha e o binding canônico")
     parser.add_argument("--sha256-ficha", help="SHA-256 aprovado ou @wf para ler a decisão corrente")
+    parser.add_argument("--passo", choices=("kb", "script", "tasks", "workflow", "agente"),
+                        help="exige os critérios de entrega das unidades do passo corrente")
     for flag in ("conferir-base", "emitir-recibo", "conferir-entrega", "pendentes-da-ficha",
                  "materializar"):
         fases.add_argument("--" + flag, metavar="FICHA", type=Path)
@@ -903,6 +921,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.emitir_escopos and not args.conferir_base:
         parser.error("--emitir-escopos exige --conferir-base")
+    if args.passo and not args.pendentes_da_ficha:
+        parser.error("--passo exige --pendentes-da-ficha")
     if args.pendentes_da_ficha and not args.sha256_ficha:
         parser.error("--pendentes-da-ficha exige --sha256-ficha")
     if args.materializar and not args.sha256_ficha:
@@ -933,9 +953,11 @@ def main() -> int:
     pendentes = {}
     if args.pendentes_da_ficha:
         try:
-            pendentes = pendentes_da_ficha(args.raiz, args.pendentes_da_ficha, args.sha256_ficha)
+            pendentes = pendentes_da_ficha(args.raiz, args.pendentes_da_ficha, args.sha256_ficha,
+                                           passo=args.passo)
         except (OSError, RuntimeError, ValueError) as exc:
-            print(f"erro: {exc}")
+            for erro in str(exc).splitlines():
+                print(f"erro: {erro}")
             return 1
     inv = carregar(args.raiz)
     if args.listar:
