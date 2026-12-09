@@ -56,7 +56,8 @@ dos detectores; F6 depende de F1 e F5.
 
 Unidades propostas na ficha: política de saúde versionada, script único de saúde
 por dimensão com testes, suíte do leitor de recibos, task de jardinagem,
-workflow `manter-saude` com DEFINE e atualização do dono `arquiteto-ativos`. A
+workflow `manter-saude` com DEFINE e o agente novo `tecnico-elpis`, no tópico
+próprio `elpis` (subtópico `saude`), por decisão do Nobel de 09-12-2026. A
 checagem é passo de mecanismo do workflow, sem task própria. Avaliação pelo
 Chief, separada do construtor: corpus semeado selado fora do projeto, com um
 gêmeo limpo; a suíte de recibos precisa reprovar uma cópia do leitor que sempre
@@ -70,7 +71,11 @@ recibo entra no registro de ativos ao fechar.
 Avaliador sem acesso de escrita ao que avalia e sem ver o corpus antes de
 construir. Cada linha guarda um corpus selado e um mutante por avaliador: o
 avaliador que aprova o mutante está reprovado. Três fichas novas passam pela
-linha com esse aceite, medindo falso aceite e falsa recusa.
+linha com esse aceite, medindo falso aceite e falsa recusa. Corpus, mutantes,
+avaliador lacrado e ensaio manual de cada ficha são escritos por um Worker
+próprio (handoff com `--dir` fora do projeto, separado dos construtores); o
+Chief fixa o contrato na ficha e confere o hash, sem escrever esse código (piece
+p-261209-01: na F1, fazê-lo à mão custou 493.500 tokens de saída do Chief).
 
 ### F3 — Higiene de contexto
 
