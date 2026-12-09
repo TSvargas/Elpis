@@ -1,0 +1,316 @@
+{
+  "consultado-em": "2026-12-06",
+  "classe": "E: identidade dos arquivos; nao certifica conteudo ou runtime",
+  "elpis-head": "52f157e078ee448d8b368796dc1bda7e73bd9592",
+  "fontes": [
+    {
+      "path": "/home/nobelhenrique/Elpis/AGENTS.md",
+      "sha256": "7287e67b0eb460218b61a33fde655d3a8e9d498351132514a74c99633b2e9686",
+      "bytes": 10530
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/ARCHITECTURE.md",
+      "sha256": "29427885276964b5bb2efbe5c6f79edfb57a7fbd55711bda9be62e68d38880a2",
+      "bytes": 29028
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/artefatos/registro-de-ativos.md",
+      "sha256": "448c7650c5cdf3cfd43ac353b1b570a72a5b1588d60974b8e88704142c906c56",
+      "bytes": 225380
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/founder/2026-11-28-dark-factory-etapa-1.md",
+      "sha256": "4619bb383374328e231c8a0a37821b690d5b3c17688a12ab356316cbc5443ed7",
+      "bytes": 988,
+      "estado-na-reconferencia": "ausente na arvore; remocao externa a pesquisa; nao implica decisao",
+      "recuperacao-git": "52f157e:founder/2026-11-28-dark-factory-etapa-1.md"
+    },
+    {
+      "path": "/home/nobelhenrique/.local/state/deep-research/elpis-dark-factory/relatorio.md",
+      "sha256": "4e9d4d5fe0c8a5ce9fc943020707c8dcbc0084011146b66b0028a1169a778a84",
+      "bytes": 24430
+    },
+    {
+      "path": "/home/nobelhenrique/.local/state/deep-research/elpis-dark-factory/etapa-1/ficha.md",
+      "sha256": "652c90ea0e4893cf054cab8d70d11b6cc1aca654fca3597e510c082e2790a4cc",
+      "bytes": 2279
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 16-44-35.png",
+      "sha256": "5da1fe3e65a4bc14a312f0e559696158d865b60b6e806318c9b022379fbc6b1e",
+      "bytes": 544871
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 16-46-35.png",
+      "sha256": "f0a8912ae9f04575db0ae243da1af824af978f69284e44708299ee6e286fa26e",
+      "bytes": 430035
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 16-47-05.png",
+      "sha256": "383f49ea40462d9575f41a898f2fa48c8f44a28a366f9e71e609fad2919f2621",
+      "bytes": 450754
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 16-56-49.png",
+      "sha256": "bdf34ce1aaee4b96971cf0b966fb3d52396cf13009460b6134f932635bb61e9d",
+      "bytes": 581490
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-01-44.png",
+      "sha256": "b995b84fa1cff655f13fef94d2ed46aca35053dcb6f85a33118ca712fcc2f786",
+      "bytes": 399626
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-03-10.png",
+      "sha256": "39ae7b6fa7d932836cd94b24e2b925613fb912d0f25cfdb1b3dc6498f4022f3c",
+      "bytes": 401659
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-03-51.png",
+      "sha256": "87affbdceafa9f15c49c3795d8122075e86bbc99b089477d383011ebcc3a3405",
+      "bytes": 409379
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-07-58.png",
+      "sha256": "f7a7a657fcf07e235cea71138fbbb0525c9343bb3a07e045fd7f4802f9360c88",
+      "bytes": 407357
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-08-13.png",
+      "sha256": "ca5188306b7b728fef594946095f7a4f94dfd1e452aaa8df1a1fab017378b5f2",
+      "bytes": 392186
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-08-45.png",
+      "sha256": "0b7423c6a5e58c5a1c7f189b229f40d2274449e01400653df6458e237c1f0a2e",
+      "bytes": 412025
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-09-50.png",
+      "sha256": "574dae4491b0bd0945d4beb9a448399bb9af67b3e06dafff7969891c9ed4568e",
+      "bytes": 398322
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-11-21.png",
+      "sha256": "02f1cb1c058c3d35e3fe3f7799bf1bc135cfe42ebb7cfdcfbcd6c2a79a1921d5",
+      "bytes": 458194
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-25 17-14-33.png",
+      "sha256": "6a5fce81a91f0d362e1b45d9a051ba1f1d0629c2a0b3651db8dc84ff5300c439",
+      "bytes": 417838
+    },
+    {
+      "path": "/home/nobelhenrique/Elpis/study/Screenshot From 2026-07-26 11-21-06.png",
+      "sha256": "a8194da26e24ac66d3a24bd1a52f502138948b5ab65d6d4be438cfa03d856972",
+      "bytes": 294837
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/AGENTS.md",
+      "sha256": "69cad759964017495fcc54796aa7e09fcfa0b886be4650c6ac8cee856dc68e46",
+      "bytes": 11192
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/orison/README.md",
+      "sha256": "e5661a916d6c856e5a984a16ae919242fe84eff1b4197b35cb85e71c9a875e2c",
+      "bytes": 7280
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/orison/engenharia/arquitetura.md",
+      "sha256": "e1b04a04dea50eb691d3967253b9ca465bdb559d314940080f88abc2e8a70be2",
+      "bytes": 8406
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/orison/engenharia/aprendizado.md",
+      "sha256": "f6218b376bcf2a5196f3d179856e34b5530a9c1c860d969139941a5d17eb43aa",
+      "bytes": 6735
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/orison/campo/funcoes.md",
+      "sha256": "20703a1d16452470116cf6811f2a3bf5b16816314c637eb232112dc881dfcbf3",
+      "bytes": 7626
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/orison/controladoria/capacidade.md",
+      "sha256": "0b67309e4f0c7f0a4f532c7f3f99d7c7d883dbeb6ab8817c15c49003e5d03787",
+      "bytes": 9097
+    },
+    {
+      "path": "/home/nobelhenrique/Palantir/piloto/RETOMADA.md",
+      "sha256": "685b9df90d0daee2baa189e0b4ad6e45a0f90c395aaa02f7ba97794286098348",
+      "bytes": 3119
+    }
+  ],
+  "reconferencia-em": "2026-12-07",
+  "extensao-instancias": {
+    "consultado-em": "2026-12-07",
+    "classe": "D/E: documentos locais e fontes publicas; sem execucao do produto",
+    "fontes": [
+      {
+        "path": "/home/nobelhenrique/Elpis/ARCHITECTURE.md",
+        "sha256": "29427885276964b5bb2efbe5c6f79edfb57a7fbd55711bda9be62e68d38880a2",
+        "bytes": 29028
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/catalog.json",
+        "sha256": "acbba37141ad77ef097dd64c6b7adeafebf757b91871a780255aa5777a553915",
+        "bytes": 6483
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/app-sobre-a-ontologia/produto.md",
+        "sha256": "13ac0e39ad25b7459ceacf01a9d7d60a4792de176e07b2c61f5edcc06d479807",
+        "bytes": 7949
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/aprovacao-com-confirmacao/produto.md",
+        "sha256": "104c571fd4fade157f1080c7faa37349ca0499487b705c01bbe9ff0160d5105b",
+        "bytes": 7395
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/catalogo-de-capacidades/produto.md",
+        "sha256": "80fe99744e24d9ea1c1762188167a7f63491a77ae610ec1dad019b6ddb3b9531",
+        "bytes": 12394
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/contrato-do-agente/produto.md",
+        "sha256": "248a6b7b58737452c9181097dfd08ed192c5e625f52927036ea952ec9b7dbe2b",
+        "bytes": 3219
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/editor-de-workflow/produto.md",
+        "sha256": "1c588f96dbb7746a0504184aeed6e763420f9e8b775caa339c81e36fee6e2e09",
+        "bytes": 5581
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/execucoes-e-reconciliacao/produto.md",
+        "sha256": "671ce899f54fda7dcb1438561d3bb1752429162c6b4efe09c2b4923e6f6ae9f1",
+        "bytes": 3569
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/fila-de-aprovacao/produto.md",
+        "sha256": "a7ed393155ea30f05f6f5ee048407cbbacf4dbda32d2dc8bad5b352453afbcd4",
+        "bytes": 4061
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/pagina-do-objeto/produto.md",
+        "sha256": "1c3fcdce17cc6591c78127d9c6ebc07a8cdddc41eef56a65289d7c07bc9d58e4",
+        "bytes": 16206
+      },
+      {
+        "path": "/home/nobelhenrique/Palantir/orison/engenharia/arquitetura.md",
+        "sha256": "e1b04a04dea50eb691d3967253b9ca465bdb559d314940080f88abc2e8a70be2",
+        "bytes": 8406
+      },
+      {
+        "path": "/home/nobelhenrique/Palantir/pesquisas/foundry-aip/relatorios/compatibilidade-elpis-ontology-aip-2026-11-27.md",
+        "sha256": "c2a4ebee85024eb0a727ed477c9d09318a160e72e45b4f3314fb4bf03d3f25f9",
+        "bytes": 31658
+      },
+      {
+        "path": "/home/nobelhenrique/Palantir/piloto/backend/api.py",
+        "sha256": "908a9c15b31b6dc814ff811cca24233fbe6968213d5651d986b1c4c27d78e9d1",
+        "bytes": 25504
+      },
+      {
+        "path": "/home/nobelhenrique/Palantir/piloto/docs/base-e-deployment.md",
+        "sha256": "1df24971f410b624e55431818bfbd2756372afefad7e348fe7e0691e5cbd6042",
+        "bytes": 3523
+      },
+      {
+        "path": "/home/nobelhenrique/.local/state/despacho/261207-101334-codex/relatorio.md",
+        "sha256": "aac36f55489b8a0967dfa670ce6e817c864fce93c03257e3b276b74232cbbd57",
+        "bytes": 19126
+      },
+      {
+        "path": "/home/nobelhenrique/Palantir/orison/engenharia/aprendizado.md",
+        "sha256": "f6218b376bcf2a5196f3d179856e34b5530a9c1c860d969139941a5d17eb43aa",
+        "bytes": 6735
+      },
+      {
+        "path": "/home/nobelhenrique/Elpis/tasks/engenharia/ciclo-de-vida/testar-promocao.md",
+        "sha256": "42c72317d03f88ee8e717172a8856e1d6f6f7e68142359b2ea783cd0f8bf7350",
+        "bytes": 18705
+      },
+      {
+        "path": "/home/nobelhenrique/Elpis/kb/engenharia/deployment/concepts/alvo-e-verificacao.md",
+        "sha256": "deb8de262eb37266081b4f18562ed018eab2680d33a2d9022603b599d1341da5",
+        "bytes": 2366
+      }
+    ],
+    "urls-publicas": [
+      "https://ai.google.dev/gemini-api/terms",
+      "https://antigravity.google/docs/install/",
+      "https://antigravity.google/docs/sdk/authentication/",
+      "https://antigravity.google/docs/sdk/overview/",
+      "https://code.claude.com/docs/en/agent-sdk/hosting",
+      "https://code.claude.com/docs/en/agent-sdk/overview",
+      "https://code.claude.com/docs/en/legal-and-compliance",
+      "https://developers.openai.com/api/docs/guides/your-data",
+      "https://developers.openai.com/siwc/token-sharing-open-source",
+      "https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations",
+      "https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments",
+      "https://learn.chatgpt.com/docs/app-server",
+      "https://learn.chatgpt.com/docs/codex-sdk",
+      "https://openai.com/policies/services-agreement/",
+      "https://opengitops.dev/",
+      "https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing",
+      "https://slsa.dev/spec/v1.2/provenance",
+      "https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan",
+      "https://www.anthropic.com/legal/commercial-terms",
+      "https://www.palantir.com/docs/foundry/action-types/overview",
+      "https://www.palantir.com/docs/foundry/aip/overview",
+      "https://www.palantir.com/docs/foundry/ontology-mcp/overview"
+    ],
+    "limite-web": "Paginas consultadas, nao snapshot imutavel. Metadados de produto e termos podem mudar.",
+    "escopo": "Instancias, substratos e separacao fabrica-produto",
+    "rechecagem-fechamento": {
+      "data": "2026-12-07",
+      "mudancas-desde-consulta": [
+        {
+          "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/aprovacao-com-confirmacao/produto.md",
+          "sha256-atual": "8c1b66e8f39b7596b2eba1e69e71be902d2a1e2e74cd3994ab532a11b4658cbe",
+          "bytes-atual": 10092
+        },
+        {
+          "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/editor-de-workflow/produto.md",
+          "sha256-atual": "5921d0022aec632caab22d61632497f5e4fe9eafa1d30f77ec60bbab8f3e4212",
+          "bytes-atual": 7400
+        },
+        {
+          "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/fila-de-aprovacao/produto.md",
+          "sha256-atual": "d92f1cd0b597b9884eaad18c275f3443c71462c9bc5a5f6e9120046d76950653",
+          "bytes-atual": 6317
+        },
+        {
+          "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/produtos/interfaces/pagina-do-objeto/produto.md",
+          "sha256-atual": "5987bef5da7c47f85d7a275be1e0ea7a9be62cc11b1d6497d29a2c8341bc6b89",
+          "bytes-atual": 18959
+        }
+      ],
+      "limite": "Rechecagem documental focada em status MOCK, niveis de uso e limites citados. Hashes originais preservados; sem verificacao visual ou de runtime."
+    }
+  },
+  "extensao-marketplaces": {
+    "consultado-em": "2026-12-07",
+    "classe": "D/E e proposta I; sem implementacao",
+    "fontes": [
+      {
+        "path": "/home/nobelhenrique/Palantir/conversao/dr-06.md",
+        "sha256": "17479f0cd2fe8592cfe439a7962e1e038a2bf40d78dcbea47eb1e92840e7359c"
+      },
+      {
+        "path": "/home/nobelhenrique/Palantir/orison/engenharia/aprendizado.md",
+        "sha256": "f6218b376bcf2a5196f3d179856e34b5530a9c1c860d969139941a5d17eb43aa"
+      },
+      {
+        "path": "/home/nobelhenrique/Orison/Tatico/marketplace-design/catalog.json",
+        "sha256": "acbba37141ad77ef097dd64c6b7adeafebf757b91871a780255aa5777a553915"
+      }
+    ],
+    "urls-publicas": [
+      "https://www.palantir.com/docs/foundry/marketplace/browse-products",
+      "https://www.palantir.com/docs/foundry/marketplace/install-product"
+    ],
+    "escopo": "Clarificacao da separacao do codigo; acervos externos e relacoes bilaterais com a fabrica; gates DR-06 e aprendizado"
+  }
+}

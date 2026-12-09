@@ -35,6 +35,13 @@ tasks declaram em `integrations`
 
 **Conteúdo:** Trabalho em andamento, por projeto ou cliente
 
+[Pesquisa Elpis como Dark Factory](ativos/dark-factory/README.md): retomada do
+estudo de novembro, mapa de `study/`, referências públicas e cruzamento com
+operações da Orison e dos clientes, instanciações, separação fábrica/produto,
+saúde do harness contra context rot e doc rot e programa de promoção. Material
+de pesquisa para Chiefs; não constitui capacidade promovida nem autorização de
+execução.
+
 ## Pasta: `arquivo/`
 
 **Conteúdo:** Artefatos concluídos ou substituídos e ativos depreciados,

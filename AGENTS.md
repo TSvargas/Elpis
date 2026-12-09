@@ -46,8 +46,7 @@ tecnicamente a representação customer-specific por default, sem authority sobr
 seu meaning (DC-GA-119). Classifique todo artifact por papel × escopo ×
 lifecycle, nunca pelo lugar (DC-GA-113).
 
-Não reinstale AIOX nem copie seus ativos para cá. `~/AIOX/.aiox-core` serve só
-para extrair padrões; consulte `artefatos/ativos/avaliacao-aiox.md` nesse caso.
+Não reinstale AIOX nem copie seus ativos para cá.
 
 ## Criação e atualização de ativos
 
