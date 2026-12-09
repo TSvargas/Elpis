@@ -6,9 +6,9 @@
 >
 > **Confiança**: 0.85
 >
-> **Fonte**: `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md` (índice e
-> regras do Gate A, capturado em 01-10-2026) e DC-GA-008 em
-> `~/Palantir/conversao/dr-00.1.md`
+> **Fonte**: `~/Palantir/conversao/gate-a.md` (índice e regras do Gate A,
+> leitura corrente: captura de 11-11-2026 do Gate A fechado em 01-10-2026) e
+> DC-GA-008 em `~/Palantir/conversao/dr-00.1.md`
 >
 > **Validado em**: 19-10-2026
 

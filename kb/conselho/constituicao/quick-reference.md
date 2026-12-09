@@ -3,8 +3,8 @@
 > **Atualizado**: 25-10-2026
 >
 > **Fonte**: `~/Palantir/conversao/dr-00.1.md` (Gate A, fechada em 19-09-2026;
-> versão pós-Closure de 01-10-2026) e regras do Gate em
-> `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md`
+> versão pós-Closure de 01-10-2026) e regras do Gate (captura de 11-11-2026 do
+> Gate A fechado em 01-10-2026) em `~/Palantir/conversao/gate-a.md`
 
 ---
 

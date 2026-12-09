@@ -10,7 +10,8 @@ customer-specific, então o PG-GA-06-03 não se aplica a nenhum grupo.
 
 ## Contexto
 
-- Contexto: ativos internos, repositório `~/Umbrella/Elpis` (commit da DR-06)
+- Contexto: ativos internos, repositório da Elpis no workspace antigo
+  (Umbrella), que saiu da máquina (commit da DR-06)
 - Classificado por / em: Claude Code, sessão do Nobel · 24-10-2026
 
 Leitura comum a todos os grupos: o execution principal é o Nobel; a identidade
@@ -92,7 +93,8 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 
 ### 4 · Registros provisórios de decisão
 
-- Paths: `artefatos/decisoes-doutrina.md`, `artefatos/decisoes-design.md`
+- Paths: `artefatos/decisoes-doutrina.md` e o caderno de decisões de design,
+  removido (o histórico fica no git)
 - Eixo A · B · C: Representation/State · Temporary/Deployment-specific ·
   Temporary Deployment Owner
 - Semantic authority: o Nobel, que aprova cada entrada
@@ -146,15 +148,15 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 
 ### 7 · Notas de extração do AIOX
 
-- Paths: `artefatos/ativos/avaliacao-aiox.md`,
-  `artefatos/ativos/padrao-synapse.md`
+- Paths: a avaliação do AIOX e a nota do padrão SYNAPSE, ambas removidas (o
+  histórico fica no git)
 - Eixo A · B · C: Tooling/Deployment · Temporary/Deployment-specific · Temporary
   Deployment Owner
 - Semantic authority: o Nobel
 - Operational authority: NÃO SE APLICA
 - Mantém tecnicamente: `arquiteto-ativos`
 - Absorve incompatibilidade e external change: NÃO SE APLICA; a instância
-  `~/AIOX/.aiox-core` está congelada fora do repositório
+  AIOX saiu da máquina, e a fonte disponível é o histórico do git
 - Decide deprecation: o Nobel, quando a `elpis-core` absorver os padrões
 - Specificity: NÃO SE APLICA — duas notas de assuntos distintos, sem cópia nem
   variante

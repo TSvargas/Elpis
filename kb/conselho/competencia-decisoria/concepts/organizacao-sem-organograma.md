@@ -11,8 +11,8 @@
 > DC-GC-10-014, DC-GC-10-015, DC-GC-10-018, DC-GC-10-020, a tabela I/O · Cost ·
 > Return e a adjudicação final (Bloco II, FECHADA em 29-10-2026 por aprovação
 > Founder com adversarial Opus incorporado; captura de 29-10-2026); GP-10-001 do
-> KIT-10 e da DR-10 bruta (`~/Palantir/fontes/kits/dr-10.md`,
-> `~/Palantir/fontes/drs/dr-10.md`)
+> KIT-10 e da DR-10 bruta (`~/Palantir/kits/dr-10.md`,
+> `~/Palantir/drs/dr-10.md`)
 >
 > **Validado em**: 02-11-2026
 

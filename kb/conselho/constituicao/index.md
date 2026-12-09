@@ -6,9 +6,10 @@
 >
 > **Fonte**: `~/Palantir/conversao/dr-00.1.md` (fechada no Gate A em 19-09-2026
 > após revisão Founder + adversarial; versão pós-Closure de 01-10-2026),
-> `~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md` e
-> `~/Palantir/conversao/closure-check.md` (Closure Check Transversal, aprovado
-> em 01-10-2026). Canon na Ontology em código: pendente.
+> `~/Palantir/conversao/gate-a.md` (leitura corrente: captura de 11-11-2026 do
+> Gate A fechado em 01-10-2026) e `~/Palantir/conversao/closure-check.md`
+> (Closure Check Transversal, aprovado em 01-10-2026). Canon na Ontology em
+> código: pendente.
 >
 > **Validado em**: 25-10-2026
 

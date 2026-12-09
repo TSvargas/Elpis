@@ -185,7 +185,7 @@ domains:
     - name: hostinger-mail
       path: references/hostinger-mail.md
       confidence: 0.9
-      note: Documental em 23-11-2026. Entitlement e ativação pendentes.
+      note: 'Ativa: ceiling DENTRO, validada em 23-11-2026 (INTEGRATION_CONTRACTS, hostinger-mail-orison). Fronteira de isolamento adiada pelo Nobel; envio segue com ele, por uso.'
   reunioes:
     name: Reuniões comerciais
     description: Registros de reuniões próprias no Fireflies para follow-up comercial, com a regra contratual de IA.
@@ -207,7 +207,7 @@ domains:
     references:
     - name: fireflies
       path: references/fireflies.md
-      note: Documentação e teste offline. Titularidade, alcance da chave e validação autenticada pendentes.
+      note: 'Ativa: ceiling DENTRO, validada em 20-11-2026 (INTEGRATION_CONTRACTS, fireflies-reunioes). Alcance efetivo da chave segue pendente de validação no contrato.'
   financeiro:
     name: Asaas na Controladoria
     description: Cobranças, assinaturas, conciliação e NFS-e da conta própria.
@@ -275,7 +275,7 @@ domains:
     version: v2
     primary_agent: revisor-doutrina
     validated: "2026-10-25"
-    source: "~/Palantir/conversao/dr-00.1.md (Gate A, fechada em 2026-09-19, versão pós-Closure de 2026-10-01), ~/Palantir/fontes/gate-a/gate-a-2026-10-01-fechado.md e ~/Palantir/conversao/closure-check.md (aprovado em 2026-10-01); mapas em artefatos/conversao/dr-00.1.md e artefatos/conversao/closure-check.md"
+    source: "~/Palantir/conversao/dr-00.1.md (Gate A, fechada em 2026-09-19, versão pós-Closure de 2026-10-01), ~/Palantir/conversao/gate-a.md (leitura corrente: captura de 11-11-2026 do Gate A fechado em 01-10-2026) e ~/Palantir/conversao/closure-check.md (aprovado em 2026-10-01); mapas em artefatos/conversao/dr-00.1.md e artefatos/conversao/closure-check.md"
     canon: pendente
     entry_points:
       index: index.md
@@ -679,7 +679,7 @@ domains:
 
   design:
     name: Design, apresentação e narrativa
-    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System, conforme o catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json)), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e o Marketplace de Design (norma → produto → instância), com as regras transversais de evidência da Orison"
+    description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System, com a versão no catálogo de design, ~/Orison/Tatico/marketplace-design/catalog.json), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e o Marketplace de Design (norma → produto → instância), com as regras transversais de evidência da Orison"
     path: comercial/design
     version: v6
     primary_agent: revisor-design
@@ -755,7 +755,7 @@ domains:
     references:
     - name: github
       path: references/github.md
-      note: Adaptador, limites e ativação pendente.
+      note: 'Ativa: ceiling DENTRO, validada em 21-11-2026 (INTEGRATION_CONTRACTS, github-conta). Adaptador e limites; repositório de cliente fica fora até a delegação do cliente.'
 
   infraestrutura:
     name: Infraestrutura
@@ -780,10 +780,10 @@ domains:
     references:
     - name: hostinger
       path: references/hostinger.md
-      note: Adaptador e limites; conexão e guarda pendentes de validação.
+      note: 'Ativa: ceiling DENTRO, validada em 21-11-2026 (INTEGRATION_CONTRACTS, hostinger-conta). Adaptador, limites e guarda testado; compra, renovação, pagamento e DNS exigem concessão do Nobel por uso.'
     - name: cloudflare
       path: references/cloudflare.md
-      note: DNS, Tunnel, Access e R2; binding pendente.
+      note: 'Ativa: ceiling DENTRO, validada em 21-11-2026 (INTEGRATION_CONTRACTS, cloudflare-conta). DNS, Tunnel, Access, Pages, Workers e R2; sem concessão, só leitura e as escritas locais init, build e dev.'
 
   deployment:
     name: Deployment técnico

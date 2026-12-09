@@ -107,8 +107,8 @@ ativos da Elpis está em `artefatos/ativos/classificacao-tres-eixos.md`.
 
 **Componentes:** Motor e toolchain nativos da Orison
 
-**Natureza:** A construir na conversão; padrões a extrair da instância AIOX
-preservada fora do repositório (§6)
+**Natureza:** A construir na conversão; padrões a extrair do AIOX, hoje só pelo
+histórico do git (§6)
 
 ### Tópicos
 
@@ -144,11 +144,11 @@ A competência decisória (DR-10) não tem agente próprio: os gates rodam com
 #### Tópico: Comercial
 
 **Fontes:** DR-07 (aquisição e conversão comercial) e o Orison Design System
-v4.7 (`design`, que saiu da conversão Palantir em 07-11-2026 por decisão do
-Nobel); a DR-08 não será convertida por ora (Nobel, 02-11-2026): o gate que
-torna B2G viável está distante, e ela fica no Notion e em `~/Palantir` para
-conversão futura; as decisões operacionais do Nobel para agendamento, CRM,
-reuniões, inbound, outbound e valor do problema
+(`design`, que saiu da conversão Palantir em 07-11-2026 por decisão do Nobel; a
+versão vigente fica só no catálogo de design); a DR-08 não será convertida por
+ora (Nobel, 02-11-2026): o gate que torna B2G viável está distante, e ela fica
+no Notion e em `~/Palantir` para conversão futura; as decisões operacionais do
+Nobel para agendamento, CRM, reuniões, inbound, outbound e valor do problema
 
 Contratação pública (DR-08) nasce como irmão quando a fronteira for fixada. As
 bases comerciais externas, com The Behaviour Ops Manual à frente de Full Sales
@@ -304,19 +304,19 @@ carregada por matching semântico).
 
 ### Referência AIOX
 
-Avaliado em 13-10-2026 (`artefatos/ativos/avaliacao-aiox.md`): framework de
-desenvolvimento de software orientado a stories. Nenhuma responsabilidade do
-motor da DR-03 está implementada por inteiro, e o runtime de execução tem
-semântica permissiva (sucesso simulado, gates que aprovam por default, falhas
-contadas como sucesso). Nada é usado como está: o AIOX é a fonte dos padrões que
-a `elpis-core` reescreve — ciclo de vida de ativos, registro e impacto, risco e
-aprovação, guardas técnicas, execução declarativa, retomada, proveniência e
-aprendizado de campo.
+Avaliado em 13-10-2026 (registro de avaliação removido, com o histórico no
+git): framework de desenvolvimento de software orientado a stories. Nenhuma
+responsabilidade do motor da DR-03 está implementada por inteiro, e o runtime
+de execução tem semântica permissiva (sucesso simulado, gates que aprovam por
+default, falhas contadas como sucesso). Nada é usado como está: o AIOX é a fonte
+dos padrões que a `elpis-core` reescreve — ciclo de vida de ativos, registro e
+impacto, risco e aprovação, guardas técnicas, execução declarativa, retomada,
+proveniência e aprendizado de campo.
 
 Removido da Elpis em 19-10-2026, com os agentes de desenvolvimento, o hook de
-push, as skills e as projeções. A instância fica em `~/AIOX/.aiox-core`, fora do
-repositório, para extração de padrões; os caminhos citados na avaliação
-referem-se a ela.
+push, as skills e as projeções. A instância AIOX e o workspace antigo saíram da
+máquina; a fonte disponível para extrair padrões é o histórico do git. Não se
+reinstala o AIOX nem se copiam seus ativos para cá (`AGENTS.md`).
 
 ### MCP
 
@@ -518,7 +518,7 @@ Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 responsabilidades do motor da DR-03 e com runtime permissivo; os padrões são
 extraídos e reescritos, e o AIOX é descartado depois
 
-### Decisão: Sem regras em `.claude/rules/` (13-10-2026)
+### Decisão: Sem pasta de regras do Claude (13-10-2026)
 
 **Rationale:** Regras sempre carregadas eram compensação para modelos antigos e
 custavam ~5 mil tokens por sessão com instruções de desenvolvimento, uma delas
@@ -594,16 +594,17 @@ copia verbatim
 ### Decisão: AIOX removido da Elpis (19-10-2026)
 
 **Rationale:** Sem uso na população nem nos agentes atuais; a instância
-preservada em `~/AIOX` basta para extrair padrões quando a `elpis-core` for
-construída. Saíram `.aiox-core/`, os agentes `aiox-*`, o hook de push (o push
-segue com o operador, pelo lazygit), as skills e as projeções em `.claude/` e
-`.codex/`
+preservada fora do repositório bastava, na época, para extrair padrões quando a
+`elpis-core` fosse construída. Hoje a instância e o workspace antigo saíram da
+máquina, e a fonte disponível é o histórico do git. Saíram `.aiox-core/`, os
+agentes `aiox-*`, o hook de push (o push segue com o operador, pelo lazygit), as
+skills e as projeções em `.claude/` e `.codex/`
 
 ### Decisão: SYNAPSE AIOX removido, padrão extraído (12-10-2026)
 
 **Rationale:** Injetaria a constituição AIOX de desenvolvimento a cada prompt; o
-valor está na injeção condicional por gatilho
-(`artefatos/ativos/padrao-synapse.md`)
+valor está na injeção condicional por gatilho (nota de extração removida, com o
+histórico no git)
 
 ### Decisão: Skills sem molde
 
@@ -643,8 +644,8 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 
 | Camada             | Estado                                                     |
 | ------------------ | ---------------------------------------------------------- |
-| Núcleo             | `elpis-core` a construir; padrões AIOX em `~/AIOX`         |
-| Tópicos            | 4 tópicos (19-10-2026); subtópicos como pasta (21-10-2026) |
+| Núcleo             | `elpis-core` a construir; padrões AIOX no histórico do git |
+| Tópicos            | 6 tópicos (09-12-2026); subtópicos como pasta (21-10-2026) |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador    |
 | Conversão Palantir | Gate A em 25-10-2026; DR-07 em 29-10-2026; Bloco II segue  |
 | Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026     |
@@ -671,9 +672,10 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
    viável está distante (Nobel, 02-11-2026); seguem a DR-11, com cuidado
    adicional, e as DR-12 a 14, ainda não iniciadas na origem, as pesquisas
    (`~/Palantir/pesquisas/`; as bases comerciais externas, fora do corpus
-   Palantir) e os adiamentos de ambiente de `~/Palantir/conversao-umbrella.md`.
-4. Construção da `elpis-core` com os padrões extraídos da instância AIOX em
-   `~/AIOX`; passa pelo `testar-camada` quando começar.
+   Palantir) e os adiamentos de ambiente do antigo registro da conversão
+   Umbrella, que deixou de existir.
+4. Construção da `elpis-core` com os padrões extraídos do AIOX, cuja fonte
+   disponível é o histórico do git; passa pelo `testar-camada` quando começar.
 5. Promoção à Ontology em código quando o canon for ratificado: referência
    separada e revisão de cada KB convertida.
 
