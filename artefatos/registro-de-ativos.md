@@ -3713,3 +3713,23 @@ dos dois workflows válido. Construção por Workers Codex em clones temporário
 `261209-155430-codex`), integrada pelo Chief. Versões: `manter-saude` v2,
 `tecnico-elpis` v2, `jardinar-saude` v2 e `criar-capacidade` v10. Pendente: a
 segunda jardinagem real, já com o workflow v2, para fechar os sete achados.
+
+## 09-12-2026 · Saúde da Elpis: segunda jardinagem
+
+Segunda execução real de `manter-saude`, já no workflow v2, execução
+`1796843276591610559`. O Worker Codex `261209-160850-codex` corrigiu nove
+achados do escopo publicado em um minuto e meio: a nota do supabase em
+`kb/_index.yaml`, que passa a remeter ao registro de integrações; a versão do DS
+em cinco conceitos de `kb/comercial/design/`, trocada pela remissão ao catálogo;
+e três referências ambíguas de `engenharia/design-3d`. O `rechecar` passou o
+`--gate novos-no-escopo` sem achado novo, agravado ou regressão: P1 de 7 para 1
+e P2 de 26 para 23. O Chief independente `261209-161102-codex` aceitou sem
+devolução e confirmou que nenhuma frase foi apagada para eliminar achado. O
+condutor não interveio nos passos de Worker.
+
+O P1 restante, duas menções datadas à versão 4 do DS em `narrativa.md`, virou
+exceção em `SAUDE.yaml` pela decisão do Nobel 1A (09-12-2026). Para nomear o
+alvo da exceção, a política passou a admitir o próprio arquivo nesse padrão.
+Resultado: P0 0, P1 0 e P2 23, todos fora do escopo da jardinagem. São 11
+scripts sem suíte própria, 3 memórias acima do limite, 5 temporários antigos, 2
+resíduos e 2 avisos de contexto.

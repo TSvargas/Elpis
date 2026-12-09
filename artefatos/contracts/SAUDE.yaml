@@ -57,7 +57,8 @@ frescor:
       permitido_em: ["kb/comercial/design/references/systems/*"]
     - padrao: '(?-i:\bDS)(?:\s+(?:orison|cursor))?\s+v\d'
       dono: "catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json)"
-      permitido_em: ["kb/comercial/design/references/systems/*"]
+      # A política nomeia o alvo das próprias exceções.
+      permitido_em: ["kb/comercial/design/references/systems/*", artefatos/contracts/SAUDE.yaml]
 
 contexto:
   aviso_fracao: 0.8
@@ -89,4 +90,9 @@ excecoes:
     path: scripts/README.md
     alvo: scripts/sincronizar-commands.py
     motivo: "Marca histórica reconhecida pelo gerador de commands; não é caminho de arquivo."
+    desde: 2026-12-09
+  - codigo: FRESCOR-FATO-FORA-DO-DONO
+    path: kb/comercial/design/concepts/narrativa.md
+    alvo: DS v4
+    motivo: "Fato histórico datado: a versão estipulada em 07-11-2026 e a mudança em que o DS v4 tirou a voz do sistema visual. Decisão do Nobel 1A (09-12-2026)."
     desde: 2026-12-09
