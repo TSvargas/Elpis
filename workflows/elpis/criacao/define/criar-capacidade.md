@@ -6,7 +6,7 @@
 
 | Campo         | Valor                                        |
 | ------------- | -------------------------------------------- |
-| Workflow      | `workflows/engenharia/criacao/criar-capacidade.yaml` |
+| Workflow      | `workflows/elpis/criacao/criar-capacidade.yaml` |
 | Estado        | Pronto para execução                         |
 | Clarity Score | 13/15                                        |
 | Data          | 19-10-2026                                   |
@@ -52,6 +52,10 @@ perde a capacidade de saber o que existe, de onde veio e se segue as regras.
 - [ ] Os handoffs recebem os arquivos atribuídos a cada camada pela base
       conferida. Camada vazia não despacha. Alteração observada fora do escopo
       impede o avanço antes do gate ou do aceite do Worker.
+- [ ] `materializar` grava, antes dos Workers, só a unidade a criar cujo
+      conteúdo integral é um bloco da ficha com o SHA-256 da unidade. Os passos
+      `script` e `fechar` exigem Worker com shell. Passo de Worker devolvido ou
+      reprovado no gate tenta de novo, até duas voltas, com o motivo anterior.
 - [ ] Entrada em `artefatos/registro-de-ativos.md` com a origem de cada unidade
       promovida.
 

@@ -329,7 +329,7 @@ Uma capacidade é planejada inteira, construída de baixo para cima e validada n
 fechamento:
 
 1. **Ficha**: unidades classificadas, com ids, donos e dependências, aprovada
-   pelo Nobel (`tasks/engenharia/criacao/classificar-ativo.md`).
+   pelo Nobel (`tasks/elpis/criacao/classificar-ativo.md`).
 2. **Construção**, cada camada referenciando a anterior: KB, script, task,
    workflow e DEFINE, agente. Durante a construção o validador pode acusar
    referências a unidades da mesma ficha que ainda não existem; o que vale é o
@@ -346,7 +346,7 @@ fechamento:
    antes de iniciar uma nova construção. Entregas encerradas recebem nota
    retroativa com a evidência disponível e suas lacunas.
 
-O workflow `workflows/engenharia/criacao/criar-capacidade.yaml` conduz essa
+O workflow `workflows/elpis/criacao/criar-capacidade.yaml` conduz essa
 sequência; cada camada tem sua task (`tasks/engenharia/criar-*.md`). Validador
 limpo prova consistência, não qualidade: o ativo se prova no primeiro uso real e
 se ajusta pela falha observada.
@@ -400,7 +400,7 @@ Levar um artifact de escopo local a domain ou shared passa pela
 
 Decisão do Nobel em 08-11-2026: dossiês de captura, análise e ficha vivem em
 `artefatos/temporarios/<id>/`. Após incorporação aceita e validação, a task
-`tasks/engenharia/criacao/encerrar-abstracao-cli.md` remove automaticamente esse
+`tasks/elpis/criacao/encerrar-abstracao-cli.md` remove automaticamente esse
 conjunto pelo script de limpeza, sem nova confirmação. Não manter cópia em
 `arquivo/`, KB ou outro dossiê. Persistem apenas ativos destilados e registro
 compacto de origem, revisão, hash agregado, decisões e testes.

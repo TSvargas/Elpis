@@ -787,7 +787,7 @@ integrations:
     Publicação do actor Compass no Apify Store e adoção pelo Nobel em
     20-11-2026. Conta criada pelo Nobel com a Gmail da Orison; users/me
     devolveu o usuário orison.ltda em 21-11-2026.
-  validation: tasks/engenharia/criacao/ativar-binding.md
+  validation: tasks/elpis/criacao/ativar-binding.md
   kb_domain: outbound
   plan-record: artefatos/contracts/PLANOS_SERVICOS.yaml#apify
   artifact-classification:

@@ -1,0 +1,84 @@
+id: "manter-saude"
+name: "Manter a saúde da Elpis"
+version: v1
+description: >-
+  Mantém a saúde da Elpis contra doc rot e context rot: mede seis dimensões
+  pelo script, corrige por regra só os achados elegíveis no escopo publicado,
+  mede de novo e passa o resultado a um Chief independente. Use semanalmente ou
+  antes de provar uma fase da promoção a Dark Factory. As entradas `pasta`
+  (por exemplo $HOME/.local/state/orison-saude/AAAA-MM-DD) e `historico`
+  ($HOME/.local/state/orison-saude/historico.jsonl) são obrigatórias, absolutas
+  e ficam fora do repositório; o wf não expande `~`.
+argument-hint: "[pasta=CAMINHO-ABSOLUTO historico=CAMINHO-ABSOLUTO]"
+
+conductor: "tecnico-elpis"
+
+define_ref: "workflows/elpis/saude/define/manter-saude.md"
+
+mode: interactive
+
+steps:
+  - id: checar
+    publica_escopos: true
+    executor: mecanismo
+    mecanismo: [scripts/engenharia/checar-saude.py, --json, "{pasta}/antes.json", --historico, "{historico}", --emitir-escopos, jardinar]
+    agent: "tecnico-elpis"
+    inline: true
+    does: "Mede as seis dimensões, grava o relatório antes e o histórico e publica o escopo da jardinagem com os arquivos de achado elegível."
+    gate: "Relatório antes.json gravado, linha acrescentada ao histórico e escopos publicados (lista vazia é válida)."
+    on_fail: escalate
+
+  - id: jardinar
+    executor: worker
+    escopo_de: checar
+    perfil: padrao
+    mecanismo: scripts/engenharia/validar-ativos.py
+    agent: "tecnico-elpis"
+    task: "tasks/elpis/saude/jardinar-saude.md"
+    does: "Corrige por regra os achados elegíveis dos arquivos do escopo e lista o resto com motivo. Dispensado com escopo vazio."
+    outputs: ["arquivos do escopo corrigidos", "tabela de achados corrigidos e listados"]
+    gate: "Todo achado elegível do escopo corrigido pela regra ou listado com motivo; validar-ativos.py com 0 erro."
+    on_fail: escalate
+
+  - id: rechecar
+    executor: mecanismo
+    mecanismo: [scripts/engenharia/checar-saude.py, --json, "{pasta}/depois.json", --historico, "{historico}", --comparar, "{pasta}/antes.json", --gate, novos]
+    agent: "tecnico-elpis"
+    inline: true
+    does: "Mede de novo e compara com o relatório antes: novos, resolvidos e regressões."
+    gate: "Nenhum P0 ou P1 novo e nenhuma regressão (--gate novos com código 0)."
+    on_fail: return_to:jardinar
+
+  - id: aceitar
+    executor: chief
+    perfil: padrao
+    agent: "tecnico-elpis"
+    inline: true
+    does: >-
+      Revisa, só em leitura, o diff contra antes.json e depois.json: cada
+      achado dado como corrigido saiu, a edição ficou no trecho do achado,
+      nada fora do escopo mudou e cada item listado tem motivo. Devolve com o
+      achado que falhou. Aceita com a lista para o condutor (itens fora do
+      escopo, P0, exceções propostas) e as decisões do Nobel.
+    gate: "Veredito ACEITAR com evidência por achado; o condutor confere em aguardando-revisao."
+    on_fail: return_to:jardinar
+
+handoffs: []
+
+completion:
+  condition: "Veredito ACEITAR do passo aceitar, com antes.json e depois.json em pasta e uma linha de histórico por medição"
+  artifacts: ["{pasta}/antes.json", "{pasta}/depois.json", "{historico}"]
+  next_steps:
+    - "O condutor trata a lista do aceite: itens fora do escopo e P0."
+    - "Propõe exceções com motivo e data em artefatos/contracts/SAUDE.yaml, por diff, para decisão do Nobel."
+    - "Abre cartões das decisões do Nobel."
+    - "Commita só os arquivos corrigidos pela jardinagem."
+
+errors:
+  define_insuficiente: halt
+  agente_indisponivel: escalate
+  erro_do_script: escalate
+  p0_no_checar: "não bloqueia a jardinagem; vai à lista do aceite e ao Nobel em cartão"
+
+resume:
+  state_file: "workflows/.estado/manter-saude.md"

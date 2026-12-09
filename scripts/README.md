@@ -1,14 +1,14 @@
 # Verificação dos ativos de inteligência
 
-Os scripts portam o leitor, o validador e o gerador de commands do repositório anterior
-para os contratos da Elpis. Usam o Python 3 do sistema, a biblioteca padrão e
-`yaml.safe_load`, fornecido pelo pacote de sistema `python3-yaml`. Não precisam
-de ambiente virtual nem de pacotes instalados por pip.
+Os scripts portam o leitor, o validador e o gerador de commands do repositório
+anterior para os contratos da Elpis. Usam o Python 3 do sistema, a biblioteca
+padrão e `yaml.safe_load`, fornecido pelo pacote de sistema `python3-yaml`. Não
+precisam de ambiente virtual nem de pacotes instalados por pip.
 
 ## Inventário
 
 Todo script novo entra no inventário, com a task que o chama
-(`tasks/engenharia/criacao/criar-script.md`).
+(`tasks/elpis/criacao/criar-script.md`).
 
 ### Validador
 
@@ -28,6 +28,88 @@ confere os arquivos e descartes de um recibo `elpis-recibo-v1`, mesmo sem a
 ficha original. Usado na reconciliação histórica de `classificar-ativo`. Somente
 leitura, biblioteca padrão; retorna zero para integridade e não zero para
 divergência ou recibo inválido. Não prova aceite nem correção funcional.
+
+### Saúde do harness
+
+`scripts/engenharia/checar-saude.py` mede estrutura, referências, frescor,
+contexto, memória e resíduos da Elpis. Chamado pelo Execution Workflow
+`workflows/elpis/saude/manter-saude.yaml`; os relatórios e escopos alimentam a task `jardinar-saude`, da
+mesma capacidade. Fonte: ficha `saude-elpis` v3, de 09-12-2026. A política em
+`artefatos/contracts/SAUDE.yaml` contém limiares, severidades e exceções
+reservados ao Nobel. Usa biblioteca padrão e `python3-yaml`, sem rede nem
+credencial. Lê somente arquivos locais; executa git e os comandos e suítes
+explícitos da política. `--rapido` dispensa comandos e suítes. Comandos Python
+diretos recebem `-B` para evitar escrita de bytecode na árvore.
+
+```sh
+python3 scripts/engenharia/checar-saude.py --rapido --json /tmp/saude.json
+python3 scripts/engenharia/checar-saude.py --json /tmp/depois.json --comparar /tmp/antes.json --gate novos
+python3 scripts/engenharia/checar-saude.py --json /tmp/antes.json --emitir-escopos jardinar
+```
+
+Aceita `--raiz DIR`, `--politica ARQ`, `--memoria DIR`, `--dimensao NOME ...`,
+`--hoje AAAA-MM-DD` e `--historico ARQ`. Sem opções, usa a raiz do próprio
+script, a política dessa raiz, a memória Claude do projeto e a data local.
+Argumentos relativos resolvem no diretório corrente; `~` resolve pelo HOME.
+Escreve apenas os destinos explícitos de JSON e histórico, fora da raiz e da
+memória. O histórico JSONL recebe uma linha por execução. Insumos ausentes e
+checagens dispensadas constam em `dimensoes_puladas`.
+
+Relatório `elpis-saude-v1`: achados com id estável (12 dígitos de SHA-256 de
+`codigo\0path\0alvo`), severidade, peso de injeção, arquivo, linha, alvo,
+detalhe, sugestão única ou até cinco candidatos. Mesmo id reúne ocorrências; o
+detalhe lista as linhas. Exceções aplicadas guardam o id; exceção sem uso em
+checagem executada produz achado próprio. Pesos: `sempre-carregado`, `regra`,
+`historico` ou `demanda`, conforme a primeira correspondência na política.
+
+Códigos e severidades padrão, antes de `severidades` da política:
+
+| Código                               | Dimensão    | Severidade                     |
+| ------------------------------------ | ----------- | ------------------------------ |
+| EST-COMANDO-FALHOU                   | estrutura   | política do comando            |
+| EST-SUITE-FALHOU                     | estrutura   | P0                             |
+| EST-SCRIPT-SEM-TESTE                 | estrutura   | P2                             |
+| EST-FERRAMENTA-AUSENTE               | estrutura   | P0                             |
+| REF-QUEBRADA                         | referencias | P1                             |
+| REF-AMBIGUA                          | referencias | P2                             |
+| FRESCOR-ESTADO-CONTRADIZ-REGISTRO    | frescor     | P1                             |
+| FRESCOR-AUTORIDADE-ACIMA-DO-REGISTRO | frescor     | P1                             |
+| FRESCOR-EVIDENCIA-VENCIDA            | frescor     | P2                             |
+| FRESCOR-FATO-FORA-DO-DONO            | frescor     | P1                             |
+| CTX-ORCAMENTO-EXCEDIDO               | contexto    | P1 sempre carregado; P2 demais |
+| CTX-ORCAMENTO-PROXIMO                | contexto    | P2                             |
+| MEM-INDICE-QUEBRADO                  | memoria     | P1                             |
+| MEM-FORA-DO-INDICE                   | memoria     | P2                             |
+| MEM-REF-QUEBRADA                     | memoria     | P1                             |
+| MEM-GRANDE                           | memoria     | P2                             |
+| RES-TEMPORARIO-ANTIGO                | residuos    | P2                             |
+| RES-ESTADO-OBSOLETO                  | residuos    | P2                             |
+| RES-NAO-VERSIONADO                   | residuos    | P2                             |
+| POL-EXCECAO-SEM-USO                  | politica    | P2                             |
+
+`REF-*` confere caminhos citados e sugere por nome base; referências locais que
+existem só em repositório irmão são ambíguas. Exclui ledgers, pastas ignoradas,
+runtime da máquina, placeholders, cercas e menções de ausência. Estado de
+workflow só alimenta resíduos. Frescor cruza notas do índice e parágrafos de
+evidência das KBs com ceiling e data de validação das integrações; autoridade
+acima do registro é lida só nas notas do índice. Fatos com dono são conferidos
+fora dos destinos permitidos. Contexto mede bytes; memória mede índice,
+referências e linhas; resíduos usam dias de calendário desde a modificação mais
+recente de cada entrada e de seu conteúdo. Nas listas de caminhos da política,
+um item terminado em `/` casa o prefixo; os demais usam fnmatch sobre o caminho
+inteiro, com `*` atravessando pastas.
+
+`--comparar` acrescenta novos e resolvidos somente para códigos checados nos
+dois relatórios. Detecta duas regressões: referência resolvida sem incorporar a
+sugestão anterior e aumento de candidatos pulados por arquivo. O gate `novos`
+reprova com P0/P1 novo ou qualquer regressão. `--gate P0` reprova com P0;
+`--gate P1`, com P0 ou P1. Saídas: 0 com relatório produzido, 2 em erro de uso,
+política ou leitura, 3 quando o gate reprova depois da gravação.
+
+`--emitir-escopos PASSO` imprime apenas JSON com a lista ordenada de arquivos
+regulares elegíveis dentro da raiz; o resumo vai para stderr. Respeita códigos e
+exclusões de `jardinagem`; `REF-*` exige sugestão única. Publicar escopo não
+concede autoridade nem aceita a correção.
 
 ### Gerador de commands
 
@@ -65,9 +147,9 @@ em `scripts/engenharia/testes/conferir-lexico-teste.py`.
 
 `scripts/engenharia/registrar-aprendizado-piloto.py` confere hashes de fontes
 explícitas e cria registros locais sem sobrescrita, com leitura de volta e retry
-idempotente. Chamado por
-`tasks/engenharia/criacao/registrar-aprendizado-piloto.md`. Testes de regressão
-em `scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py`. Não chama
+idempotente. Chamado por `tasks/elpis/criacao/registrar-aprendizado-piloto.md`.
+Testes de regressão em
+`scripts/engenharia/testes/registrar-aprendizado-piloto-teste.py`. Não chama
 servidor ou banco do piloto e não promove conhecimento automaticamente.
 
 ### Contribuição por conta
@@ -109,18 +191,29 @@ ilegível). Regressões em
 ### Limpeza de abstração
 
 `scripts/engenharia/limpar-artefatos-temporarios.py` é chamado por
-`tasks/engenharia/criacao/encerrar-abstracao-cli.md`. Prepara manifesto com
-hashes de intermediários, destinos e registro; por padrão confere sem apagar.
-`--aplicar` remove apenas o dossiê direto em `artefatos/temporarios/`, depois
-dos gates de ativos/commands. Recusa symlinks, destinos alterados e arquivos
-novos; permite retomar remoção parcial. Não segue links nem usa limpeza
-recursiva indiscriminada. Testes isolados em
+`tasks/elpis/criacao/encerrar-abstracao-cli.md`. Prepara manifesto com hashes de
+intermediários, destinos e registro; por padrão confere sem apagar. `--aplicar`
+remove apenas o dossiê direto em `artefatos/temporarios/`, depois dos gates de
+ativos/commands. Recusa symlinks, destinos alterados e arquivos novos; permite
+retomar remoção parcial. Não segue links nem usa limpeza recursiva
+indiscriminada. Testes isolados em
 `scripts/engenharia/testes/limpar-artefatos-temporarios-teste.py`.
 
 ### Testes
 
 `scripts/engenharia/testes/validar-ativos-teste.py` contém as regressões do
 validador e do gerador. Executado na manutenção dos scripts.
+
+`scripts/engenharia/testes/checar-saude-teste.py` verifica os códigos, falsos
+positivos, sugestões, comparação, gates, escopos e ausência de mutação do
+detector. `scripts/engenharia/testes/conferir-recibo-teste.py` verifica o leitor
+de recibos, incluindo escapes, symlinks, duplicação, hashes e descartes. Ambas
+usam unittest, biblioteca padrão e fixtures temporárias próprias; rodam de
+qualquer diretório e localizam somente o script correspondente ao lado.
+
+```sh
+verificar suite scripts/engenharia/testes/checar-saude-teste.py scripts/engenharia/testes/conferir-recibo-teste.py
+```
 
 ## Leitor comum
 

@@ -2,7 +2,7 @@ version: v4
 researched-at: '2026-11-09'
 purpose: Catálogo documental de planos e declaração da Orison; não é saldo ao vivo nem autorização.
 owner: arquiteto-ativos
-refresh-task: tasks/engenharia/criacao/avaliar-plano-servico.md
+refresh-task: tasks/elpis/criacao/avaliar-plano-servico.md
 refresh-triggers:
 - mudança de plano comunicada pelo Nobel
 - 'antes de operação custosa: confirmar saldo e ciclo'

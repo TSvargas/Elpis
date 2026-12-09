@@ -10,7 +10,7 @@
 # Regras que o mapa aplica:
 # - CLI primeiro; MCP ou API quando não houver CLI boa (services.md).
 # - Plano gratuito primeiro; upgrade só por valor incremental
-#   (tasks/engenharia/criacao/avaliar-plano-servico.md; decisão do Nobel em
+#   (tasks/elpis/criacao/avaliar-plano-servico.md; decisão do Nobel em
 #   09-11-2026).
 # - Local por padrão, online por exceção declarada (decisão do Nobel em
 #   14-11-2026). Dado de cliente não vai a serviço online sem previsão no
@@ -516,7 +516,7 @@ softwares:
     papel: >-
       Código, revisão, issues e Actions dos repositórios da Elpis, do piloto e
       dos clientes; registro de decisões em git.
-    areas: [engenharia/versionamento, engenharia/criacao, engenharia/ciclo-de-vida, engenharia/deployment, conselho/decisoes]
+    areas: [engenharia/versionamento, elpis/criacao, engenharia/ciclo-de-vida, engenharia/deployment, conselho/decisoes]
     interface:
       cli: gh 2.105.0, oficial; sessão da conta orisoncorp no chaveiro
       mcp: oficial, remoto, com modo somente leitura
@@ -694,7 +694,7 @@ softwares:
 
   motores:
     papel: Chiefs e Workers da Elpis (Claude Code, Codex e AGY) sob o roteador handoff.
-    areas: [engenharia/criacao]
+    areas: [elpis/criacao]
     interface:
       cli: claude, codex e agy; registro em ~/.config/orison/motores.json
     estado: infra

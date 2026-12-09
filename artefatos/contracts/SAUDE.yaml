@@ -1,0 +1,85 @@
+# Política de saúde da Elpis, lida por scripts/engenharia/checar-saude.py.
+# Limiares, severidades e exceções são decisão do Nobel; o Chief propõe por
+# diff. Contrato dos códigos: seção "Saúde do harness" de scripts/README.md.
+formato: elpis-saude-politica-v1
+
+severidades: {}
+
+pesos:
+  sempre-carregado:
+    - AGENTS.md
+    - .claude/CLAUDE.md
+    - "~/.claude/CLAUDE.md"
+    - "~/.codex/AGENTS.md"
+    - "memoria:MEMORY.md"
+  regra:
+    - kb/_index.yaml
+    - "tasks/*"
+    - "workflows/*"
+    - ".claude/agents/*"
+    - ".claude/commands/*"
+    - ".codex/*"
+  historico:
+    - artefatos/registro-de-ativos.md
+    - "artefatos/conversao/*"
+
+estrutura:
+  timeout_s: 300
+  ferramentas: [git, python3, node, wf, handoff, verificar, cartao]
+  comandos:
+    - {id: validador, cmd: [python3, scripts/engenharia/validar-ativos.py], severidade: P0}
+    - {id: commands, cmd: [python3, scripts/engenharia/sincronizar-commands.py, --verificar], severidade: P0}
+    - {id: paridade-codex, cmd: [node, .codex/tools/audit-codex-parity.cjs], severidade: P1}
+    - {id: cartoes, cmd: [cartao, checa], severidade: P1}
+  suites: "scripts/*/testes/*-teste.py"
+
+referencias:
+  prefixos: [kb/, tasks/, workflows/, scripts/, artefatos/, .claude/, .codex/, founder/]
+  ignorar: [study/, artefatos/temporarios/, .claude/skills/, .codex/skills/]
+  ledgers: [artefatos/registro-de-ativos.md]
+  estado_runtime: [workflows/.estado/]
+  runtime_home: ["~/.local/", "~/.config/", "~/.cache/"]
+  placeholder: '(<|\{|\*|\$|AAAA|CNPJ|NOME|\bID\b)'
+  mencao_de_ausencia: '(removid|apagad|não está|não existe|não existem|nenhum dos dois existe|ausente|não localiz|deixou de existir|remoção|retirad)'
+  repositorios_irmaos: ["~/Orison/Tatico/marketplace-design", "~/Palantir", "~/dotfiles"]
+
+frescor:
+  indice_kb: kb/_index.yaml
+  registro_integracoes: artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+  padrao_pendente: '(ativa[çc][ãa]o|valida[çc][ãa]o autenticada|entitlement e ativa[çc][ãa]o)[^.\n]{0,20}pendentes?'
+  padrao_ativo: '(validad[ao]|ativad[ao]) em \d{2}-\d{2}-\d{4}|ceiling DENTRO'
+  validade_evidencia_dias: 30
+  fatos_com_dono:
+    - padrao: 'Orison Design System\s+v?\d'
+      dono: "catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json)"
+      permitido_em: ["kb/comercial/design/references/systems/*"]
+
+contexto:
+  aviso_fracao: 0.8
+  arquivos:
+    - {path: AGENTS.md, max_bytes: 12288}
+    - {path: "~/.claude/CLAUDE.md", max_bytes: 10240}
+  grupos:
+    - {nome: cadeia-codex, arquivos: ["~/.codex/AGENTS.md", AGENTS.md], max_bytes: 24576, peso: sempre-carregado}
+    - {nome: cadeia-claude, arquivos: ["~/.claude/CLAUDE.md", AGENTS.md, .claude/CLAUDE.md, "memoria:MEMORY.md"], max_bytes: 24576, peso: sempre-carregado}
+
+memoria:
+  max_linhas: 40
+  indice_max_linhas: 150
+
+residuos:
+  temporarios: artefatos/temporarios/
+  temporario_dias: 14
+  nao_versionado_dias: 2
+  ignorar_nao_versionado: [artefatos/temporarios/]
+
+jardinagem:
+  codigos: [REF-QUEBRADA, REF-AMBIGUA, FRESCOR-ESTADO-CONTRADIZ-REGISTRO, FRESCOR-FATO-FORA-DO-DONO]
+  fora_do_escopo: [AGENTS.md, ARCHITECTURE.md, README.md, .claude/CLAUDE.md, .claude/agents/, .claude/commands/, .codex/, artefatos/contracts/, artefatos/conversao/, artefatos/registro-de-ativos.md, artefatos/topicos.yaml, founder/]
+
+excecoes:
+  - codigo: REF-QUEBRADA
+    path: scripts/README.md
+    alvo: scripts/sincronizar-commands.py
+    motivo: "Marca histórica reconhecida pelo gerador de commands; não é caminho de arquivo."
+    desde: 2026-12-09

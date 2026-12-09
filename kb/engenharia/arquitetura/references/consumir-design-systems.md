@@ -79,7 +79,7 @@ depósito de dados da conta. Montagem e revisão seguem
 também os gerados e as conexões com a Elpis. Equivalente na raiz: 
 `python3 scripts/marketplace.py ...`. Construir exige alvo autorizado. Esses
 gates não validam instância, claims da conta nem aprovação do Nobel.
-Método de criação: `tasks/engenharia/criacao/abstrair-ativo-de-design.md`.
+Método de criação: `tasks/elpis/criacao/abstrair-ativo-de-design.md`.
 
 ## Tokens e export
 
@@ -158,7 +158,7 @@ dotfiles. Não manter segunda paleta manual na Elpis.
 
 ## Entrada de sistema novo
 
-Método em `tasks/engenharia/criacao/abstrair-design-system.md`, derivado da
+Método em `tasks/elpis/criacao/abstrair-design-system.md`, derivado da
 seção 3 do README do catálogo: captura com evidência, destilação, rodada geral
 única, implementação no molde, gates, registro no catálogo, cópia por script e
 tema no dotfiles. A task exige autorização sobre cada repositório antes de

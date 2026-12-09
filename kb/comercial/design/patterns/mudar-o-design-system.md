@@ -28,7 +28,7 @@ inventa decisão visual: o código vence, e a divergência fica registrada.
    real, opções comparáveis e códigos curtos, recomendada A. No Orison, seguir
    `exploracao/fusao/`; no cursor, `exploracao/` e `docs/rodadas.md`. Para
    sistema novo, captura com evidência e uma rodada geral única antes de
-   implementar, conforme `tasks/engenharia/criacao/abstrair-design-system.md`.
+   implementar, conforme `tasks/elpis/criacao/abstrair-design-system.md`.
 3. **Decidir.** O Nobel escolhe e a escolha fica no registro do DS. Não declarar
    aprovação por captura, implementação ou teste. Decisão derivada de pedido já
    autorizado fica rastreável, como F17 e R02; não inventar votação.

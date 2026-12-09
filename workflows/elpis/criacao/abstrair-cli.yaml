@@ -6,7 +6,7 @@ description: >-
   com guarda de escrita testado e conexão validada.
 argument-hint: "[software e necessidade operacional]"
 conductor: arquiteto-ativos
-define_ref: workflows/engenharia/criacao/define/abstrair-cli.md
+define_ref: workflows/elpis/criacao/define/abstrair-cli.md
 mode: interactive
 steps:
   - id: inventariar
@@ -37,7 +37,7 @@ steps:
     executor: chief
     perfil: padrao
     agent: arquiteto-ativos
-    task: tasks/engenharia/criacao/avaliar-plano-servico.md
+    task: tasks/elpis/criacao/avaliar-plano-servico.md
     does: >-
       Pesquisa limites de todos os planos, distingue plano anunciado, declarado
       e observado, mapeia acesso e custo por família e calcula cenários.
@@ -51,7 +51,7 @@ steps:
     executor: human
     mecanismo: scripts/engenharia/validar-ativos.py
     agent: arquiteto-ativos
-    task: tasks/engenharia/criacao/classificar-ativo.md
+    task: tasks/elpis/criacao/classificar-ativo.md
     does: >-
       Mapeia operações a resultados e funções naturais, reutiliza ativos,
       separa transporte de papel e avalia skills apenas se houver lacuna.
@@ -103,7 +103,7 @@ steps:
     perfil: padrao
     escopo: [artefatos/contracts/INTEGRATION_CONTRACTS.yaml, artefatos/tech-stack.yaml]
     agent: arquiteto-ativos
-    task: tasks/engenharia/criacao/ativar-binding.md
+    task: tasks/elpis/criacao/ativar-binding.md
     outputs: [binding-ativado, guarda-testado, conexao-validada]
     gate: "O condutor revisa delegação, guarda testado, mapa e proveniência do recibo de leitura do operador para a rodada e os alvos aprovados."
     on_fail: escalate
@@ -128,7 +128,7 @@ steps:
     perfil: padrao
     mecanismo: scripts/engenharia/limpar-artefatos-temporarios.py
     agent: arquiteto-ativos
-    task: tasks/engenharia/criacao/encerrar-abstracao-cli.md
+    task: tasks/elpis/criacao/encerrar-abstracao-cli.md
     outputs: [registro-compacto, dossie-removido, estado-operacional]
     gate: "Software operacional em artefatos/tech-stack.yaml; dossiê ausente, destinos íntegros e proveniência compacta preservada"
     on_fail: escalate

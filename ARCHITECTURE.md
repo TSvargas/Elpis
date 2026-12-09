@@ -46,7 +46,7 @@ harness nunca sai do ambiente Orison.
 `crafting-a-new-age` (19-10-2026). A Elpis está sendo populada com o
 conhecimento do Programa Palantir, uma unidade por vez, pela camada de criação
 (`artefatos/diretriz-de-criacao.md`,
-`workflows/engenharia/criacao/criar-capacidade.yaml`). O legado anterior à
+`workflows/elpis/criacao/criar-capacidade.yaml`). O legado anterior à
 reforma é recuperável pela tag `base-pre-reforma`.
 
 ---
@@ -502,9 +502,9 @@ Orison; quando a área de negócio importa, ela aparece no conteúdo do ativo.
 | Domínio KB | `kb/{topico}/{subtopico}/`                              | `kb/conselho/constituicao/`                               |
 | Concept    | `concepts/{nome}.md`                                    | `concepts/loop-causal.md`                                 |
 | Pattern    | `patterns/{nome}.md`                                    | `patterns/{nome}.md`                                      |
-| Task       | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`        | `tasks/engenharia/criacao/criar-kb.md`                    |
-| Workflow   | `workflows/{topico}/[{subtopico}/]{processo}.yaml`      | `workflows/engenharia/criacao/criar-capacidade.yaml`      |
-| DEFINE     | `workflows/{topico}/[{subtopico}/]define/{processo}.md` | `workflows/engenharia/criacao/define/criar-capacidade.md` |
+| Task       | `tasks/{topico}/[{subtopico}/]{verbo-objeto}.md`        | `tasks/elpis/criacao/criar-kb.md`                         |
+| Workflow   | `workflows/{topico}/[{subtopico}/]{processo}.yaml`      | `workflows/elpis/criacao/criar-capacidade.yaml`           |
+| DEFINE     | `workflows/{topico}/[{subtopico}/]define/{processo}.md` | `workflows/elpis/criacao/define/criar-capacidade.md`      |
 | Command    | `.claude/commands/{agente,wf}/{id}.md`                  | `/wf:criar-capacidade`                                    |
 | Script     | `scripts/{topico}/{verbo-objeto}.py`                    | `scripts/engenharia/validar-ativos.py`                    |
 

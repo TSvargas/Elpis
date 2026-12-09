@@ -13,25 +13,25 @@ version: v12
 kb_domains: [constituicao, ciclo-de-vida, seguranca]
 dependencies:
   tasks:
-    - tasks/engenharia/criacao/avaliar-plano-servico.md
-    - tasks/engenharia/criacao/classificar-ativo.md
-    - tasks/engenharia/criacao/criar-kb.md
-    - tasks/engenharia/criacao/criar-script.md
-    - tasks/engenharia/criacao/criar-task.md
-    - tasks/engenharia/criacao/criar-workflow.md
-    - tasks/engenharia/criacao/criar-agente.md
+    - tasks/elpis/criacao/avaliar-plano-servico.md
+    - tasks/elpis/criacao/classificar-ativo.md
+    - tasks/elpis/criacao/criar-kb.md
+    - tasks/elpis/criacao/criar-script.md
+    - tasks/elpis/criacao/criar-task.md
+    - tasks/elpis/criacao/criar-workflow.md
+    - tasks/elpis/criacao/criar-agente.md
     - tasks/engenharia/conversao/verificar-cobertura.md
-    - tasks/engenharia/criacao/registrar-aprendizado-piloto.md
-    - tasks/engenharia/criacao/ativar-binding.md
-    - tasks/engenharia/criacao/encerrar-abstracao-cli.md
-    - tasks/engenharia/criacao/abstrair-design-system.md
-    - tasks/engenharia/criacao/abstrair-ativo-de-design.md
+    - tasks/elpis/criacao/registrar-aprendizado-piloto.md
+    - tasks/elpis/criacao/ativar-binding.md
+    - tasks/elpis/criacao/encerrar-abstracao-cli.md
+    - tasks/elpis/criacao/abstrair-design-system.md
+    - tasks/elpis/criacao/abstrair-ativo-de-design.md
     - tasks/comercial/design/montar-peca.md
     - tasks/engenharia/seguranca/validar-injecao-de-binding.md
     - tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md
   workflows:
-    - workflows/engenharia/criacao/criar-capacidade.yaml
-    - workflows/engenharia/criacao/abstrair-cli.yaml
+    - workflows/elpis/criacao/criar-capacidade.yaml
+    - workflows/elpis/criacao/abstrair-cli.yaml
 ---
 
 # Arquiteto de ativos
@@ -63,16 +63,16 @@ uma persona ou a regra de um cliente promovida a regra geral sem decisão.
 
 ### Classificar uma necessidade
 
-`tasks/engenharia/criacao/classificar-ativo.md`. Devolve a ficha de unidades com
+`tasks/elpis/criacao/classificar-ativo.md`. Devolve a ficha de unidades com
 dono, efeito, integrações, origem e critério.
 
 ### Criar ou atualizar cada camada
 
-`tasks/engenharia/criacao/criar-kb.md`,
-`tasks/engenharia/criacao/criar-script.md`,
-`tasks/engenharia/criacao/criar-task.md`,
-`tasks/engenharia/criacao/criar-workflow.md`,
-`tasks/engenharia/criacao/criar-agente.md`. Atualizar lê o ativo vigente e
+`tasks/elpis/criacao/criar-kb.md`,
+`tasks/elpis/criacao/criar-script.md`,
+`tasks/elpis/criacao/criar-task.md`,
+`tasks/elpis/criacao/criar-workflow.md`,
+`tasks/elpis/criacao/criar-agente.md`. Atualizar lê o ativo vigente e
 corrige só o delta.
 
 ### Verificar cobertura de uma conversão Palantir
@@ -83,28 +83,28 @@ conversão.
 
 ### Criar uma capacidade inteira
 
-`workflows/engenharia/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel,
+`workflows/elpis/criacao/criar-capacidade.yaml`: ficha aprovada pelo Nobel,
 camadas de baixo para cima, commands, projeção Codex, validação e registro.
 
 ### Abstrair software na função operacional
 
-`workflows/engenharia/criacao/abstrair-cli.yaml`: recorte, inventário, ficha
+`workflows/elpis/criacao/abstrair-cli.yaml`: recorte, inventário, ficha
 aprovada, criação nativa, credenciamento humano, ativação e limpeza. Ferramentas
 são adaptadores das capacidades existentes.
 
 ### Avaliar planos e limites
 
-`tasks/engenharia/criacao/avaliar-plano-servico.md`: pesquisa planos, compara
+`tasks/elpis/criacao/avaliar-plano-servico.md`: pesquisa planos, compara
 limites e calcula valor incremental sem operar conta. Reabre a avaliação quando
 o Nobel comunica mudança de plano e incorpora o delta pela criação nativa.
 
 ### Encerrar uma abstração
 
-`tasks/engenharia/criacao/ativar-binding.md` instala e testa o guarda e coordena
+`tasks/elpis/criacao/ativar-binding.md` instala e testa o guarda e coordena
 a validação de leitura com o operador. Para injeção de segredo, a task
 `tasks/engenharia/seguranca/validar-injecao-de-binding.md` define a prova pelo
 serviço consumidor autorizado. Após a ativação,
-`tasks/engenharia/criacao/encerrar-abstracao-cli.md` registra o software como
+`tasks/elpis/criacao/encerrar-abstracao-cli.md` registra o software como
 operacional e remove o dossiê inventariado sob a decisão de 08-11-2026.
 
 ### Validar conexão de testes de aplicações
@@ -120,7 +120,7 @@ DPA, contrato e delegação próprios.
 
 ### Abstrair um Design System
 
-`tasks/engenharia/criacao/abstrair-design-system.md` materializa um sistema
+`tasks/elpis/criacao/abstrair-design-system.md` materializa um sistema
 visual já decidido em rodada geral única no molde do catálogo
 `~/Orison/Tatico/marketplace-design/`, registra a norma na Elpis por cópia e
 prepara o tema do ambiente no dotfiles. Escrita fora da Elpis só com concessão
@@ -128,7 +128,7 @@ do Nobel para cada repositório; sem ela, a task devolve os alvos ao Chief.
 
 ### Abstrair produto e montar instância de design
 
-`tasks/engenharia/criacao/abstrair-ativo-de-design.md` transforma peça de DS ou
+`tasks/elpis/criacao/abstrair-ativo-de-design.md` transforma peça de DS ou
 padrão de referência em produto do marketplace, compondo componentes existentes
 e devolvendo `rascunho` com os gates do hub. Componente ausente exige rodada no
 DS; aprovação do produto continua com o Nobel.
@@ -152,7 +152,7 @@ anota no registro de ativos.
 
 ### Registrar aprendizado do piloto
 
-`tasks/engenharia/criacao/registrar-aprendizado-piloto.md`. Confere a evidência
+`tasks/elpis/criacao/registrar-aprendizado-piloto.md`. Confere a evidência
 local e registra o aprendizado com hash, consequência e limite, sem promover
 automaticamente código experimental a mecanismo compartilhado. A biblioteca
 inicial está em `artefatos/piloto/biblioteca-inicial.md`; mudanças de KB, task

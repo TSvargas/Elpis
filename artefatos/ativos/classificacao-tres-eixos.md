@@ -62,8 +62,8 @@ manutenção por delta, pela camada de criação, dentro dessa sessão.
 
 ### 3 · Camada de criação e registros de engenharia
 
-- Paths: `.claude/agents/arquiteto-ativos.md`, `tasks/engenharia/criacao/`,
-  `workflows/engenharia/criacao/`, `scripts/engenharia/` (exceto a cobertura,
+- Paths: `.claude/agents/arquiteto-ativos.md`, `tasks/elpis/criacao/`,
+  `workflows/elpis/criacao/`, `scripts/engenharia/` (exceto a cobertura,
   grupo 6), os moldes (`kb/_template/`, `tasks/_template/`,
   `workflows/template/`, `artefatos/templates/_TEMPLATE-*`),
   `artefatos/diretriz-de-criacao.md`, `artefatos/contracts/`,

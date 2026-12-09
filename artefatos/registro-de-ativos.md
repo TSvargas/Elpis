@@ -3539,3 +3539,82 @@ síntese com limites declarados; os limiares são recomendação, não norma. Es
 orientação interna de implantação, sem avaliação de RH ou transferência de
 authority do cliente. Declaração de níveis no marketplace e seleção na montagem
 da instância permanecem NOT IMPLEMENTED. Aplicação em campo pendente.
+
+## 09-12-2026 · Linha de criação v9 e tópico elpis
+
+Decisão do Nobel de 08-12-2026: tópico `elpis`, com `elpis/criacao` e
+`elpis/saude`. As tasks da camada de criação e a linha `criar-capacidade`
+saíram de `engenharia/criacao` para `elpis/criacao`, com ids e commands
+preservados. A linha foi de v5 a v9 em quatro rodadas de construção da F1:
+passos de Worker com gate `validar-ativos.py --pendentes-da-ficha` e
+`on_fail: retry`, cuja nova tentativa recebe o motivo e o relatório da
+anterior pelo `wf`; `requer: [shell]` em `script` e `fechar`; `script` em
+perfil profundo; passo `materializar`, que grava as unidades `criar` cujo
+conteúdo integral está na ficha, conferido por SHA-256. Validador: modos
+`--pendentes-da-ficha`, `--emitir-escopos`, `--rebasear-base` e
+`--materializar`. Em 09-12-2026, `--pendentes-da-ficha` passou a tolerar
+command `criar` da ficha ainda não gerado, que só o fechamento produz; antes,
+o passo `workflow` reprovava três vezes sem causa no escopo do Worker.
+
+Mecanismos do dotfiles usados pela linha: `wf` com `requer` repassado ao
+`handoff`, motivo da devolução e evidência do gate no briefing da tentativa
+seguinte; cabeçalho do Worker que proíbe alterar o git do projeto e permite git
+de leitura e repositórios temporários de teste (decisão 1A do Nobel); lembrete
+de auditoria de escopo durante `wf`. Gates: `validar-ativos-teste.py` com 111
+testes, `tests/wf.sh` com 127 e `tests/handoff.sh` com 479. Classificação:
+Tooling/Engineering × Shared Orison Mechanism × Orison Shared Lifecycle.
+Escopo de validade: criação e atualização de ativos da Elpis por ficha aprovada.
+
+## 09-12-2026 · Saúde da Elpis (F1): manter-saude
+
+Rodada 5 de `criar-capacidade` v9, execução `1796826398608588026`, ficha
+`saude-elpis` v3 aprovada pelo Nobel (1A). Origem: pedido de 08-12-2026 e
+programa Dark Factory, fase F1. Criados a política `SAUDE.yaml`, materializada
+da ficha; `scripts/engenharia/checar-saude.py`, com as suítes
+`checar-saude-teste.py` e `conferir-recibo-teste.py`; a task
+`tasks/elpis/saude/jardinar-saude.md`; o workflow
+`workflows/elpis/saude/manter-saude.yaml` e seu DEFINE (Clarity Score 14/15);
+o agente `tecnico-elpis`, com projeção Codex e commands gerados. Atualizados
+`scripts/README.md` (seção Saúde do harness), `classificar-ativo.md` e o índice
+do README.
+
+Gates: suítes com 34 testes de saúde e 14 de recibos; avaliador lacrado, de
+SHA-256 fixado na ficha e fora do alcance dos construtores, aprovado sem falha;
+`checar-saude.py --rapido` reproduz a referência manual (36 P1: 24
+REF-QUEBRADA, 7 FRESCOR-ESTADO-CONTRADIZ-REGISTRO, 5 FRESCOR-FATO-FORA-DO-DONO;
+28 P2, com uma memória nova acima do limite); `validar-ativos.py` com 0 erros e
+9 avisos; `sincronizar-commands.py --verificar` sem mudança; `wf plano` do
+workflow válido.
+
+Intervenções do Chief, registradas para a série da F7. A primeira tentativa do
+`script` foi marcada falha porque o Chief editou o `handoff` durante a espera
+do `wf`. O passo `workflow` reprovou por defeito do validador, corrigido acima,
+e foi reconciliado pelo estado do `wf`. Na conferência final, três desvios
+literais da ficha foram corrigidos pelo Chief: a sinopse com `--emitir-escopos`
+na docstring do script, o caminho do workflow no inventário e o `name` do
+workflow, "Manter a saúde da Elpis", que alimenta os commands. O Chief também
+emitiu este recibo, recusado no fechamento por esses desvios. Classificação:
+Tooling/Engineering × Shared Orison Mechanism × Orison Shared Lifecycle.
+Escopo de validade: repositório da Elpis; limiares, severidades e exceções
+ficam reservados ao Nobel na política. Pendentes: revisão adversarial por outro
+Chief e primeira execução real de `manter-saude`.
+
+```elpis-recibo-v1
+ficha-sha256 11c770634d5ab416be350e5eabf7a17a0f98bc0bef51b92a5e701cf8677f996d
+criar c5daeeba20e09dbf3dfda288bab2e5b8675950af27dbe577ea81348e06dbcaac artefatos/contracts/SAUDE.yaml
+criar f317b88dfa6591fe7c43868c83b506cc1caa9383d94fa322bcb93768962cb81f scripts/engenharia/checar-saude.py
+criar 2d3a151fe29ec49f5528872a85f82874da4f7b6ab687f2efab7518fc49d6c472 scripts/engenharia/testes/checar-saude-teste.py
+criar 92e1cbbcc32eabf857d2226ff4885390032df8146d2ae5e698a7e12390989d99 scripts/engenharia/testes/conferir-recibo-teste.py
+atualizar 60af702cfc2bdd050d527917a1a550fb110f42f2591926444828ce367737960a scripts/README.md
+criar 98f08b923791c89c3492200fe3b0dca75b1eb13d3f95b95de635a0b28a22b41e tasks/elpis/saude/jardinar-saude.md
+atualizar 430c1b753abe8d6c42d76521a27c5809ba97c84bd423bfaa2c0984370308ea87 tasks/elpis/criacao/classificar-ativo.md
+criar 9f5692198908f2e470dfa89f271c0966bbd84fcd4ad20865223525e04ca4fca2 workflows/elpis/saude/manter-saude.yaml
+criar 244e226aa7e75ddf6bcf433fc8f7309ca3691b5abe0b08448462eb8973180005 workflows/elpis/saude/define/manter-saude.md
+criar d36a5f0e56f62c2455bc94162f57d6d1bcba577b30fa5b29b6d65cc0c6032f80 .claude/agents/tecnico-elpis.md
+criar 291af32cfdc4eea26b8c3c128ae60b7aa808e58c4f9be77de7cbcb0c5c52daa9 .codex/agents/tecnico-elpis.toml
+criar edf518b4ee0a3bf97e5ceb14ff34a2433988babf497c3348a3abc8ae931e6132 .claude/commands/agente/tecnico-elpis.md
+criar edf518b4ee0a3bf97e5ceb14ff34a2433988babf497c3348a3abc8ae931e6132 .codex/commands/agente/tecnico-elpis.md
+criar b5397f80aefd018b9f3841269df280779037fe2242e52611dda276744c82ebe5 .claude/commands/wf/manter-saude.md
+criar b5397f80aefd018b9f3841269df280779037fe2242e52611dda276744c82ebe5 .codex/commands/wf/manter-saude.md
+atualizar 22247460c0ef3d395fe3e730032cbdff2199f89a2a743c81b5c91cae772f0af0 README.md
+```

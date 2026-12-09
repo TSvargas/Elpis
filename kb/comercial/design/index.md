@@ -59,7 +59,7 @@ do hub; a referência técnica fica em
 `tasks/comercial/design/montar-peca.md`, do `arquiteto-ativos`, prepara a
 instância e a conferência de claims; o `revisor-design` recebe a entrega para o
 gate independente `testar-peca`. Sem dado, usar `SEM EVIDÊNCIA`, nunca analogia.
-Produto novo segue `tasks/engenharia/criacao/abstrair-ativo-de-design.md`, também
+Produto novo segue `tasks/elpis/criacao/abstrair-ativo-de-design.md`, também
 do `arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
 
 ---

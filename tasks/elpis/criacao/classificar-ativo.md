@@ -1,6 +1,6 @@
 ---
 id: classificar-ativo
-version: v10
+version: v11
 executor: chief
 perfil: padrao
 mecanismo: scripts/engenharia/validar-ativos.py
@@ -127,7 +127,7 @@ ficha já aprovada.
 
 ```elpis-entrega-v1
 [
-  {"acao":"criar","path":"kb/engenharia/criacao/concepts/exemplo.md","contem":["Condição de aceite observável"]},
+  {"acao":"criar","path":"kb/elpis/criacao/concepts/exemplo.md","contem":["Condição de aceite observável"]},
   {"acao":"descartar","path":"scripts/engenharia/exemplo.py","antes":null,"motivo":"O mecanismo existente atende."}
 ]
 ```
@@ -159,7 +159,9 @@ Quando a ficha de uma entrega encerrada não estiver disponível, execute
 com o digest registrado. O mecanismo confere a integridade presente das unidades
 do recibo, inclusive descartes. Arquivo divergente pode refletir atualização
 posterior legítima; confira o histórico antes de classificá-lo como falha. Esse
-resultado não reconstitui aprovação nem comprova comportamento.
+resultado não reconstitui aprovação nem comprova comportamento. Mudança no
+leitor roda antes
+`verificar suite scripts/engenharia/testes/conferir-recibo-teste.py`.
 
 No executor, `--conferir-base FICHA --emitir-escopos` imprime em JSON os
 destinos de cada etapa. KB, scripts, tasks, workflows e agentes recebem apenas

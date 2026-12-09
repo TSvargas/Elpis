@@ -75,7 +75,7 @@ Sistema novo segue captura com evidência, destilação e rodada geral única no
 repositório do DS antes da implementação no molde. Depois de aprovado e
 verificado, entra em `catalog.json`, sincroniza pelo script e ganha tema por
 entrada em `~/dotfiles/theme/temas.toml`, geração e conferência das paletas. O
-método está em `tasks/engenharia/criacao/abstrair-design-system.md`; mudanças
+método está em `tasks/elpis/criacao/abstrair-design-system.md`; mudanças
 incrementais seguem
 [mudar o design system](../patterns/mudar-o-design-system.md).
 
@@ -108,7 +108,7 @@ analogia ou número do exemplo. Resolver os recursos do DS no destino e devolver
 a peça ao `revisor-design` para `testar-peca`.
 
 Montagem: `tasks/comercial/design/montar-peca.md`. Produto novo:
-`tasks/engenharia/criacao/abstrair-ativo-de-design.md`. Ambos são mantidos pelo
+`tasks/elpis/criacao/abstrair-ativo-de-design.md`. Ambos são mantidos pelo
 `arquiteto-ativos`, preservando a revisão somente de leitura do
 `revisor-design`. Sem produto adequado, propor abstração; sem componente adequado,
 voltar ao DS por rodada. Não redesenhar token ou componente no produto.

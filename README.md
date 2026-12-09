@@ -9,7 +9,7 @@ Nobel achar tudo rápido.
 | Quando                                        | Command                                                                                   |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Criar ou mudar um ativo                       | `/wf:criar-capacidade`                                                                    |
-| Decidir que forma uma necessidade toma        | `tasks/engenharia/criacao/classificar-ativo.md`                                           |
+| Decidir que forma uma necessidade toma        | `tasks/elpis/criacao/classificar-ativo.md`                                           |
 | Propor camada, agente ou mecanismo novo       | `tasks/conselho/constituicao/testar-simplicidade.md`                                      |
 | Dar um mecanismo como completo                | `tasks/conselho/constituicao/verificar-completude.md`                                     |
 | Levar uma afirmação arquitetural a canon      | `tasks/conselho/constituicao/testar-afirmacao.md`                                         |
@@ -53,21 +53,21 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Arquiteto de ativos — `/agente:arquiteto-ativos`
 
-- `/wf:criar-capacidade` — Criar capacidade · Engenharia › Criação de ativos
-- `/wf:abstrair-cli` — Abstrair CLI · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/avaliar-plano-servico.md` — Avaliar plano de serviço · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/classificar-ativo.md` — Classificar ativo · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/criar-kb.md` — Criar KB · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/criar-script.md` — Criar script · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/criar-task.md` — Criar task · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/criar-workflow.md` — Criar workflow · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/criar-agente.md` — Criar agente · Engenharia › Criação de ativos
+- `/wf:criar-capacidade` — Criar capacidade · Elpis › Criação de ativos
+- `/wf:abstrair-cli` — Abstrair CLI · Elpis › Criação de ativos
+- `tasks/elpis/criacao/avaliar-plano-servico.md` — Avaliar plano de serviço · Elpis › Criação de ativos
+- `tasks/elpis/criacao/classificar-ativo.md` — Classificar ativo · Elpis › Criação de ativos
+- `tasks/elpis/criacao/criar-kb.md` — Criar KB · Elpis › Criação de ativos
+- `tasks/elpis/criacao/criar-script.md` — Criar script · Elpis › Criação de ativos
+- `tasks/elpis/criacao/criar-task.md` — Criar task · Elpis › Criação de ativos
+- `tasks/elpis/criacao/criar-workflow.md` — Criar workflow · Elpis › Criação de ativos
+- `tasks/elpis/criacao/criar-agente.md` — Criar agente · Elpis › Criação de ativos
 - `tasks/engenharia/conversao/verificar-cobertura.md` — Verificar cobertura · Engenharia › Conversão Palantir
-- `tasks/engenharia/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/ativar-binding.md` — Ativar binding · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/abstrair-design-system.md` — Abstrair Design System · Engenharia › Criação de ativos
-- `tasks/engenharia/criacao/abstrair-ativo-de-design.md` — Abstrair ativo de design · Engenharia › Criação de ativos
+- `tasks/elpis/criacao/registrar-aprendizado-piloto.md` — Registrar aprendizado do piloto · Elpis › Criação de ativos
+- `tasks/elpis/criacao/ativar-binding.md` — Ativar binding · Elpis › Criação de ativos
+- `tasks/elpis/criacao/encerrar-abstracao-cli.md` — Encerrar abstração de CLI · Elpis › Criação de ativos
+- `tasks/elpis/criacao/abstrair-design-system.md` — Abstrair Design System · Elpis › Criação de ativos
+- `tasks/elpis/criacao/abstrair-ativo-de-design.md` — Abstrair ativo de design · Elpis › Criação de ativos
 - `tasks/comercial/design/montar-peca.md` — Montar peça · Comercial › Design, apresentação e narrativa
 - `tasks/engenharia/seguranca/validar-injecao-de-binding.md` — Validar injeção de binding · Engenharia › Segurança · Bitwarden Secrets Manager — injeção por conta de máquina
 - `tasks/engenharia/seguranca/validar-conexao-testes-aplicacoes.md` — Validar conexão de testes de aplicações · Engenharia › Segurança · TestSprite — testes de aplicações próprias
@@ -197,9 +197,14 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/campo/funcoes/testar-operacao-cliente.md` — Testar operação pelo cliente · Campo › Funções de campo
 - `tasks/conselho/competencia-decisoria/testar-indisponibilidade.md` — Testar indisponibilidade do Founder · Conselho › Competência decisória
 
+### Técnico Elpis — `/agente:tecnico-elpis`
+
+- `/wf:manter-saude` — Manter a saúde da Elpis · Elpis › Saúde do harness
+- `tasks/elpis/saude/jardinar-saude.md` — Jardinar a saúde da Elpis · Elpis › Saúde do harness
+
 ## Handoffs
 
-- `/wf:abstrair-cli` · Engenharia › Criação de ativos → `/wf:criar-capacidade` · Engenharia › Criação de ativos — `HC-ABSTRAIR-CRIAR`
+- `/wf:abstrair-cli` · Elpis › Criação de ativos → `/wf:criar-capacidade` · Elpis › Criação de ativos — `HC-ABSTRAIR-CRIAR`
 
 ## Conhecimento
 
@@ -268,6 +273,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 ### Engenharia
 
 - `scripts/engenharia/calcular-valor-plano.py` — Calcula cenários de plano sem rede, credenciais ou mutação.
+- `scripts/engenharia/checar-saude.py` — Checa a saúde da Elpis: estrutura, referências, frescor, contexto, memória e resíduos.
 - `scripts/engenharia/conferir-classificacao.py` — Confere a completude de um cartão preenchido de classificação de artifacts.
 - `scripts/engenharia/conferir-lexico.py` — Lista suspeitas lexicais para triagem humana, sem alterar arquivos.
 - `scripts/engenharia/conferir-recibo.py` — Confere a integridade atual das unidades no recibo de uma ficha.

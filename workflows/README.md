@@ -43,7 +43,7 @@ nunca usa `retry`: reconcilia lendo o sistema antes.
 
 ## Criando um workflow
 
-Pela task `tasks/engenharia/criacao/criar-workflow.md` (ou pelo workflow
+Pela task `tasks/elpis/criacao/criar-workflow.md` (ou pelo workflow
 `criar-capacidade`):
 
 1. Copie `template/define/_TEMPLATE-define.md` para `define/{processo}.md` e

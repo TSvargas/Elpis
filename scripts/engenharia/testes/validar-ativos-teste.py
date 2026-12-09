@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import yaml
 
@@ -132,6 +133,16 @@ class AtivosTeste(unittest.TestCase):
     def validar(self):
         return validador.validar(self.raiz)
 
+    def ficha(self, unidades):
+        ficha = self.escrever("ficha.md", "```elpis-entrega-v1\n"
+                              + json.dumps(unidades, ensure_ascii=False) + "\n```\n")
+        return ficha, hashlib.sha256(ficha.read_bytes()).hexdigest()
+
+    def cli_validador(self, *args):
+        return subprocess.run([sys.executable, "-B", str(SCRIPTS / "validar-ativos.py"),
+                               "--raiz", str(self.raiz), *map(str, args)],
+                              text=True, capture_output=True)
+
     def valido(self):
         self.agente(dependencies={"tasks": [self.T], "workflows": [self.W]}, kb_domains=["teste"])
         self.task(kb_domains=["teste"], sub="teste")
@@ -164,6 +175,274 @@ class AtivosTeste(unittest.TestCase):
         self.valido()
         self.assertEqual(self.validar(), ([], []))
         self.assertEqual(self.gerar(verificar=True), 0)
+
+    def test_pendentes_task_com_dono_novo(self):
+        self.task()
+        ficha, digest = self.ficha([{"acao": "criar", "path": ".claude/agents/autor.md",
+                                    "contem": ["tasks/engenharia/ler-ativo.md"]}])
+        estrito = self.cli_validador()
+        self.assertEqual(estrito.returncode, 1, estrito.stdout + estrito.stderr)
+        self.assertIn("agents 'autor' não existe", estrito.stdout)
+        parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(parcial.returncode, 0, parcial.stdout + parcial.stderr)
+        self.assertIn("aviso: pendente na ficha: tasks/engenharia/ler-ativo.md: agents", parcial.stdout)
+        self.assertIn("0 erro(s), 1 aviso(s)", parcial.stdout)
+        # Declarar o mesmo agente como atualização não tolera sua ausência.
+        ficha, digest = self.ficha([{"acao": "atualizar", "path": ".claude/agents/autor.md",
+                                    "antes": "0" * 64, "contem": ["futuro"]}])
+        recusado = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(recusado.returncode, 1)
+        self.assertIn("erro: tasks/engenharia/ler-ativo.md: agents", recusado.stdout)
+
+    def test_pendentes_workflow_com_condutor_novo(self):
+        self.task()
+        self.workflow()
+        self.gerar()
+        ficha, digest = self.ficha([{"acao": "criar", "path": ".claude/agents/autor.md",
+                                    "contem": ["workflows/engenharia/revisar.yaml"]}])
+        self.assertEqual(self.cli_validador().returncode, 1)
+        parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(parcial.returncode, 0, parcial.stdout + parcial.stderr)
+        self.assertIn("aviso: pendente na ficha: workflows/engenharia/revisar.yaml: conductor", parcial.stdout)
+
+    def test_pendentes_command_gerado_no_fechamento(self):
+        self.valido()
+        (self.raiz / ".claude/commands/wf/revisar.md").unlink()
+        estrito = self.cli_validador()
+        self.assertEqual(estrito.returncode, 1, estrito.stdout + estrito.stderr)
+        self.assertIn("command '.claude/commands/wf/revisar.md' inválido", estrito.stdout)
+        ficha, digest = self.ficha([{"acao": "criar", "path": ".claude/commands/wf/revisar.md",
+                                    "contem": ["revisar"]}])
+        parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(parcial.returncode, 0, parcial.stdout + parcial.stderr)
+        self.assertIn(f"aviso: pendente na ficha: {self.W}: command "
+                      "'.claude/commands/wf/revisar.md' ainda não gerado", parcial.stdout)
+        # Outro command ausente, fora da ficha, continua erro.
+        (self.raiz / ".claude/commands/agente/autor.md").unlink()
+        misto = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(misto.returncode, 1)
+        self.assertIn("erro: .claude/agents/autor.md: command '.claude/commands/agente/autor.md'",
+                      misto.stdout)
+
+    def test_pendentes_dono_existente_exige_caminho_no_contem(self):
+        self.agente()
+        self.task()
+        self.gerar()
+        path = ".claude/agents/autor.md"
+        antes = hashlib.sha256((self.raiz / path).read_bytes()).hexdigest()
+        task = "tasks/engenharia/ler-ativo.md"
+        for contem, codigo in (([task], 0), (["outro literal futuro"], 1),
+                               (["prefixo " + task], 1)):
+            with self.subTest(contem=contem):
+                ficha, digest = self.ficha([{"acao": "atualizar", "path": path,
+                                            "antes": antes, "contem": contem}])
+                parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+                self.assertEqual(parcial.returncode, codigo, parcial.stdout + parcial.stderr)
+                self.assertIn("dono 'autor' não lista o ativo em dependencies.tasks", parcial.stdout)
+                if codigo == 0:
+                    self.assertIn("aviso: pendente na ficha:", parcial.stdout)
+                    self.assertIn("0 erro(s), 1 aviso(s)", parcial.stdout)
+        # Se o literal já consta no corpo, a unidade está entregue; o erro continua estrito.
+        agente = self.raiz / path
+        agente.write_text(agente.read_text() + "\n" + task + "\n")
+        ficha, digest = self.ficha([{"acao": "atualizar", "path": path,
+                                    "antes": antes, "contem": [task]}])
+        entregue = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(entregue.returncode, 1)
+        self.assertNotIn("pendente na ficha:", entregue.stdout)
+
+    def test_pendentes_dono_lista_workflow(self):
+        self.valido()
+        self.agente(dependencies={"tasks": [self.T]}, kb_domains=["teste"])
+        path = ".claude/agents/autor.md"
+        ficha, digest = self.ficha([{"acao": "atualizar", "path": path,
+                                    "antes": hashlib.sha256((self.raiz / path).read_bytes()).hexdigest(),
+                                    "contem": [self.W]}])
+        parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(parcial.returncode, 0, parcial.stdout + parcial.stderr)
+        self.assertIn("aviso: pendente na ficha:", parcial.stdout)
+        self.assertIn("dependencies.workflows", parcial.stdout)
+
+    def test_pendentes_referencia_ausente_so_na_ficha(self):
+        self.valido()
+        futuro = "tasks/engenharia/teste/futura.md"
+        self.mudar_task("requires_tasks", [futuro])
+        ficha, digest = self.ficha([{"acao": "criar", "path": futuro, "contem": ["feito"]}])
+        parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(parcial.returncode, 0, parcial.stdout + parcial.stderr)
+        self.assertIn("aviso: pendente na ficha:", parcial.stdout)
+        self.mudar_task("requires_tasks", [futuro, "tasks/engenharia/teste/fora.md"])
+        fora = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(fora.returncode, 1)
+        self.assertIn("erro: " + self.T + ": requires_tasks 'tasks/engenharia/teste/fora.md'", fora.stdout)
+        # Um diretório no destino mantém o erro de tipo, mesmo declarado como criação.
+        self.mudar_task("requires_tasks", [futuro])
+        (self.raiz / futuro).mkdir()
+        diretorio = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+        self.assertEqual(diretorio.returncode, 1)
+        self.assertNotIn("pendente na ficha:", diretorio.stdout)
+
+    def test_pendentes_referencia_preserva_topico_e_subtopico(self):
+        self.valido()
+        for futuro, erro in (("tasks/inexistente/futura.md", "tópico 'inexistente' não registrado"),
+                             ("tasks/engenharia/inexistente/futura.md", "subtópico 'inexistente' não registrado")):
+            with self.subTest(futuro=futuro):
+                self.mudar_task("requires_tasks", [futuro])
+                ficha, digest = self.ficha([{"acao": "criar", "path": futuro, "contem": ["feito"]}])
+                parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest)
+                self.assertEqual(parcial.returncode, 1)
+                self.assertIn(erro, parcial.stdout)
+                self.assertNotIn("pendente na ficha:", parcial.stdout)
+
+    def test_pendentes_criterios_de_entrega(self):
+        dados = self.escrever("artefatos/pronto.txt", "um\ndois\n").read_bytes()
+        digest = hashlib.sha256(dados).hexdigest()
+        unidades = [{"acao": "criar", "path": "artefatos/ausente.txt", "contem": ["um"]},
+                    {"acao": "criar", "path": "artefatos/diretorio", "contem": ["um"]},
+                    {"acao": "criar", "path": "artefatos/pronto.txt", "sha256": digest},
+                    {"acao": "criar", "path": "artefatos/hash-pendente.txt", "sha256": "0" * 64},
+                    {"acao": "atualizar", "path": "artefatos/trechos.txt", "antes": "0" * 64,
+                     "contem": ["um", "dois"]},
+                    {"acao": "atualizar", "path": "artefatos/trecho-pendente.txt", "antes": "0" * 64,
+                     "contem": ["um", "três"]},
+                    {"acao": "descartar", "path": "artefatos/ignorado.txt", "antes": None, "motivo": "Coberto"}]
+        (self.raiz / "artefatos/diretorio").mkdir()
+        for path in ("hash-pendente.txt", "trechos.txt", "trecho-pendente.txt"):
+            self.escrever("artefatos/" + path, dados.decode("utf-8"))
+        ficha, sha_ficha = self.ficha(unidades)
+        pendentes = validador.pendentes_da_ficha(self.raiz, ficha, sha_ficha)
+        self.assertEqual(set(pendentes), {unidades[i]["path"] for i in (0, 1, 3, 5)})
+
+    def test_pendentes_sha_divergente_nao_valida(self):
+        ficha, _ = self.ficha([{"acao": "criar", "path": ".claude/agents/autor.md",
+                                "contem": ["feito"]}])
+        argv = ["validar-ativos.py", "--raiz", str(self.raiz), "--pendentes-da-ficha",
+                str(ficha), "--sha256-ficha", "0" * 64]
+        saida = io.StringIO()
+        with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(saida), \
+                mock.patch.object(validador, "carregar") as carregar_mock:
+            self.assertEqual(validador.main(), 1)
+        carregar_mock.assert_not_called()
+        self.assertEqual(saida.getvalue(), "erro: o conteúdo lido diverge do SHA-256 aprovado da ficha\n")
+
+    def test_pendentes_wf_confere_decisao_e_etapa(self):
+        self.task()
+        ficha, digest = self.ficha([{"acao": "criar", "path": ".claude/agents/autor.md",
+                                    "contem": ["feito"]}])
+        estado_base = {"raiz": str(self.raiz.resolve()), "estado": "rodando", "atual": "tasks",
+                       "steps": {"classificar": {"estado": "cumprido", "resposta": "1A",
+                                 "historico": [{"arquivos": {"ficha": {
+                                     "arquivo": str(ficha.resolve()), "sha256": digest}}}]}}}
+        estado_dir = self.raiz / "estado-wf"
+        for etapa in ("kb", "script", "tasks", "workflow", "agente", "fechar", "classificar", "conferir-base", "conferir-entrega"):
+            with self.subTest(etapa=etapa):
+                estado = json.loads(json.dumps(estado_base))
+                estado["atual"] = etapa
+                self.escrever(f"estado-wf/{self.raiz.name}/criar-capacidade.json", json.dumps(estado))
+                with mock.patch.dict(validador.os.environ, {"WF_ESTADO": str(estado_dir)}):
+                    parcial = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", "@wf")
+                esperado = 0 if etapa in ("kb", "script", "tasks", "workflow", "agente") else 1
+                self.assertEqual(parcial.returncode, esperado, parcial.stdout + parcial.stderr)
+                if esperado:
+                    self.assertIn("erro: ficha fora da decisão ou do passo corrente", parcial.stdout)
+                    self.assertNotIn("erro(s)", parcial.stdout)
+        for campo, valor in (("raiz", "/outra"), ("estado", "falhou"),
+                             ("produtor", "pendente"), ("resposta", "1B"),
+                             ("arquivo", str(self.raiz / "outra.md")), ("sha256", "0" * 64)):
+            with self.subTest(campo=campo):
+                estado = json.loads(json.dumps(estado_base))
+                produtor = estado["steps"]["classificar"]
+                if campo in ("raiz", "estado"):
+                    estado[campo] = valor
+                elif campo in ("produtor", "resposta"):
+                    produtor["estado" if campo == "produtor" else campo] = valor
+                else:
+                    produtor["historico"][-1]["arquivos"]["ficha"][campo] = valor
+                self.escrever(f"estado-wf/{self.raiz.name}/criar-capacidade.json", json.dumps(estado))
+                with mock.patch.dict(validador.os.environ, {"WF_ESTADO": str(estado_dir)}):
+                    recusado = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", "@wf")
+                self.assertEqual(recusado.returncode, 1, recusado.stdout + recusado.stderr)
+                self.assertTrue(recusado.stdout.startswith("erro: "), recusado.stdout)
+                self.assertNotIn("erro(s)", recusado.stdout)
+
+    def test_pendentes_exige_sha_e_exclui_outras_fases(self):
+        ficha, digest = self.ficha([{"acao": "criar", "path": "artefatos/futuro.txt", "contem": ["feito"]}])
+        sem_sha = self.cli_validador("--pendentes-da-ficha", ficha)
+        self.assertEqual(sem_sha.returncode, 2)
+        self.assertIn("--pendentes-da-ficha exige --sha256-ficha", sem_sha.stderr)
+        for fase in ("--conferir-base", "--emitir-recibo", "--conferir-entrega", "--rebasear-base", "--conferir-ativacao"):
+            with self.subTest(fase=fase):
+                extras = ["rodada", str(ficha), str(ficha)] if fase == "--conferir-ativacao" else [str(ficha)]
+                resultado = self.cli_validador("--pendentes-da-ficha", ficha, "--sha256-ficha", digest, fase, *extras)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertIn("not allowed with argument", resultado.stderr)
+
+    def ficha_com_bloco(self, unidades, bloco="chave: valor\nlista: [1, 2]\n"):
+        ficha = self.escrever("ficha.md", "# Ficha\n\n## Política\n\n```yaml\n" + bloco
+                              + "```\n\n```elpis-entrega-v1\n"
+                              + json.dumps(unidades, ensure_ascii=False) + "\n```\n")
+        return ficha, hashlib.sha256(ficha.read_bytes()).hexdigest()
+
+    def test_materializar_grava_so_criacao_com_bloco_aprovado(self):
+        bloco = "chave: valor\nlista: [1, 2]\n"
+        digest = hashlib.sha256(bloco.encode("utf-8")).hexdigest()
+        self.escrever("artefatos/existente.yaml", "antigo\n")
+        unidades = [{"acao": "criar", "path": "artefatos/contracts/POLITICA.yaml", "sha256": digest},
+                    {"acao": "criar", "path": "artefatos/sem-bloco.yaml", "sha256": "0" * 64},
+                    {"acao": "criar", "path": "artefatos/por-trecho.yaml", "contem": ["chave"]},
+                    {"acao": "atualizar", "path": "artefatos/existente.yaml",
+                     "antes": hashlib.sha256(b"antigo\n").hexdigest(), "sha256": digest}]
+        ficha, sha_ficha = self.ficha_com_bloco(unidades, bloco)
+        saida = validador.materializar(self.raiz, ficha, sha_ficha)
+        self.assertEqual(saida, f"materializado artefatos/contracts/POLITICA.yaml {digest[:12]}")
+        self.assertEqual((self.raiz / "artefatos/contracts/POLITICA.yaml").read_bytes(),
+                         bloco.encode("utf-8"))
+        self.assertFalse((self.raiz / "artefatos/sem-bloco.yaml").exists())
+        self.assertFalse((self.raiz / "artefatos/por-trecho.yaml").exists())
+        self.assertEqual((self.raiz / "artefatos/existente.yaml").read_text(), "antigo\n")
+        self.assertEqual(validador.materializar(self.raiz, ficha, sha_ficha),
+                         "já materializado artefatos/contracts/POLITICA.yaml")
+        self.escrever("artefatos/contracts/POLITICA.yaml", "alterado\n")
+        with self.assertRaisesRegex(ValueError, "destino existe com outro conteúdo"):
+            validador.materializar(self.raiz, ficha, sha_ficha)
+
+    def test_materializar_recusa_link_simbolico_e_sha_divergente(self):
+        bloco = "chave: valor\nlista: [1, 2]\n"
+        digest = hashlib.sha256(bloco.encode("utf-8")).hexdigest()
+        (self.raiz / "outro").mkdir()
+        (self.raiz / "artefatos/politicas").symlink_to(self.raiz / "outro", target_is_directory=True)
+        ficha, sha_ficha = self.ficha_com_bloco(
+            [{"acao": "criar", "path": "artefatos/politicas/POLITICA.yaml", "sha256": digest}], bloco)
+        with self.assertRaisesRegex(ValueError, "link simbólico"):
+            validador.materializar(self.raiz, ficha, sha_ficha)
+        self.assertEqual(list((self.raiz / "outro").iterdir()), [])
+        with self.assertRaisesRegex(ValueError, "diverge do SHA-256 aprovado"):
+            validador.materializar(self.raiz, ficha, "0" * 64)
+
+    def test_materializar_exige_sha_e_passo_do_wf(self):
+        bloco = "chave: valor\nlista: [1, 2]\n"
+        digest = hashlib.sha256(bloco.encode("utf-8")).hexdigest()
+        ficha, sha_ficha = self.ficha_com_bloco(
+            [{"acao": "criar", "path": "artefatos/contracts/POLITICA.yaml", "sha256": digest}], bloco)
+        sem_sha = self.cli_validador("--materializar", ficha)
+        self.assertEqual(sem_sha.returncode, 2)
+        self.assertIn("--materializar exige --sha256-ficha", sem_sha.stderr)
+        estado_dir = self.raiz / "estado-wf"
+        for etapa, esperado in (("conferir-base", 1), ("script", 1), ("materializar", 0)):
+            with self.subTest(etapa=etapa):
+                estado = {"raiz": str(self.raiz.resolve()), "estado": "rodando", "atual": etapa,
+                          "steps": {"classificar": {"estado": "cumprido", "resposta": "1A",
+                                    "historico": [{"arquivos": {"ficha": {
+                                        "arquivo": str(ficha.resolve()), "sha256": sha_ficha}}}]}}}
+                self.escrever(f"estado-wf/{self.raiz.name}/criar-capacidade.json", json.dumps(estado))
+                with mock.patch.dict(validador.os.environ, {"WF_ESTADO": str(estado_dir)}):
+                    resultado = self.cli_validador("--materializar", ficha, "--sha256-ficha", "@wf")
+                self.assertEqual(resultado.returncode, esperado, resultado.stdout + resultado.stderr)
+                if esperado:
+                    self.assertIn("erro: ficha fora da decisão ou do passo corrente", resultado.stdout)
+                    self.assertFalse((self.raiz / "artefatos/contracts/POLITICA.yaml").exists())
+                else:
+                    self.assertIn("materializado artefatos/contracts/POLITICA.yaml", resultado.stdout)
 
     def test_escopos_por_etapa_na_base_conferida(self):
         caminhos = {"kb": ["kb/_index.yaml"],

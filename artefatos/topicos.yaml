@@ -156,13 +156,9 @@ topicos:
 
   engenharia:
     nome: Engenharia
-    escopo: "A máquina: representação, engine e toolchain, stewardship técnico, Productization e a camada de criação."
+    escopo: "A máquina: representação, engine e toolchain, stewardship técnico e Productization. A camada de criação e a saúde da própria Elpis ficam no tópico elpis."
     fontes: [DR-02, DR-03, DR-06, DR-11, DR-13]
     subtopicos:
-      criacao:
-        nome: Criação de ativos
-        escopo: "A camada de criação: classificar, criar e validar ativos da Elpis."
-        fontes: []
       arquitetura:
         nome: Arquitetura
         escopo: "Arquitetura funcional mínima: sistema convergente, loop funcional, composição, promoção e nomes."
@@ -196,3 +192,17 @@ topicos:
         nome: Segurança
         escopo: Injeção de segredos, guarda da CLI e validação da credencial no processo consumidor.
         fontes: ["Nobel, 20-11-2026"]
+
+  elpis:
+    nome: Elpis
+    escopo: "A instância primária da Elpis, a da própria Orison, cuidando de si: a camada de criação de ativos e a saúde do harness, a caminho da promoção a Dark Factory. Fora do loop do Gate A: é a máquina que o executa. Instâncias em plataformas de clientes ficam fora. Decisão do Nobel em 09-12-2026."
+    fontes: ["Nobel, 09-12-2026"]
+    subtopicos:
+      criacao:
+        nome: Criação de ativos
+        escopo: "A camada de criação: classificar, criar e validar ativos da Elpis."
+        fontes: []
+      saude:
+        nome: Saúde do harness
+        escopo: "Saúde da instância primária contra context rot e doc rot: checagem por dimensão, jardinagem por regra e as provas das fases de promoção a Dark Factory. Decisão do Nobel em 09-12-2026."
+        fontes: ["Nobel, 09-12-2026"]

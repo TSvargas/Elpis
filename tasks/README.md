@@ -38,7 +38,7 @@ Score e contexto de negócio ficam no DEFINE do workflow que a usa.
 
 ## Criando uma task
 
-Pela task `tasks/engenharia/criacao/criar-task.md` (ou pelo workflow
+Pela task `tasks/elpis/criacao/criar-task.md` (ou pelo workflow
 `criar-capacidade`): copie `_template/_TEMPLATE-task.md` para
 `tasks/{topico}/{subtopico}/{verbo-objeto}.md`, preencha seguindo os princípios de
 `artefatos/README.md` e remova o que não se aplica. Declare `executor`,

@@ -348,7 +348,7 @@ carregado sem achado. [I]
 código: classificar uma necessidade de fixture, conferir base, detectar rot
 semeado, gerar commands numa raiz de teste. Roda a cada troca de versão de
 modelo ou CLI e no ciclo semanal; espera-se perto de 100%. Dono:
-`arquiteto-ativos`. [I, apoiada em D]
+`tecnico-elpis`, agente da instância primária. [I, apoiada em D]
 
 **Livro de premissas.** Cada hook, regra ou etapa de workflow registra a falha
 que compensa e o teste que a demonstra. Na troca de modelo, retira-se um
@@ -361,9 +361,10 @@ desse ciclo. [I e E: `ARCHITECTURE.md`, decisões registradas]
 Saúde passa a ser condição necessária e permanente, não etapa que se cumpre uma
 vez. Proposta [I]: nenhuma rodada autônoma com P0; nenhum P1 com peso de sempre
 carregado; P1 corrigido em até sete dias. A promoção de uma classe exige também
-autossustento demonstrado: ciclos semanais de jardinagem com a fila sob teto e
-atenção do Founder limitada às decisões dele. A sequência, os gates e os
-critérios estão no [programa](programa.md).
+autossustento demonstrado: ciclos de jardinagem por volume de mudança, com a
+fila sob teto, duas semanas de operação real e atenção do Founder limitada às
+decisões dele. A sequência, os gates e os critérios estão no
+[programa](programa.md).
 
 ## Limites
 

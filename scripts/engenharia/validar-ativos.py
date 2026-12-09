@@ -237,8 +237,9 @@ def rebasear_base(raiz: Path, ficha: Path) -> str:
     return "\n".join(linhas)
 
 
-def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = None,
-                   *, emitir_escopos: bool = False) -> str:
+def ler_ficha_conferida(raiz: Path, ficha: Path, fase: str,
+                       esperado: str | None) -> tuple[str, list[dict]]:
+    """Confere a versão aprovada e o passo autorizado antes de consumir a ficha."""
     if not ficha.is_file():
         raise ValueError("ficha ausente ou não é arquivo regular")
     bruto = ficha.read_bytes()
@@ -248,8 +249,10 @@ def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = No
         try:
             produtor = estado["steps"]["classificar"]
             evidencia = produtor["historico"][-1]["arquivos"]["ficha"]
-            passo = {"base": "conferir-base", "entrega": "conferir-entrega"}[fase]
-            if (estado["raiz"] != str(raiz.resolve()) or estado["atual"] != passo
+            passos = {"base": ("conferir-base",), "entrega": ("conferir-entrega",),
+                      "materializar": ("materializar",),
+                      "pendentes": ("kb", "script", "tasks", "workflow", "agente")}[fase]
+            if (estado["raiz"] != str(raiz.resolve()) or estado["atual"] not in passos
                     or estado["estado"] != "rodando" or produtor["estado"] != "cumprido"
                     or produtor["resposta"] != "1A" or evidencia["arquivo"] != str(ficha.resolve())):
                 raise ValueError("ficha fora da decisão ou do passo corrente")
@@ -260,7 +263,78 @@ def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = No
             raise ValueError("estado da decisão incompleto") from exc
     if esperado is not None and esperado != digest:
         raise ValueError("o conteúdo lido diverge do SHA-256 aprovado da ficha")
-    unidades = unidades_da_ficha(bruto)
+    return digest, unidades_da_ficha(bruto)
+
+
+def pendentes_da_ficha(raiz: Path, ficha: Path, esperado: str) -> dict[str, dict]:
+    """Restringe a tolerância às unidades aprovadas que ainda não cumprem a entrega."""
+    _, unidades = ler_ficha_conferida(raiz, ficha, "pendentes", esperado)
+    pendentes = {}
+    for un in unidades:
+        if un["acao"] == "descartar":
+            continue
+        destino = caminho_local(raiz, un["path"])
+        if destino != raiz.resolve() / un["path"]:
+            raise ValueError(f"{un['path']}: link simbólico não identifica o arquivo próprio da unidade")
+        if destino.is_file():
+            dados = destino.read_bytes()
+            if (hashlib.sha256(dados).hexdigest() == un["sha256"] if "sha256" in un
+                    else all(t.encode("utf-8") in dados for t in un["contem"])):
+                continue
+        pendentes[un["path"]] = un
+    return pendentes
+
+
+def blocos_cercados(texto: str) -> list[str]:
+    """Conteúdo de cada bloco cercado da ficha, com a quebra de linha final do arquivo."""
+    blocos, aberto, linhas = [], False, []
+    for linha in texto.splitlines():
+        if not aberto:
+            if linha.startswith("```"):
+                aberto, linhas = True, []
+        elif linha == "```":
+            blocos.append("\n".join(linhas) + "\n")
+            aberto = False
+        else:
+            linhas.append(linha)
+    return blocos
+
+
+def materializar(raiz: Path, ficha: Path, esperado: str) -> str:
+    """Grava a unidade a criar cujo conteúdo integral é um bloco da ficha aprovada.
+
+    Só escreve quando o SHA-256 do bloco é o da própria unidade: os bytes já foram
+    aprovados com a ficha. Unidade sem bloco correspondente fica para os Workers.
+    """
+    digest, unidades = ler_ficha_conferida(raiz, ficha, "materializar", esperado)
+    bruto = ficha.read_bytes()
+    if hashlib.sha256(bruto).hexdigest() != digest:
+        raise ValueError("a ficha mudou durante a leitura")
+    blocos = {hashlib.sha256(b.encode("utf-8")).hexdigest(): b.encode("utf-8")
+              for b in blocos_cercados(bruto.decode("utf-8"))}
+    linhas = []
+    for un in unidades:
+        if un["acao"] != "criar" or un.get("sha256") not in blocos:
+            continue
+        destino = caminho_local(raiz, un["path"])
+        if destino != raiz.resolve() / un["path"]:
+            raise ValueError(f"{un['path']}: link simbólico não identifica o arquivo próprio da unidade")
+        if destino.exists() or destino.is_symlink():
+            if (destino.is_file() and not destino.is_symlink()
+                    and hashlib.sha256(destino.read_bytes()).hexdigest() == un["sha256"]):
+                linhas.append(f"já materializado {un['path']}")
+                continue
+            raise ValueError(f"{un['path']}: destino existe com outro conteúdo")
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with destino.open("xb") as saida:
+            saida.write(blocos[un["sha256"]])
+        linhas.append(f"materializado {un['path']} {un['sha256'][:12]}")
+    return "\n".join(linhas) or "nenhuma unidade com conteúdo integral na ficha"
+
+
+def conferir_ficha(raiz: Path, ficha: Path, fase: str, esperado: str | None = None,
+                   *, emitir_escopos: bool = False) -> str:
+    digest, unidades = ler_ficha_conferida(raiz, ficha, fase, esperado)
     if fase == "base":
         exigir_teste_de_script_novo(unidades)
     recibo = ["```elpis-recibo-v1", f"ficha-sha256 {digest}"]
@@ -370,11 +444,12 @@ def campos(trecho: str) -> dict[str, str]:
 
 
 class Validador:
-    def __init__(self, inv: Inventario):
+    def __init__(self, inv: Inventario, pendentes: dict[str, dict] | None = None):
         self.inv = inv
         self.erros = list(inv.erros)
         self.avisos: list[str] = []
         self.ceilings: dict[str, str] = {}
+        self.pendentes = pendentes or {}
 
     def erro(self, origem: str, mensagem: str) -> None:
         self.erros.append(f"{origem}: {mensagem}")
@@ -419,6 +494,15 @@ class Validador:
         if match[2] and match[2] not in self.inv.topicos[match[1]]["subtopicos"]:
             self.erro(origem, f"{campo}: subtópico '{match[2]}' não registrado em '{match[1]}'")
             return
+        if self.pendentes.get(valor, {}).get("acao") == "criar":
+            try:
+                destino = caminho_local(self.inv.raiz, valor)
+                if not destino.exists():
+                    self.avisos.append(f"pendente na ficha: {origem}: {campo} '{valor}' inválido "
+                                       "(destino inexistente ou de tipo incorreto)")
+                    return
+            except (OSError, ValueError):
+                pass  # A checagem estrita abaixo conserva os erros de caminho.
         self.caminho(valor, origem, campo)
 
     def versao(self, meta: dict, origem: str) -> None:
@@ -601,7 +685,12 @@ class Validador:
 
         def agente(valor: object, origem: str, campo: str) -> None:
             if not texto(valor) or valor not in agentes:
-                self.erro(origem, f"{campo} '{valor}' não existe em .claude/agents/")
+                mensagem = f"{campo} '{valor}' não existe em .claude/agents/"
+                if (texto(valor) and self.pendentes.get(
+                        f".claude/agents/{valor}.md", {}).get("acao") == "criar"):
+                    self.avisos.append(f"pendente na ficha: {origem}: {mensagem}")
+                else:
+                    self.erro(origem, mensagem)
 
         def dono_lista(nome: object, ativo, campo: str) -> None:
             # O dono (primeiro de `agents`, ou o condutor) declara o ativo nas próprias dependências.
@@ -609,7 +698,12 @@ class Validador:
             deps = dono.meta.get("dependencies") if dono else None
             refs = deps.get(campo) if isinstance(deps, dict) else None
             if dono and ativo.relativo not in (refs if isinstance(refs, list) else []):
-                self.erro(ativo.relativo, f"dono '{nome}' não lista o ativo em dependencies.{campo}")
+                mensagem = f"dono '{nome}' não lista o ativo em dependencies.{campo}"
+                unidade = self.pendentes.get(f".claude/agents/{nome}.md", {})
+                if ativo.relativo in unidade.get("contem", []):
+                    self.avisos.append(f"pendente na ficha: {ativo.relativo}: {mensagem}")
+                else:
+                    self.erro(ativo.relativo, mensagem)
 
         for a in self.inv.agentes + self.inv.tasks:
             m, origem = a.meta, a.relativo
@@ -753,7 +847,17 @@ class Validador:
 
         esperados = {a.command for a in self.inv.commands}
         for a in self.inv.commands:
-            self.caminho(a.command.relative_to(self.inv.raiz).as_posix(), a.relativo, "command")
+            rel = a.command.relative_to(self.inv.raiz).as_posix()
+            if self.pendentes.get(rel, {}).get("acao") == "criar":
+                # O fechamento gera o command aprovado na ficha (sincronizar-commands.py).
+                try:
+                    if not caminho_local(self.inv.raiz, rel).exists():
+                        self.avisos.append(f"pendente na ficha: {a.relativo}: command '{rel}' "
+                                           "ainda não gerado")
+                        continue
+                except (OSError, ValueError):
+                    pass  # A checagem estrita abaixo conserva os erros de caminho.
+            self.caminho(rel, a.relativo, "command")
         for cmd in commands_existentes(self.inv.raiz):
             if command_gerado(self.ler(cmd)) and cmd not in esperados:
                 self.erro(str(cmd.relative_to(self.inv.raiz)), "command gerado órfão")
@@ -789,7 +893,8 @@ def main() -> int:
     fases.add_argument("--conferir-ativacao", nargs=3, metavar=("RODADA", "FICHA", "RECIBO"),
                         help="confere o recibo de leitura sanitizado com a ficha e o binding canônico")
     parser.add_argument("--sha256-ficha", help="SHA-256 aprovado ou @wf para ler a decisão corrente")
-    for flag in ("conferir-base", "emitir-recibo", "conferir-entrega"):
+    for flag in ("conferir-base", "emitir-recibo", "conferir-entrega", "pendentes-da-ficha",
+                 "materializar"):
         fases.add_argument("--" + flag, metavar="FICHA", type=Path)
     fases.add_argument("--rebasear-base", metavar="FICHA", type=Path,
                        help="atualiza o antes de arquivos alterados por terceiros, sem entrega parcial")
@@ -798,6 +903,17 @@ def main() -> int:
     args = parser.parse_args()
     if args.emitir_escopos and not args.conferir_base:
         parser.error("--emitir-escopos exige --conferir-base")
+    if args.pendentes_da_ficha and not args.sha256_ficha:
+        parser.error("--pendentes-da-ficha exige --sha256-ficha")
+    if args.materializar and not args.sha256_ficha:
+        parser.error("--materializar exige --sha256-ficha")
+    if args.materializar:
+        try:
+            print(materializar(args.raiz, args.materializar, args.sha256_ficha))
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"erro: {exc}")
+            return 1
+        return 0
     if args.rebasear_base:
         try:
             print(rebasear_base(args.raiz, args.rebasear_base))
@@ -814,10 +930,17 @@ def main() -> int:
             print(f"erro: {exc}")
             return 1
         return 0
+    pendentes = {}
+    if args.pendentes_da_ficha:
+        try:
+            pendentes = pendentes_da_ficha(args.raiz, args.pendentes_da_ficha, args.sha256_ficha)
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"erro: {exc}")
+            return 1
     inv = carregar(args.raiz)
     if args.listar:
         listar(inv)
-    erros, avisos = Validador(inv).executar()
+    erros, avisos = Validador(inv, pendentes).executar()
     if args.conferir_ativacao and not erros:
         rodada, ficha, recibo = args.conferir_ativacao
         try:

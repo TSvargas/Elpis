@@ -23,7 +23,7 @@ domínio, chave dedicada e alcance, e evidências de guarda e isolamento.
 
 ## Pré-condições
 
-Seguir `tasks/engenharia/criacao/ativar-binding.md`. O Chief demonstra
+Seguir `tasks/elpis/criacao/ativar-binding.md`. O Chief demonstra
 delegação, escopo `full_access` e isolamento da credencial no principal
 protegido do `claude`. Confere tarball, caminho e versão fixados e registra o
 digest do executável. O guarda tem a seção `resend-orison` testada. A

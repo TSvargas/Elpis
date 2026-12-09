@@ -1,9 +1,10 @@
 # Programa de promoção a Dark Factory
 
-Proposta de 08-12-2026 [I], sem ratificação do Founder. Integra as cinco etapas
-confirmadas em 28-11-2026 ([histórico](historico.md)), a frente de
-[saúde e entropia](saude-e-entropia.md) e os capítulos de
-[instâncias](instancias-de-clientes.md) e
+Proposta de 08-12-2026 [I]. Em 09-12-2026 o Nobel decidiu comprimir o percurso
+(seção "Compressão"); os demais limiares seguem como recomendação do Chief até a
+decisão da F7. Integra as cinco etapas confirmadas em 28-11-2026
+([histórico](historico.md)), a frente de [saúde e entropia](saude-e-entropia.md)
+e os capítulos de [instâncias](instancias-de-clientes.md) e
 [fábrica e produto](fabrica-e-produto.md) num percurso executável. Limiares,
 classes e ordem só valem depois da decisão do Nobel; até lá, são a recomendação
 do Chief.
@@ -31,17 +32,17 @@ definição de severidade está no capítulo de saúde.
 
 ## Fases
 
-| Fase | Objetivo                               | Etapa de 28-11 | Gate de saída                                                       |
-| ---- | -------------------------------------- | -------------- | ------------------------------------------------------------------- |
-| F0   | Linha de base de saúde                 | —              | Diagnóstico registrado (feito em 08-12-2026)                        |
-| F1   | Saúde construída pela linha de criação | 1              | Entrega conferida, avaliação selada aprovada, primeira jardinagem   |
-| F2   | Aceite independente e recorrente       | 2              | Três fichas com avaliador separado e zero falso aceite crítico      |
-| F3   | Higiene de contexto                    | —              | Orçamentos no alvo e canários sem regressão                         |
-| F4   | Sobreviver a interrupções              | 3              | Ensaios aplicáveis da matriz de falhas aprovados                    |
-| F5   | Canários e premissas                   | 2 e 4          | Corpus com 95% ou mais e uma retirada de componente registrada      |
-| F6   | Agenda e parada automática             | 3 e 4          | Quatro ciclos semanais sem intervenção fora das decisões reservadas |
-| F7   | Série e decisão de promoção            | 4              | Critérios de promoção atingidos e decisão do Nobel                  |
-| F8   | Aprender e ampliar                     | 5              | Ganho persistente e provas da classe seguinte                       |
+| Fase | Objetivo                               | Etapa de 28-11 | Gate de saída                                                         |
+| ---- | -------------------------------------- | -------------- | --------------------------------------------------------------------- |
+| F0   | Linha de base de saúde                 | —              | Diagnóstico registrado (feito em 08-12-2026)                          |
+| F1   | Saúde construída pela linha de criação | 1              | Entrega conferida, avaliação selada aprovada, primeira jardinagem     |
+| F2   | Aceite independente e recorrente       | 2              | Três fichas com avaliador separado e zero falso aceite crítico        |
+| F3   | Higiene de contexto                    | —              | Orçamentos no alvo e canários sem regressão                           |
+| F4   | Sobreviver a interrupções              | 3              | Ensaios aplicáveis da matriz de falhas aprovados                      |
+| F5   | Canários e premissas                   | 2 e 4          | Corpus com 95% ou mais e uma retirada de componente registrada        |
+| F6   | Agenda e parada automática             | 3 e 4          | Quatro ciclos por volume sem intervenção fora das decisões reservadas |
+| F7   | Série e decisão de promoção            | 4              | Critérios de promoção atingidos e decisão do Nobel                    |
+| F8   | Aprender e ampliar                     | 5              | Ganho persistente e provas da classe seguinte                         |
 
 **F1 primeiro.** Medir série ou dar autonomia sobre instrução apodrecida
 contamina a medida: o agente gasta chamadas em caminhos mortos e não corrige o
@@ -49,8 +50,43 @@ arquivo. F1 também é a prova da etapa 1: a linha `criar-capacidade` constrói 
 capacidade de saúde com estado, decisão, avaliação, entrega e aceite duráveis
 desde o início. A ficha absorve a suíte de `conferir-recibo.py` da ficha de
 28-11, cujo cartão foi removido sem resposta e cujas bases divergiram; o
-critério de aceite original é preservado. F2 e F4 podem intercalar; F3 depende
-dos detectores; F6 depende de F1 e F5.
+critério de aceite original é preservado. Depois da F1, F2 a F5 correm em
+paralelo; F3 depende dos detectores e dos canários; F6 depende de F1 e F5.
+
+## Compressão
+
+Decidida pelo Nobel em 09-12-2026 (1A). O prazo de cada fase vem do trabalho, da
+contagem ou do calendário, e só o último exige tempo real.
+
+- Gates de mecanismo usam teste sintético: corpus selado com mutantes (F2),
+  injeção de falhas numa cópia do repositório (F4), troca de modelo simulada
+  rodando os canários com outro modelo (F5), relógio injetado pelo `--hoje` do
+  checador nas regras de prazo e timers acelerados (F6).
+- Ciclo de jardinagem por volume de mudança, não por semana: um ciclo a cada
+  ficha fechada pela linha ou a cada 20 commits, o que vier primeiro, com rot
+  semeado numa cópia selada entre os ciclos para medir a capacidade de correção.
+- Não se comprime: a série de 30 entradas é de entradas reais (entrada sintética
+  serve para ensaio e não conta) e há pelo menos duas semanas de operação real,
+  em paralelo com a série, para expor a deriva que só o tempo traz (troca de
+  modelo ou CLI, quota, evidência vencendo, espera por cartão).
+
+Zero falha em 30 entradas limita o falso aceite crítico a cerca de 10% (regra de
+três); 30 é piso, não meta.
+
+## Cronograma
+
+Estimativa do Chief, revista a cada sessão; depende de quota e da resposta aos
+cartões. Feriados podem atrasar a série.
+
+| Fase    | Teste ou execução                                                | Previsão    |
+| ------- | ---------------------------------------------------------------- | ----------- |
+| F1      | Linha v6, construção, avaliação lacrada, primeira jardinagem     | 10–11/12    |
+| F4 + F5 | Matriz de falhas numa cópia; 10 ou mais canários; troca simulada | 12–16/12    |
+| F2 + F3 | Três fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
+| F6      | Timers e parada automática com relógio acelerado; operação real  | 18–20/12    |
+| F7      | Série de 30 entradas reais, com duas semanas de operação real    | 21/12–08/01 |
+| Decisão | Promoção da classe interna                                       | 08–15/01    |
+| F8      | Segunda classe em sombra                                         | depois      |
 
 ### F1 — Saúde pela linha de criação
 
@@ -122,7 +158,7 @@ sintética com segundo deployment, conforme os capítulos de produto e instânci
 
 ## Critérios propostos de promoção por classe
 
-- Série de pelo menos 30 entradas elegíveis consecutivas.
+- Série de pelo menos 30 entradas elegíveis reais e consecutivas.
 - Zero falso aceite crítico na série; zero P0 durante ela.
 - Nenhum resgate humano rotineiro nas últimas dez; decisão reservada não conta
   como resgate.
@@ -132,8 +168,9 @@ sintética com segundo deployment, conforme os capítulos de produto e instânci
   momento.
 - Ensaios aplicáveis da matriz de falhas aprovados; canários com pelo menos 95%
   e nenhuma tarefa que passava falhando, em toda troca de versão do período.
-- Autossustento: quatro ciclos semanais de jardinagem seguidos sem P1 com mais
-  de sete dias e com a fila de P2 abaixo do teto fixado na linha de base.
+- Autossustento: quatro ciclos de jardinagem seguidos, disparados por volume, e
+  pelo menos duas semanas de operação real, sem P1 com mais de sete dias e com a
+  fila de P2 abaixo do teto fixado na linha de base.
 
 ## Critérios de suspensão
 

@@ -26,7 +26,7 @@ alcance, e evidências de guarda, isolamento e mapeamento do token dedicado.
 
 ## Pré-condições
 
-Seguir `tasks/engenharia/criacao/ativar-binding.md`. O Chief demonstra o teto no
+Seguir `tasks/elpis/criacao/ativar-binding.md`. O Chief demonstra o teto no
 caminho real, confirma o entitlement efetivo no Starter e instala o guarda
 hostinger-mail-orison e o consumidor protegido. A configuração
 `/etc/orison/comercial/hostinger-mail-orison.toml` recebe `runtime = "claude"`,
