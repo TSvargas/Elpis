@@ -240,6 +240,14 @@ segundos: a F4 está cumprida na linha interna, e `modelo-ou-cli-atualizado`
 segue com os canários da F5. Fica só a exibição: `handoff pendentes` e o OCC
 ainda leem a cópia do despacho.
 
+A revisão da recuperação achou mais um risco. Despacho terminado pelo `wf` sem
+revisão do Chief fica pendente para sempre, e
+`handoff recuperar --todos --aplicar` devolveria à árvore cópias de entregas
+superadas, inclusive o teste instável da ficha 2. Desde a dotfiles `4407275`, o
+`--aplicar` só restaura arquivo que voltou ao estado de antes do Worker; o
+ensaio contra um clone da Elpis não restaurou nada dos sete despachos antigos.
+Os pendentes eternos seguem como ruído na listagem, sem risco à árvore.
+
 ### F5 — Canários e premissas
 
 Corpus de pelo menos dez tarefas corrigidas por código, rodado a cada troca de
