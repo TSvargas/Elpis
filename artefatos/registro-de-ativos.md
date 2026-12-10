@@ -3789,3 +3789,13 @@ criar 21b8c06e55bcb4169ffe226f6104816745b01e160968549370b6dfeedda24e62 scripts/e
 atualizar c71370d31151210a801b913d78a0a7337cf63567434def1bbaaf09ffd2cba660 scripts/README.md
 atualizar a05e5ce4d064df6f07f04be421bc7195855b471e309ffc33eb99b054e595127c README.md
 ```
+
+## 10-12-2026 · Linha criar-capacidade v11
+
+Piece `p-261210-01`, da retro do arc `arc-261209-231757-w1`: no fechamento do
+comando `elpis` v1, o passo `fechar` não rodou os conversores Codex, porque o
+escopo vindo da ficha não incluía `.codex/`, e o Chief conferiu os espelhos à
+mão. O passo passa a rodar os conversores só quando o escopo inclui `.codex/`;
+sem isso, confere os espelhos com `elpis sincronizar --verificar`, que só lê, e
+devolve divergência ao Chief como ficha incompleta. Validação:
+`validar-ativos.py` com 0 erro e `wf plano` da linha sem erro.

@@ -1,6 +1,6 @@
 id: "criar-capacidade"
 name: "Criar capacidade"
-version: v10
+version: v11
 description: >-
   Transforma uma necessidade de trabalho, ou material de outra filebase, em
   ativos de inteligência (KB, script, task, workflow, agente e commands),
@@ -141,10 +141,13 @@ steps:
       ficha: "{steps.classificar.outputs.ficha}"
     does: >-
       Roda python3 scripts/engenharia/sincronizar-commands.py (commands, greeting
-      dos agentes e índice do README), a projeção Codex dos agentes
-      novos ou alterados (node .codex/tools/convert-claude-agents.cjs),
-      node .codex/tools/convert-claude-commands.cjs e
-      python3 scripts/engenharia/validar-ativos.py, devolve ao Chief correções fora de seu escopo e anexa
+      dos agentes e índice do README) e python3 scripts/engenharia/validar-ativos.py.
+      Os conversores Codex (node .codex/tools/convert-claude-agents.cjs e
+      node .codex/tools/convert-claude-commands.cjs) só rodam quando o escopo do
+      passo inclui .codex/; sem isso, confere os espelhos com
+      python3 scripts/engenharia/elpis.py sincronizar --verificar, que só lê e
+      trabalha numa cópia temporária, e devolve divergência ao Chief como ficha
+      incompleta. Devolve ao Chief correções fora de seu escopo e anexa
       a entrada da capacidade em artefatos/registro-de-ativos.md, com origem,
       escopo de validade e teste de cada unidade promovida. Inclui na entrada
       o bloco gerado por validar-ativos.py --emitir-recibo FICHA. Se o comando
