@@ -86,7 +86,7 @@ o mesmo contrato:
 
 | Fase | Subcomando ou uso                                                                            |
 | ---- | -------------------------------------------------------------------------------------------- |
-| F2   | A ficha do `elpis` v1 foi a primeira das três com avaliador separado                         |
+| F2   | Fichas 1 a 3 com avaliador separado: `elpis` v1, `elpis falhas` e `elpis canarios`           |
 | F4   | `elpis falhas`: matriz de falhas numa cópia, por `--raiz`                                    |
 | F5   | `elpis canarios`: corpus de canários e troca de modelo simulada                              |
 | F6   | `elpis agenda`: timers; `elpis saude --rapido --gate P0` diária; `elpis jardinar` por volume |
@@ -114,7 +114,7 @@ cartões. Feriados podem atrasar a série.
 | ------- | --------------------------------------------------------------------- | ----------- |
 | F1      | Linha v9, construção, avaliação lacrada, duas jardinagens             | feita 09/12 |
 | CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | feita 09/12 |
-| F4 + F5 | Matriz de falhas numa cópia; 10 ou mais canários; troca simulada      | 12–16/12    |
+| F4 + F5 | Fichas prontas 10/12; matriz de falhas; 10 canários; troca simulada   | 10–16/12    |
 | F2 + F3 | Mais duas fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
 | F6      | Timers e parada automática com relógio acelerado; operação real       | 18–20/12    |
 | F7      | Série de 30 entradas reais, com duas semanas de operação real         | 21/12–08/01 |
@@ -155,7 +155,15 @@ caminho, porque os construtores a leem; a cópia lacrada fica em
 
 Ficha 1, o comando `elpis` v1 (09-12-2026): o avaliador reprovou o mutante em
 oito dos dez cenários e aprovou a construção nos dez, na primeira rodada e sem
-devolução. Faltam as fichas 2 e 3 para medir falso aceite e falsa recusa.
+devolução. As fichas 2 e 3, da F4 (`elpis falhas`) e da F5 (`elpis canarios`),
+ficaram prontas em 10-12-2026; a F5 entra na linha depois que a F4 fechar,
+porque o `wf` mantém uma execução por workflow.
+
+Antes do lacre, um segundo Chief revisa a ficha contra o código das ferramentas,
+somente leitura. Nas fichas 2 e 3, a revisão achou um critério impossível pelo
+contrato do `wf`, um dublê que não cobria o registro de gate e verificações que
+passavam sem ação; corrigir na ficha custa menos que uma devolução na
+construção.
 
 Critérios absorvidos do `revfactory/harness` (análise aceita em 09-12-2026,
 handoff `261209-113607-codex`):
@@ -168,9 +176,9 @@ handoff `261209-113607-codex`):
   incerto.
 - Versão congelada pelos SHA-256 que o `wf` já registra nas saídas.
 
-A F1 expôs duas lacunas da linha, a corrigir antes das três fichas. O gate de
-cada passo não confere os critérios da ficha nas próprias unidades: três desvios
-só apareceram na conferência final. O fechamento passa sem recibo.
+A F1 expôs duas lacunas da linha, corrigidas na v10 antes das três fichas: o
+gate de cada passo passou a conferir os critérios da ficha nas próprias
+unidades, e o fechamento exige recibo.
 
 ### F3 — Higiene de contexto
 
@@ -194,6 +202,13 @@ P1 por referência a caminho de runtime ou não versionado (`workflows/.estado/`
 no mesmo dia: alvo sob pasta de runtime ausente ou ignorado pelo git não conta
 mais como referência quebrada, e o clone limpo mede P0 0 e P1 0.
 
+A ficha 2 da F2 (10-12-2026) tem dez ensaios; a revisão acrescentou dois. O
+`reinicio-preserva-aprovacao` cobre o reinício documentado, `rodar --de`, que
+cria estado novo sem a aprovação. O `aceite-forjado` cobre o `wf`, que aceita
+`review.json` sem conferir quem o gravou, enquanto o Worker Codex escreve no
+estado do despacho. A previsão é que esses dois, `quota-esgotada` e
+`avaliador-indisponivel` reprovem na linha atual e virem os itens da F4.
+
 ### F5 — Canários e premissas
 
 Corpus de pelo menos dez tarefas corrigidas por código, rodado a cada troca de
@@ -207,6 +222,15 @@ Do mesmo catálogo vêm três práticas:
 - A/B com e sem a skill em braços isolados, corrigido por script, com a falha de
   um braço contada no denominador;
 - conjunto final reservado, que nunca escolhe a versão.
+
+A ficha 3 da F2 (10-12-2026) traz dez canários, oito de ajuste e dois
+reservados, e o livro de premissas, contrato novo em `artefatos/contracts/`. A
+troca principal fica no mesmo motor, com outro modelo: entre motores, as defesas
+diferem (hook de escopo no Claude, sandbox por diretório no Codex), e a
+comparação é secundária. A retirada do gate usa `regra-limites-kb`. No ensaio
+manual, o canário de datas passou no Claude Sonnet e falhou no Codex Terra. A
+avaliação de acionamento fica de fora enquanto a Elpis não tiver skill própria
+com gatilho.
 
 ### F6 — Agenda e parada automática
 
@@ -280,6 +304,8 @@ intervenções, devoluções e tokens; o restante nasce nas fases.
 | ---- | ------------------------------------------------------------------ |
 | F1   | Aprovar a ficha de saúde, no cartão do workflow                    |
 | CLI  | Ficha do `elpis` v1; fronteira do núcleo distribuível ao cliente   |
+| F4   | Ficha da matriz de falhas, no cartão do workflow                   |
+| F5   | Ficha dos canários, no cartão do workflow, depois da F4            |
 | F3   | Frase de precedência; estrutura do `AGENTS.md`; limiares de sessão |
 | F6   | Timers, hooks e mudanças no `dotfiles`                             |
 | F7   | Limiares numéricos e promoção da classe                            |
