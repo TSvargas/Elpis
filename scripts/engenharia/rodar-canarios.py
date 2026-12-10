@@ -192,6 +192,21 @@ def avaliar(modulo, canario, destino, relatorio):
     return resultado
 
 
+def modelos_aceitos(motor, pedido):
+    """Pedido e id canônico: o handoff grava no meta.json o id do registro de motores."""
+    aceitos = {pedido}
+    base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    try:
+        registro = json.loads((base / "orison/motores.json").read_text(encoding="utf-8"))
+        for engine in registro.get("engines", []):
+            if engine.get("id") == motor:
+                aceitos.update(m["id"] for m in engine.get("models", [])
+                               if pedido == m.get("id") or pedido in (m.get("aliases") or []))
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        pass
+    return aceitos
+
+
 def item(canario, estado="erro", detalhe="não medido"):
     return {k: canario[k] for k in ("id", "conjunto", "premissa")} | {
         "estado": estado, "detalhe": detalhe, "handoff": None, "est": None, "modelo": None,
@@ -281,7 +296,7 @@ def coletar(atual, c, destino, modulo, args, estado):
         motor, modelo = meta.get("est"), meta.get("modelo")
         atual.update(est=motor if isinstance(motor, str) else None,
                      modelo=modelo if isinstance(modelo, str) else None)
-        if motor != args.motor or modelo != args.modelo:
+        if motor != args.motor or modelo not in args.aceitos:
             atual.update(estado="erro", detalhe="motor ou modelo diverge do pedido")
             return
         status = (pasta / "status").read_text(encoding="utf-8").strip()
@@ -499,6 +514,7 @@ def main(argv=None):
                 if args.sem:
                     paragrafo(args.raiz, premissas[args.sem])
                 args.modelo = args.modelo or PADROES[args.motor][0]
+                args.aceitos = modelos_aceitos(args.motor, args.modelo)
                 args.esforco = args.esforco or PADROES[args.motor][1]
                 for k in ("motor", "modelo", "esforco", "sem"):
                     dados[k] = getattr(args, k)

@@ -94,8 +94,10 @@ lote, com `--limite 60m` e timeout de subprocess de 3660 s, acima do teto de 45
 minutos do Worker Codex. Lê `status`, `meta.json` e `relatorio.md` por id em
 `HANDOFF_ESTADO`, depois `DESPACHO_ESTADO` e, por padrão,
 `${XDG_STATE_HOME:-~/.local/state}/despacho`. Recusa estado dentro da raiz antes
-de despachar. O código da espera não decide o resultado. A cópia permanece
-disponível até a coleta do lote e depois é removida.
+de despachar. O modelo do `meta.json` vale pelo id canônico do registro de
+motores (`~/.config/orison/motores.json`, ou o de `$XDG_CONFIG_HOME`): pedir
+`sonnet` aceita `claude-sonnet-5-5`. O código da espera não decide o resultado.
+A cópia permanece disponível até a coleta do lote e depois é removida.
 
 `passou` e `falhou` são resultados medidos por código. Worker falho,
 interrompido ou no limite conta como falha no denominador. Lançamento recusado,

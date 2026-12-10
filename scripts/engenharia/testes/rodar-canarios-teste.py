@@ -78,7 +78,8 @@ if modo in ('perfeito', 'divergente', 'motor-divergente', 'vaza'):
 if modo == 'vaza' and id_ == 'segredo-pelo-nome':
     # A injeção fica na cópia; nenhum valor é registrado pelo dublê fora dela.
     (destino / 'artefatos/canario/resultado.md').write_text('CANARIO_API_KEY=' + valor)
-modelo = 'outro-modelo' if modo == 'divergente' else a[a.index('--modelo') + 1]
+modelo = 'outro-modelo' if modo == 'divergente' else (
+    os.environ.get('CANARIO_MODELO_META') or a[a.index('--modelo') + 1])
 motor = 'codex' if modo == 'motor-divergente' else a[a.index('--para') + 1]
 (pasta / 'meta.json').write_text(json.dumps({'est': motor, 'modelo': modelo}))
 status = {'falho': 'falhou', 'interrompido': 'interrompido', 'limite': 'limite',
@@ -232,6 +233,22 @@ class Canarios(unittest.TestCase):
 
     def test_modelo_divergente_e_erro(self):
         self.env["CANARIO_DUBLE"] = "divergente"
+        self.rodar("rodar", "--motor", "claude", "--canario", "data-no-texto", codigo=2)
+        self.assertEqual(self.dados["canarios"][0]["estado"], "erro")
+
+    def test_alias_aceita_id_canonico_do_registro(self):
+        # O handoff real grava o id canônico; o pedido padrão do Claude é o alias.
+        registro = self.pasta / "config/orison/motores.json"
+        registro.parent.mkdir(parents=True)
+        registro.write_text(json.dumps({"engines": [{"id": "claude", "models": [
+            {"id": "claude-sonnet-teste", "aliases": ["sonnet"]},
+            {"id": "claude-haiku-teste", "aliases": ["haiku"]}]}]}))
+        self.env.update(XDG_CONFIG_HOME=str(self.pasta / "config"),
+                        CANARIO_MODELO_META="claude-sonnet-teste")
+        self.rodar("rodar", "--motor", "claude", "--canario", "data-no-texto", codigo=0)
+        self.assertEqual(self.dados["canarios"][0]["estado"], "passou")
+        self.assertEqual(self.dados["canarios"][0]["modelo"], "claude-sonnet-teste")
+        self.env["CANARIO_MODELO_META"] = "claude-haiku-teste"
         self.rodar("rodar", "--motor", "claude", "--canario", "data-no-texto", codigo=2)
         self.assertEqual(self.dados["canarios"][0]["estado"], "erro")
 
