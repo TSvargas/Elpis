@@ -149,9 +149,12 @@ p-261209-01: na F1, fazê-lo à mão custou 493.500 tokens de saída do Chief).
 O briefing do avaliador fixa, desde a primeira versão, o orçamento de tempo por
 cenário, a precondição de cada gerador, critérios de saída estritos e as
 dependências fora do clone; a falta deles custou um segundo handoff na ficha 1
-(piece p-261209-06). A ficha cita o SHA-256 e o contrato do avaliador, nunca o
-caminho, porque os construtores a leem; a cópia lacrada fica em
-`~/.local/state/orison-avaliacao/<ficha>/`, sem escrita.
+(piece p-261209-06). Fixa também a linha base esperada: nenhum caso aplicável em
+`erro` e aprovados os casos que a unidade já prova; sem isso, os mutantes viram
+não informativos e o avaliador aprova uma construção quebrada, o que custou uma
+devolução na ficha 2 (piece p-261210-02). A ficha cita o SHA-256 e o contrato do
+avaliador, nunca o caminho, porque os construtores a leem; a cópia lacrada fica
+em `~/.local/state/orison-avaliacao/<ficha>/`, sem escrita.
 
 Ficha 1, o comando `elpis` v1 (09-12-2026): o avaliador reprovou o mutante em
 oito dos dez cenários e aprovou a construção nos dez, na primeira rodada e sem
