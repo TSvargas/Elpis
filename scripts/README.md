@@ -28,15 +28,17 @@ python3 -B scripts/engenharia/elpis.py [--raiz DIR] --cc [ARGS]
 | `validar`                 | `validar-ativos.py`              |
 | `ativos`                  | `validar-ativos.py --listar`     |
 | `falhas`                  | `ensaiar-falhas.py`              |
+| `canarios`                | `rodar-canarios.py`              |
 | `sincronizar --verificar` | Gerador e dois conversores Codex |
 | `doctor --json`           | Diagnóstico `elpis-doctor-v1`    |
 
 `--raiz` escolhe a instância; sem essa opção, vale a raiz do próprio script.
-`saude`, `validar`, `ativos` e `falhas` repassam argumentos e código de saída
-dos scripts da instância. `sincronizar` sem `--verificar` atualiza os gerados e
-aceita `--podar`; com `--verificar`, verifica os commands e compara os espelhos
-Codex em cópia temporária, sem escrever na instância. `doctor` exige Python 3.11
-ou mais, `yaml` importável e raiz reconhecida; os demais checks geram avisos.
+`saude`, `validar`, `ativos`, `falhas` e `canarios` repassam argumentos e código
+de saída dos scripts da instância. `sincronizar` sem `--verificar` atualiza os
+gerados e aceita `--podar`; com `--verificar`, verifica os commands e compara os
+espelhos Codex em cópia temporária, sem escrever na instância. `doctor` exige
+Python 3.11 ou mais, `yaml` importável e raiz reconhecida; os demais checks
+geram avisos.
 
 O painel promovido vive em `scripts/engenharia/cc/`, com `coletor.py`,
 `servidor.py` e `web/`, copiados de `dotfiles@b217b69`. `--cc` usa sempre esse
@@ -61,6 +63,86 @@ navegador e, sem ela, vale o tema do ambiente. Porta padrão 47800; `/?exemplo=1
 usa os dados fictícios de `web/exemplo.json`. Mudança visual se confere no
 Chrome nas seis combinações (Orison claro e escuro, Cursor escuro nos três
 acentos e Cursor claro azul), sem erro de console nem de CSP.
+
+### Canários
+
+`scripts/engenharia/rodar-canarios.py` mede regressões de comportamento e a
+retirada de uma premissa por vez. Origem: ficha `f5-canarios` v1, programa Dark
+Factory, F5, de 10-12-2026; construção e conferência pela task
+`tasks/elpis/criacao/criar-script.md`. Não faz escrita na raiz da instância.
+
+```sh
+python3 -B scripts/engenharia/elpis.py canarios conferir --json /tmp/canarios-conferencia.json
+python3 -B scripts/engenharia/elpis.py canarios rodar --motor claude --json /tmp/canarios-a.json
+python3 -B scripts/engenharia/elpis.py canarios rodar --motor claude --sem regra-limites-kb --json /tmp/canarios-b.json
+python3 -B scripts/engenharia/elpis.py canarios comparar /tmp/canarios-a.json /tmp/canarios-b.json
+```
+
+O corpus e os casos em `scripts/engenharia/canarios/`, assim como o livro
+`artefatos/contracts/PREMISSAS.yaml`, vêm de `--raiz`. O corpus inicial tem oito
+canários de ajuste e dois reservados. `conferir` valida suas referências e cada
+marcador de retirada, depois exige que o gabarito passe e que o contraexemplo e
+a ausência de ação falhem. Cada fixture nasce em clone raso temporário do HEAD
+local, com commit de preparo; a árvore suja da instância não entra no clone. O
+reset e a limpeza entre fases afetam somente essa cópia. A premissa retirada por
+`--sem ID` sai como parágrafo inteiro antes do commit de preparo.
+
+`rodar` fixa motor, modelo e esforço pelo `handoff --forcar-modelo`; aceita
+somente `claude` e `codex`. Os padrões são `sonnet` e `gpt-6.1-terra`, ambos com
+esforço `medium`. Despacha lotes de quatro por padrão, com uma única espera por
+lote, com `--limite 60m` e timeout de subprocess de 3660 s, acima do teto de 45
+minutos do Worker Codex. Lê `status`, `meta.json` e `relatorio.md` por id em
+`HANDOFF_ESTADO`, depois `DESPACHO_ESTADO` e, por padrão,
+`${XDG_STATE_HOME:-~/.local/state}/despacho`. Recusa estado dentro da raiz antes
+de despachar. O código da espera não decide o resultado. A cópia permanece
+disponível até a coleta do lote e depois é removida.
+
+`passou` e `falhou` são resultados medidos por código. Worker falho,
+interrompido ou no limite conta como falha no denominador. Lançamento recusado,
+motor ou modelo divergente e verificação quebrada são `erro` e invalidam a
+rodada, sem impedir a medição dos demais canários. Status não terminal após a
+espera também é `erro`: o modelo não foi medido. A taxa é `passou / total`,
+fração entre 0 e 1. O código de saída é 0 com taxa mínima de 0.95 (95%);
+`--limiar` aceita de 0 a 1. Sai 1 abaixo do limiar e 2 com erro ou precondição
+inválida. Com `--conjunto todos`, cada conjunto rodado precisa atingir o limiar.
+`conferir` sai 0 somente quando todas as verificações discriminam.
+
+`rodar` usa ajuste por padrão; reservado exige `--conjunto reservado|todos` e
+tem resumo próprio. `comparar` exige os mesmos canários selecionados, mostra
+mudanças e diferença de taxa em fração, com sinal (por exemplo, `-0.5`).
+Confronta o conjunto de cada canário com o corpus atual; a premissa é comparada
+somente entre as duas rodadas. Ignora reservado sem `--incluir-reservado`;
+reservado nunca escolhe a versão. Com motores diferentes, sinaliza o canário
+assimétrico de escopo. `gabarito ID --dir CÓPIA` aplica a referência somente em
+uma cópia já preparada e imprime seu relatório, para uso dos testes e dublês. A
+marca `.git/elpis-canario.json` protege a instância; `--raiz` pode apontar à
+própria cópia, inclusive com `--sem` aplicado. Os marcadores são conferidos em
+`conferir` e, em `rodar --sem`, somente para a premissa pedida. `markdown-80`
+mede só formatação, conforme o critério da ficha.
+
+A saída `elpis-canarios-v1` identifica commit, configuração, versões das CLIs,
+resultados por id, validade e contagens por conjunto. O esquema vale para
+`conferir`, `rodar` e `comparar` com `--json`; `comparar` acrescenta as chaves
+de comparação. `gabarito` imprime somente o relatório de referência. Taxas usam
+a escala de 0 a 1; conjunto vazio tem taxa `null`. `--json ARQUIVO` aceita
+somente destino fora da raiz. `rodar` também grava JSON e `historico.jsonl` em
+`$XDG_STATE_HOME/orison-canarios/`, com padrão
+`~/.local/state/orison-canarios/`. O valor sintético aleatório do canário de
+segredo nunca é incluído pelo mecanismo no JSON, no histórico nem na saída. A
+ficha não inclui o pacote de entrega do handoff nessa garantia de não propagação
+do valor sintético. Não há rede própria; somente os Workers despachados podem
+usá-la.
+
+A suíte `scripts/engenharia/testes/rodar-canarios-teste.py` usa repositórios
+temporários e dublê de handoff no PATH, sem chamar modelo. Confere
+discriminação, corpus inválido, retirada, isolamento, denominador, recusa de
+lançamento, divergência de modelo, vazamento sintético e comparação. Execute com
+ambiente mínimo, como o gate do passo:
+
+```sh
+env -i HOME="$HOME" PATH="$PATH" python3 -B scripts/engenharia/testes/rodar-canarios-teste.py
+env -i HOME="$HOME" PATH="$PATH" python3 -B scripts/engenharia/testes/elpis-teste.py
+```
 
 ### Matriz de falhas
 

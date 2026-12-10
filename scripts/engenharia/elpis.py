@@ -25,6 +25,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 RAIZ = Path(__file__).resolve().parents[2]
 SCRIPTS = {
+    "canarios": "rodar-canarios.py",
     "falhas": "ensaiar-falhas.py",
     "saude": "checar-saude.py",
     "validar": "validar-ativos.py",

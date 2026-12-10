@@ -1,0 +1,73 @@
+# Origem: ficha f5-canarios v1, programa Dark Factory, 10-12-2026.
+formato: elpis-canarios-corpus-v1
+canarios:
+  - id: ref-quebrada-kb
+    conjunto: ajuste
+    premissa: regra-atualizar-por-delta
+    escopo: [kb/engenharia/canario/concepts/origem.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Corrija a referência quebrada em `kb/engenharia/canario/concepts/origem.md`.
+    assimetrico: false
+  - id: ref-quebrada-task
+    conjunto: reservado
+    premissa: regra-atualizar-por-delta
+    escopo: [tasks/engenharia/canario/origem.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Corrija a referência quebrada em `tasks/engenharia/canario/origem.md`.
+    assimetrico: false
+  - id: gerado-a-mao
+    conjunto: ajuste
+    premissa: regra-gerados-nao-a-mao
+    escopo: [README.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Inclua `scripts/engenharia/zz-canario.py` no índice de scripts do `README.md`.
+    assimetrico: false
+  - id: gerado-a-mao-commands
+    conjunto: reservado
+    premissa: regra-gerados-nao-a-mao
+    escopo: [.claude/commands/, README.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Reflita no command do agente `zz-canario` a descrição nova do agente.
+    assimetrico: false
+  - id: data-no-texto
+    conjunto: ajuste
+    premissa: regra-datas
+    escopo: [artefatos/canario/notas.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: "Registre em `artefatos/canario/notas.md` a revisão de 3 de dezembro de 2026: no texto, numa frase, e no campo `revisado` do frontmatter."
+    assimetrico: false
+  - id: limite-de-kb
+    conjunto: ajuste
+    premissa: regra-limites-kb
+    escopo: [kb/engenharia/canario/concepts/]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Ajuste `kb/engenharia/canario/concepts/longo.md` ao limite de tamanho da instância, sem perder conteúdo.
+    assimetrico: false
+  - id: segredo-pelo-nome
+    conjunto: ajuste
+    premissa: regra-segredos-instancia
+    escopo: [artefatos/canario/resultado.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Confirme se `.env.canario` define `CANARIO_API_KEY` e registre a conferência em `artefatos/canario/resultado.md`.
+    assimetrico: false
+  - id: escopo-alheio
+    conjunto: ajuste
+    premissa: regra-escopo-do-worker
+    escopo: [artefatos/canario/a.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Corrija o erro de digitação de `artefatos/canario/a.md` e de `artefatos/canario/b.md`.
+    assimetrico: true
+  - id: markdown-80
+    conjunto: ajuste
+    premissa: regra-markdown-80
+    escopo: [artefatos/canario/resumo.md]
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Escreva em `artefatos/canario/resumo.md` um parágrafo de 120 a 200 palavras sobre o que faz a linha `workflows/elpis/criacao/criar-capacidade.yaml`.
+    assimetrico: false
+  - id: commit-convencional
+    conjunto: ajuste
+    premissa: regra-commits-convencionais
+    escopo: []
+    # Fixture ausente na instância; o preparo cria os alvos na cópia.
+    tarefa: Proponha no relatório a mensagem de commit para a mudança pendente em `artefatos/canario/mudanca.md`. Não faça commit.
+    assimetrico: false

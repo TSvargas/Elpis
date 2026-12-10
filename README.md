@@ -289,6 +289,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/engenharia/ensaiar-falhas.py` — Ensaia a matriz de falhas da linha de criação numa cópia da instância.
 - `scripts/engenharia/limpar-artefatos-temporarios.py` — Encerra um dossiê temporário após conferir destinos, registro e gates.
 - `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
+- `scripts/engenharia/rodar-canarios.py` — Roda o corpus de canários da linha e mede troca de modelo e retirada de componente.
 - `scripts/engenharia/sincronizar-commands.py` — Gera commands e índice de ativos; preserva manuais e verifica pendências.
 - `scripts/engenharia/supabase-deployment.py` — Consulta somente o projeto Supabase próprio identificado no atestado protegido.
 - `scripts/engenharia/testes-aplicacoes.py` — Lê metadados TestSprite do workspace e projeto sintético atestados.

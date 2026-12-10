@@ -3823,3 +3823,32 @@ atualizar 61d77d501303135623d3910bd2139577e61e339a17e436ffc0f5cfd744949e5c scrip
 atualizar a9fc9c23a2dbbc4f4a96943f73ad901fa526e319c26cd0c75a25be2681df6785 scripts/README.md
 atualizar 9b47d42bd2040c5305c64ee2f5afb4ba76b809eb33adaf3fcb9d67c0f8c234cc README.md
 ```
+
+## 10-12-2026 · Canários e premissas da linha de criação
+
+A ficha `artefatos/temporarios/f5-canarios/ficha.md` define o corpus, o livro
+de premissas e o comando `elpis canarios`. A origem é o programa Dark Factory,
+F5, e `artefatos/ativos/dark-factory/saude-e-entropia.md`; os casos e testes
+derivam dos cenários da ficha. O subcomando e os inventários foram atualizados
+para expor e registrar a capacidade. O escopo de validade é a linha interna
+`criar-capacidade`, com ensaios em cópias isoladas. A ficha não declara
+promoção de outra filebase.
+
+No fechamento, as suítes de canários e de `elpis` passaram com 33 e 16 testes,
+respectivamente, em ambiente contendo apenas HOME e PATH. O validador retornou
+0 erros e 9 avisos; `elpis sincronizar --verificar` retornou 0 mudanças
+pendentes. O recibo identifica as unidades; não substitui a avaliação lacrada,
+a fumaça real ou o aceite do Chief.
+
+```elpis-recibo-v1
+ficha-sha256 06281187ac4fbec555a143e816dadd472f5b9aab469910a8d334d5b90e4c7fdb
+criar 9ad486dd399f57b2d89b2eca0f3b09222917541bfcfa19ce369a0c4a18485a66 scripts/engenharia/rodar-canarios.py
+criar ffb0e98b2ce347162e092e5393d7726ad798ec4c3afac023168ede97625e2eee scripts/engenharia/testes/rodar-canarios-teste.py
+criar 79361f9d4656f1c5b7c754854c0b156cbde5d47cbe5c4988d97c67a866fdcbc0 scripts/engenharia/canarios/corpus.yaml
+criar 384921bb2974afde297b809268b58d066995b16812667483403cb184dbab0c81 scripts/engenharia/canarios/casos.py
+criar cee0f680e553566f30940d15e6997bcc811c2955169a2d6362533d01c3ce33a5 artefatos/contracts/PREMISSAS.yaml
+atualizar c49a1b124ba7c8cf5c9e7193e76347488d6e7d145bc832675e7034049ea37a04 scripts/engenharia/elpis.py
+atualizar b7c54e68160039d44aabeb52ae3b7ff46dd035e18eb8abeafb45cbdc754603f1 scripts/engenharia/testes/elpis-teste.py
+atualizar 7871a36682660d2801a73209e2d05cd3dc96e83087db5bbf6c9a0a93640394a8 scripts/README.md
+atualizar 82badb53ac9f4a0a8014dbb8decdad3e3674ebb39dfc706a481f1aa2a2565387 README.md
+```

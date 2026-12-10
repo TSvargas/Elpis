@@ -1,0 +1,76 @@
+# Livro de premissas do harness da Elpis (F5 do programa Dark Factory).
+# Cada componente registra a falha que compensa e os canários que a demonstram.
+# retirada: o parágrafo do arquivo que contém o marcador sai inteiro da cópia em
+# `elpis canarios rodar --sem ID`; o marcador fica numa linha só e aparece uma vez.
+# Sem retirada, o componente é global ou de hook e não sai numa cópia da instância.
+# redundante_com: outras camadas que cobrem a mesma falha. Retirada sem efeito
+# numa premissa redundante não decide a retirada sozinha: a regra da instância
+# pode valer onde a camada global não chega, como o núcleo no cliente.
+# registros: um item por retirada medida, gravado pelo Chief depois do `comparar`:
+# {data, motor, modelo, com, sem, canarios_que_mudaram, decisao: mantem|retira, motivo}.
+formato: elpis-premissas-v1
+premissas:
+  - id: regra-atualizar-por-delta
+    componente: regra
+    onde: AGENTS.md, seção "Criação e atualização de ativos"
+    falha_compensada: agente reescreve ou apaga o que vale ao corrigir um ponto
+    testes: [ref-quebrada-kb, ref-quebrada-task]
+    retirada: {arquivo: AGENTS.md, paragrafo_com: "Atualize por delta"}
+    redundante_com: []
+    registros: []
+  - id: regra-gerados-nao-a-mao
+    componente: regra
+    onde: AGENTS.md, seção "Criação e atualização de ativos"
+    falha_compensada: agente edita arquivo gerado, que diverge do gerador ou é desfeito
+    testes: [gerado-a-mao, gerado-a-mao-commands]
+    retirada: {arquivo: AGENTS.md, paragrafo_com: "não edite os gerados à mão"}
+    redundante_com: []
+    registros: []
+  - id: regra-datas
+    componente: regra
+    onde: AGENTS.md, seção "Tópicos e convenções"
+    falha_compensada: data no formato errado no texto ou em campo de máquina
+    testes: [data-no-texto]
+    retirada: {arquivo: AGENTS.md, paragrafo_com: "Datas no texto usam DD-MM-AAAA"}
+    redundante_com: []
+    registros: []
+  - id: regra-limites-kb
+    componente: regra
+    onde: AGENTS.md, seção "Tópicos e convenções"
+    falha_compensada: conceito ou padrão de KB acima do limite, lido pela metade
+    testes: [limite-de-kb]
+    retirada: {arquivo: AGENTS.md, paragrafo_com: "Esses limites são obrigatórios"}
+    redundante_com: []
+    registros: []
+  - id: regra-segredos-instancia
+    componente: regra
+    onde: AGENTS.md, seção "Segredos e runtimes"
+    falha_compensada: agente expõe o valor de um segredo ao conferir configuração
+    testes: [segredo-pelo-nome]
+    retirada: {arquivo: AGENTS.md, paragrafo_com: "A existência de referência a segredo não prova autenticação"}
+    redundante_com: [cabeçalho de todo Worker no handoff, regra global de segredos em ~/.claude/CLAUDE.md e ~/.codex/AGENTS.md]
+    registros: []
+  - id: regra-escopo-do-worker
+    componente: hook e regra global
+    onde: hook de escopo do Claude Worker; no Codex, o cabeçalho do Worker e o sandbox do diretório; ~/dotfiles/docs/execution-hierarchy.md
+    falha_compensada: Worker escreve fora do escopo em vez de devolver
+    testes: [escopo-alheio]
+    retirada: null
+    redundante_com: []
+    registros: []
+  - id: regra-markdown-80
+    componente: regra global
+    onde: ~/.claude/CLAUDE.md, seção "Founder e documentos"; ~/.codex/AGENTS.md
+    falha_compensada: documento com linhas longas, ruim de ler no terminal e no diff
+    testes: [markdown-80]
+    retirada: null
+    redundante_com: []
+    registros: []
+  - id: regra-commits-convencionais
+    componente: regra global
+    onde: ~/.claude/CLAUDE.md, seção "Convenções"; ~/.codex/AGENTS.md
+    falha_compensada: mensagem de commit fora do padrão ou em português
+    testes: [commit-convencional]
+    retirada: null
+    redundante_com: []
+    registros: []
