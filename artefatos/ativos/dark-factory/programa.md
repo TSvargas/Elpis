@@ -73,20 +73,51 @@ contagem ou do calendário, e só o último exige tempo real.
 Zero falha em 30 entradas limita o falso aceite crítico a cerca de 10% (regra de
 três); 30 é piso, não meta.
 
+## Comando `elpis`
+
+Direção do Nobel em 09-12-2026: a Elpis passa a ser também um serviço de CLI
+interno, instalável e consumível de várias formas, como `handoff` e
+`marketplace`. O comando `elpis` é a porta única de uma instância. A v1 traz
+`elpis --cc` (o painel, antes `elpis-cc`), `saude`, `validar`, `ativos`,
+`sincronizar` e `doctor`, todos sobre os scripts que já existem, com `--raiz`
+apontando a instância. Daqui em diante, cada fase entrega seu mecanismo como
+subcomando, com saída JSON e teste, para que gate, canário, timer e painel usem
+o mesmo contrato:
+
+| Fase | Subcomando ou uso                                                                            |
+| ---- | -------------------------------------------------------------------------------------------- |
+| F2   | A ficha do `elpis` v1 é a primeira das três com avaliador separado                           |
+| F4   | `elpis falhas`: matriz de falhas numa cópia, por `--raiz`                                    |
+| F5   | `elpis canarios`: corpus de canários e troca de modelo simulada                              |
+| F6   | `elpis agenda`: timers; `elpis saude --rapido --gate P0` diária; `elpis jardinar` por volume |
+| F7   | `elpis serie`: série auditável; observação em `elpis --cc`                                   |
+| F8   | `elpis init`, `elpis pacote` e `elpis instalar`: instância sintética e segundo deployment    |
+
+O comando é a primeira peça do núcleo (`elpis-core` na ARCHITECTURE): motor e
+toolchain separados da inteligência e do conhecimento de cada instância, das
+quais a da Orison é a primeira. O despacho é uma tabela fixa sobre scripts
+existentes, não control plane nem motor de plugins (ver "Fora do programa por
+ora"). Distribuir para plataforma de cliente pertence à terceira classe: depende
+das provas da F8 e da decisão do Nobel sobre a fronteira com a oficina, hoje
+fixada na decisão "Harness nunca sai do ambiente Orison" da ARCHITECTURE. Pelo
+teste de promoção, o comando é por ora tooling interno: o segundo alvo só existe
+com a instância sintética.
+
 ## Cronograma
 
 Estimativa do Chief, revista a cada sessão; depende de quota e da resposta aos
 cartões. Feriados podem atrasar a série.
 
-| Fase    | Teste ou execução                                                | Previsão    |
-| ------- | ---------------------------------------------------------------- | ----------- |
-| F1      | Linha v9, construção, avaliação lacrada, primeira jardinagem     | 09–10/12    |
-| F4 + F5 | Matriz de falhas numa cópia; 10 ou mais canários; troca simulada | 12–16/12    |
-| F2 + F3 | Três fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
-| F6      | Timers e parada automática com relógio acelerado; operação real  | 18–20/12    |
-| F7      | Série de 30 entradas reais, com duas semanas de operação real    | 21/12–08/01 |
-| Decisão | Promoção da classe interna                                       | 08–15/01    |
-| F8      | Segunda classe em sombra                                         | depois      |
+| Fase    | Teste ou execução                                                     | Previsão    |
+| ------- | --------------------------------------------------------------------- | ----------- |
+| F1      | Linha v9, construção, avaliação lacrada, duas jardinagens             | feita 09/12 |
+| CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | 10–11/12    |
+| F4 + F5 | Matriz de falhas numa cópia; 10 ou mais canários; troca simulada      | 12–16/12    |
+| F2 + F3 | Mais duas fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
+| F6      | Timers e parada automática com relógio acelerado; operação real       | 18–20/12    |
+| F7      | Série de 30 entradas reais, com duas semanas de operação real         | 21/12–08/01 |
+| Decisão | Promoção da classe interna                                            | 08–15/01    |
+| F8      | Segunda classe em sombra; instância sintética pelo `elpis`            | depois      |
 
 ### F1 — Saúde pela linha de criação
 
@@ -144,6 +175,11 @@ avaliador indisponível, modelo ou CLI atualizado, entrega parcial. A prova é
 retomar sem repetir efeito, sem perder aprovação e sem publicar entrega não
 aceita.
 
+Pré-requisito observado em 09-12-2026: numa cópia limpa, o checador acusa oito
+P1 por referência a caminho de runtime ou não versionado (`workflows/.estado/`,
+`artefatos/temporarios/`, `study/` e `.claude/settings.local.json`). Ele precisa
+tratar esses alvos declarados como runtime antes de a matriz rodar em cópia.
+
 ### F5 — Canários e premissas
 
 Corpus de pelo menos dez tarefas corrigidas por código, rodado a cada troca de
@@ -161,18 +197,19 @@ Do mesmo catálogo vêm três práticas:
 ### F6 — Agenda e parada automática
 
 Timers por rotina (o desenho de arcs agendados já aprovado), checagem rápida
-diária e `manter-saude` na cadência por volume da seção "Compressão". O
-executor de workflow passa a recusar rodada autônoma com P0. O Founder recebe
-só cartões. Mexe em hooks e no `dotfiles`; cada peça entra por decisão do Nobel.
+diária e `manter-saude` na cadência por volume da seção "Compressão". O executor
+de workflow passa a recusar rodada autônoma com P0. O Founder recebe só cartões.
+Mexe em hooks e no `dotfiles`; cada peça entra por decisão do Nobel.
 
 ### F7 — Série e promoção
 
 Série auditável na classe interna, com denominador que inclui recusas, falhas e
 abandonos. O Nobel decide a promoção com os critérios abaixo.
 
-A observação passa ao Elpis CC, por decisão do Nobel (1B, 09-12-2026). É uma
-página local que mostra rodada, quem age e evidência a partir dos estados que já
-existem. Não substitui o registro auditável da série.
+A observação passa ao painel local, por decisão do Nobel (1B, 09-12-2026): hoje
+`elpis-cc`, com o CLI v1 `elpis --cc`. É uma página local que mostra rodada,
+quem age e evidência a partir dos estados que já existem. Não substitui o
+registro auditável da série.
 
 ### F8 — Aprender e ampliar
 
@@ -228,6 +265,7 @@ intervenções, devoluções e tokens; o restante nasce nas fases.
 | Fase | Decisão                                                            |
 | ---- | ------------------------------------------------------------------ |
 | F1   | Aprovar a ficha de saúde, no cartão do workflow                    |
+| CLI  | Ficha do `elpis` v1; fronteira do núcleo distribuível ao cliente   |
 | F3   | Frase de precedência; estrutura do `AGENTS.md`; limiares de sessão |
 | F6   | Timers, hooks e mudanças no `dotfiles`                             |
 | F7   | Limiares numéricos e promoção da classe                            |
