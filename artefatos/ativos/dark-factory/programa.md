@@ -115,7 +115,7 @@ cartões. Feriados podem atrasar a série.
 | F1      | Linha v9, construção, avaliação lacrada, duas jardinagens             | feita 09/12 |
 | CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | feita 09/12 |
 | F4 + F5 | Fichas prontas 10/12; matriz de falhas; 10 canários; troca simulada   | 10–16/12    |
-| F2 + F3 | Mais duas fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
+| F2 + F3 | F2 fecha com as fichas 2 e 3 medidas; higiene de contexto             | 15–19/12    |
 | F6      | Timers e parada automática com relógio acelerado; operação real       | 18–20/12    |
 | F7      | Série de 30 entradas reais, com duas semanas de operação real         | 21/12–08/01 |
 | Decisão | Promoção da classe interna                                            | 08–15/01    |
