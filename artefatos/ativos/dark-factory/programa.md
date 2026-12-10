@@ -97,9 +97,11 @@ O comando é a primeira peça do núcleo (`elpis-core` na ARCHITECTURE): motor e
 toolchain separados da inteligência e do conhecimento de cada instância, das
 quais a da Orison é a primeira. O despacho é uma tabela fixa sobre scripts
 existentes, não control plane nem motor de plugins (ver "Fora do programa por
-ora"). Distribuir para plataforma de cliente pertence à terceira classe: depende
-das provas da F8 e da decisão do Nobel sobre a fronteira com a oficina, hoje
-fixada na decisão "Harness nunca sai do ambiente Orison" da ARCHITECTURE. Pelo
+ora"). Distribuir para plataforma de cliente pertence à terceira classe e
+depende das provas da F8. A fronteira foi decidida pelo Nobel em 09-12-2026, na
+decisão "Harness nunca sai do ambiente Orison" da ARCHITECTURE: o núcleo pode ir
+ao cliente e a oficina nunca sai; a instância leva só os padrões, e inteligência
+e mecanismos nascem da necessidade e do caso da conta, só o necessário. Pelo
 teste de promoção, o comando é por ora tooling interno: o segundo alvo só existe
 com a instância sintética.
 

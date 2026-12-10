@@ -27,9 +27,16 @@ A premissa atual amplia a localização de execução estudada anteriormente. A
 harness de oficina na Orison; a [arquitetura da Orison][arquitetura] já previa
 instância do piloto por conta e local por padrão. Isso permite estudar um
 runtime de produto derivado da Elpis no cliente, preservando a oficina interna.
-Não prova que a divisão de pacotes ou seu instalador já existam. Nome de
-produto, fronteira final e topologia ainda precisam ser reconciliados no
-desenho. [D e I]
+Não prova que a divisão de pacotes ou seu instalador já existam. [D e I]
+
+A fronteira foi decidida pelo Nobel em 09-12-2026, na decisão "Harness nunca sai
+do ambiente Orison" da [arquitetura Elpis][elpis]: o núcleo (comando `elpis` e
+mecanismos portáveis) pode rodar no cliente como runtime de produto, depois das
+provas da F8 do [programa](programa.md) e com contrato da conta; a oficina nunca
+sai. A instância leva só os padrões; inteligência e mecanismos nascem da
+necessidade e do caso da conta, apenas o necessário para a plataforma funcionar
+da melhor forma. Nome de produto e topologia ainda precisam ser reconciliados no
+desenho. [D]
 
 O paralelo com AIP é funcional e parcial. A documentação oficial apresenta
 [AIP][aip] como ferramentas de IA sobre a Ontology, com autoria, agentes e

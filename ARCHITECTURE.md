@@ -40,7 +40,8 @@ execução, reconciliação, audit e lifecycle
 
 **Propósito:** transformar conhecimento organizacional governado em ativos
 executáveis. A Elpis é a oficina; o entregável para clientes é o produto. O
-harness nunca sai do ambiente Orison.
+harness de oficina nunca sai do ambiente Orison; o núcleo pode rodar no
+cliente, nos termos da decisão de 09-12-2026 (§10).
 
 **Estado (outubro de 2026):** nova base em construção, marcada pela tag git
 `crafting-a-new-age` (19-10-2026). A Elpis está sendo populada com o
@@ -634,9 +635,15 @@ campo de máquina ficam em AAAA-MM-DD, que ordena
 
 **Rationale:** Ativo nasce v1; atualização ocupa o mesmo path; git é o histórico
 
-### Decisão: Harness nunca sai do ambiente Orison
+### Decisão: Harness nunca sai do ambiente Orison (refinada em 09-12-2026)
 
-**Rationale:** Cliente recebe a solução, não a oficina
+**Rationale:** Cliente recebe a solução, não a oficina. Refinamento do Nobel em
+09-12-2026: a oficina (linha de criação, agentes, handoff e conteúdo
+estratégico) nunca sai; o núcleo (comando `elpis` e mecanismos portáveis) pode
+rodar na plataforma do cliente como runtime de produto, depois das provas da F8
+do programa Dark Factory e com contrato da conta. A instância leva só os
+padrões; inteligência e mecanismos nascem da necessidade e do caso da conta,
+apenas o necessário para a plataforma funcionar da melhor forma
 
 ---
 
