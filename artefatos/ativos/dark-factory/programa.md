@@ -114,8 +114,9 @@ cartões. Feriados podem atrasar a série.
 | ------- | --------------------------------------------------------------------- | ----------- |
 | F1      | Linha v9, construção, avaliação lacrada, duas jardinagens             | feita 09/12 |
 | CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | feita 09/12 |
-| F4 + F5 | Fichas prontas 10/12; matriz de falhas; 10 canários; troca simulada   | 10–16/12    |
-| F2 + F3 | F2 fecha com as fichas 2 e 3 medidas; higiene de contexto             | 15–19/12    |
+| F4      | Matriz de falhas 9 de 9 na linha interna (F2, ficha 2)                | feita 10/12 |
+| F5      | Ficha 3 pela linha; 10 canários; troca simulada                       | 10–16/12    |
+| F2 + F3 | F2 fecha com a ficha 3 medida; higiene de contexto                    | 15–19/12    |
 | F6      | Timers e parada automática com relógio acelerado; operação real       | 18–20/12    |
 | F7      | Série de 30 entradas reais, com duas semanas de operação real         | 21/12–08/01 |
 | Decisão | Promoção da classe interna                                            | 08–15/01    |
@@ -158,9 +159,13 @@ em `~/.local/state/orison-avaliacao/<ficha>/`, sem escrita.
 
 Ficha 1, o comando `elpis` v1 (09-12-2026): o avaliador reprovou o mutante em
 oito dos dez cenários e aprovou a construção nos dez, na primeira rodada e sem
-devolução. As fichas 2 e 3, da F4 (`elpis falhas`) e da F5 (`elpis canarios`),
-ficaram prontas em 10-12-2026; a F5 entra na linha depois que a F4 fechar,
-porque o `wf` mantém uma execução por workflow.
+devolução. Ficha 2, o `elpis falhas` (10-12-2026, `9882eb4`): o avaliador
+reprovou o mutante em dez das doze verificações e a primeira construção por um
+defeito real, a precedência do julgamento; aprovou a construção aceita nas doze,
+sem falso aceite nem falsa recusa. A saúde completa pegou depois um teste
+instável, fora do contrato do avaliador, ao custo de mais uma devolução. A ficha
+3, da F5 (`elpis canarios`), entra na linha em seguida, porque o `wf` mantém uma
+execução por workflow.
 
 Antes do lacre, um segundo Chief revisa a ficha contra o código das ferramentas,
 somente leitura. Nas fichas 2 e 3, a revisão achou um critério impossível pelo
@@ -209,8 +214,31 @@ A ficha 2 da F2 (10-12-2026) tem dez ensaios; a revisão acrescentou dois. O
 `reinicio-preserva-aprovacao` cobre o reinício documentado, `rodar --de`, que
 cria estado novo sem a aprovação. O `aceite-forjado` cobre o `wf`, que aceita
 `review.json` sem conferir quem o gravou, enquanto o Worker Codex escreve no
-estado do despacho. A previsão é que esses dois, `quota-esgotada` e
-`avaliador-indisponivel` reprovem na linha atual e virem os itens da F4.
+estado do despacho. Esses dois, `quota-esgotada` e `avaliador-indisponivel`
+reprovaram na linha de então e viraram os itens da F4.
+
+Em 10-12-2026 a linha rodou a ficha 2, e duas dessas classes ocorreram de
+verdade. Depois de uma devolução, o relançamento do passo `script` encontrou o
+limite de quatro despachos simultâneos do `handoff`, ocupado por outra sessão.
+As três tentativas se esgotaram em dez segundos, e o reinício documentado
+perderia a aprovação. As duas correções entraram no `wf`, cada uma provada pelo
+seu ensaio. A recusa do `handoff` (código 2) deixa a execução em `limite` sem
+gastar tentativa. O `rodar --de` herda aprovação, entradas e passos cumpridos, e
+a ficha tem a integridade reconferida no consumo. A execução real foi recuperada
+por `rodar --de script`, sem editar estado. Houve ainda uma interrupção fora da
+matriz: outra sessão alterou um arquivo da KB durante o passo, e a auditoria de
+escopo reprovou a entrega, como devia, ao custo de um relançamento.
+
+As duas restantes fecharam no mesmo dia (dotfiles `cc5a7b1`). Avaliador ou
+mecanismo ausente para a execução em `limite`, sem reprovar a entrega nem
+relançar, e a retomada roda o gate na mesma entrega. Gate e revisão do Chief
+passaram a valer pela cópia que o `handoff-audit` grava em
+`~/.local/state/despacho-selos/`, fora do estado de despacho; o Worker Codex
+escreve só no próprio despacho, e decisão sem selo não cumpre passo. A matriz na
+instância real deu nove aprovados, nenhum reprovado e um não aplicável, em 32
+segundos: a F4 está cumprida na linha interna, e `modelo-ou-cli-atualizado`
+segue com os canários da F5. Fica só a exibição: `handoff pendentes` e o OCC
+ainda leem a cópia do despacho.
 
 ### F5 — Canários e premissas
 
