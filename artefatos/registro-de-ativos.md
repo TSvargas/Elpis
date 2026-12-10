@@ -3799,3 +3799,27 @@ mão. O passo passa a rodar os conversores só quando o escopo inclui `.codex/`;
 sem isso, confere os espelhos com `elpis sincronizar --verificar`, que só lê, e
 devolve divergência ao Chief como ficha incompleta. Validação:
 `validar-ativos.py` com 0 erro e `wf plano` da linha sem erro.
+
+## 10-12-2026 · Matriz de falhas da linha de criação
+
+A ficha `artefatos/temporarios/f4-falhas/ficha.md` define o comando
+`elpis falhas`, seus ensaios e os testes. A origem é o programa Dark Factory,
+F4, e a matriz de `artefatos/ativos/dark-factory/operacoes-e-avaliacao.md`;
+o teste deriva dos cenários da ficha. O subcomando, seu teste e os inventários
+foram atualizados para expor e registrar a capacidade. O escopo de validade é
+a linha interna `criar-capacidade`, ensaiada em cópias isoladas; não há
+promoção de outra filebase declarada na ficha.
+
+Neste fechamento, `validar-ativos.py` retornou 0 erros e 9 avisos;
+`elpis sincronizar --verificar` retornou 0 mudanças pendentes. O recibo abaixo
+identifica as unidades entregues; não substitui os testes nem o aceite do Chief.
+
+```elpis-recibo-v1
+ficha-sha256 c59aca0df0dc184a77d2a9a6c73901305c159ad8f9233f29f435a708d887e4ce
+criar 39c3ef687175c1f91b2563eeb71ffaf2adeb252998c0b22ef9706d5b786c7b48 scripts/engenharia/ensaiar-falhas.py
+criar 5cc82b5d3d4cb7f85d1c494f488000876e037f3cd9cfc7f83d578ddf4285b872 scripts/engenharia/testes/ensaiar-falhas-teste.py
+atualizar 1c52803d5e51fe1f70a22a44807cf1d6a756c24052313b3335143acf1a8b0c12 scripts/engenharia/elpis.py
+atualizar 61d77d501303135623d3910bd2139577e61e339a17e436ffc0f5cfd744949e5c scripts/engenharia/testes/elpis-teste.py
+atualizar a9fc9c23a2dbbc4f4a96943f73ad901fa526e319c26cd0c75a25be2681df6785 scripts/README.md
+atualizar 9b47d42bd2040c5305c64ee2f5afb4ba76b809eb33adaf3fcb9d67c0f8c234cc README.md
+```

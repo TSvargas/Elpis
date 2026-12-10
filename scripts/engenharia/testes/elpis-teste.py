@@ -38,7 +38,7 @@ class Elpis(unittest.TestCase):
             (self.raiz / pasta).mkdir(parents=True)
         for nome in ("AGENTS.md", "artefatos/contracts/SAUDE.yaml"):
             (self.raiz / nome).write_text("fixture\n")
-        for nome in ("checar-saude.py", "validar-ativos.py", "sincronizar-commands.py"):
+        for nome in ("checar-saude.py", "validar-ativos.py", "sincronizar-commands.py", "ensaiar-falhas.py"):
             self.sonda(nome)
         for nome in elpis.CONVERSORES:
             self.conversor(nome)
@@ -82,10 +82,10 @@ class Elpis(unittest.TestCase):
                                                 p.stat().st_mode)
                 for p in self.raiz.rglob("*") if p.is_file()}
 
-    def test_ajuda_lista_os_seis_comandos(self):
+    def test_ajuda_lista_os_comandos(self):
         r = self.rodar("--help")
         self.assertEqual(r.returncode, 0, r.stderr)
-        for comando in ("--cc", "saude", "validar", "ativos", "sincronizar", "doctor"):
+        for comando in ("--cc", "saude", "validar", "ativos", "sincronizar", "doctor", "falhas"):
             self.assertIn(comando, r.stdout)
 
     def test_comando_desconhecido_sai_2(self):

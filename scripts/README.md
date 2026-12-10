@@ -27,15 +27,16 @@ python3 -B scripts/engenharia/elpis.py [--raiz DIR] --cc [ARGS]
 | `saude`                   | `checar-saude.py`                |
 | `validar`                 | `validar-ativos.py`              |
 | `ativos`                  | `validar-ativos.py --listar`     |
+| `falhas`                  | `ensaiar-falhas.py`              |
 | `sincronizar --verificar` | Gerador e dois conversores Codex |
 | `doctor --json`           | Diagnóstico `elpis-doctor-v1`    |
 
 `--raiz` escolhe a instância; sem essa opção, vale a raiz do próprio script.
-`saude`, `validar` e `ativos` repassam argumentos e código de saída dos scripts
-da instância. `sincronizar` sem `--verificar` atualiza os gerados e aceita
-`--podar`; com `--verificar`, verifica os commands e compara os espelhos Codex
-em cópia temporária, sem escrever na instância. `doctor` exige Python 3.11 ou
-mais, `yaml` importável e raiz reconhecida; os demais checks geram avisos.
+`saude`, `validar`, `ativos` e `falhas` repassam argumentos e código de saída
+dos scripts da instância. `sincronizar` sem `--verificar` atualiza os gerados e
+aceita `--podar`; com `--verificar`, verifica os commands e compara os espelhos
+Codex em cópia temporária, sem escrever na instância. `doctor` exige Python 3.11
+ou mais, `yaml` importável e raiz reconhecida; os demais checks geram avisos.
 
 O painel promovido vive em `scripts/engenharia/cc/`, com `coletor.py`,
 `servidor.py` e `web/`, copiados de `dotfiles@b217b69`. `--cc` usa sempre esse
@@ -60,6 +61,46 @@ navegador e, sem ela, vale o tema do ambiente. Porta padrão 47800; `/?exemplo=1
 usa os dados fictícios de `web/exemplo.json`. Mudança visual se confere no
 Chrome nas seis combinações (Orison claro e escuro, Cursor escuro nos três
 acentos e Cursor claro azul), sem erro de console nem de CSP.
+
+### Matriz de falhas
+
+`scripts/engenharia/ensaiar-falhas.py` injeta falhas determinísticas na linha
+real `criar-capacidade`, em clones rasos do HEAD local. Origem: ficha
+`f4-falhas` v1, de 10-12-2026, programa Dark Factory, F4; construção pela task
+`tasks/elpis/criacao/criar-script.md`.
+
+```sh
+python3 -B scripts/engenharia/elpis.py falhas --json /tmp/falhas.json
+python3 -B scripts/engenharia/elpis.py falhas --ensaio timeout-depois-do-efeito evento-duplicado --manter --limite-s 120
+```
+
+Cada ensaio tem clone e estados próprios de `wf`, `handoff`, XDG e temporários.
+A árvore suja não entra no clone. O ambiente dos ensaios remove as variáveis de
+papel e parentesco do despacho construtor. Só lançamento e espera do `handoff`
+são dublados: `wf`, `verificar`, `cartao`, `handoff gate` e `handoff-audit`
+continuam reais. O limite encerra também processos filhos em sessões próprias.
+Não chama modelo nem rede. Nenhum dublê constrói o fechamento ou aceita entrega
+como Chief. `--manter` preserva as áreas e informa os caminhos em stderr.
+
+A matriz cobre queda no lançamento, reinício com aprovação, timeout depois do
+efeito, evento duplicado, aprovação antiga, quota esgotada, avaliador ausente,
+entrega parcial e aceite forjado pelo Worker. Troca de modelo ou CLI sai
+`nao-aplicavel`: os canários da F5 cobrem esse caso. Cada julgamento exige
+evidência da injeção; ausência dessa prova é `erro`.
+
+Com injeção comprovada e sem estouro de limite, a violação da condição sai
+`falhou`, mesmo quando o dublê recusa um subcomando inesperado. Cumprir `script`
+ou passo posterior, publicar recibo ou lançar passo depois de `script` viola
+todos os ensaios aplicáveis. Subcomando inesperado sem violação continua `erro`.
+
+O JSON `elpis-falhas-v1` contém commit clonado, caminhos e SHA-256 das
+ferramentas reais, observações e intervenções por ensaio, contagens e higiene.
+Confere HEAD e status da raiz e novas referências às áreas de ensaio nos estados
+reais; sessões paralelas sem relação não contam. O retrato de escopo segue
+`git hash-object`, conforme o parser real do `wf`; os hashes de ferramentas e
+evidências de arquivos usam SHA-256. Código 0 significa ausência de reprovação e
+erro; 1 registra reprovação, erro ou higiene divergente; 2 indica precondição
+não atendida. Reprovação do `wf` é achado da matriz, não aceite da capacidade.
 
 ### Validador
 
@@ -254,6 +295,17 @@ indiscriminada. Testes isolados em
 `scripts/engenharia/testes/limpar-artefatos-temporarios-teste.py`.
 
 ### Testes
+
+`scripts/engenharia/testes/ensaiar-falhas-teste.py` confere o julgamento puro,
+efeito repetido, perda de aprovação, publicação indevida, JSON, códigos,
+ambiente e higiene. Integra o dublê com o gate real, roda o timeout na linha
+real e detecta um mutante que cumpre `script` sem gate e tenta lançar `fechar`.
+Esses casos pulam com motivo se a ferramenta requerida não existir. Todos os
+estados de teste ficam em áreas temporárias, sem modelos.
+
+```sh
+verificar suite scripts/engenharia/testes/ensaiar-falhas-teste.py scripts/engenharia/testes/elpis-teste.py
+```
 
 `scripts/engenharia/testes/elpis-teste.py` verifica despacho, códigos de saída,
 ordem e interrupção da sincronização, verificação sem escrita, diagnóstico e

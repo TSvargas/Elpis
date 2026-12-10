@@ -286,6 +286,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/engenharia/conferir-lexico.py` — Lista suspeitas lexicais para triagem humana, sem alterar arquivos.
 - `scripts/engenharia/conferir-recibo.py` — Confere a integridade atual das unidades no recibo de uma ficha.
 - `scripts/engenharia/elpis.py` — Comando único da Elpis: painel, saúde, validação, inventário, sincronização e diagnóstico.
+- `scripts/engenharia/ensaiar-falhas.py` — Ensaia a matriz de falhas da linha de criação numa cópia da instância.
 - `scripts/engenharia/limpar-artefatos-temporarios.py` — Encerra um dossiê temporário após conferir destinos, registro e gates.
 - `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
 - `scripts/engenharia/sincronizar-commands.py` — Gera commands e índice de ativos; preserva manuais e verifica pendências.
