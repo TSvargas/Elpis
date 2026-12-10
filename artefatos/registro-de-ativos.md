@@ -3733,3 +3733,59 @@ alvo da exceção, a política passou a admitir o próprio arquivo nesse padrão
 Resultado: P0 0, P1 0 e P2 23, todos fora do escopo da jardinagem. São 11
 scripts sem suíte própria, 3 memórias acima do limite, 5 temporários antigos, 2
 resíduos e 2 avisos de contexto.
+
+
+## 09-12-2026 · Comando elpis v1
+
+O comando reúne painel, saúde, validação, inventário, sincronização e
+diagnóstico para uma instância da Elpis. A ficha é
+`artefatos/temporarios/elpis-cli/ficha.md`. O recibo identifica as unidades
+de código, testes, fixtures e inventários.
+
+Origem do painel: `~/dotfiles/elpis-cc/`, commit `b217b69`, para `coletor.py`,
+`servidor.py` e os cinco arquivos de `web/`; a suíte e as nove fixtures vêm de
+`~/dotfiles/tests/elpis-cc-teste.py` e `~/dotfiles/tests/fixtures/elpis-cc/`
+no mesmo commit. A suíte foi adaptada aos caminhos e ao lançador da Elpis.
+Escopo de validade: tooling interno de observação da instância; mudança de
+filebase, sem promoção de lifecycle ou generalização para outro domínio.
+
+Teste de promoção registrado na ficha: problema recorrente de observação;
+invariantes de leitura, loopback e GET/HEAD; segundo alvo ainda não testado;
+manutenção pelo arquiteto-ativos. A ficha registra 110 testes da suíte de
+origem e servidor real com seis fontes `ok`; esta entrada não afirma nova
+execução desses testes. Os hashes do recibo conferem as cópias especificadas
+na ficha, inclusive as fixtures.
+
+O comando e sua suíte própria originam-se no pedido do Nobel de 09-12-2026 e
+nos cenários da ficha; o inventário e o índice registram essas unidades.
+No fechamento, `validar-ativos.py` apresentou 0 erros e 9 avisos, e
+`sincronizar-commands.py --verificar` apresentou 0 mudanças pendentes.
+No aceite, o Chief rodou `elpis sincronizar --verificar`: os conversores Codex,
+numa cópia temporária, não acusaram divergência nos espelhos. O avaliador
+lacrado (SHA-256 `cfe39ab1…`) aprovou os dez cenários, e as suítes passaram
+(16 e 110 testes).
+
+```elpis-recibo-v1
+ficha-sha256 84f0fd3f136792018546c1a336cf5e42fc0838b27d363336771dd343cdbc9fb7
+criar 00f8624106239ebb4ca0dc0890895e755b1136ef88d204759eb6c16105226979 scripts/engenharia/elpis.py
+criar be84065908cab7c7e0f1da10ae260949cfd2ac0b166cbd90ea0295f39b8c37cd scripts/engenharia/testes/elpis-teste.py
+criar 26ba1cac22b2d01b14bff4bc3831ff0b9be98367b76c8161bc1926fa71e5b98c scripts/engenharia/cc/coletor.py
+criar 93a0618fad805047506c6459876688066e2e257a3995421c82bcce405c05b15e scripts/engenharia/cc/servidor.py
+criar 576a34ba5c64edac5c17955c60baf55e84c324a07eb484ecc2c3d4eaba66204e scripts/engenharia/cc/web/app.js
+criar 4f204dc42b3582a75c0b904cb6bf4c31631d83c0ac36e01a0ead00e10ba2afca scripts/engenharia/cc/web/estilo.css
+criar e75ab8ea10b4b651d1d624729f95faf995e7b249f8b3d7b493c6f56a45dd8b42 scripts/engenharia/cc/web/exemplo.json
+criar 189549eb823d66770e9a3534876a666f91fb3fe184b4c13325fe5a0bafe093e7 scripts/engenharia/cc/web/index.html
+criar a7c0063c94b51eec9ca735131b5d1735ec99474db068ed26a10f4efd04b7da47 scripts/engenharia/cc/web/temas.css
+criar 3d8eca84c06c5f4c3740ca6ee309db331b21c56b54867f0ba0fe78367f204c9b scripts/engenharia/testes/cc-teste.py
+criar 2e3d9990ed8502419ff0846a774b963f6e04aa9d5ca1d4775a74c908a066c72d scripts/engenharia/testes/fixtures/cc/catalog.json
+criar 43d324b2e2fee04425914fb6a2b3f0a270cad80b436922fc02b7e0e9ad2c23a1 scripts/engenharia/testes/fixtures/cc/occ.json
+criar ead59d7767ba4b3a84a5f8b07792a63067f665e9d3927fff782b9f7505a7bf0d scripts/engenharia/testes/fixtures/cc/orison-saude/2026-12-09/antes.json
+criar c164862f3d86b9c71d5326d090cddcd4bd8b7ca143dc40413c22d4cc9c6963c3 scripts/engenharia/testes/fixtures/cc/orison-saude/historico.jsonl
+criar 1398f96703ea58f7bd2b7a026955f79b94c99d281a5c245b13d1cf38b0ad6ee2 scripts/engenharia/testes/fixtures/cc/orison-wf/Elpis/criar-capacidade.json
+criar 89bdb353aa55410cc731410825b901086318492355a093c79eb7bdb19f39c9a1 scripts/engenharia/testes/fixtures/cc/projeto/founder/2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md
+criar f82b83f8271edfc23cd3da46eb03c4fbedaa7a3d21dc92d34d7704d6bcc979f9 scripts/engenharia/testes/fixtures/cc/projeto/workflows/elpis/criacao/criar-capacidade.yaml
+criar ecef2145693f39e4f3f73d9e5110327df6246227d327b771da71e4a04c640ef1 scripts/engenharia/testes/fixtures/cc/temas.toml
+criar 21b8c06e55bcb4169ffe226f6104816745b01e160968549370b6dfeedda24e62 scripts/engenharia/testes/fixtures/cc/theme/atual
+atualizar c71370d31151210a801b913d78a0a7337cf63567434def1bbaaf09ffd2cba660 scripts/README.md
+atualizar a05e5ce4d064df6f07f04be421bc7195855b471e309ffc33eb99b054e595127c README.md
+```

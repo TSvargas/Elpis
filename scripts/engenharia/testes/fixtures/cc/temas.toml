@@ -1,0 +1,23 @@
+[padrao]
+sinal        = "--color-focus"
+fundo        = "simbolo"
+
+[palantir]
+ds           = "orison"
+nome         = "Orison (base Palantir)"
+sinal        = "--terminal-cursor"
+
+[cursor-orange]
+ds           = "cursor"
+acento       = "orange"
+nome         = "Cursor laranja (DS cursor v1.1)"
+
+[cursor-blue]
+ds           = "cursor"
+acento       = "blue"
+nome         = "Cursor azul (DS cursor v1.1)"
+
+[cursor-green]
+ds           = "cursor"
+acento       = "green"
+nome         = "Cursor verde (DS cursor v1.1)"

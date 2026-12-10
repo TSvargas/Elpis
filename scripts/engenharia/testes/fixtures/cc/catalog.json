@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "updated": "2026-11-30",
+  "systems": [
+    {
+      "id": "orison",
+      "name": "Orison Design System",
+      "version": "4.9.0",
+      "root": "sistemas/orison",
+      "status": "aprovado"
+    },
+    {
+      "id": "cursor",
+      "name": "DS cursor (Orison)",
+      "version": "1.1.0",
+      "root": "sistemas/cursor",
+      "status": "aprovado",
+      "accents": ["orange", "blue", "green"]
+    }
+  ]
+}

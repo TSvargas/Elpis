@@ -1,0 +1,320 @@
+{
+ "version": "0.8.0",
+ "scope": "/home/nobelhenrique/Elpis",
+ "updated": "2026-12-09T14:54:06.588501+00:00",
+ "projects": [
+  "/home/nobelhenrique/dotfiles",
+  "/home/nobelhenrique/Elpis"
+ ],
+ "dispatches": [
+  {
+   "id": "261209-115324-claude",
+   "engine": "claude",
+   "title": "Workflow criar-capacidade: workflow",
+   "cwd": "/home/nobelhenrique/Elpis",
+   "state": "rodando",
+   "started": 1796828004,
+   "limit_seconds": 16802,
+   "finished": null,
+   "awaiting_collection": false,
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "runtime_label": "Worker 02",
+   "route": {"reason": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 74% vs codex 79%)", "source": "auto-quota"},
+   "gate": {"status": "pending", "expected": "wf-criar-capacidade-workflow"},
+   "parent": "",
+   "arc": "arc-261209-111509-w1",
+   "role": "worker",
+   "review_state": "pending",
+   "source": "/home/nobelhenrique/.local/state/despacho/261209-115324-claude/meta.json",
+   "report": null
+  },
+  {
+   "id": "261209-115233-claude",
+   "engine": "claude",
+   "title": "Workflow criar-capacidade: tasks",
+   "cwd": "/home/nobelhenrique/Elpis",
+   "state": "concluido",
+   "started": 1796827953,
+   "limit_seconds": 16856,
+   "finished": 1796827998.4021819,
+   "awaiting_collection": false,
+   "model": "claude-sonnet-5-5",
+   "effort": "medium",
+   "runtime_label": "Worker 01",
+   "route": {"reason": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 72% vs codex 79%)", "source": "auto-quota"},
+   "gate": {
+    "name": "wf-criar-capacidade-tasks",
+    "status": "passed",
+    "reason": "",
+    "time": "2026-12-09T14:53:19.647912+00:00",
+    "source": "chief-recorded-evidence",
+    "evidence": {"path": "/home/nobelhenrique/.local/state/despacho/261209-115233-claude/gate-evidence.txt", "sha256": "90c7da325ba350ba13bdf7f806dce8242c9e6186abf6b8e547fc6e807d5dc1fe", "size": 1308},
+    "expected": "wf-criar-capacidade-tasks"
+   },
+   "parent": "",
+   "arc": "arc-261209-111509-w1",
+   "role": "worker",
+   "review_state": "pending",
+   "source": "/home/nobelhenrique/.local/state/despacho/261209-115233-claude/meta.json",
+   "report": "/home/nobelhenrique/.local/state/despacho/261209-115233-claude/relatorio.md"
+  },
+  {
+   "id": "261209-113851-codex",
+   "engine": "codex",
+   "title": "Workflow criar-capacidade: script",
+   "cwd": "/home/nobelhenrique/Elpis",
+   "state": "concluido",
+   "started": 1796827131,
+   "limit_seconds": 17281,
+   "finished": 1796827549.0077763,
+   "awaiting_collection": false,
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "runtime_label": "Worker 01",
+   "route": {"reason": "auto (worker/profundo): codex/gpt-6.1-sol (codex 77% · requer:shell)", "source": "auto-quota"},
+   "gate": {
+    "name": "gate-entrega",
+    "status": "passed",
+    "reason": "",
+    "time": "2026-12-09T14:51:05.577812+00:00",
+    "source": "chief-recorded-evidence",
+    "evidence": {"path": "/home/nobelhenrique/.local/state/despacho/261209-113851-codex/gate-evidence.txt", "sha256": "2a69a6b3e0aab717c4d5b2e92596021f13f2eccb7481d0f376515669725f7cf3", "size": 343},
+    "expected": ""
+   },
+   "parent": "",
+   "arc": "arc-261209-111509-w1",
+   "role": "worker",
+   "review_state": "accepted",
+   "source": "/home/nobelhenrique/.local/state/despacho/261209-113851-codex/meta.json",
+   "report": "/home/nobelhenrique/.local/state/despacho/261209-113851-codex/relatorio.md"
+  },
+  {
+   "id": "261207-201350-codex",
+   "engine": "codex",
+   "title": "factory product",
+   "cwd": "/home/nobelhenrique/Elpis",
+   "state": "falhou",
+   "started": 1796685231,
+   "limit_seconds": 2700,
+   "finished": 1796685235.6652913,
+   "awaiting_collection": true,
+   "model": "gpt-6.1-sol",
+   "effort": "high",
+   "runtime_label": "Chief 01",
+   "route": {"reason": "auto (chief/padrao): codex/gpt-6.1-sol (codex 68% vs claude 87%)", "source": "auto-quota"},
+   "gate": {"status": "unrecorded", "expected": ""},
+   "parent": "",
+   "arc": "",
+   "role": "chief",
+   "review_state": "pending",
+   "source": "/home/nobelhenrique/.local/state/despacho/261207-201350-codex/meta.json",
+   "report": "/home/nobelhenrique/.local/state/despacho/261207-201350-codex/relatorio.md"
+  },
+  {
+   "id": "261206-093939-agy",
+   "engine": "agy",
+   "title": "surfaces research",
+   "cwd": "/home/nobelhenrique/Elpis",
+   "state": "interrompido",
+   "started": 1796560779,
+   "limit_seconds": 1200,
+   "finished": 1796828003.9852738,
+   "awaiting_collection": true,
+   "model": "gemini-4-neon",
+   "effort": "high",
+   "runtime_label": "Worker 03",
+   "route": {"reason": "pesquisa extensa iOS e desktop; Codex com quota livre · auto (worker/macro): agy/gemini-4-neon (neon 10%)", "source": "auto-quota"},
+   "gate": {"status": "pending", "expected": "pesquisa-superficies"},
+   "parent": "",
+   "arc": "",
+   "role": "worker",
+   "review_state": "pending",
+   "source": "/home/nobelhenrique/.local/state/despacho/261206-093939-agy/meta.json",
+   "report": null
+  }
+ ],
+ "attention": [
+  {
+   "kind": "dispatch",
+   "key": "attention:dispatch:261206-093939-agy",
+   "since": 1796828003.9852738,
+   "dispatch": {
+    "id": "261206-093939-agy",
+    "engine": "agy",
+    "title": "surfaces research",
+    "state": "interrompido",
+    "started": 1796560779,
+    "finished": 1796828003.9852738,
+    "awaiting_collection": true,
+    "role": "worker",
+    "review_state": "pending",
+    "report": null
+   }
+  },
+  {
+   "kind": "dispatch",
+   "key": "attention:dispatch:261207-201350-codex",
+   "since": 1796685235.6652913,
+   "dispatch": {
+    "id": "261207-201350-codex",
+    "engine": "codex",
+    "title": "factory product",
+    "state": "falhou",
+    "started": 1796685231,
+    "finished": 1796685235.6652913,
+    "awaiting_collection": true,
+    "role": "chief",
+    "review_state": "pending",
+    "report": "/home/nobelhenrique/.local/state/despacho/261207-201350-codex/relatorio.md"
+   }
+  },
+  {
+   "kind": "errors",
+   "key": "attention:errors:81b3eac6-bacd-403e-b7e0-d49c4f9e2fb1",
+   "since": 1796828021.143,
+   "count": 1,
+   "tools": ["Bash"],
+   "session": {
+    "engine": "claude",
+    "source": "/home/nobelhenrique/.claude/projects/-home-nobelhenrique-Elpis/81b3eac6-bacd-403e-b7e0-d49c4f9e2fb1.jsonl",
+    "id": "81b3eac6-bacd-403e-b7e0-d49c4f9e2fb1",
+    "title": "Saúde da Elpis: workflow e DEFINE",
+    "handoff_id": "261209-115324-claude"
+   }
+  }
+ ],
+ "arcs": [
+  {
+   "id": "arc-261209-111509-w1",
+   "motor": "claude",
+   "dir": "/home/nobelhenrique/Elpis",
+   "encerramento": "",
+   "inicio": 1796825709,
+   "fim": null,
+   "duracao_s": 2336.517600297928,
+   "aberto": true,
+   "state": "aberto",
+   "retro": false,
+   "retro_pendente": false,
+   "handoffs": [
+    {"id": "261209-113851-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "concluido", "revisao": "accepted", "gate": "passed", "inicio": 1796827131, "fim": 1796827549.0077763, "duracao_s": 418.007776260376, "tokens": null},
+    {"id": "261209-115233-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "revisao": "pending", "gate": "", "inicio": 1796827953, "fim": 1796827998.4021819, "duracao_s": 45.40218186378479, "tokens": null}
+   ],
+   "handoffs_s": 463.4,
+   "intervencoes": 2,
+   "devolucoes": 1,
+   "tokens_chief": null,
+   "tokens_total": null,
+   "cotas_delta": {},
+   "pieces": []
+  },
+  {
+   "id": "arc-261209-104407-w1",
+   "motor": "claude",
+   "dir": "/home/nobelhenrique/Elpis",
+   "encerramento": "relato",
+   "inicio": 1796823847,
+   "fim": 1796825709,
+   "duracao_s": 1862,
+   "aberto": false,
+   "state": "fechado",
+   "retro": true,
+   "retro_pendente": false,
+   "handoffs": [
+    {"id": "261209-104622-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "revisao": "returned", "gate": "", "inicio": 1796823983, "fim": 1796824656, "duracao_s": 673, "tokens": {"entrada": 26, "saida": 105772, "cache_leitura": 1247820, "cache_escrita": 177631}}
+   ],
+   "handoffs_s": 673,
+   "intervencoes": 1,
+   "devolucoes": 2,
+   "tokens_chief": {"entrada": 228, "saida": 109006, "cache_leitura": 24598747, "cache_escrita": 265488},
+   "tokens_total": {"entrada": 54640, "saida": 223646, "cache_leitura": 26379835, "cache_escrita": 504034},
+   "cotas_delta": {"claude": {"5h": 33, "7d": 5}},
+   "pieces": [
+    {"id": "p-261209-03", "arc": "arc-261209-104407-w1", "tipo": "script", "criado": 1796826431},
+    {"id": "p-261209-02", "arc": "arc-261209-104407-w1", "tipo": "hook", "criado": 1796826431}
+   ]
+  },
+  {
+   "id": "arc-261209-103146-w1",
+   "motor": "claude",
+   "dir": "/home/nobelhenrique/Elpis",
+   "encerramento": "relato",
+   "inicio": 1796823106,
+   "fim": 1796823847,
+   "duracao_s": 741,
+   "aberto": false,
+   "state": "fechado",
+   "retro": false,
+   "retro_pendente": false,
+   "handoffs": [],
+   "handoffs_s": 0,
+   "intervencoes": 0,
+   "devolucoes": 0,
+   "tokens_chief": null,
+   "tokens_total": null,
+   "cotas_delta": {},
+   "pieces": []
+  }
+ ],
+ "pieces": [
+  {
+   "id": "p-261209-03",
+   "arc": "arc-261209-104407-w1",
+   "tipo": "script",
+   "alvo": "/home/nobelhenrique/dotfiles/bin/bin/wf",
+   "problema": "O wf despachava todo passo de Worker sem capacidade declarada.",
+   "mudanca": "Passo declara requer: [shell] e o wf repassa --requer ao handoff.",
+   "metrica": "retrabalho",
+   "status": "aplicado",
+   "evidencia": "dotfiles 2b80116 e 093988c; tests/wf.sh 127 ok",
+   "motivo": "",
+   "criado": 1796826431,
+   "decidido": 1796826668
+  },
+  {
+   "id": "p-261209-02",
+   "arc": "arc-261209-104407-w1",
+   "tipo": "hook",
+   "alvo": "/home/nobelhenrique/dotfiles/bin/bin/handoff",
+   "problema": "O Chief editou o repositório enquanto o wf rodava em segundo plano.",
+   "mudanca": "O hook injeta o lembrete de que o repositório fica sob auditoria até a próxima pausa.",
+   "metrica": "retrabalho",
+   "status": "aplicado",
+   "evidencia": "dotfiles b959fec; tests/handoff.sh 478 ok",
+   "motivo": "",
+   "criado": 1796826430,
+   "decidido": 1796826668
+  },
+  {
+   "id": "p-261114-01",
+   "arc": "arc-261114-182706-w1",
+   "tipo": "gate",
+   "alvo": "bin/bin/handoff",
+   "problema": "Dois Workers foram lançados com briefing truncado.",
+   "mudanca": "handoff recusa briefing sem seção de objetivo e sem critério de aceite.",
+   "metrica": "retrabalho",
+   "status": "proposto",
+   "evidencia": "",
+   "motivo": "",
+   "criado": 1794708363,
+   "decidido": null
+  }
+ ],
+ "arcs_summary": {
+  "mediana_duracao_s": 1847.0,
+  "amostra": 20,
+  "retros_pendentes": 0,
+  "pieces_status": {"aplicado": 29, "proposto": 8}
+ },
+ "quotas": {
+  "codex": {"time": 1796827948.067506, "source": "codex app-server: account/rateLimits/read", "five_hour_pct": 35.0, "seven_day_pct": 79.0, "five_hour_resets": 1796841566.0, "seven_day_resets": 1797107527.0},
+  "claude": {"time": 1796828044.851493, "five_hour_pct": 75, "seven_day_pct": 24, "five_hour_resets": 1796840400, "seven_day_resets": 1797386400},
+  "agy": {"time": 1796765614.791803, "five_hour_pct": null, "seven_day_pct": 56, "five_hour_resets": null, "seven_day_resets": 1797122793.0, "five_hour_renewed": true}
+ },
+ "git": {
+  "/home/nobelhenrique/Elpis": {"branch": "main", "dirty": 56, "ahead": 0, "behind": 0}
+ },
+ "coverage": {"sessions_scanned": 68, "note": "logs recentes e cauda limitada"},
+ "collect_ms": 1071
+}

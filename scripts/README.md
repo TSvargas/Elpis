@@ -10,6 +10,39 @@ precisam de ambiente virtual nem de pacotes instalados por pip.
 Todo script novo entra no inventário, com a task que o chama
 (`tasks/elpis/criacao/criar-script.md`).
 
+### Comando `elpis`
+
+`scripts/engenharia/elpis.py` é a porta única da instância. Origem: ficha
+`elpis-cli` v1, de 09-12-2026; construção pela
+`tasks/elpis/criacao/criar-script.md`. Uso:
+
+```sh
+python3 -B scripts/engenharia/elpis.py [--raiz DIR] COMANDO [ARGS]
+python3 -B scripts/engenharia/elpis.py [--raiz DIR] --cc [ARGS]
+```
+
+| Entrada                   | Mecanismo                        |
+| ------------------------- | -------------------------------- |
+| `--cc`                    | Painel local em `cc/servidor.py` |
+| `saude`                   | `checar-saude.py`                |
+| `validar`                 | `validar-ativos.py`              |
+| `ativos`                  | `validar-ativos.py --listar`     |
+| `sincronizar --verificar` | Gerador e dois conversores Codex |
+| `doctor --json`           | Diagnóstico `elpis-doctor-v1`    |
+
+`--raiz` escolhe a instância; sem essa opção, vale a raiz do próprio script.
+`saude`, `validar` e `ativos` repassam argumentos e código de saída dos scripts
+da instância. `sincronizar` sem `--verificar` atualiza os gerados e aceita
+`--podar`; com `--verificar`, verifica os commands e compara os espelhos Codex
+em cópia temporária, sem escrever na instância. `doctor` exige Python 3.11 ou
+mais, `yaml` importável e raiz reconhecida; os demais checks geram avisos.
+
+O painel promovido vive em `scripts/engenharia/cc/`, com `coletor.py`,
+`servidor.py` e `web/`, copiados de `dotfiles@b217b69`. `--cc` usa sempre esse
+código local, aceita as opções do servidor e observa `--raiz` por padrão;
+`--projeto` explícito ou `--global` prevalecem. Serve somente em 127.0.0.1, com
+GET e HEAD, sem escrita nas fontes. A promoção preserva o design original.
+
 ### Validador
 
 `scripts/engenharia/validar-ativos.py` confere contratos e referências dos
@@ -33,13 +66,14 @@ divergência ou recibo inválido. Não prova aceite nem correção funcional.
 
 `scripts/engenharia/checar-saude.py` mede estrutura, referências, frescor,
 contexto, memória e resíduos da Elpis. Chamado pelo Execution Workflow
-`workflows/elpis/saude/manter-saude.yaml`; os relatórios e escopos alimentam a task `jardinar-saude`, da
-mesma capacidade. Fonte: ficha `saude-elpis` v3, de 09-12-2026. A política em
-`artefatos/contracts/SAUDE.yaml` contém limiares, severidades e exceções
-reservados ao Nobel. Usa biblioteca padrão e `python3-yaml`, sem rede nem
-credencial. Lê somente arquivos locais; executa git e os comandos e suítes
-explícitos da política. `--rapido` dispensa comandos e suítes. Comandos Python
-diretos recebem `-B` para evitar escrita de bytecode na árvore.
+`workflows/elpis/saude/manter-saude.yaml`; os relatórios e escopos alimentam a
+task `jardinar-saude`, da mesma capacidade. Fonte: ficha `saude-elpis` v3, de
+09-12-2026. A política em `artefatos/contracts/SAUDE.yaml` contém limiares,
+severidades e exceções reservados ao Nobel. Usa biblioteca padrão e
+`python3-yaml`, sem rede nem credencial. Lê somente arquivos locais; executa git
+e os comandos e suítes explícitos da política. `--rapido` dispensa comandos e
+suítes. Comandos Python diretos recebem `-B` para evitar escrita de bytecode na
+árvore.
 
 ```sh
 python3 scripts/engenharia/checar-saude.py --rapido --json /tmp/saude.json
@@ -200,6 +234,21 @@ indiscriminada. Testes isolados em
 `scripts/engenharia/testes/limpar-artefatos-temporarios-teste.py`.
 
 ### Testes
+
+`scripts/engenharia/testes/elpis-teste.py` verifica despacho, códigos de saída,
+ordem e interrupção da sincronização, verificação sem escrita, diagnóstico e
+argumentos do painel sobre instâncias temporárias. Requer Node.js para os
+conversores-sonda.
+
+`scripts/engenharia/testes/cc-teste.py` promove a suíte do painel de
+`dotfiles@b217b69`, com fixtures em `scripts/engenharia/testes/fixtures/cc/`. Os
+testes do lançador usam `elpis.py --cc` e conferem que o código local independe
+de `DOTFILES` e `ELPIS_CC_DIR`. As fontes são isoladas em diretórios
+temporários; HTTP somente em 127.0.0.1.
+
+```sh
+verificar suite scripts/engenharia/testes/elpis-teste.py scripts/engenharia/testes/cc-teste.py
+```
 
 `scripts/engenharia/testes/validar-ativos-teste.py` contém as regressões do
 validador e do gerador. Executado na manutenção dos scripts.

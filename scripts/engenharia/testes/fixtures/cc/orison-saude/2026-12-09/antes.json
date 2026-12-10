@@ -1,0 +1,109 @@
+{
+  "formato": "elpis-saude-v1",
+  "gerado_em": "2026-12-09T11:52:02.396463-03:00",
+  "hoje": "2026-12-09",
+  "raiz": "/home/nobelhenrique/Elpis",
+  "politica": "/home/nobelhenrique/Elpis/artefatos/contracts/SAUDE.yaml",
+  "politica_sha256": "c5daeeba20e09dbf3dfda288bab2e5b8675950af27dbe577ea81348e06dbcaac",
+  "dimensoes": ["estrutura", "referencias", "frescor", "contexto", "memoria", "residuos"],
+  "dimensoes_puladas": {
+    "estrutura.comandos": "--rapido: execução desativada",
+    "estrutura.suites": "--rapido: execução desativada"
+  },
+  "resumo": {"P0": 0, "P1": 4, "P2": 3},
+  "achados": [
+    {
+      "id": "c839eb5c9b43",
+      "codigo": "REF-QUEBRADA",
+      "dimensao": "referencias",
+      "severidade": "P1",
+      "peso": "demanda",
+      "path": "ARCHITECTURE.md",
+      "linha": 307,
+      "alvo": "artefatos/ativos/avaliacao-aiox.md",
+      "detalhe": "Referência sem arquivo ou pasta. Linhas: 307.",
+      "sugestao": null,
+      "candidatos": []
+    },
+    {
+      "id": "08f0683e355c",
+      "codigo": "REF-QUEBRADA",
+      "dimensao": "referencias",
+      "severidade": "P1",
+      "peso": "demanda",
+      "path": "ARCHITECTURE.md",
+      "linha": 521,
+      "alvo": ".claude/rules/",
+      "detalhe": "Referência sem arquivo ou pasta. Linhas: 521.",
+      "sugestao": null,
+      "candidatos": []
+    },
+    {
+      "id": "fb2145c4bc4e",
+      "codigo": "FRESCOR-ESTADO-CONTRADIZ-REGISTRO",
+      "dimensao": "frescor",
+      "severidade": "P1",
+      "peso": "demanda",
+      "path": "README.md",
+      "linha": null,
+      "alvo": null,
+      "detalhe": "Estado contradiz o registro.",
+      "sugestao": null,
+      "candidatos": []
+    },
+    {
+      "id": "fb10a05cb007",
+      "codigo": "FRESCOR-ESTADO-CONTRADIZ-REGISTRO",
+      "dimensao": "frescor",
+      "severidade": "P1",
+      "peso": "demanda",
+      "path": "AGENTS.md",
+      "linha": 12,
+      "alvo": null,
+      "detalhe": "Estado contradiz o registro.",
+      "sugestao": null,
+      "candidatos": []
+    },
+    {
+      "id": "14c845b723c6",
+      "codigo": "EST-SCRIPT-SEM-TESTE",
+      "dimensao": "estrutura",
+      "severidade": "P2",
+      "peso": "demanda",
+      "path": "scripts/a.py",
+      "linha": null,
+      "alvo": null,
+      "detalhe": "Script sem teste declarado.",
+      "sugestao": null,
+      "candidatos": []
+    },
+    {
+      "id": "55e4008bff5b",
+      "codigo": "EST-SCRIPT-SEM-TESTE",
+      "dimensao": "estrutura",
+      "severidade": "P2",
+      "peso": "demanda",
+      "path": "scripts/b.py",
+      "linha": null,
+      "alvo": null,
+      "detalhe": "Script sem teste declarado.",
+      "sugestao": null,
+      "candidatos": []
+    },
+    {
+      "id": "e72d6e9a98be",
+      "codigo": "RES-NAO-VERSIONADO",
+      "dimensao": "residuos",
+      "severidade": "P2",
+      "peso": "demanda",
+      "path": "study",
+      "linha": null,
+      "alvo": null,
+      "detalhe": "134 dias; 5998573 bytes.",
+      "sugestao": null,
+      "candidatos": []
+    }
+  ],
+  "excecoes_aplicadas": [],
+  "pulados": {}
+}

@@ -1,0 +1,300 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ELPIS CC · ADAPTADOR DE TEMAS
+
+   Único arquivo da página que conhece os tokens dos dois Design Systems.
+   Cada papel --cc-* aponta, por var(), para o token do DS ativo
+   ([data-ds='orison'] ou [data-ds='cursor']). estilo.css usa só --cc-*.
+
+   Regras deste arquivo:
+   - nenhum hex, rgb ou nome de cor: só var(--token-do-ds);
+   - os dois blocos definem exatamente os mesmos papéis;
+   - valor que não é token do DS (traço e ponta do ícone) vem da norma
+     escrita (DESIGN.md) e fica marcado como "norma".
+
+   Origem dos tokens:
+   - orison: ref/ds/orison/tokens.css e motion-tokens.css (DS v4.9.0);
+   - cursor: ref/ds/cursor/tokens.css (blocos [data-accent]) e
+     motion-tokens.css (DS v1.1.0).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────── ORISON ───────────────────────────── */
+[data-ds='orison'] {
+  /* superfícies */
+  --cc-canvas:        var(--color-canvas);
+  --cc-superficie:    var(--color-surface);
+  --cc-elevada:       var(--color-raised);
+  --cc-neutro:        var(--color-neutral-fill);
+  --cc-neutro-hover:  var(--color-neutral-hover);
+  --cc-neutro-ativo:  var(--color-neutral-active);
+  --cc-selecao:       var(--color-selected);
+  --cc-codigo-fundo:  var(--code-bg);
+  --cc-codigo-borda:  var(--code-border);
+
+  /* bordas */
+  --cc-borda:           var(--color-border);
+  --cc-borda-controle:  var(--color-control);
+  --cc-borda-neutra:    var(--text-muted);
+
+  /* texto: o orison tem dois níveis; o secundário é o apagado */
+  --cc-texto:          var(--text-primary);
+  --cc-texto-2:        var(--text-muted);
+  --cc-texto-apagado:  var(--text-muted);
+
+  /* acento: azul de ação, só em clique, foco, seleção e aba ativa */
+  --cc-acento:        var(--color-action);
+  --cc-acento-texto:  var(--color-link);
+  --cc-acento-fundo:  var(--color-selected);
+  --cc-cta:           var(--color-action);
+  --cc-cta-texto:     var(--color-action-fg);
+
+  /* foco */
+  --cc-foco:          var(--color-focus);
+  --cc-foco-largura:  var(--focus-width);
+  --cc-foco-recuo:    var(--focus-offset);
+
+  /* estados: sinal (gráfico), texto, fundo e borda da tag */
+  --cc-ok:            var(--color-success);
+  --cc-ok-texto:      var(--text-success);
+  --cc-ok-fundo:      var(--bg-success);
+  --cc-ok-borda:      var(--text-success);
+  --cc-alerta:        var(--color-warning);
+  --cc-alerta-texto:  var(--text-warning);
+  --cc-alerta-fundo:  var(--bg-warning);
+  --cc-alerta-borda:  var(--text-warning);
+  --cc-perigo:        var(--color-danger);
+  --cc-perigo-texto:  var(--text-danger);
+  --cc-perigo-fundo:  var(--bg-danger);
+  --cc-perigo-borda:  var(--text-danger);
+  --cc-desativado-fundo:  var(--color-disabled-bg);
+  --cc-desativado-texto:  var(--color-disabled-text);
+
+  /* faixa de ambiente (exemplo, demonstração) */
+  --cc-ambiente-fundo:  var(--evidence-env-bg);
+  --cc-ambiente-texto:  var(--evidence-env-text);
+
+  /* tipografia */
+  --cc-fonte:         var(--font-text);
+  --cc-fonte-mono:    var(--font-mono);
+  --cc-fonte-marca:   var(--font-display);
+  --cc-fonte-rotulo:  var(--font-text);
+  --cc-fonte-numero:  var(--font-text);   /* orison: todo número em Montserrat tabular */
+
+  --cc-tam-corpo:   var(--text-ui);
+  --cc-tam-denso:   var(--text-ui-dense);
+  --cc-tam-meta:    var(--text-meta);
+  --cc-tam-rotulo:  var(--text-label);
+  --cc-tam-secao:   var(--text-section);
+  --cc-tam-titulo:  var(--text-title);
+  --cc-tam-kpi:     var(--text-kpi);
+  --cc-tam-mono:    var(--text-label);
+
+  --cc-peso:        var(--weight-text);
+  --cc-peso-forte:  var(--weight-strong);
+  --cc-peso-num:    var(--weight-number);
+  --cc-peso-marca:  var(--weight-display);
+
+  --cc-tracking-rotulo:  var(--tracking-header);
+  --cc-tracking-titulo:  var(--tracking-none);
+  --cc-tracking-corpo:   var(--tracking-none);
+  --cc-tracking-marca:   var(--tracking-display);
+
+  --cc-entrelinha:         var(--leading-ui);
+  --cc-entrelinha-corpo:   var(--leading-text);
+  --cc-entrelinha-titulo:  var(--leading-title);
+
+  /* forma: superfície reta, raio só em controle e tag */
+  --cc-raio-bloco:     var(--radius-surface);
+  --cc-raio-controle:  var(--radius-control);
+  --cc-raio-tag:       var(--radius-tag);
+  --cc-raio-redondo:   var(--radius-full);
+
+  /* espaço */
+  --cc-esp-1:  var(--space-1);
+  --cc-esp-2:  var(--space-2);
+  --cc-esp-3:  var(--space-3);
+  --cc-esp-4:  var(--space-4);
+  --cc-esp-5:  var(--space-5);
+  --cc-esp-6:  var(--space-6);
+  --cc-esp-7:  var(--space-7);
+  --cc-esp-8:  var(--space-8);
+
+  --cc-altura-controle:  var(--height-control);
+  --cc-altura-toque:     var(--height-touch);
+  --cc-altura-topo:      var(--height-topbar);
+
+  /* ícones */
+  --cc-icone-inline:  var(--icon-inline);
+  --cc-icone-botao:   var(--icon-button);
+  --cc-icone-traco:   2;       /* norma: DESIGN.md · Icons (traço 2) */
+  --cc-icone-ponta:   square;  /* norma: terminações retas */
+  --cc-icone-junta:   miter;   /* norma: junções retas */
+
+  /* layout */
+  --cc-largura-trilho:    var(--layout-nav-width);
+  --cc-largura-painel:    var(--layout-inspector-width);
+  --cc-largura-conteudo:  var(--layout-container);
+  --cc-indicador:         var(--indicator);
+
+  /* profundidade: sombra só no que flutua */
+  --cc-sombra-flutuante:  var(--elevation-3);
+  --cc-sombra-segmento:   var(--elevation-1);
+
+  /* movimento */
+  --cc-mov-feedback:  var(--motion-duration-feedback);
+  --cc-mov-painel:    var(--motion-duration-drawer);
+  --cc-curva:         var(--motion-easing-feedback);
+
+  /* navegação lateral: trilho escuro nos dois temas */
+  --cc-nav-fundo:        var(--color-nav);
+  --cc-nav-texto:        var(--color-nav-text);
+  --cc-nav-ativo:        var(--color-nav-active);
+  --cc-nav-texto-ativo:  var(--color-nav-fg);
+  --cc-nav-borda:        var(--color-nav);
+  --cc-nav-foco:         var(--color-nav-fg);
+}
+
+/* ───────────────────────────── CURSOR ───────────────────────────── */
+/* O acento (laranja, azul, verde) chega pelos tokens [data-accent] do
+   próprio DS: --color-accent*, --color-link, --color-focus, --bg-accent.
+   Nada aqui muda com o acento além do que o DS já muda. */
+[data-ds='cursor'] {
+  /* superfícies */
+  --cc-canvas:        var(--color-canvas);
+  --cc-superficie:    var(--color-surface);
+  --cc-elevada:       var(--color-raised);
+  --cc-neutro:        var(--color-neutral-fill);
+  --cc-neutro-hover:  var(--color-neutral-hover);
+  --cc-neutro-ativo:  var(--color-neutral-active);
+  --cc-selecao:       var(--color-selected);
+  --cc-codigo-fundo:  var(--code-bg);
+  --cc-codigo-borda:  var(--code-border);
+
+  /* bordas */
+  --cc-borda:           var(--color-border);
+  --cc-borda-controle:  var(--color-control);
+  --cc-borda-neutra:    var(--color-border-strong);
+
+  /* texto */
+  --cc-texto:          var(--text-primary);
+  --cc-texto-2:        var(--text-secondary);
+  --cc-texto-apagado:  var(--text-muted);
+
+  /* acento: sinal do DS (ponto gráfico), texto 4,5:1 e fundo tingido */
+  --cc-acento:        var(--color-accent-vivid);
+  --cc-acento-texto:  var(--color-link);
+  --cc-acento-fundo:  var(--bg-accent);
+  --cc-cta:           var(--color-cta-bg);
+  --cc-cta-texto:     var(--color-cta-fg);
+
+  /* foco */
+  --cc-foco:          var(--color-focus);
+  --cc-foco-largura:  var(--focus-width);
+  --cc-foco-recuo:    var(--focus-offset);
+
+  /* estados */
+  --cc-ok:            var(--color-success);
+  --cc-ok-texto:      var(--text-success);
+  --cc-ok-fundo:      var(--bg-success);
+  --cc-ok-borda:      var(--color-success);
+  --cc-alerta:        var(--color-warning);
+  --cc-alerta-texto:  var(--text-warning);
+  --cc-alerta-fundo:  var(--bg-warning);
+  --cc-alerta-borda:  var(--color-warning);
+  --cc-perigo:        var(--color-danger);
+  --cc-perigo-texto:  var(--text-danger);
+  --cc-perigo-fundo:  var(--bg-danger);
+  --cc-perigo-borda:  var(--color-danger);
+  --cc-desativado-fundo:  var(--color-disabled-bg);
+  --cc-desativado-texto:  var(--color-disabled-text);
+
+  /* faixa de ambiente */
+  --cc-ambiente-fundo:  var(--evidence-env-bg);
+  --cc-ambiente-texto:  var(--evidence-env-text);
+
+  /* tipografia: Geist e JetBrains Mono, peso 400 em todo papel (R01 · 11B).
+     Rótulo e número em mono: "mono identifica o que é máquina". */
+  --cc-fonte:         var(--font-sans);
+  --cc-fonte-mono:    var(--font-mono);
+  --cc-fonte-marca:   var(--font-sans);
+  --cc-fonte-rotulo:  var(--font-mono);
+  --cc-fonte-numero:  var(--font-mono);
+
+  --cc-tam-corpo:   var(--text-ui);
+  --cc-tam-denso:   var(--text-ui);
+  --cc-tam-meta:    var(--text-meta);
+  --cc-tam-rotulo:  var(--text-label);
+  --cc-tam-secao:   var(--text-section);
+  --cc-tam-titulo:  var(--text-title);
+  --cc-tam-kpi:     var(--text-kpi);
+  --cc-tam-mono:    var(--text-code);
+
+  --cc-peso:        var(--weight-regular);
+  --cc-peso-forte:  var(--weight-regular);
+  --cc-peso-num:    var(--weight-regular);
+  --cc-peso-marca:  var(--weight-regular);
+
+  --cc-tracking-rotulo:  var(--tracking-caps);
+  --cc-tracking-titulo:  var(--tracking-title);
+  --cc-tracking-corpo:   var(--tracking-body);
+  --cc-tracking-marca:   var(--tracking-tight);
+
+  --cc-entrelinha:         var(--leading-ui);
+  --cc-entrelinha-corpo:   var(--leading-body);
+  --cc-entrelinha-titulo:  var(--leading-title);
+
+  /* forma: 4 px em controle, cartão e tag */
+  --cc-raio-bloco:     var(--radius-card);
+  --cc-raio-controle:  var(--radius-control);
+  --cc-raio-tag:       var(--radius-card);
+  --cc-raio-redondo:   var(--radius-pill);
+
+  /* espaço */
+  --cc-esp-1:  var(--space-1);
+  --cc-esp-2:  var(--space-2);
+  --cc-esp-3:  var(--space-3);
+  --cc-esp-4:  var(--space-4);
+  --cc-esp-5:  var(--space-5);
+  --cc-esp-6:  var(--space-6);
+  --cc-esp-7:  var(--space-7);
+  --cc-esp-8:  var(--space-8);
+
+  --cc-altura-controle:  var(--height-control);
+  --cc-altura-toque:     var(--height-touch);
+  --cc-altura-topo:      var(--height-topbar);
+
+  /* ícones */
+  --cc-icone-inline:  var(--icon-inline);
+  --cc-icone-botao:   var(--icon-button);
+  --cc-icone-traco:   1.5;     /* norma: DESIGN.md · Ícones (traço 1,5) */
+  --cc-icone-ponta:   round;   /* norma: pontas redondas */
+  --cc-icone-junta:   round;   /* norma: junções redondas */
+
+  /* layout */
+  --cc-largura-trilho:    var(--layout-sidebar-width);
+  --cc-largura-painel:    var(--layout-inspector);
+  --cc-largura-conteudo:  var(--layout-container);
+  --cc-indicador:         var(--indicator);
+
+  /* profundidade */
+  --cc-sombra-flutuante:  var(--elevation-modal);
+  --cc-sombra-segmento:   var(--elevation-hairline);
+
+  /* movimento */
+  --cc-mov-feedback:  var(--motion-duration-fast);
+  --cc-mov-painel:    var(--motion-duration-sheet);
+  --cc-curva:         var(--motion-easing-spring);
+
+  /* navegação lateral: papel no claro, obsidiana no escuro (R01 · 13A) */
+  --cc-nav-fundo:        var(--color-nav);
+  --cc-nav-texto:        var(--color-nav-text);
+  --cc-nav-ativo:        var(--color-nav-active);
+  --cc-nav-texto-ativo:  var(--color-nav-fg);
+  --cc-nav-borda:        var(--color-nav-border);
+  --cc-nav-foco:         var(--color-focus);
+}
+
+/* Ponto de amostra do acento no seletor do cabeçalho. O elemento carrega o
+   próprio data-accent, e o DS resolve o sinal no escopo dele. Sob o orison
+   o seletor de acento fica desativado e o ponto vira neutro. */
+[data-ds='cursor'] .ponto-acento { background: var(--color-accent-vivid); }
+[data-ds='orison'] .ponto-acento { background: var(--color-neutral-active); }

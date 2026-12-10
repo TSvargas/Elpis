@@ -1,0 +1,48 @@
+id: "criar-capacidade"
+name: "Criar capacidade"
+version: v9
+
+steps:
+  - id: classificar
+    executor: human
+    does: "Decompõe a necessidade em unidades classificadas."
+    gate: "Nobel aprova a ficha; toda unidade cita o critério da diretriz e a origem"
+    on_fail: return_to:classificar
+
+  - id: conferir-base
+    executor: mecanismo
+    does: "Confere as unidades antes de despachar a construção."
+    gate: "A base dos destinos coincide com a versão da ficha aprovada."
+    on_fail: escalate
+
+  - id: kb
+    executor: worker
+    perfil: padrao
+    does: "Cria ou atualiza as unidades de KB da ficha. Pula se não houver."
+    gate: "unidades de KB criadas e registradas em kb/_index.yaml"
+    on_fail: retry
+
+  - id: script
+    executor: worker
+    perfil: profundo
+    requer: [shell]
+    does: "Cria os scripts da ficha."
+    gate: "cada script reproduz o resultado manual de referência"
+    on_fail: retry
+
+  - id: fechar
+    executor: worker
+    perfil: padrao
+    requer: [shell]
+    does: "Roda os geradores e anexa a entrada ao registro de ativos."
+    gate: "validar-ativos com 0 erro e entrada da capacidade no registro"
+    on_fail: retry
+
+  - id: conferir-entrega
+    executor: mecanismo
+    does: "Relê os destinos e compara cada unidade com o recibo no registro."
+    gate: "Validador em zero erro e recibo íntegro."
+    on_fail: escalate
+
+completion:
+  condition: "conferir-entrega cumprido"

@@ -1,0 +1,106 @@
+{
+  "arquivo": "/elpis-cc-teste/Elpis/workflows/elpis/criacao/criar-capacidade.yaml",
+  "raiz": "/elpis-cc-teste/Elpis",
+  "id": "criar-capacidade",
+  "execucao": "1796826398608588026",
+  "inicio": "2026-12-09T14:26:38+00:00",
+  "fim": null,
+  "estado": "rodando",
+  "atual": "fechar",
+  "handoffs": 8,
+  "segundos": 1485.2125752190004,
+  "max_handoffs": 12,
+  "max_minutos": 300.0,
+  "steps": {
+    "classificar": {
+      "estado": "cumprido",
+      "tentativas": 1,
+      "voltas": 0,
+      "historico": [
+        {
+          "inicio": "2026-12-09T14:26:38+00:00",
+          "cartao": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md",
+          "estado": "cumprido",
+          "fim": "2026-12-09T14:26:44+00:00"
+        }
+      ],
+      "inicio": "2026-12-09T14:26:38+00:00",
+      "fim": "2026-12-09T14:26:44+00:00",
+      "cartao": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md",
+      "resposta": "1A"
+    },
+    "conferir-base": {
+      "estado": "cumprido",
+      "tentativas": 1,
+      "voltas": 0,
+      "historico": [
+        {"inicio": "2026-12-09T14:26:44+00:00", "estado": "cumprido", "fim": "2026-12-09T14:26:45+00:00"}
+      ],
+      "inicio": "2026-12-09T14:26:44+00:00",
+      "fim": "2026-12-09T14:26:45+00:00"
+    },
+    "kb": {
+      "estado": "cumprido",
+      "tentativas": 1,
+      "voltas": 0,
+      "historico": [
+        {"inicio": "2026-12-09T14:26:45+00:00", "escopo": [], "dispensado": true, "estado": "cumprido", "fim": "2026-12-09T14:26:45+00:00"}
+      ],
+      "inicio": "2026-12-09T14:26:45+00:00",
+      "fim": "2026-12-09T14:26:45+00:00",
+      "escopo": [],
+      "dispensado": true
+    },
+    "script": {
+      "estado": "cumprido",
+      "tentativas": 2,
+      "voltas": 1,
+      "historico": [
+        {
+          "inicio": "2026-12-09T14:26:45+00:00",
+          "escopo": ["scripts/engenharia/checar-saude.py"],
+          "handoff": "261209-112652-codex",
+          "estado": "falhou",
+          "fim": "2026-12-09T14:38:44+00:00",
+          "motivo": "handoff não concluiu com sucesso"
+        },
+        {
+          "inicio": "2026-12-09T14:38:44+00:00",
+          "escopo": ["scripts/engenharia/checar-saude.py"],
+          "handoff": "261209-113851-codex",
+          "estado": "cumprido",
+          "fim": "2026-12-09T14:52:25+00:00"
+        }
+      ],
+      "inicio": "2026-12-09T14:38:44+00:00",
+      "fim": "2026-12-09T14:52:25+00:00",
+      "escopo": ["scripts/engenharia/checar-saude.py"],
+      "fase": "gate",
+      "handoff": "261209-113851-codex"
+    },
+    "fechar": {
+      "estado": "executando",
+      "tentativas": 1,
+      "voltas": 0,
+      "historico": [
+        {
+          "inicio": "2026-12-09T15:02:09+00:00",
+          "escopo": ["README.md", "artefatos/registro-de-ativos.md"],
+          "handoff": "261209-120214-codex"
+        }
+      ],
+      "inicio": "2026-12-09T15:02:09+00:00",
+      "fim": null,
+      "escopo": ["README.md", "artefatos/registro-de-ativos.md"],
+      "fase": "esperando",
+      "handoff": "261209-120214-codex"
+    },
+    "conferir-entrega": {
+      "estado": "pendente",
+      "tentativas": 0,
+      "voltas": 0,
+      "historico": []
+    }
+  },
+  "atualizado": "2026-12-09T15:02:18+00:00"
+}

@@ -1,0 +1,690 @@
+{
+  "formato": "elpis-cc-v1",
+  "versao_coletor": "1.0.0",
+  "gerado_em": "2026-12-09T12:03:10-03:00",
+  "intervalo_s": 5,
+  "projeto": {
+    "nome": "Elpis",
+    "raiz": "/home/nobelhenrique/Elpis",
+    "escopo": "projeto",
+    "git": { "branch": "main", "sujos": 56, "a_frente": 0, "atras": 0 }
+  },
+  "tema_padrao": { "ds": "orison", "acento": null, "origem": "padrao" },
+  "design_systems": [
+    { "id": "orison", "nome": "Orison Design System", "versao": "4.9.0", "acentos": [], "base_url": "/ds/orison/" },
+    { "id": "cursor", "nome": "DS cursor (Orison)", "versao": "1.1.0", "acentos": ["orange", "blue", "green"], "base_url": "/ds/cursor/" }
+  ],
+  "fontes": [
+    { "id": "occ", "estado": "ok", "caminho": "orison-command-center --json --project /home/nobelhenrique/Elpis", "detalhe": "6 projetos conhecidos; 68 sessões varridas", "lido_em": "2026-12-09T12:03:09-03:00" },
+    { "id": "wf", "estado": "ok", "caminho": "/home/nobelhenrique/.local/state/orison-wf/Elpis", "detalhe": "5 execuções lidas", "lido_em": "2026-12-09T12:03:09-03:00" },
+    { "id": "saude", "estado": "ok", "caminho": "/home/nobelhenrique/.local/state/orison-saude", "detalhe": "relatório 2026-12-09/depois.json; 3 medições no histórico", "lido_em": "2026-12-09T12:03:09-03:00" },
+    { "id": "cartoes", "estado": "ok", "caminho": "/home/nobelhenrique/Elpis/founder", "detalhe": "3 cartões, 2 sem resposta", "lido_em": "2026-12-09T12:03:09-03:00" },
+    { "id": "tema", "estado": "ausente", "caminho": "/home/nobelhenrique/.local/state/theme/atual", "detalhe": "arquivo não encontrado; vale o tema padrão do coletor", "lido_em": "2026-12-09T12:03:09-03:00" },
+    { "id": "catalogo", "estado": "ok", "caminho": "/home/nobelhenrique/Orison/Tatico/marketplace-design/catalog.json", "detalhe": "orison 4.9.0 e cursor 1.1.0", "lido_em": "2026-12-09T12:03:09-03:00" }
+  ],
+  "atencao": [
+    { "quem": "founder", "tipo": "cartao", "titulo": "Decidir: ordem das fichas da fase F2 do programa de promoção a Dark Factory", "desde": "2026-12-08T22:30:00-03:00", "ref": { "tipo": "cartao", "id": "2026-12-08-programa-dark-factory-f2.md" }, "evidencia": "/home/nobelhenrique/Elpis/founder/2026-12-08-programa-dark-factory-f2.md" },
+    { "quem": "founder", "tipo": "wf-founder", "titulo": "Rodada manter-saude aguarda sua decisão no passo decidir-correcoes", "desde": "2026-12-09T11:44:10-03:00", "ref": { "tipo": "wf", "id": "manter-saude" }, "evidencia": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-manter-saude-decidir-correcoes-1796820112345678901-1.md" },
+    { "quem": "founder", "tipo": "piece-founder", "titulo": "Piece p-261209-04 (instrução) pede decisão do founder antes de valer", "desde": "2026-12-09T11:58:30-03:00", "ref": { "tipo": "piece", "id": "p-261209-04" }, "evidencia": null },
+    { "quem": "chief", "tipo": "wf-revisao", "titulo": "Rodada revisar-peca: conferir o passo testar antes de seguir", "desde": "2026-12-09T10:31:20-03:00", "ref": { "tipo": "wf", "id": "revisar-peca" }, "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-101240-claude/relatorio.md" },
+    { "quem": "chief", "tipo": "retro", "titulo": "Retro pendente do arc arc-261209-084012-w1", "desde": "2026-12-09T10:40:00-03:00", "ref": { "tipo": "arc", "id": "arc-261209-084012-w1" }, "evidencia": null },
+    { "quem": "chief", "tipo": "registrar", "titulo": "Cartão respondido (1A) ainda sem registro: classificar a ficha de saúde da Elpis", "desde": "2026-12-09T11:26:44-03:00", "ref": { "tipo": "cartao", "id": "2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md" }, "evidencia": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md" },
+    { "quem": "chief", "tipo": "coleta", "titulo": "Handoff «surfaces research» parou e espera coleta", "desde": "2026-12-09T11:53:23-03:00", "ref": { "tipo": "handoff", "id": "261206-093939-agy" }, "evidencia": null },
+    { "quem": "chief", "tipo": "coleta", "titulo": "Handoff «usage level guide» parou e espera coleta", "desde": "2026-12-09T11:53:24-03:00", "ref": { "tipo": "handoff", "id": "261206-161517-agy" }, "evidencia": null },
+    { "quem": "chief", "tipo": "revisao", "titulo": "Handoff «Workflow criar-capacidade: agente» concluído e sem revisão", "desde": "2026-12-09T12:02:09-03:00", "ref": { "tipo": "handoff", "id": "261209-120050-codex" }, "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-120050-codex/relatorio.md" },
+    { "quem": "sistema", "tipo": "falha", "titulo": "Rodada auditar-kb falhou: passo auditar reprovou no gate depois de 2 tentativas", "desde": "2026-12-09T10:02:12-03:00", "ref": { "tipo": "wf", "id": "auditar-kb" }, "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-100230-codex/gate-evidence.txt" },
+    { "quem": "sistema", "tipo": "falha", "titulo": "Sessão 81b3eac6 registrou 1 erro de ferramenta (Bash)", "desde": "2026-12-09T11:53:41-03:00", "ref": { "tipo": "handoff", "id": "261209-115324-claude" }, "evidencia": null }
+  ],
+  "workflows": [
+    {
+      "id": "criar-capacidade",
+      "projeto": "Elpis",
+      "arquivo": "/home/nobelhenrique/Elpis/workflows/elpis/criacao/criar-capacidade.yaml",
+      "execucao": "1796826398608588026",
+      "estado": "rodando",
+      "atual": "fechar",
+      "inicio": "2026-12-09T11:26:38-03:00",
+      "fim": null,
+      "atualizado": "2026-12-09T12:03:04-03:00",
+      "segundos": 1524.6,
+      "max_minutos": 300,
+      "handoffs": 8,
+      "max_handoffs": 12,
+      "motivo": null,
+      "passos": [
+        {
+          "id": "classificar", "executor": "human", "perfil": null, "requer": [],
+          "gate": "Nobel aprova a ficha; toda unidade cita o critério da diretriz e a origem",
+          "on_fail": "return_to:classificar", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T11:26:38-03:00", "fim": "2026-12-09T11:26:44-03:00", "handoff": null,
+          "cartao": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md",
+          "resposta": "1A", "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T11:26:38-03:00", "fim": "2026-12-09T11:26:44-03:00" }
+          ]
+        },
+        {
+          "id": "conferir-base", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "A base dos destinos coincide com a versão da ficha aprovada.",
+          "on_fail": "escalate", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T11:26:44-03:00", "fim": "2026-12-09T11:26:45-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T11:26:44-03:00", "fim": "2026-12-09T11:26:45-03:00" }
+          ]
+        },
+        {
+          "id": "materializar", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "Toda unidade gravada coincide com o SHA-256 da ficha; nenhuma outra é tocada.",
+          "on_fail": "escalate", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T11:26:45-03:00", "fim": "2026-12-09T11:26:45-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T11:26:45-03:00", "fim": "2026-12-09T11:26:45-03:00" }
+          ]
+        },
+        {
+          "id": "kb", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "unidades de KB criadas, dentro do limite e registradas em kb/_index.yaml",
+          "on_fail": "retry", "estado": "dispensado", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T11:26:45-03:00", "fim": "2026-12-09T11:26:45-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": "escopo vazio em conferir-base: nenhuma unidade de KB na ficha", "inicio": "2026-12-09T11:26:45-03:00", "fim": "2026-12-09T11:26:45-03:00" }
+          ]
+        },
+        {
+          "id": "script", "executor": "worker", "perfil": "profundo", "requer": ["shell"],
+          "gate": "cada script reproduz o resultado manual de referência",
+          "on_fail": "retry", "estado": "cumprido", "fase": "gate", "tentativas": 2, "voltas": 1,
+          "inicio": "2026-12-09T11:38:44-03:00", "fim": "2026-12-09T11:52:25-03:00", "handoff": "261209-113851-codex",
+          "cartao": null, "resposta": null,
+          "escopo": [
+            "scripts/engenharia/checar-saude.py",
+            "scripts/engenharia/testes/checar-saude-teste.py",
+            "scripts/engenharia/testes/conferir-recibo-teste.py",
+            "scripts/README.md"
+          ],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-112652-codex", "estado": "falhou", "motivo": "handoff não concluiu com sucesso", "inicio": "2026-12-09T11:26:45-03:00", "fim": "2026-12-09T11:38:44-03:00" },
+            { "tentativa": 2, "handoff": "261209-113851-codex", "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T11:38:44-03:00", "fim": "2026-12-09T11:52:25-03:00" }
+          ]
+        },
+        {
+          "id": "tasks", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "toda task da ficha existe com frontmatter completo e as seções do molde",
+          "on_fail": "retry", "estado": "cumprido", "fase": "verificando", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T11:52:25-03:00", "fim": "2026-12-09T11:53:19-03:00", "handoff": "261209-115233-claude",
+          "cartao": null, "resposta": null,
+          "escopo": ["tasks/elpis/saude/jardinar-saude.md", "tasks/elpis/criacao/classificar-ativo.md"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-115233-claude", "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T11:52:25-03:00", "fim": "2026-12-09T11:53:19-03:00" }
+          ]
+        },
+        {
+          "id": "workflow", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "DEFINE com Clarity Score de pelo menos 12/15 e todo step com gate e on_fail",
+          "on_fail": "retry", "estado": "cumprido", "fase": "verificando", "tentativas": 3, "voltas": 2,
+          "inicio": "2026-12-09T11:55:43-03:00", "fim": "2026-12-09T12:00:45-03:00", "handoff": "261209-115548-claude",
+          "cartao": null, "resposta": null,
+          "escopo": ["workflows/elpis/saude/manter-saude.yaml", "workflows/elpis/saude/define/manter-saude.md"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-115324-claude", "estado": "falhou", "motivo": "gate determinístico reprovado; evidência: /home/nobelhenrique/.local/state/despacho/261209-115324-claude/gate-evidence.txt", "inicio": "2026-12-09T11:53:19-03:00", "fim": "2026-12-09T11:55:07-03:00" },
+            { "tentativa": 2, "handoff": "261209-115512-claude", "estado": "falhou", "motivo": "gate determinístico reprovado; evidência: /home/nobelhenrique/.local/state/despacho/261209-115512-claude/gate-evidence.txt", "inicio": "2026-12-09T11:55:07-03:00", "fim": "2026-12-09T11:55:43-03:00" },
+            { "tentativa": 3, "handoff": "261209-115548-claude", "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T11:55:43-03:00", "fim": "2026-12-09T12:00:45-03:00" }
+          ]
+        },
+        {
+          "id": "agente", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "toda capacidade do agente aponta para task ou workflow da ficha ou existente",
+          "on_fail": "retry", "estado": "cumprido", "fase": "verificando", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T12:00:45-03:00", "fim": "2026-12-09T12:02:09-03:00", "handoff": "261209-120050-codex",
+          "cartao": null, "resposta": null,
+          "escopo": [".claude/agents/tecnico-elpis.md"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-120050-codex", "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T12:00:45-03:00", "fim": "2026-12-09T12:02:09-03:00" }
+          ]
+        },
+        {
+          "id": "fechar", "executor": "worker", "perfil": "padrao", "requer": ["shell"],
+          "gate": "validar-ativos com 0 erro e entrada da capacidade no registro",
+          "on_fail": "retry", "estado": "executando", "fase": "esperando", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T12:02:09-03:00", "fim": null, "handoff": "261209-120214-codex",
+          "cartao": null, "resposta": null,
+          "escopo": [
+            "artefatos/contracts/SAUDE.yaml",
+            ".codex/agents/tecnico-elpis.toml",
+            ".claude/commands/agente/tecnico-elpis.md",
+            ".codex/commands/agente/tecnico-elpis.md",
+            ".claude/commands/wf/manter-saude.md",
+            ".codex/commands/wf/manter-saude.md",
+            "README.md",
+            "artefatos/registro-de-ativos.md"
+          ],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-120214-codex", "estado": null, "motivo": null, "inicio": "2026-12-09T12:02:09-03:00", "fim": null }
+          ]
+        },
+        {
+          "id": "conferir-entrega", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "Validador em zero erro, critérios por unidade cumpridos e recibo íntegro.",
+          "on_fail": "escalate", "estado": "pendente", "fase": null, "tentativas": 0, "voltas": 0,
+          "inicio": null, "fim": null, "handoff": null, "cartao": null, "resposta": null, "escopo": [],
+          "historico": []
+        }
+      ]
+    },
+    {
+      "id": "manter-saude",
+      "projeto": "Elpis",
+      "arquivo": "/home/nobelhenrique/Elpis/workflows/elpis/saude/manter-saude.yaml",
+      "execucao": "1796820112345678901",
+      "estado": "aguardando-founder",
+      "atual": "decidir-correcoes",
+      "inicio": "2026-12-09T10:41:02-03:00",
+      "fim": null,
+      "atualizado": "2026-12-09T11:44:10-03:00",
+      "segundos": 1220.4,
+      "max_minutos": 240,
+      "handoffs": 0,
+      "max_handoffs": 8,
+      "motivo": null,
+      "passos": [
+        {
+          "id": "medir", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "Relatório elpis-saude-v1 gravado e histórico atualizado.",
+          "on_fail": "escalate", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T10:41:02-03:00", "fim": "2026-12-09T10:42:15-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T10:41:02-03:00", "fim": "2026-12-09T10:42:15-03:00" }
+          ]
+        },
+        {
+          "id": "classificar-achados", "executor": "chief", "perfil": null, "requer": [],
+          "gate": "Todo P0 e P1 tem dono e correção proposta.",
+          "on_fail": "return_to:classificar-achados", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T10:42:15-03:00", "fim": "2026-12-09T11:44:10-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T10:42:15-03:00", "fim": "2026-12-09T11:44:10-03:00" }
+          ]
+        },
+        {
+          "id": "decidir-correcoes", "executor": "human", "perfil": null, "requer": [],
+          "gate": "Nobel aprova o lote de correções; nenhuma referência é removida sem decisão.",
+          "on_fail": "return_to:classificar-achados", "estado": "aguardando-founder", "fase": "cartao", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T11:44:10-03:00", "fim": null, "handoff": null,
+          "cartao": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-manter-saude-decidir-correcoes-1796820112345678901-1.md",
+          "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": null, "motivo": null, "inicio": "2026-12-09T11:44:10-03:00", "fim": null }
+          ]
+        },
+        {
+          "id": "corrigir", "executor": "worker", "perfil": "padrao", "requer": ["shell"],
+          "gate": "REF-QUEBRADA zerado nos arquivos do lote aprovado.",
+          "on_fail": "retry", "estado": "pendente", "fase": null, "tentativas": 0, "voltas": 0,
+          "inicio": null, "fim": null, "handoff": null, "cartao": null, "resposta": null, "escopo": [],
+          "historico": []
+        },
+        {
+          "id": "conferir", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "Nova medição sem P0 e com P1 menor que a anterior.",
+          "on_fail": "escalate", "estado": "pendente", "fase": null, "tentativas": 0, "voltas": 0,
+          "inicio": null, "fim": null, "handoff": null, "cartao": null, "resposta": null, "escopo": [],
+          "historico": []
+        }
+      ]
+    },
+    {
+      "id": "revisar-peca",
+      "projeto": "Elpis",
+      "arquivo": "/home/nobelhenrique/Elpis/workflows/comercial/design/revisar-peca.yaml",
+      "execucao": "1796814770001122334",
+      "estado": "aguardando-revisao",
+      "atual": "testar",
+      "inicio": "2026-12-09T09:44:05-03:00",
+      "fim": null,
+      "atualizado": "2026-12-09T10:31:20-03:00",
+      "segundos": 2780.1,
+      "max_minutos": 180,
+      "handoffs": 2,
+      "max_handoffs": 6,
+      "motivo": null,
+      "passos": [
+        {
+          "id": "montar", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "peça montada no tamanho de entrega, sem hex fora do token",
+          "on_fail": "retry", "estado": "cumprido", "fase": "gate", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T09:44:05-03:00", "fim": "2026-12-09T10:10:41-03:00", "handoff": "261209-094405-codex",
+          "cartao": null, "resposta": null, "escopo": ["artefatos/pecas/deck-proposta.html"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-094405-codex", "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T09:44:05-03:00", "fim": "2026-12-09T10:10:41-03:00" }
+          ]
+        },
+        {
+          "id": "testar", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "revisor de design sem achado bloqueante",
+          "on_fail": "retry", "estado": "aguardando-revisao", "fase": "revisao", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T10:12:40-03:00", "fim": null, "handoff": "261209-101240-claude",
+          "cartao": null, "resposta": null, "escopo": ["artefatos/pecas/deck-proposta.html"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-101240-claude", "estado": null, "motivo": null, "inicio": "2026-12-09T10:12:40-03:00", "fim": "2026-12-09T10:31:20-03:00" }
+          ]
+        },
+        {
+          "id": "entregar", "executor": "chief", "perfil": null, "requer": [],
+          "gate": "Chief aceita a evidência do passo testar.",
+          "on_fail": "escalate", "estado": "pendente", "fase": null, "tentativas": 0, "voltas": 0,
+          "inicio": null, "fim": null, "handoff": null, "cartao": null, "resposta": null, "escopo": [],
+          "historico": []
+        }
+      ]
+    },
+    {
+      "id": "criar-peca",
+      "projeto": "Elpis",
+      "arquivo": "/home/nobelhenrique/Elpis/workflows/comercial/design/criar-peca.yaml",
+      "execucao": "1796808600998877665",
+      "estado": "concluido",
+      "atual": null,
+      "inicio": "2026-12-09T08:30:00-03:00",
+      "fim": "2026-12-09T09:07:30-03:00",
+      "atualizado": "2026-12-09T09:07:30-03:00",
+      "segundos": 2250.0,
+      "max_minutos": 180,
+      "handoffs": 1,
+      "max_handoffs": 6,
+      "motivo": null,
+      "passos": [
+        {
+          "id": "briefing", "executor": "human", "perfil": null, "requer": [],
+          "gate": "Nobel aprova o briefing da peça",
+          "on_fail": "return_to:briefing", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T08:30:00-03:00", "fim": "2026-12-09T08:31:12-03:00", "handoff": null,
+          "cartao": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-criar-peca-briefing-1796808600998877665-1.md",
+          "resposta": "1A", "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T08:30:00-03:00", "fim": "2026-12-09T08:31:12-03:00" }
+          ]
+        },
+        {
+          "id": "montar", "executor": "worker", "perfil": "padrao", "requer": [],
+          "gate": "peça montada no tamanho de entrega",
+          "on_fail": "retry", "estado": "cumprido", "fase": "gate", "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T08:41:20-03:00", "fim": "2026-12-09T09:05:02-03:00", "handoff": "261209-084120-claude",
+          "cartao": null, "resposta": null, "escopo": ["artefatos/pecas/banner-evento.html"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-084120-claude", "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T08:41:20-03:00", "fim": "2026-12-09T09:05:02-03:00" }
+          ]
+        },
+        {
+          "id": "conferir", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "verify do DS sem violação",
+          "on_fail": "escalate", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T09:05:02-03:00", "fim": "2026-12-09T09:05:40-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T09:05:02-03:00", "fim": "2026-12-09T09:05:40-03:00" }
+          ]
+        },
+        {
+          "id": "entregar", "executor": "chief", "perfil": null, "requer": [],
+          "gate": "Chief aceita a evidência e registra a entrega",
+          "on_fail": "escalate", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T09:05:40-03:00", "fim": "2026-12-09T09:07:30-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T09:05:40-03:00", "fim": "2026-12-09T09:07:30-03:00" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "auditar-kb",
+      "projeto": "Elpis",
+      "arquivo": "/home/nobelhenrique/Elpis/workflows/elpis/saude/auditar-kb.yaml",
+      "execucao": "1796810920445566778",
+      "estado": "falhou",
+      "atual": "auditar",
+      "inicio": "2026-12-09T08:55:20-03:00",
+      "fim": "2026-12-09T10:02:12-03:00",
+      "atualizado": "2026-12-09T10:02:12-03:00",
+      "segundos": 4012.0,
+      "max_minutos": 240,
+      "handoffs": 2,
+      "max_handoffs": 6,
+      "motivo": "passo auditar reprovou no gate depois de 2 tentativas: cobertura de frescor abaixo do mínimo",
+      "passos": [
+        {
+          "id": "levantar", "executor": "mecanismo", "perfil": null, "requer": [],
+          "gate": "Inventário de KB gravado com hash por arquivo.",
+          "on_fail": "escalate", "estado": "cumprido", "fase": null, "tentativas": 1, "voltas": 0,
+          "inicio": "2026-12-09T08:55:20-03:00", "fim": "2026-12-09T08:56:02-03:00", "handoff": null,
+          "cartao": null, "resposta": null, "escopo": [],
+          "historico": [
+            { "tentativa": 1, "handoff": null, "estado": "cumprido", "motivo": null, "inicio": "2026-12-09T08:55:20-03:00", "fim": "2026-12-09T08:56:02-03:00" }
+          ]
+        },
+        {
+          "id": "auditar", "executor": "worker", "perfil": "profundo", "requer": [],
+          "gate": "toda unidade de KB com fonte, data e dono conferidos",
+          "on_fail": "retry", "estado": "falhou", "fase": "gate", "tentativas": 2, "voltas": 1,
+          "inicio": "2026-12-09T09:20:11-03:00", "fim": "2026-12-09T10:02:12-03:00", "handoff": "261209-100230-codex",
+          "cartao": null, "resposta": null, "escopo": ["kb/engenharia/", "kb/comercial/"],
+          "historico": [
+            { "tentativa": 1, "handoff": "261209-092011-codex", "estado": "falhou", "motivo": "gate determinístico reprovado; evidência: /home/nobelhenrique/.local/state/despacho/261209-092011-codex/gate-evidence.txt", "inicio": "2026-12-09T08:56:02-03:00", "fim": "2026-12-09T09:38:45-03:00" },
+            { "tentativa": 2, "handoff": "261209-100230-codex", "estado": "falhou", "motivo": "gate determinístico reprovado: cobertura de frescor abaixo do mínimo; evidência: /home/nobelhenrique/.local/state/despacho/261209-100230-codex/gate-evidence.txt", "inicio": "2026-12-09T09:38:45-03:00", "fim": "2026-12-09T10:02:12-03:00" }
+          ]
+        },
+        {
+          "id": "relatar", "executor": "chief", "perfil": null, "requer": [],
+          "gate": "Chief registra o relatório de auditoria.",
+          "on_fail": "escalate", "estado": "pendente", "fase": null, "tentativas": 0, "voltas": 0,
+          "inicio": null, "fim": null, "handoff": null, "cartao": null, "resposta": null, "escopo": [],
+          "historico": []
+        }
+      ]
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "261209-120214-codex", "titulo": "Workflow criar-capacidade: fechar", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker",
+      "estado": "rodando", "inicio": "2026-12-09T12:02:14-03:00", "fim": null, "limite_s": 18000, "aguardando_coleta": false, "revisao": null,
+      "gate": { "nome": null, "status": "pending", "evidencia": null, "esperado": "validar-ativos com 0 erro e entrada da capacidade no registro" },
+      "relatorio": null, "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/padrao): codex/gpt-6.1-sol (codex 77% · requer:shell)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-120214-codex", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-120050-codex", "titulo": "Workflow criar-capacidade: agente", "motor": "codex", "modelo": "gpt-6.1-terra", "esforco": "medium", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T12:00:50-03:00", "fim": "2026-12-09T12:02:09-03:00", "limite_s": 18000, "aguardando_coleta": false, "revisao": "pending",
+      "gate": { "nome": "wf-criar-capacidade-agente", "status": "passed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-120050-codex/gate-evidence.txt", "esperado": "wf-criar-capacidade-agente" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-120050-codex/relatorio.md", "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/padrao): codex/gpt-6.1-terra (codex 77% · requer:shell)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-120050-codex", "rotulo": "Worker 02"
+    },
+    {
+      "id": "261209-115548-claude", "titulo": "Workflow criar-capacidade: workflow", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T11:55:48-03:00", "fim": "2026-12-09T12:00:45-03:00", "limite_s": 16802, "aguardando_coleta": false, "revisao": "accepted",
+      "gate": { "nome": "wf-criar-capacidade-workflow", "status": "passed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-115548-claude/gate-evidence.txt", "esperado": "wf-criar-capacidade-workflow" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-115548-claude/relatorio.md", "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 74% vs codex 77%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-115548-claude", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-115512-claude", "titulo": "Workflow criar-capacidade: workflow", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker",
+      "estado": "falhou", "inicio": "2026-12-09T11:55:12-03:00", "fim": "2026-12-09T11:55:43-03:00", "limite_s": 16802, "aguardando_coleta": false, "revisao": "returned",
+      "gate": { "nome": "wf-criar-capacidade-workflow", "status": "failed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-115512-claude/gate-evidence.txt", "esperado": "wf-criar-capacidade-workflow" },
+      "relatorio": null, "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 74% vs codex 77%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-115512-claude", "rotulo": "Worker 02"
+    },
+    {
+      "id": "261209-115324-claude", "titulo": "Workflow criar-capacidade: workflow", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker",
+      "estado": "falhou", "inicio": "2026-12-09T11:53:24-03:00", "fim": "2026-12-09T11:55:07-03:00", "limite_s": 16802, "aguardando_coleta": false, "revisao": "returned",
+      "gate": { "nome": "wf-criar-capacidade-workflow", "status": "failed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-115324-claude/gate-evidence.txt", "esperado": "wf-criar-capacidade-workflow" },
+      "relatorio": null, "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 74% vs codex 79%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-115324-claude", "rotulo": "Worker 02"
+    },
+    {
+      "id": "261209-115233-claude", "titulo": "Workflow criar-capacidade: tasks", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T11:52:33-03:00", "fim": "2026-12-09T11:53:18-03:00", "limite_s": 16856, "aguardando_coleta": false, "revisao": "pending",
+      "gate": { "nome": "wf-criar-capacidade-tasks", "status": "passed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-115233-claude/gate-evidence.txt", "esperado": "wf-criar-capacidade-tasks" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-115233-claude/relatorio.md", "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 72% vs codex 79%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-115233-claude", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-113851-codex", "titulo": "Workflow criar-capacidade: script", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T11:38:51-03:00", "fim": "2026-12-09T11:45:49-03:00", "limite_s": 17281, "aguardando_coleta": false, "revisao": "accepted",
+      "gate": { "nome": "gate-entrega", "status": "passed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-113851-codex/gate-evidence.txt", "esperado": null },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-113851-codex/relatorio.md", "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/profundo): codex/gpt-6.1-sol (codex 77% · requer:shell)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-113851-codex", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-112652-codex", "titulo": "Workflow criar-capacidade: script", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker",
+      "estado": "falhou", "inicio": "2026-12-09T11:26:52-03:00", "fim": "2026-12-09T11:38:44-03:00", "limite_s": 18000, "aguardando_coleta": false, "revisao": null,
+      "gate": null,
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-112652-codex/relatorio.md", "arc": "arc-261209-111509-w1",
+      "rota": "auto (worker/profundo): codex/gpt-6.1-sol (codex 75% · requer:shell)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-112652-codex", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-101240-claude", "titulo": "Workflow revisar-peca: testar", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T10:12:40-03:00", "fim": "2026-12-09T10:31:20-03:00", "limite_s": 10800, "aguardando_coleta": false, "revisao": "pending",
+      "gate": { "nome": "wf-revisar-peca-testar", "status": "pending", "evidencia": null, "esperado": "revisor de design sem achado bloqueante" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-101240-claude/relatorio.md", "arc": "arc-261209-084012-w1",
+      "rota": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 41% vs codex 70%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-101240-claude", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-100230-codex", "titulo": "Workflow auditar-kb: auditar", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker",
+      "estado": "falhou", "inicio": "2026-12-09T09:38:45-03:00", "fim": "2026-12-09T10:02:12-03:00", "limite_s": 14400, "aguardando_coleta": false, "revisao": "returned",
+      "gate": { "nome": "wf-auditar-kb-auditar", "status": "failed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-100230-codex/gate-evidence.txt", "esperado": "wf-auditar-kb-auditar" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-100230-codex/relatorio.md", "arc": "arc-261209-084012-w1",
+      "rota": "auto (worker/profundo): codex/gpt-6.1-sol (codex 68%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-100230-codex", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-094405-codex", "titulo": "Workflow revisar-peca: montar", "motor": "codex", "modelo": "gpt-6.1-terra", "esforco": "medium", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T09:44:05-03:00", "fim": "2026-12-09T10:10:41-03:00", "limite_s": 10800, "aguardando_coleta": false, "revisao": "accepted",
+      "gate": { "nome": "wf-revisar-peca-montar", "status": "passed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-094405-codex/gate-evidence.txt", "esperado": "wf-revisar-peca-montar" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-094405-codex/relatorio.md", "arc": "arc-261209-084012-w1",
+      "rota": "auto (worker/padrao): codex/gpt-6.1-terra (codex 66%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-094405-codex", "rotulo": "Worker 02"
+    },
+    {
+      "id": "261209-092011-codex", "titulo": "Workflow auditar-kb: auditar", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker",
+      "estado": "falhou", "inicio": "2026-12-09T08:56:02-03:00", "fim": "2026-12-09T09:38:45-03:00", "limite_s": 14400, "aguardando_coleta": false, "revisao": "returned",
+      "gate": { "nome": "wf-auditar-kb-auditar", "status": "failed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-092011-codex/gate-evidence.txt", "esperado": "wf-auditar-kb-auditar" },
+      "relatorio": null, "arc": "arc-261209-084012-w1",
+      "rota": "auto (worker/profundo): codex/gpt-6.1-sol (codex 62%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-092011-codex", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261209-084120-claude", "titulo": "Workflow criar-peca: montar", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker",
+      "estado": "concluido", "inicio": "2026-12-09T08:41:20-03:00", "fim": "2026-12-09T09:05:02-03:00", "limite_s": 10800, "aguardando_coleta": false, "revisao": "accepted",
+      "gate": { "nome": "wf-criar-peca-montar", "status": "passed", "evidencia": "/home/nobelhenrique/.local/state/despacho/261209-084120-claude/gate-evidence.txt", "esperado": "wf-criar-peca-montar" },
+      "relatorio": "/home/nobelhenrique/.local/state/despacho/261209-084120-claude/relatorio.md", "arc": "arc-261209-084012-w1",
+      "rota": "auto (worker/padrao): claude/claude-sonnet-5-5 (claude 22% vs codex 60%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261209-084120-claude", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261208-231455-codex", "titulo": "Ficha F2 dark-factory: corpus do avaliador", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker",
+      "estado": "limite", "inicio": "2026-12-08T23:14:55-03:00", "fim": "2026-12-08T23:44:55-03:00", "limite_s": 1800, "aguardando_coleta": false, "revisao": "returned",
+      "gate": { "nome": null, "status": null, "evidencia": null, "esperado": null },
+      "relatorio": null, "arc": "arc-261208-230818-w1",
+      "rota": "auto (worker/profundo): codex/gpt-6.1-sol (codex 58%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261208-231455-codex", "rotulo": "Worker 01"
+    },
+    {
+      "id": "261206-161517-agy", "titulo": "usage level guide", "motor": "agy", "modelo": "gemini-4-neon", "esforco": "high", "papel": "worker",
+      "estado": "interrompido", "inicio": "2026-12-06T16:15:17-03:00", "fim": "2026-12-09T11:53:24-03:00", "limite_s": 3600, "aguardando_coleta": true, "revisao": "pending",
+      "gate": { "nome": null, "status": "pending", "evidencia": null, "esperado": "python3 scripts/engenharia/validar-ativos.py" },
+      "relatorio": null, "arc": "arc-261206-152536-w1",
+      "rota": "Elpis contém material estratégico: agy excluído pela política de dados · rerota (worker/padrao): codex/gpt-6.1-terra -> agy/gemini-4-neon por equilíbrio de usage (codex 51% vs agy 18%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261206-161517-agy", "rotulo": "Worker 02"
+    },
+    {
+      "id": "261206-093939-agy", "titulo": "surfaces research", "motor": "agy", "modelo": "gemini-4-neon", "esforco": "high", "papel": "worker",
+      "estado": "interrompido", "inicio": "2026-12-06T09:39:39-03:00", "fim": "2026-12-09T11:53:23-03:00", "limite_s": 1200, "aguardando_coleta": true, "revisao": "pending",
+      "gate": { "nome": null, "status": "pending", "evidencia": null, "esperado": "pesquisa-superficies" },
+      "relatorio": null, "arc": null,
+      "rota": "pesquisa extensa iOS e desktop; Codex com quota livre · auto (worker/macro): agy/gemini-4-neon (neon 10%)",
+      "dir": "/home/nobelhenrique/.local/state/despacho/261206-093939-agy", "rotulo": "Worker 03"
+    }
+  ],
+  "arcs": {
+    "abertos": [
+      {
+        "id": "arc-261209-111509-w1", "motor": "claude", "inicio": "2026-12-09T11:15:09-03:00", "fim": null, "duracao_s": 2881.0,
+        "aberto": true, "retro_pendente": false, "intervencoes": null, "devolucoes": null, "tokens_total": null,
+        "handoffs": [
+          { "id": "261209-112652-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "falhou", "duracao_s": 712.1, "revisao": null, "gate": null },
+          { "id": "261209-113851-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "concluido", "duracao_s": 418.0, "revisao": "accepted", "gate": "passed" },
+          { "id": "261209-115233-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 45.4, "revisao": "pending", "gate": "passed" },
+          { "id": "261209-115324-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "falhou", "duracao_s": 103.0, "revisao": "returned", "gate": "failed" },
+          { "id": "261209-115512-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "falhou", "duracao_s": 31.0, "revisao": "returned", "gate": "failed" },
+          { "id": "261209-115548-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 297.0, "revisao": "accepted", "gate": "passed" },
+          { "id": "261209-120050-codex", "motor": "codex", "modelo": "gpt-6.1-terra", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 79.0, "revisao": "pending", "gate": "passed" },
+          { "id": "261209-120214-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "rodando", "duracao_s": 56.0, "revisao": null, "gate": "pending" }
+        ],
+        "pieces": []
+      }
+    ],
+    "recentes": [
+      {
+        "id": "arc-261209-104407-w1", "motor": "claude", "inicio": "2026-12-09T10:44:07-03:00", "fim": "2026-12-09T11:14:20-03:00", "duracao_s": 1813.0,
+        "aberto": false, "retro_pendente": false, "intervencoes": 2, "devolucoes": 3, "tokens_total": 1203400,
+        "handoffs": [
+          { "id": "261209-104622-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 672.6, "revisao": "returned", "gate": null },
+          { "id": "261209-110343-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 68.4, "revisao": "returned", "gate": null },
+          { "id": "261209-111356-codex", "motor": "codex", "modelo": "gpt-6.1-terra", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 48.2, "revisao": "returned", "gate": null }
+        ],
+        "pieces": ["p-261209-03", "p-261209-02"]
+      },
+      {
+        "id": "arc-261209-084012-w1", "motor": "claude", "inicio": "2026-12-09T08:40:12-03:00", "fim": "2026-12-09T10:40:00-03:00", "duracao_s": 7188.0,
+        "aberto": false, "retro_pendente": true, "intervencoes": 3, "devolucoes": 2, "tokens_total": 2874100,
+        "handoffs": [
+          { "id": "261209-084120-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 1422.0, "revisao": "accepted", "gate": "passed" },
+          { "id": "261209-092011-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "falhou", "duracao_s": 2563.0, "revisao": "returned", "gate": "failed" },
+          { "id": "261209-094405-codex", "motor": "codex", "modelo": "gpt-6.1-terra", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 1596.0, "revisao": "accepted", "gate": "passed" },
+          { "id": "261209-100230-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "falhou", "duracao_s": 1407.0, "revisao": "returned", "gate": "failed" },
+          { "id": "261209-101240-claude", "motor": "claude", "modelo": "claude-sonnet-5-5", "esforco": "medium", "papel": "worker", "status": "concluido", "duracao_s": 1120.0, "revisao": "pending", "gate": "pending" }
+        ],
+        "pieces": []
+      },
+      {
+        "id": "arc-261208-230818-w1", "motor": "claude", "inicio": "2026-12-08T23:08:18-03:00", "fim": "2026-12-09T00:34:40-03:00", "duracao_s": 5182.0,
+        "aberto": false, "retro_pendente": false, "intervencoes": 5, "devolucoes": 1, "tokens_total": 4493500,
+        "handoffs": [
+          { "id": "261208-231455-codex", "motor": "codex", "modelo": "gpt-6.1-sol", "esforco": "high", "papel": "worker", "status": "limite", "duracao_s": 1800.0, "revisao": "returned", "gate": null }
+        ],
+        "pieces": ["p-261209-01"]
+      },
+      {
+        "id": "arc-261206-152536-w1", "motor": "claude", "inicio": "2026-12-06T15:25:36-03:00", "fim": "2026-12-06T18:02:11-03:00", "duracao_s": 9395.0,
+        "aberto": false, "retro_pendente": false, "intervencoes": null, "devolucoes": null, "tokens_total": null,
+        "handoffs": [
+          { "id": "261206-161517-agy", "motor": "agy", "modelo": "gemini-4-neon", "esforco": "high", "papel": "worker", "status": "interrompido", "duracao_s": null, "revisao": "pending", "gate": "pending" }
+        ],
+        "pieces": ["p-261206-02"]
+      }
+    ],
+    "resumo": {
+      "mediana_duracao_s": 1847.0,
+      "amostra": 20,
+      "retros_pendentes": 1,
+      "pieces_status": { "aplicado": 29, "proposto": 8, "founder": 1, "rejeitado": 2 }
+    }
+  },
+  "pieces": [
+    {
+      "id": "p-261209-04", "arc": "arc-261209-111509-w1", "tipo": "instrucao", "alvo": "CLAUDE.md",
+      "problema": "O Chief aceitou o passo script do wf com a suíte do Worker, sem rodar o gate por conta própria, e só viu a divergência no passo tasks, uma hora depois.",
+      "mudanca": "Acrescentar ao CLAUDE.md global: ao aceitar passo de Worker em wf, rodar `verificar gate` antes de liberar o passo seguinte.",
+      "metrica": "retrabalho", "status": "founder", "evidencia": null,
+      "criado": "2026-12-09T11:58:30-03:00", "decidido": null
+    },
+    {
+      "id": "p-261209-03", "arc": "arc-261209-104407-w1", "tipo": "script", "alvo": "/home/nobelhenrique/dotfiles/bin/bin/wf",
+      "problema": "O wf despachava todo passo de Worker com --para auto sem capacidade; o passo script da linha de criação caiu num Claude sem shell, que devolveu sem escrever o script, e o fechar (geradores) cairia no mesmo motor.",
+      "mudanca": "Passo declara requer: [shell] e o wf repassa --requer ao handoff (dotfiles 2b80116); a linha de criação v7 usa isso em script e fechar.",
+      "metrica": "retrabalho", "status": "aplicado",
+      "evidencia": "dotfiles 2b80116 e 093988c; tests/wf.sh 127 ok; linha criar-capacidade v9 no commit da Elpis ao fim da rodada",
+      "criado": "2026-12-09T11:07:11-03:00", "decidido": "2026-12-09T11:11:08-03:00"
+    },
+    {
+      "id": "p-261209-02", "arc": "arc-261209-104407-w1", "tipo": "hook", "alvo": "/home/nobelhenrique/dotfiles/bin/bin/handoff",
+      "problema": "Na rodada 1 da F1, o Chief fez commit e editou programa.md e saude-e-entropia.md enquanto o wf rodava o passo script em segundo plano; a auditoria de escopo do wf reprovou o passo (HEAD mudou, três arquivos fora do escopo) e a rodada inteira teve de recomeçar.",
+      "mudanca": "O hook PostToolUse _espera_hook, ao ver wf rodar ou wf retomar num comando Bash, injeta o lembrete de que o repositório inteiro fica sob auditoria até a próxima pausa ou o fim: sem edição, commit ou script que escreva nele.",
+      "metrica": "retrabalho", "status": "aplicado", "evidencia": "dotfiles b959fec; tests/handoff.sh 478 ok",
+      "criado": "2026-12-09T11:07:11-03:00", "decidido": "2026-12-09T11:11:08-03:00"
+    },
+    {
+      "id": "p-261209-01", "arc": "arc-261208-230818-w1", "tipo": "instrucao", "alvo": "artefatos/ativos/dark-factory/programa.md",
+      "problema": "Arc de 1h26m com 8m36s em handoff e 493.500 tokens de saída do Chief: o Chief escreveu à mão o avaliador lacrado (607 linhas), os varredores do ensaio manual e o corpus, esgotou 84% da quota de 5h e forçou compaction no meio do arc.",
+      "mudanca": "Na F2 do programa: corpus, mutantes, avaliador lacrado e ensaio manual de cada ficha são escritos por Worker próprio (handoff com --dir fora do projeto, separado dos construtores); o Chief fixa o contrato na ficha e confere o hash.",
+      "metrica": "tokens", "status": "aplicado", "evidencia": "commit 8648eed (refeito: 25e96f5 levou renomeações não aprovadas e foi desfeito); md-format --check ok",
+      "criado": "2026-12-09T07:28:20-03:00", "decidido": "2026-12-09T07:28:37-03:00"
+    },
+    {
+      "id": "p-261206-02", "arc": "arc-261206-152536-w1", "tipo": "script", "alvo": "scripts/engenharia/validar-ativos.py",
+      "problema": "O validador só reportava o primeiro erro por arquivo, e o Worker corrigia um por rodada de gate.",
+      "mudanca": "Listar todos os erros de um arquivo na mesma saída, com a linha de cada um.",
+      "metrica": "retrabalho", "status": "proposto", "evidencia": null,
+      "criado": "2026-12-06T17:48:02-03:00", "decidido": null
+    },
+    {
+      "id": "p-261120-02", "arc": "arc-261120-091140-w1", "tipo": "hook", "alvo": "/home/nobelhenrique/dotfiles/bin/bin/handoff",
+      "problema": "O Worker de pesquisa terminava sem relatório quando a quota de 5h acabava no meio.",
+      "mudanca": "Bloquear o despacho de pesquisa macro quando a quota de 5h do motor estiver acima de 80%.",
+      "metrica": "falhas", "status": "rejeitado", "evidencia": "rejeitado: o roteador já troca de motor por quota; o bloqueio travaria unidades urgentes",
+      "criado": "2026-11-20T09:55:10-03:00", "decidido": "2026-11-20T10:20:44-03:00"
+    }
+  ],
+  "saude": {
+    "estado": "ok",
+    "relatorio": "/home/nobelhenrique/.local/state/orison-saude/2026-12-09/depois.json",
+    "gerado_em": "2026-12-09T11:52:02-03:00",
+    "hoje": "2026-12-09",
+    "politica_sha256": "c5daeeba20e09dbf3dfda288bab2e5b8675950af27dbe577ea81348e06dbcaac",
+    "resumo": { "P0": 1, "P1": 12, "P2": 6 },
+    "dimensoes": ["estrutura", "referencias", "frescor", "contexto", "memoria", "residuos"],
+    "dimensoes_puladas": [
+      { "dimensao": "estrutura.comandos", "motivo": "--rapido: execução desativada" },
+      { "dimensao": "estrutura.suites", "motivo": "--rapido: execução desativada" }
+    ],
+    "por_codigo": [
+      { "severidade": "P0", "codigo": "CTX-ORCAMENTO-ESTOURADO", "n": 1 },
+      { "severidade": "P1", "codigo": "REF-QUEBRADA", "n": 7 },
+      { "severidade": "P1", "codigo": "FRESCOR-ESTADO-CONTRADIZ-REGISTRO", "n": 3 },
+      { "severidade": "P1", "codigo": "FRESCOR-FATO-FORA-DO-DONO", "n": 2 },
+      { "severidade": "P2", "codigo": "EST-SCRIPT-SEM-TESTE", "n": 3 },
+      { "severidade": "P2", "codigo": "REF-AMBIGUA", "n": 1 },
+      { "severidade": "P2", "codigo": "MEM-GRANDE", "n": 1 },
+      { "severidade": "P2", "codigo": "RES-TEMPORARIO-ANTIGO", "n": 1 }
+    ],
+    "achados": [
+      { "id": "a1f03c77d210", "severidade": "P0", "codigo": "CTX-ORCAMENTO-ESTOURADO", "dimensao": "contexto", "arquivo": "CLAUDE.md", "linha": null, "detalhe": "Contexto carregado no início da sessão passa de 12.000 tokens; o orçamento da política é 8.000." },
+      { "id": "c839eb5c9b43", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "ARCHITECTURE.md", "linha": 307, "detalhe": "Referência sem arquivo ou pasta: artefatos/ativos/avaliacao-aiox.md." },
+      { "id": "08f0683e355c", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "ARCHITECTURE.md", "linha": 521, "detalhe": "Referência sem arquivo ou pasta: .claude/rules/." },
+      { "id": "bb1e3387f53f", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "ARCHITECTURE.md", "linha": 597, "detalhe": "Referência sem arquivo ou pasta: ~/AIOX. Linhas: 597, 646, 676." },
+      { "id": "ab78a49aa2b0", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "ARCHITECTURE.md", "linha": 606, "detalhe": "Referência sem arquivo ou pasta: artefatos/ativos/padrao-synapse.md." },
+      { "id": "b175682bf10f", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "ARCHITECTURE.md", "linha": 674, "detalhe": "Referência sem arquivo ou pasta: ~/Palantir/conversao-umbrella.md." },
+      { "id": "97557e48886e", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "artefatos/ativos/classificacao-tres-eixos.md", "linha": 13, "detalhe": "Referência sem arquivo ou pasta: ~/Umbrella/Elpis." },
+      { "id": "53a9a4be2da8", "severidade": "P1", "codigo": "REF-QUEBRADA", "dimensao": "referencias", "arquivo": "artefatos/ativos/classificacao-tres-eixos.md", "linha": 95, "detalhe": "Referência sem arquivo ou pasta: artefatos/decisoes-design.md." },
+      { "id": "e47bafd277e9", "severidade": "P1", "codigo": "FRESCOR-ESTADO-CONTRADIZ-REGISTRO", "dimensao": "frescor", "arquivo": "artefatos/ativos/dark-factory/programa.md", "linha": 42, "detalhe": "O estado declarado (F1 em andamento) contradiz o registro de ativos (F1 concluída em 06-12-2026)." },
+      { "id": "4397ecf570f4", "severidade": "P1", "codigo": "FRESCOR-ESTADO-CONTRADIZ-REGISTRO", "dimensao": "frescor", "arquivo": "artefatos/registro-de-ativos.md", "linha": 118, "detalhe": "Entrada marcada como vigente cita script removido." },
+      { "id": "8bf5569d5136", "severidade": "P1", "codigo": "FRESCOR-ESTADO-CONTRADIZ-REGISTRO", "dimensao": "frescor", "arquivo": "README.md", "linha": 74, "detalhe": "Contagem de agentes (14) diverge do registro (15)." },
+      { "id": "7839013710f5", "severidade": "P1", "codigo": "FRESCOR-FATO-FORA-DO-DONO", "dimensao": "frescor", "arquivo": "kb/engenharia/arquitetura/index.md", "linha": 31, "detalhe": "Fato de roteamento repetido fora do documento dono (references/rotear-handoff.md)." },
+      { "id": "24e20fa199e3", "severidade": "P1", "codigo": "FRESCOR-FATO-FORA-DO-DONO", "dimensao": "frescor", "arquivo": "kb/comercial/design/index.md", "linha": 19, "detalhe": "Versão do DS repetida fora do catálogo dono." },
+      { "id": "14c845b723c6", "severidade": "P2", "codigo": "EST-SCRIPT-SEM-TESTE", "dimensao": "estrutura", "arquivo": "scripts/engenharia/sincronizar-commands.py", "linha": null, "detalhe": "Script sem suíte declarada." },
+      { "id": "55e4008bff5b", "severidade": "P2", "codigo": "EST-SCRIPT-SEM-TESTE", "dimensao": "estrutura", "arquivo": "scripts/comercial/sincronizar-design-system.py", "linha": null, "detalhe": "Script sem suíte declarada." },
+      { "id": "d1cfc81ffd47", "severidade": "P2", "codigo": "EST-SCRIPT-SEM-TESTE", "dimensao": "estrutura", "arquivo": "scripts/engenharia/medir-contexto.py", "linha": null, "detalhe": "Script sem suíte declarada." },
+      { "id": "9f6ecf104b8d", "severidade": "P2", "codigo": "REF-AMBIGUA", "dimensao": "referencias", "arquivo": "tasks/elpis/saude/jardinar-saude.md", "linha": 27, "detalhe": "Referência `index.md` casa com 3 arquivos." },
+      { "id": "301223429d80", "severidade": "P2", "codigo": "MEM-GRANDE", "dimensao": "memoria", "arquivo": ".claude/memory/MEMORY.md", "linha": null, "detalhe": "Índice de memória com 212 linhas; o aviso começa em 200." },
+      { "id": "0c757707c427", "severidade": "P2", "codigo": "RES-TEMPORARIO-ANTIGO", "dimensao": "residuos", "arquivo": "artefatos/temporarios/saude-elpis/ficha.md", "linha": null, "detalhe": "Arquivo temporário com mais de 7 dias." }
+    ],
+    "historico": [
+      { "gerado_em": "2026-12-08T17:40:11-03:00", "P0": 0, "P1": 17, "P2": 9 },
+      { "gerado_em": "2026-12-09T09:15:42-03:00", "P0": 0, "P1": 15, "P2": 8 },
+      { "gerado_em": "2026-12-09T11:52:02-03:00", "P0": 1, "P1": 12, "P2": 6 }
+    ]
+  },
+  "cotas": [
+    { "motor": "claude", "pct_5h": 75, "pct_7d": 24, "reset_5h": "2026-12-09T15:20:00-03:00", "reset_7d": "2026-12-15T23:00:00-03:00", "lido_em": "2026-12-09T12:02:52-03:00" },
+    { "motor": "codex", "pct_5h": 35.0, "pct_7d": 79.0, "reset_5h": "2026-12-09T15:39:26-03:00", "reset_7d": "2026-12-12T17:32:07-03:00", "lido_em": "2026-12-09T11:52:28-03:00" },
+    { "motor": "agy", "pct_5h": null, "pct_7d": 56, "reset_5h": null, "reset_7d": "2026-12-12T21:46:33-03:00", "lido_em": "2026-12-08T18:33:34-03:00" }
+  ],
+  "cartoes": [
+    { "arquivo": "/home/nobelhenrique/Elpis/founder/2026-12-08-programa-dark-factory-f2.md", "titulo": "Decidir: ordem das fichas da fase F2 do programa de promoção a Dark Factory", "prazo": null, "resposta": null, "wf": null, "criado": "2026-12-08T22:30:00-03:00" },
+    { "arquivo": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-manter-saude-decidir-correcoes-1796820112345678901-1.md", "titulo": "Decidir: o lote de correções de referência quebrada foi aprovado?", "prazo": "2026-12-12", "resposta": null, "wf": { "id": "manter-saude", "passo": "decidir-correcoes" }, "criado": "2026-12-09T11:44:10-03:00" },
+    { "arquivo": "/home/nobelhenrique/Elpis/founder/2026-12-09-wf-criar-capacidade-classificar-1796826398608588026-1.md", "titulo": "Decidir: o critério foi cumprido? Nobel aprova a ficha; toda unidade cita o critério da diretriz e a origem", "prazo": "2026-12-12", "resposta": "1A", "wf": { "id": "criar-capacidade", "passo": "classificar" }, "criado": "2026-12-09T11:26:38-03:00" }
+  ]
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR" data-ds="orison" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elpis CC</title>
+  <link rel="icon" href="data:,">
+
+  <!-- Design System ativo: os quatro links abaixo têm ids estáveis e o app.js
+       os troca quando o DS muda. Depois deles, o adaptador e o estilo da página. -->
+  <link id="ds-fonts" rel="stylesheet" href="/ds/orison/styles/fonts.css">
+  <link id="ds-tokens" rel="stylesheet" href="/ds/orison/tokens/tokens.css">
+  <link id="ds-motion" rel="stylesheet" href="/ds/orison/tokens/motion-tokens.css">
+  <link id="ds-base" rel="stylesheet" href="/ds/orison/styles/base.css">
+  <link rel="stylesheet" href="temas.css">
+  <link rel="stylesheet" href="estilo.css">
+
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="pular" href="#principal">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <h1 class="topo-marca">
+      <span class="marca-simbolo" id="marca-simbolo"></span>
+      <span>Elpis CC</span>
+    </h1>
+    <div class="topo-corpo">
+      <p class="topo-projeto" id="topo-projeto"></p>
+      <p class="topo-frescor" id="topo-frescor">aguardando dados</p>
+      <div class="topo-temas" id="topo-temas" role="group" aria-label="Tema da página"></div>
+    </div>
+  </header>
+
+  <div class="faixa-exemplo" id="faixa-exemplo" hidden>EXEMPLO — dados fictícios</div>
+  <div class="avisos" id="avisos" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app" id="app">
+    <nav class="lateral" id="lateral" aria-label="Seções"><ul></ul></nav>
+
+    <div class="coluna">
+      <main class="principal" id="principal">
+        <noscript>
+          <p class="alerta"><span>Esta página precisa de JavaScript para ler o estado do harness.</span></p>
+        </noscript>
+
+        <section class="vista" id="vista-agora" aria-labelledby="t-agora" hidden>
+          <div class="vista-topo"><h2 class="vista-titulo" id="t-agora">Agora</h2><p class="vista-sub" id="sub-agora"></p></div>
+          <div class="vista-corpo" id="corpo-agora"></div>
+        </section>
+
+        <section class="vista" id="vista-workflows" aria-labelledby="t-workflows" hidden>
+          <div class="vista-topo"><h2 class="vista-titulo" id="t-workflows">Workflows</h2><p class="vista-sub" id="sub-workflows"></p></div>
+          <div class="vista-corpo" id="corpo-workflows"></div>
+        </section>
+
+        <section class="vista" id="vista-handoffs" aria-labelledby="t-handoffs" hidden>
+          <div class="vista-topo"><h2 class="vista-titulo" id="t-handoffs">Handoffs</h2><p class="vista-sub" id="sub-handoffs"></p></div>
+          <div class="vista-corpo" id="corpo-handoffs"></div>
+        </section>
+
+        <section class="vista" id="vista-arcs" aria-labelledby="t-arcs" hidden>
+          <div class="vista-topo"><h2 class="vista-titulo" id="t-arcs">Arcs e pieces</h2><p class="vista-sub" id="sub-arcs"></p></div>
+          <div class="vista-corpo" id="corpo-arcs"></div>
+        </section>
+
+        <section class="vista" id="vista-saude" aria-labelledby="t-saude" hidden>
+          <div class="vista-topo"><h2 class="vista-titulo" id="t-saude">Saúde</h2><p class="vista-sub" id="sub-saude"></p></div>
+          <div class="vista-corpo" id="corpo-saude"></div>
+        </section>
+
+        <section class="vista" id="vista-fontes" aria-labelledby="t-fontes" hidden>
+          <div class="vista-topo"><h2 class="vista-titulo" id="t-fontes">Fontes</h2><p class="vista-sub" id="sub-fontes"></p></div>
+          <div class="vista-corpo" id="corpo-fontes"></div>
+        </section>
+      </main>
+
+      <footer class="rodape" id="rodape"></footer>
+    </div>
+
+    <aside class="painel" id="painel" aria-label="Detalhe" hidden></aside>
+  </div>
+</body>
+</html>
