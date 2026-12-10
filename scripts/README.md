@@ -91,7 +91,9 @@ severidades e exceções reservados ao Nobel. Usa biblioteca padrão e
 `python3-yaml`, sem rede nem credencial. Lê somente arquivos locais; executa git
 e os comandos e suítes explícitos da política. `--rapido` dispensa comandos e
 suítes. Comandos Python diretos recebem `-B` para evitar escrita de bytecode na
-árvore.
+árvore. Alvo que só existe na máquina (sob pasta de `ignorar` ou
+`estado_runtime` ausente, ou ignorado pelo git) não conta como referência
+quebrada numa cópia limpa; com a pasta presente, segue conferido.
 
 ```sh
 python3 scripts/engenharia/checar-saude.py --rapido --json /tmp/saude.json

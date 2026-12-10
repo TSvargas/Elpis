@@ -167,6 +167,7 @@ class Checagem:
         self.dimensoes = list(dimensoes)
         self.rapido = rapido
         self.puladas = {d: 'dimensão não selecionada' for d in DIMENSOES if d not in dimensoes}
+        self.ignorados_git = {}
         self.achados, self.linhas, self.pulados = {}, {}, Counter()
         self.checados = set()
         self.r = politica['referencias']
@@ -278,7 +279,7 @@ class Checagem:
             for ref, origem, destino in self.candidatos_linha(linha, path.parent):
                 runtime = any(casa(ref, p) or casa(str(destino), str(Path(p).expanduser()) + ('/' if p.endswith('/') else ''))
                               for p in self.r['runtime_home'])
-                if runtime or destino.exists():
+                if runtime or destino.exists() or self.alvo_local(destino):
                     continue
                 if (cerca or re.search(self.r['placeholder'], ref)
                         or re.search(self.r['mencao_de_ausencia'], janela, re.I)):
@@ -300,6 +301,30 @@ class Checagem:
                     yield {'codigo': 'REF-QUEBRADA', 'path': nome, 'alvo': ref, 'linha': i+1,
                            'sugestao': sugestao, 'candidatos': candidatos,
                            'detalhe': 'Referência sem arquivo ou pasta.'}
+
+    def alvo_local(self, destino):
+        """Alvo que só existe na máquina: numa cópia limpa ele falta sem enganar ninguém.
+
+        Vale para caminho sob pasta declarada em `ignorar` ou `estado_runtime` quando a
+        própria pasta falta, e para caminho que o git ignora. Com a pasta presente, a
+        referência segue conferida, como na instância real.
+        """
+        try:
+            rel = destino.relative_to(self.raiz.resolve()).as_posix()
+        except ValueError:
+            return False
+        for prefixo in self.r['ignorar'] + self.r['estado_runtime']:
+            if (prefixo.endswith('/') and (rel + '/').startswith(prefixo)
+                    and not (self.raiz / prefixo).exists()):
+                return True
+        if rel not in self.ignorados_git:
+            try:
+                r = subprocess.run(['git', '-C', str(self.raiz), 'check-ignore', '-q', '--', rel],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+                self.ignorados_git[rel] = r.returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                self.ignorados_git[rel] = False
+        return self.ignorados_git[rel]
 
     def estrutura(self):
         p = self.p['estrutura']

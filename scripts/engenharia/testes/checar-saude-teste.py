@@ -190,6 +190,24 @@ class SaudeTeste(unittest.TestCase):
         self.assertEqual(set(a), {'id', 'codigo', 'dimensao', 'severidade', 'peso', 'path', 'linha',
                                   'alvo', 'detalhe', 'sugestao', 'candidatos'})
 
+    def test_alvo_local_ausente_numa_copia_nao_quebra(self):
+        self.p['referencias']['ignorar'] = ['artefatos/temporarios/']
+        self.escrever('AGENTS.md', '`artefatos/temporarios/x/ficha.md`\n`workflows/.estado/y.md`\n'
+                      '`artefatos/local.json`\n`kb/morto.md`\n')
+        self.escrever('.gitignore', 'artefatos/local.json\n')
+        subprocess.run(['git', 'init', '-q', str(self.raiz)], check=True, timeout=10)
+        r, _ = self.rodar(dimensoes=['referencias'])
+        self.assertEqual([(a['codigo'], a['alvo']) for a in r['achados']],
+                         [('REF-QUEBRADA', 'kb/morto.md')])
+
+    def test_alvo_local_com_pasta_presente_segue_conferido(self):
+        self.p['referencias']['ignorar'] = ['artefatos/temporarios/']
+        self.escrever('artefatos/temporarios/outro/ficha.md', 'ok')
+        self.escrever('AGENTS.md', '`artefatos/temporarios/x/ficha.md`\n')
+        r, _ = self.rodar(dimensoes=['referencias'])
+        self.achar(r, 'REF-QUEBRADA', 'AGENTS.md', 'artefatos/temporarios/x/ficha.md',
+                   peso='sempre-carregado')
+
     def test_ambigua_e_referencia_completa(self):
         irmao = self.home / 'irmao'
         self.escrever('kb/origem.md', 'ok', irmao)

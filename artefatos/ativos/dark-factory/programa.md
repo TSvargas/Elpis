@@ -190,8 +190,9 @@ aceita.
 
 Pré-requisito observado em 09-12-2026: numa cópia limpa, o checador acusa oito
 P1 por referência a caminho de runtime ou não versionado (`workflows/.estado/`,
-`artefatos/temporarios/`, `study/` e `.claude/settings.local.json`). Ele precisa
-tratar esses alvos declarados como runtime antes de a matriz rodar em cópia.
+`artefatos/temporarios/`, `study/` e `.claude/settings.local.json`). Resolvido
+no mesmo dia: alvo sob pasta de runtime ausente ou ignorado pelo git não conta
+mais como referência quebrada, e o clone limpo mede P0 0 e P1 0.
 
 ### F5 — Canários e premissas
 
