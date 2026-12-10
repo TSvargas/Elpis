@@ -8,6 +8,8 @@ import hashlib
 import json
 import os
 import re
+import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -206,6 +208,36 @@ def exigir_teste_de_script_novo(unidades: list[dict]) -> None:
                 raise ValueError(f"{un['path']}: script novo sem teste declarado ({teste})")
 
 
+TETO_SUITE_S = 600
+
+
+def suites_do_passo(raiz: Path, escopo: set[str]) -> list[str]:
+    """Suítes do escopo e testes convencionais dos scripts do escopo que existem."""
+    suites = set()
+    for path in escopo:
+        partes = Path(path).parts
+        if len(partes) == 4 and partes[0] == "scripts" and partes[2] == "testes":
+            suites.add(path)
+        elif len(partes) == 3 and partes[0] == "scripts" and partes[2].endswith(".py"):
+            suites.add(f"scripts/{partes[1]}/testes/{partes[2][:-3]}-teste.py")
+    return sorted(p for p in suites if p.endswith("-teste.py") and (raiz / p).is_file())
+
+
+def falha_da_suite(raiz: Path, path: str) -> str | None:
+    """Roda a suíte como a saúde completa, só com HOME e PATH (piece p-261210-03)."""
+    try:
+        r = subprocess.run([sys.executable, "-B", path], cwd=raiz, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=TETO_SUITE_S,
+                           env={"HOME": str(Path.home()), "PATH": os.environ.get("PATH", "")})
+    except subprocess.TimeoutExpired:
+        return f"suíte passou de {TETO_SUITE_S} s no ambiente da saúde"
+    if r.returncode == 0:
+        return None
+    linhas = r.stdout.decode("utf-8", errors="replace").splitlines()
+    ultima = next((x.strip() for x in reversed(linhas) if x.strip()), f"código {r.returncode}")
+    return f"suíte falhou no ambiente da saúde (só HOME e PATH): {ultima}"
+
+
 def rebasear_base(raiz: Path, ficha: Path) -> str:
     """Atualiza o antes de arquivos alterados por terceiros desde a ficha (piece p-261201-02).
 
@@ -298,6 +330,14 @@ def pendentes_da_ficha(raiz: Path, ficha: Path, esperado: str,
             erros.append(f"passo {passo}: {un['path']}: {motivo}")
     if erros:
         raise ValueError("\n".join(erros))
+    if passo == "script":
+        # A saúde completa roda as suítes sem o ambiente do Worker; o gate também.
+        for path in suites_do_passo(raiz, escopo):
+            falha = falha_da_suite(raiz, path)
+            if falha:
+                erros.append(f"passo script: {path}: {falha}")
+        if erros:
+            raise ValueError("\n".join(erros))
     return pendentes
 
 

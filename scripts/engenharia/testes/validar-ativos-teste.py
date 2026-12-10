@@ -360,6 +360,22 @@ class AtivosTeste(unittest.TestCase):
             f"erro: passo kb: {diretorio}: arquivo regular ausente",
         ])
 
+    def test_passo_script_roda_suites_no_ambiente_da_saude(self):
+        # Passa no ambiente do Worker e falha só com HOME e PATH (piece p-261210-03).
+        teste = "scripts/engenharia/testes/util-teste.py"
+        self.escrever("scripts/engenharia/util.py", "VALOR = 1\n")
+        self.escrever(teste, 'import os, sys\nprint("depende do ambiente do Worker")\n'
+                             'sys.exit(0 if os.environ.get("VAR_DO_WORKER") else 3)\n')
+        ficha, digest = self.ficha([{"acao": "atualizar", "path": "scripts/engenharia/util.py",
+                                    "antes": "0" * 64, "contem": ["VALOR"]}])
+        with mock.patch.dict("os.environ", {"VAR_DO_WORKER": "1"}):
+            with self.assertRaisesRegex(ValueError, f"passo script: {teste}: suíte falhou no "
+                                                    "ambiente da saúde .*: depende do ambiente do Worker"):
+                validador.pendentes_da_ficha(self.raiz, ficha, digest, passo="script")
+            self.assertEqual(validador.pendentes_da_ficha(self.raiz, ficha, digest, passo="kb"), {})
+        self.escrever(teste, "import sys\nsys.exit(0)\n")
+        self.assertEqual(validador.pendentes_da_ficha(self.raiz, ficha, digest, passo="script"), {})
+
     def test_passo_exige_pendentes_e_recusa_fechar(self):
         ficha, digest = self.ficha([{"acao": "criar", "path": "artefatos/futuro.txt", "contem": ["feito"]}])
         for extras in ((), ("--conferir-entrega", ficha)):
