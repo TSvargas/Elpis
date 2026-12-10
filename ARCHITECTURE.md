@@ -392,6 +392,14 @@ scripts por tópico)
 
 **Status:** 🟢 Definível
 
+### Elemento: Comando `elpis`
+
+**Path:** `scripts/engenharia/elpis.py` (`--cc`, `saude`, `validar`, `ativos`,
+`sincronizar` e `doctor`, com `--raiz` apontando a instância) · painel em
+`scripts/engenharia/cc/` · lançador `~/bin/elpis` no dotfiles
+
+**Status:** 🟢 Definível
+
 ### Elemento: Mapas de conversão Palantir
 
 **Path:** `artefatos/conversao/{unidade}.md` (intermediários; saem quando a
@@ -452,7 +460,9 @@ contracts, ativos, arquivo)
 
 ### Elemento: elpis-core
 
-**Path:** A definir na conversão (atribuição física, DC-GA-145)
+**Path:** A definir na conversão (atribuição física, DC-GA-145); a primeira
+peça, o comando `elpis`, fica em `scripts/engenharia/` até a F8 do programa Dark
+Factory
 
 **Status:** 🟢 Definível
 
@@ -651,7 +661,7 @@ apenas o necessário para a plataforma funcionar da melhor forma
 
 | Camada             | Estado                                                     |
 | ------------------ | ---------------------------------------------------------- |
-| Núcleo             | `elpis-core` a construir; padrões AIOX no histórico do git |
+| Núcleo             | Comando `elpis` em 09-12-2026; resto pelos padrões AIOX    |
 | Tópicos            | 6 tópicos (09-12-2026); subtópicos como pasta (21-10-2026) |
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador    |
 | Conversão Palantir | Gate A em 25-10-2026; DR-07 em 29-10-2026; Bloco II segue  |
@@ -682,7 +692,9 @@ apenas o necessário para a plataforma funcionar da melhor forma
    Palantir) e os adiamentos de ambiente do antigo registro da conversão
    Umbrella, que deixou de existir.
 4. Construção da `elpis-core` com os padrões extraídos do AIOX, cuja fonte
-   disponível é o histórico do git; passa pelo `testar-camada` quando começar.
+   disponível é o histórico do git. Começou pelo comando `elpis` (09-12-2026),
+   que ganha um subcomando por fase do programa Dark Factory; passa pelo
+   `testar-camada` quando o núcleo virar pacote próprio, na F8.
 5. Promoção à Ontology em código quando o canon for ratificado: referência
    separada e revisão de cada KB convertida.
 

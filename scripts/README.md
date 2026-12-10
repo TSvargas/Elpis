@@ -43,6 +43,24 @@ código local, aceita as opções do servidor e observa `--raiz` por padrão;
 `--projeto` explícito ou `--global` prevalecem. Serve somente em 127.0.0.1, com
 GET e HEAD, sem escrita nas fontes. A promoção preserva o design original.
 
+O coletor junta seis fontes num JSON `elpis-cc-v1`, servido em `/api/estado` com
+cache de 2 s: `orison-command-center --json` (despachos, arcs, pieces, cotas e
+git), o estado do `wf` em `~/.local/state/orison-wf/`, a saúde em
+`~/.local/state/orison-saude/`, os cartões em `<projeto>/founder/`, o tema do
+ambiente (`~/.local/state/theme/atual` com `~/dotfiles/theme/temas.toml`) e o
+catálogo de design em `~/Orison/Tatico/marketplace-design/`. Fonte com erro vira
+item de atenção e não derruba as outras. Os testes trocam as fontes por
+`ELPIS_CC_OCC_JSON`, `ELPIS_CC_SAUDE`, `ELPIS_CC_CATALOGO`, `WF_ESTADO`,
+`XDG_STATE_HOME` e `DOTFILES`; `ELPIS_CC_WEB` troca a pasta `web/`. O servidor
+confere o cabeçalho Host, envia CSP restrita e `nosniff` e não envia CORS;
+`/api/arquivo` serve texto até 512 KiB, só abaixo das raízes de despacho, `wf`,
+arc, saúde e `founder/`. A página usa os DS `orison` e `cursor` (acentos
+laranja, azul e verde), servidos do catálogo em `/ds/<id>/`; a escolha fica no
+navegador e, sem ela, vale o tema do ambiente. Porta padrão 47800; `/?exemplo=1`
+usa os dados fictícios de `web/exemplo.json`. Mudança visual se confere no
+Chrome nas seis combinações (Orison claro e escuro, Cursor escuro nos três
+acentos e Cursor claro azul), sem erro de console nem de CSP.
+
 ### Validador
 
 `scripts/engenharia/validar-ativos.py` confere contratos e referências dos

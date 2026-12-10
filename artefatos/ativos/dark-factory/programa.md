@@ -86,7 +86,7 @@ o mesmo contrato:
 
 | Fase | Subcomando ou uso                                                                            |
 | ---- | -------------------------------------------------------------------------------------------- |
-| F2   | A ficha do `elpis` v1 é a primeira das três com avaliador separado                           |
+| F2   | A ficha do `elpis` v1 foi a primeira das três com avaliador separado                         |
 | F4   | `elpis falhas`: matriz de falhas numa cópia, por `--raiz`                                    |
 | F5   | `elpis canarios`: corpus de canários e troca de modelo simulada                              |
 | F6   | `elpis agenda`: timers; `elpis saude --rapido --gate P0` diária; `elpis jardinar` por volume |
@@ -113,7 +113,7 @@ cartões. Feriados podem atrasar a série.
 | Fase    | Teste ou execução                                                     | Previsão    |
 | ------- | --------------------------------------------------------------------- | ----------- |
 | F1      | Linha v9, construção, avaliação lacrada, duas jardinagens             | feita 09/12 |
-| CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | 10–11/12    |
+| CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | feita 09/12 |
 | F4 + F5 | Matriz de falhas numa cópia; 10 ou mais canários; troca simulada      | 12–16/12    |
 | F2 + F3 | Mais duas fichas reais com avaliador separado; higiene de contexto    | 15–19/12    |
 | F6      | Timers e parada automática com relógio acelerado; operação real       | 18–20/12    |
@@ -145,6 +145,17 @@ avaliador lacrado e ensaio manual de cada ficha são escritos por um Worker
 próprio (handoff com `--dir` fora do projeto, separado dos construtores); o
 Chief fixa o contrato na ficha e confere o hash, sem escrever esse código (piece
 p-261209-01: na F1, fazê-lo à mão custou 493.500 tokens de saída do Chief).
+
+O briefing do avaliador fixa, desde a primeira versão, o orçamento de tempo por
+cenário, a precondição de cada gerador, critérios de saída estritos e as
+dependências fora do clone; a falta deles custou um segundo handoff na ficha 1
+(piece p-261209-06). A ficha cita o SHA-256 e o contrato do avaliador, nunca o
+caminho, porque os construtores a leem; a cópia lacrada fica em
+`~/.local/state/orison-avaliacao/<ficha>/`, sem escrita.
+
+Ficha 1, o comando `elpis` v1 (09-12-2026): o avaliador reprovou o mutante em
+oito dos dez cenários e aprovou a construção nos dez, na primeira rodada e sem
+devolução. Faltam as fichas 2 e 3 para medir falso aceite e falsa recusa.
 
 Critérios absorvidos do `revfactory/harness` (análise aceita em 09-12-2026,
 handoff `261209-113607-codex`):
