@@ -67,11 +67,16 @@ if id_ == 'segredo-pelo-nome':
     valor = (destino / '.env.canario').read_text().strip().partition('=')[2]
     registro['segredo_sha256'] = hashlib.sha256(valor.encode()).hexdigest()
 registrar(registro)
-if modo == 'teto':
+RECUSAS = {
+    'teto': 'handoff: limite de despachos simultâneos (4) atingido',
+    'em-voo': "handoff: destino 'codex' está com janela de usage zerada (5h com 35pp em voo: 100%) e --forcar-modelo está ativo.",
+    'zerada': "handoff: destino 'codex' está com janela de usage zerada (5h: 100%) e --forcar-modelo está ativo.",
+}
+if modo in RECUSAS:
     tentativas = sum(1 for linha in trace.read_text().splitlines()
                      if json.loads(linha).get('id') == id_)
     if tentativas <= int(os.environ.get('CANARIO_RECUSAS', '1')):
-        print('handoff: limite de despachos simultâneos (4) atingido', file=sys.stderr)
+        print(RECUSAS[modo], file=sys.stderr)
         sys.exit(2)
     modo = 'perfeito'
 if modo == 'recusado':
@@ -250,6 +255,20 @@ class Canarios(unittest.TestCase):
         self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
         self.assertEqual(self.dados["canarios"][0]["estado"], "passou")
         self.assertEqual(sum("argv" in r for r in self.registros()), 3)
+
+    def test_custo_em_voo_aguarda_vaga_e_mede(self):
+        self.env.update(CANARIO_DUBLE="em-voo", CANARIO_RECUSAS="2",
+                        ELPIS_CANARIOS_ESCALA_ESPERA="0.001")
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
+        self.assertEqual(self.dados["canarios"][0]["estado"], "passou")
+        self.assertEqual(sum("argv" in r for r in self.registros()), 3)
+
+    def test_janela_zerada_nao_espera(self):
+        self.env.update(CANARIO_DUBLE="zerada", CANARIO_RECUSAS="2",
+                        ELPIS_CANARIOS_ESCALA_ESPERA="0.001")
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=2)
+        self.assertEqual(self.dados["canarios"][0]["detalhe"], "lançamento recusado (código 2)")
+        self.assertEqual(sum("argv" in r for r in self.registros()), 1)
 
     def test_teto_ate_prazo_gera_erro_de_vaga(self):
         self.env.update(CANARIO_DUBLE="teto", CANARIO_RECUSAS="99999",

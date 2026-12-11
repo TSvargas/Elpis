@@ -42,6 +42,7 @@ CHAVES_RODADA = {"formato", "modo", "raiz", "commit", "motor", "modelo", "esforc
                  "sem", "versoes", "canarios", "resumo", "valida"}
 CHAVES_CANARIO = {"id", "conjunto", "premissa", "estado", "detalhe", "handoff", "est", "modelo"}
 PADROES = {"claude": ("sonnet", "medium"), "codex": ("gpt-6.1-terra", "medium")}
+RECUSAS_DE_VAGA = ("limite de despachos simultâneos", "pp em voo")
 
 
 class Precondicao(ValueError):
@@ -354,7 +355,10 @@ def lancar(comando):
     ambiente = {**os.environ, "HANDOFF_SEM_MEMORIA": "1"}
     while True:
         r = subprocess.run(comando, capture_output=True, text=True, timeout=120, env=ambiente)
-        if r.returncode != 2 or "limite de despachos simultâneos" not in r.stderr:
+        # Recusas que se desfazem quando um despacho termina: o teto global e a
+        # projeção de custo em voo na janela de 5h, que outra sessão ocupa
+        # (11-12-2026). Janela zerada de verdade não espera: a rodada para.
+        if r.returncode != 2 or not any(t in r.stderr for t in RECUSAS_DE_VAGA):
             return r, False
         restante = prazo - time.monotonic()
         if restante <= 0:
