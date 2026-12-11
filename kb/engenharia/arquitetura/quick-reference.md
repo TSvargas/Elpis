@@ -1,6 +1,6 @@
 # Arquitetura — referência rápida
 
-> **Atualizado**: 20-10-2026
+> **Atualizado**: 11-12-2026
 >
 > **Fonte**: `~/Palantir/conversao/dr-02.md` (Gate A, fechada em 28-09-2026)
 
@@ -21,7 +21,9 @@
 - **DC-GA-034** (ADAPTAR/ADICIONAR) Artifact em eixos: tipo ≠ lifecycle.
 - **DC-GA-035** (CONVERTER/ADICIONAR) Promoção interna só com invariant e
   multi-target.
-- **DC-GA-036** (ADIAR/N/A) Infraestrutura de entrega estilo Apollo.
+- **DC-GA-036** (origem: ADIAR/N/A) Construir e testar motor já no piloto pela
+  1B de 11-12-2026; não abre control plane próprio na Elpis. Fonte e contrato
+  em [abertos-na-origem.md](abertos-na-origem.md).
 - **DC-GA-037** (CONVERTER/ADICIONAR) Instalação ≠ deployment.
 - **DC-GA-038** SUPERSEDIDA pelo Closure Check (DC-GA-144/145).
 - **DC-GA-039** (ADAPTAR/REFINAR) `Connections` sempre qualificado.
@@ -37,8 +39,9 @@
   obrigação de evidência.
 
 Linguagem: State, adoption, outcome, offering, reuse e lifecycle ownership são
-CANDIDATO; capability, agent e application são NÃO TRADUZIDO (agent não é o
-agente da Elpis; capability não é a "capacidade" da camada de criação);
+CANDIDATO; control plane, capability, agent e application são NÃO TRADUZIDO
+(agent não é o agente da Elpis; capability não é a "capacidade" da camada de
+criação);
 "platform" é REJEITADO e só aparece citado.
 
 ---
@@ -62,10 +65,11 @@ DESCARTAR: as quatro "platforms" da Palantir como blueprint; `Vertical =
 Foundry temático`; hierarquia única de artifacts; Visualization como terminal
 obrigatório; `Elpis = FDE`.
 
-ADIAR: infraestrutura de entrega estilo Apollo; classificação final da
-Elpis/Umbrella (naming físico pela DC-GA-145); nomenclatura final das camadas
-antes das DR-03/06 (a DR-06 manteve adiado o naming final de Product, Offering
-e Shared Capability); qualquer sistema de topo novo.
+ADIAR na origem (exceção 1B para o piloto acima): entrega estilo Apollo;
+classificação final da Elpis/Umbrella (naming físico pela DC-GA-145);
+nomenclatura final das camadas antes das DR-03/06 (a DR-06 manteve adiado o
+naming final de Product, Offering e Shared Capability); qualquer sistema de
+topo novo.
 
 CONVERTER ou ADAPTAR agora: arquitetura convergente; Access ≠ Representation;
 Representation/State antes de Logic/AI; Authority/Action first-class; IA

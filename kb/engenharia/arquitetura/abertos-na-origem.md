@@ -14,6 +14,9 @@ nada e vira observação sobre a origem. Os handoffs da DR e a recepção nas DR
 destino ficam no mapa de conversão (`artefatos/conversao/dr-02.md`). "Observação
 da conversão" marca leitura da Elpis, não da fonte.
 
+Decisão posterior do Nobel aparece separada do estado na origem, com fonte,
+data e escopo; não reclassifica retroativamente o Gate A.
+
 Linguagem: "platform" é REJEITADO e "control plane", capability e environment
 são NÃO TRADUZIDO, todos como texto citado da fonte; Link, State e offering são
 CANDIDATO; "core" é texto da fonte (termo aposentado). Connections e workflow
@@ -166,17 +169,30 @@ ou executa um Operational Workflow.
 
 ### MC-02-003 e DC-GA-036 · Infraestrutura de entrega estilo Apollo
 
-**Eixo A: ADIAR · Eixo B: N/A.** Título da DC-GA-036 na fonte: "Apollo-like
+**Na origem: Eixo A: ADIAR · Eixo B: N/A.** Título da DC-GA-036: "Apollo-like
 control plane".
 
 - **Gatilho:** múltiplos environments ou runtimes de cliente começarem a gerar
   custo de deployment manual, incompatibilidade, drift, risco de rollback ou
   release, ou overhead de manutenção recorrente.
 
+**Decisão posterior do Nobel · 1B · 11-12-2026:** para o repositório do produto,
+`~/Orison/Engenharia/piloto`, fica superado o adiamento de MC-02-003 e
+DC-GA-036. O motor de atualização será construído e testado já no piloto, sem
+esperar o segundo deployment: release assinada por digest, canal por conta,
+pull, migração com backup, rollback, recall e pacote offline. É decisão de
+construção e teste, não evidência de implementação ou aceite.
+
+Fonte da decisão: `~/Orison/Engenharia/piloto/AGENTS.md`, seção "Decisões do
+Founder · servidor, frota e sensores". Contrato de construção e teste:
+`~/Orison/Engenharia/piloto/docs/servidor-e-frota.md`. A 1B não abre control
+plane próprio na Elpis; esse permanece fora do programa por ora em
+`artefatos/ativos/dark-factory/programa.md`.
+
 ### ADIAR do Simplicity Gate da DR-02
 
 - Infraestrutura de entrega estilo Apollo até existir complexidade real de
-  frota e release (acima).
+  frota e release (estado histórico; superado para o piloto pela 1B acima).
 - Classificação final da Elpis/Umbrella como "platform", runtime ou "control
   plane": a boundary funcional fechou na DC-GA-144 (Closure); naming e runtime
   físico seguem adiados pela DC-GA-145.

@@ -424,7 +424,7 @@ domains:
         note: "Aplicação técnica separada da DR-02, solicitada em 2026-11-28: catálogo, tokens, DTCG, unidades, gates, tema do ambiente e marketplace (catálogo, API, manifesto e instância); fontes locais conferidas nessa data"
       - name: abertos-na-origem
         path: abertos-na-origem.md
-        note: "Hipóteses, contradições, lacunas, DC-GA-036 (ADIAR), DC-GA-038 (superada), DC-GA-040 (DESCARTAR) e pendências de DRs anteriores com o estado declarado na origem; nada aqui é regra"
+        note: "Hipóteses, contradições, lacunas, DC-GA-036 (ADIAR na origem; adiamento de MC-02-003 e DC-GA-036 superado somente para o piloto pela decisão 1B do Nobel em 2026-12-11, registrada no AGENTS.md do piloto; contrato em docs/servidor-e-frota.md; sem abrir control plane próprio na Elpis), DC-GA-038 (superada), DC-GA-040 (DESCARTAR) e pendências de DRs anteriores; estado histórico separado da decisão posterior"
   ontologia:
     name: Ontology
     description: "Ontology como protocolo operacional da Orison (DR-03 do Gate A): protocolo, mecânica × semântica, linguagem primitiva, State, Function e Action, authority, reconciliação, history e lifecycle, Engine + Toolchain Template v0"

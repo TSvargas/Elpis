@@ -70,12 +70,23 @@ Aplicação na Elpis, decisão do Nobel em 20-10-2026 e não da fonte: camada ou
 módulo de topo novo da Elpis passa por esse gate na classificação, inclusive a
 `elpis-core` quando for construída.
 
-### Infraestrutura de entrega estilo Apollo: adiada
+### Infraestrutura de entrega estilo Apollo: origem e decisão para o piloto
 
-A Orison não tem frota heterogênea, ambientes air-gapped nem complexidade de
-release que justifiquem a infraestrutura de entrega da Palantir (MC-02-003 e
-DC-GA-036, "Apollo-like control plane" no título da fonte · ADIAR). Gatilho em
+Na DR-02, a ausência de frota heterogênea, ambientes air-gapped e complexidade
+de release fundamentou o ADIAR de MC-02-003 e DC-GA-036 ("Apollo-like control
+plane" no título da fonte). O estado histórico e seu gatilho permanecem em
 [abertos-na-origem.md](../abertos-na-origem.md).
+
+Decisão posterior do Nobel, 1B de 11-12-2026: o motor de atualização é
+construído e testado já no repositório do produto,
+`~/Orison/Engenharia/piloto`, sem esperar o segundo deployment. Para o piloto,
+isso supera o adiamento de MC-02-003 e DC-GA-036: release assinada por digest,
+canal por conta, pull, migração com backup, rollback, recall e pacote offline.
+Fonte separada: seção "Decisões do Founder · servidor, frota e sensores" do
+`AGENTS.md` do piloto; contrato em `docs/servidor-e-frota.md` desse repositório.
+Construção decidida não comprova implementação ou aceite. Control plane
+próprio na Elpis continua fora do programa por ora, conforme
+`artefatos/ativos/dark-factory/programa.md`.
 
 ---
 

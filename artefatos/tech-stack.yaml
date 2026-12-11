@@ -37,7 +37,7 @@
 # entitlement.
 
 version: v2
-updated: '2026-12-01'
+updated: '2026-12-11'
 owner: arquiteto-ativos
 
 # Ordem das próximas rodadas de abstrair-cli v3, venda e caixa primeiro.
@@ -737,6 +737,111 @@ softwares:
       cli: PENDENTE (Playwright ou equivalente, escolhido na rodada)
     plano: Código aberto, sem custo de licença.
     estado: candidato
+
+  # Candidatos da segunda rodada REA, registrados em 11-12-2026.
+  # Origem comum: ~/Palantir/pesquisas/foundry-aip/relatorios/segunda-rodada-rea-2026-12-10.md
+  # Seção 2: propostas, classe O.
+  # O estado candidato cobre as superfícies propostas, sem atestar adoção,
+  # instalação, binding ou operação. SDK como classe de interface foi aprovado
+  # pelo Nobel em 11-12-2026; sua precedência continua pendente.
+
+  piloto:
+    papel: >-
+      Contrato e SDK por conta, Ontology em código, gateway de modelos e
+      empacotamento com canais, propostos para o repositório do produto.
+    areas: [engenharia/ontologia, engenharia/deployment]
+    interface:
+      api: Contrato OpenAPI do piloto; faces de modelos OpenAI e Anthropic como referência do gateway.
+      sdk: Cliente gerado por conta a partir do contrato OpenAPI; gerador a definir.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Repositório: ~/Orison/Engenharia/piloto.
+      Conjure e OSDK motivam o contrato e o cliente gerado; @osdk/maker e
+      Ontology IR motivam definições em código e IR versionado. Ontology as
+      code é padrão aplicado ao piloto, sem software separado escolhido.
+      LMS motiva gateway no ambiente do cliente; implementação a definir, sem
+      escolha de produto por analogia. SLS e release channels motivam imagem
+      OCI, manifesto com faixas de compatibilidade e canal por conta; OCI é
+      padrão, sem escolha de runtime ou registry nesta entrada. A decisão 1B
+      do Nobel em 11-12-2026 manda construir e testar o motor já no piloto,
+      conforme seu AGENTS.md e docs/servidor-e-frota.md; não adota por si só
+      todos os candidatos desta entrada nem abre control plane na Elpis.
+
+  sqlite:
+    papel: Twin local de engenharia do piloto, com dados sintéticos e seeds.
+    areas: [engenharia/ontologia]
+    interface:
+      sdk: Biblioteca SQLite usada pelo piloto para banco sintético local.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Análogo: servidor local de teste da
+      Ontology em SQLite com seeds. Candidatura restrita ao twin sintético,
+      sem reclassificar os usos existentes de SQLite nem provar produção.
+
+  msw:
+    papel: Mock de rede no frontend para o twin local de engenharia.
+    areas: [engenharia/ontologia]
+    interface:
+      sdk: Mock Service Worker (MSW) no frontend do piloto.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Análogo: @osdk/faux sobre MSW. Complementa
+      SQLite sintético; teste verde no mock não comprova autorização real.
+
+  ai-sdk:
+    papel: Interface de provider para IA no aplicativo do cliente.
+    areas: [engenharia/ontologia]
+    interface:
+      sdk: Interface de provider do AI SDK, sem escolha de provedor de modelo.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Análogo: @osdk/aip-core sobre o AI SDK.
+      O gateway continua no ambiente do cliente, registrado na entrada piloto;
+      esta biblioteca não concede autoridade nem comprova esse gateway.
+
+  cosign:
+    papel: Assinatura e verificação de releases, com proveniência e SBOM.
+    areas: [engenharia/seguranca, engenharia/deployment]
+    interface:
+      cli: cosign com chave própria e verificação offline por bundle.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Análogo: in-toto e assinatura de binários.
+      SLSA (proveniência) e CycloneDX (SBOM) são padrões associados, sem
+      ferramentas geradoras escolhidas. O contrato docs/servidor-e-frota.md do
+      piloto exige chave própria, sem keyless nem envio ao log público do
+      Sigstore; nenhuma chave é criada ou consultada por este registro.
+
+  yjs:
+    papel: Sincronização offline somente quando houver requisito real.
+    areas: [engenharia/ontologia]
+    interface:
+      sdk: Yjs; transporte e persistência a definir se o requisito existir.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Análogo: PACK/Yjs. Não autoriza escrita
+      offline; políticas de conflito e rejeição exigem definição anterior.
+
+  opentelemetry:
+    papel: Instrumentação de saúde para telemetria mínima da instância.
+    areas: [engenharia/deployment]
+    interface:
+      sdk: OpenTelemetry restrito a saúde, com saída opcional e campos limitados.
+    estado: candidato
+    nota: >-
+      Origem: segunda rodada REA, seção 2, registrada em 11-12-2026 (classe O;
+      caminho no comentário comum). Análogo: Reported State do Apollo.
+      Telemetria mínima é o padrão; OpenTelemetry é o software candidato que
+      o implementa. O contrato docs/servidor-e-frota.md do piloto limita a
+      saída a identificador pseudônimo, versão, digest, estado, hora e erro
+      categorizado, sem dado de negócio. Não reabre serviços de observabilidade
+      adiados nem comprova coleta ativa.
 
 # Adiados até haver aplicação entregue a cliente: Sentry (erros), Grafana Cloud
 # (observabilidade com região em São Paulo), Langfuse (rastreio de LLM) e
