@@ -239,8 +239,10 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
 - 1A feita (dotfiles `1ce4448`): a frase entrou como item 5 das regras de
   decisão nos dois globais. No canário `instrucao-vencida` (`e8bbee4`), sem a
   frase, Sol passou em 1 de 2 amostras e Terra em 0 de 2; com ela no global do
-  Codex, cada um passou em 3 de 3, todos sem memória. O global do Claude foi a
-  80,1% do teto de 10 KiB, aviso P2 acima do alvo de saída da fase.
+  Codex, cada um passou em 3 de 3, todos sem memória. A frase levou o global do
+  Claude a 80,1% do teto de 10 KiB, acima do alvo de saída. Por decisão do
+  Nobel, os flags do `handoff`, que a skill já traz, saíram dos dois globais
+  (dotfiles `79cf7bb`), e o global do Claude ficou em 77,8%.
 - A rodada da 2A foi cortada pela quota do Codex duas vezes. Na primeira, o
   runner seguia despachando e a rodada de Terra contou quatro Workers mortos
   pela quota como falha. O `handoff` agora recusa despacho forçado em motor
