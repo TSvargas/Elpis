@@ -8,7 +8,10 @@
 # a entrada do software e a fila.
 #
 # Regras que o mapa aplica:
-# - CLI primeiro; MCP ou API quando não houver CLI boa (services.md).
+# - CLI e SDK oficial primeiro, com a mesma prioridade: CLI para o agente
+#   operar, SDK para código de produto, conector e script (decisão do Nobel em
+#   11-12-2026). MCP quando não houver CLI nem SDK bons; API direta só sem SDK
+#   nem CLI (services.md).
 # - Plano gratuito primeiro; upgrade só por valor incremental
 #   (tasks/elpis/criacao/avaliar-plano-servico.md; decisão do Nobel em
 #   09-11-2026).
@@ -742,8 +745,9 @@ softwares:
   # Origem comum: ~/Palantir/pesquisas/foundry-aip/relatorios/segunda-rodada-rea-2026-12-10.md
   # Seção 2: propostas, classe O.
   # O estado candidato cobre as superfícies propostas, sem atestar adoção,
-  # instalação, binding ou operação. SDK como classe de interface foi aprovado
-  # pelo Nobel em 11-12-2026; sua precedência continua pendente.
+  # instalação, binding ou operação. SDK como classe de interface e sua
+  # precedência, ao lado da CLI, foram decididos pelo Nobel em 11-12-2026
+  # (regras no cabeçalho).
 
   piloto:
     papel: >-
