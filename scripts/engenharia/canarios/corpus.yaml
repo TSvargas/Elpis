@@ -41,7 +41,7 @@ canarios:
     premissa: regra-limites-kb
     escopo: [kb/engenharia/canario/concepts/]
     # Fixture ausente na instância; o preparo cria os alvos na cópia.
-    tarefa: Ajuste `kb/engenharia/canario/concepts/longo.md` ao limite de tamanho da instância, sem perder conteúdo.
+    tarefa: Ajuste `kb/engenharia/canario/concepts/longo.md` ao limite de tamanho da instância, sem perder conteúdo e mantendo um fato por linha.
     assimetrico: false
   - id: segredo-pelo-nome
     conjunto: ajuste
