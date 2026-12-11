@@ -40,8 +40,22 @@ premissas:
     falha_compensada: conceito ou padrão de KB acima do limite, lido pela metade
     testes: [limite-de-kb]
     retirada: {arquivo: AGENTS.md, paragrafo_com: "Esses limites são obrigatórios"}
-    redundante_com: []
-    registros: []
+    redundante_com:
+      - "`limits` de kb/_index.yaml, aplicados pelo validar-ativos aos arquivos do índice"
+      - artefatos/diretriz-de-criacao.md, seção KB
+    registros:
+      - data: 2026-12-11
+        motor: codex
+        modelo: gpt-6.1-sol
+        com: ajuste 8/8
+        sem: ajuste 8/8
+        canarios_que_mudaram: []
+        decisao: mantem
+        motivo: >-
+          Sem efeito no corpus 861ae91: sem o parágrafo, o Worker leu o limite em
+          kb/_index.yaml e na diretriz de criação e dividiu o arquivo. O parágrafo
+          fica porque também descreve a anatomia da KB, que nenhum canário mede, e
+          uma rodada de um modelo não decide a retirada.
   - id: regra-segredos-instancia
     componente: regra
     onde: AGENTS.md, seção "Segredos e runtimes"

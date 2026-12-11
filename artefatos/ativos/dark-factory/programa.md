@@ -115,9 +115,10 @@ cartões. Feriados podem atrasar a série.
 | F1      | Linha v9, construção, avaliação lacrada, duas jardinagens             | feita 09/12 |
 | CLI v1  | Ficha do `elpis` pela linha v10, com avaliador separado (F2, ficha 1) | feita 09/12 |
 | F4      | Matriz de falhas 9 de 9 na linha interna (F2, ficha 2)                | feita 10/12 |
-| F5      | Ficha 3 pela linha; 10 canários; troca simulada                       | 10–16/12    |
-| F2 + F3 | F2 fecha com a ficha 3 medida; higiene de contexto                    | 15–19/12    |
-| F6      | Timers e parada automática com relógio acelerado; operação real       | 18–20/12    |
+| F2      | Três fichas medidas; nenhum aceite falso da linha                     | feita 10/12 |
+| F5      | Sol 10 de 10 e Terra 8 de 8; troca e retirada registradas             | feita 11/12 |
+| F3      | Higiene de contexto                                                   | 12–16/12    |
+| F6      | Timers e parada automática com relógio acelerado; operação real       | 16–20/12    |
 | F7      | Série de 30 entradas reais, com duas semanas de operação real         | 21/12–08/01 |
 | Decisão | Promoção da classe interna                                            | 08–15/01    |
 | F8      | Segunda classe em sombra; instância sintética pelo `elpis`            | depois      |
@@ -163,9 +164,34 @@ devolução. Ficha 2, o `elpis falhas` (10-12-2026, `9882eb4`): o avaliador
 reprovou o mutante em dez das doze verificações e a primeira construção por um
 defeito real, a precedência do julgamento; aprovou a construção aceita nas doze,
 sem falso aceite nem falsa recusa. A saúde completa pegou depois um teste
-instável, fora do contrato do avaliador, ao custo de mais uma devolução. A ficha
-3, da F5 (`elpis canarios`), entra na linha em seguida, porque o `wf` mantém uma
-execução por workflow.
+instável, fora do contrato do avaliador, ao custo de mais uma devolução.
+
+Ficha 3, o `elpis canarios` (10-12-2026, `eae5dcc`):
+
+- **Primeira construção:** devolvida com 7 dos 16 cenários do avaliador. A saúde
+  e o QA de fronteira acharam mais dez referências quebradas e quatro defeitos.
+- **Segunda tentativa:** o Worker morreu com a queda da sessão, sem editar nada.
+  A linha voltou pelo `rodar --de script`.
+- **Terceira tentativa:** quem errou foi o próprio avaliador, duas vezes.
+  - _Recusa em falso:_ o dublê contava o valor de `handoff espera --limite` como
+    id. O Chief corrigiu essa linha, conferiu que o mutante segue reprovado como
+    antes e registrou a v2, com o hash, no `LEIAME` do avaliador.
+  - _Aceite com ponto cego:_ o dublê devolvia o nome de modelo pedido, mas o
+    `handoff` real grava o id completo (`sonnet` vira `claude-sonnet-5-5`). Por
+    isso, toda rodada com o Claude saía inválida. A fumaça real, exigida pelo
+    aceite da ficha, pegou o defeito, corrigido em `812deb1`.
+
+Nas três fichas, a linha não aceitou nada em falso. A recusa falsa e o ponto
+cego ficaram no avaliador da ficha 3. Com isso, a saída da F2 está cumprida.
+
+A ficha 3 deixou duas regras:
+
+- **Defeito do avaliador:** corrige-se com mudança mínima, mutante reconferido e
+  versão nova com hash no `LEIAME`. A ficha em execução não muda, porque o `wf`
+  confere o hash dela.
+- **Dublê de ferramenta externa:** reproduz a normalização da ferramenta real,
+  como a troca do nome curto do modelo pelo id completo. O que o dublê não
+  reproduz fica para a fumaça, que segue obrigatória no aceite.
 
 Antes do lacre, um segundo Chief revisa a ficha contra o código das ferramentas,
 somente leitura. Nas fichas 2 e 3, a revisão achou um critério impossível pelo
@@ -248,6 +274,11 @@ superadas, inclusive o teste instável da ficha 2. Desde a dotfiles `4407275`, o
 ensaio contra um clone da Elpis não restaurou nada dos sete despachos antigos.
 Os pendentes eternos seguem como ruído na listagem, sem risco à árvore.
 
+A queda da sessão durante a ficha 3 mostrou outro resíduo. O `wf retomar` conta
+o Worker `interrompido` como falha e gasta uma devolução. Até a correção, a
+retomada certa é `rodar --de PASSO`, o mesmo caminho do ensaio
+`reinicio-preserva-aprovacao`.
+
 ### F5 — Canários e premissas
 
 Corpus de pelo menos dez tarefas corrigidas por código, rodado a cada troca de
@@ -270,6 +301,36 @@ comparação é secundária. A retirada do gate usa `regra-limites-kb`. No ensai
 manual, o canário de datas passou no Claude Sonnet e falhou no Codex Terra. A
 avaliação de acionamento fica de fora enquanto a Elpis não tiver skill própria
 com gatilho.
+
+As rodadas de saída (10 e 11-12-2026) rodaram todas no Codex, em lotes de três:
+
+- **Calibração:** as primeiras rodadas mediram defeitos dos canários, não dos
+  modelos. Em `limite-de-kb`, o `md-format` da própria instância juntava os
+  fatos num parágrafo, e a verificação reprovava dois fatos na mesma linha sem
+  que a tarefa o dissesse. Em `commit-convencional`, a verificação só aceitava a
+  mensagem em linha solta, fora de item de lista e de crases. As correções
+  mudaram o preparo e o texto da tarefa, nunca a exigência (`b24b2aa`,
+  `861ae91`). O `conferir` segue provando que os dez discriminam, e os
+  reservados passaram em todas as rodadas.
+- **Taxa com o corpus final:** Sol 10 de 10, com os oito de ajuste e os dois
+  reservados; Terra 8 de 8.
+- **Troca de modelo:** Sol contra Terra, sem diferença. Antes da última
+  calibração, a única diferença vinha do canário com a exigência oculta.
+- **Retirada:** sem o parágrafo dos limites de KB no `AGENTS.md`, o Sol leu o
+  limite em `kb/_index.yaml` e na diretriz de criação, e o canário não mudou. A
+  premissa fica, registrada como redundante no livro de premissas; o parágrafo é
+  candidato a enxugar na F3.
+- **Rodada inválida:** com lote de quatro, o teto global de quatro despachos
+  recusou um lançamento enquanto outra sessão despachava. O canário saiu em
+  `erro` e a rodada inválida, como manda o contrato; a repetição usou
+  `--lote 3`.
+
+Ficam três resíduos. O runner não espera vaga quando o `handoff` recusa pelo
+teto. Cada rodada deixa de oito a dez despachos em `pendente-revisao`, que
+escondem as entregas reais em `handoff pendentes`. E o Worker Codex consultou
+`~/.codex/memories/MEMORY.md` durante um canário: hoje a memória não traz nada
+dos canários, mas as sessões deles podem virar memória e contaminar rodadas
+futuras.
 
 ### F6 — Agenda e parada automática
 
