@@ -6,12 +6,14 @@
 > **Confiança**: 0.85 para a decisão provisória; as recomendações de teste
 > derivam de pesquisa e ainda não foram validadas na prática.
 >
-> **Fonte**: decisão provisória do Nobel em 06-12-2026, item 3 da Fila em
+> **Fonte**: decisões provisórias do Nobel em 06-12-2026 e 07-12-2026
+> (superfície), item 3 da Fila em
 > `~/Orison/Tatico/marketplace-design/AGENTS.md`; pesquisa de 06-12-2026 em
 > `~/Palantir/pesquisas/niveis-de-uso/README.md` e
 > `~/Palantir/pesquisas/niveis-de-uso/bruta/2026-12-06/relatorio-agy.md`.
 >
-> **Validado em**: 06-12-2026, contra as fontes; aplicação em campo pendente.
+> **Validado em**: 10-12-2026, contra as fontes e o `marketplace verificar`;
+> aplicação em campo pendente.
 
 ---
 
@@ -30,7 +32,7 @@ alfabetismo. Uma pessoa pode apresentar sinais diferentes conforme a tarefa.
 
 | Nível | Quem é e o que consegue fazer sozinho                                                                            | O que pode travar                                                                                 |
 | ----- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| 1     | Leiga em software; pode seguir passos curtos e reconhecer ações explícitas no celular.                           | Menus profundos, ícones sem texto, formulários longos e erros sem orientação de correção.         |
+| 1     | Leiga em software; pode seguir passos curtos e reconhecer ações explícitas, no celular ou no computador.         | Menus profundos, ícones sem texto, formulários longos e erros sem orientação de correção.         |
 | 2     | Familiar com software convencional; pode usar e-mail, planilha, sistema de gestão simples, buscas e formulários. | Configuração técnica, sintaxe formal e erros técnicos sem explicação operacional.                 |
 | 3     | Técnica; pode usar API, integrações e automações, inspecionar dados e configurar regras técnicas.                | Passos obrigatórios repetitivos e falta de acesso aos detalhes técnicos necessários à sua tarefa. |
 
@@ -57,16 +59,21 @@ quando aplicáveis. Uma exceção ausente pode impedir o fechamento do loop.
 
 ## Entrega e mudança
 
-A decisão provisória prevê no máximo duas telas por produto: passo a passo no
-celular para nível 1 e tela operacional para nível 2, com camada técnica também
-para nível 3. A instância é feita sob medida para a conta e entregue com as
-telas definidas pelo Campo. O nível e rótulos como "básico" ou "iniciante" não
-aparecem à pessoa; não há escolha ou troca de nível na instância.
+A decisão provisória prevê no máximo duas telas por produto: passo a passo para
+nível 1 e tela operacional para nível 2, com camada técnica também para nível 3.
+Superfície é outra dimensão, sem ligação com o nível (decisão do Nobel em
+07-12-2026): toda tela existe no celular e no desktop, a web segue o desktop, e
+pessoa leiga também usa o desktop; o aparelho principal do ator orienta a
+conferência da entrega, não a forma da tela. A instância é feita sob medida para
+a conta e entregue com as telas definidas pelo Campo. O nível e rótulos como
+"básico" ou "iniciante" não aparecem à pessoa; não há escolha ou troca de nível
+na instância.
 
-**NOT IMPLEMENTED**: os produtos do marketplace ainda não declaram `niveis`, e a
-montagem de instância ainda não escolhe telas por nível. Ambos dependem da
-revisão por nível do marketplace. A decisão descreve o alvo, não uma capacidade
-existente.
+As telas do marketplace declaram `niveis`, e o `marketplace verificar` exige a
+declaração nas interfaces desde 10-12-2026. **NOT IMPLEMENTED**: a montagem de
+instância ainda não escolhe as telas por nível de forma automática; o passo
+"Como montar" de cada produto manda reduzir `data-niveis` aos níveis dos atores
+e retirar a forma que nenhum deles usa.
 
 Quando muda a evidência, por promoção, papel novo ou dificuldade observada, o
 Campo classifica novamente e encaminha nova entrega das telas adequadas. Não há
