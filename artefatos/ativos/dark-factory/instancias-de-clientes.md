@@ -379,8 +379,8 @@ são engenharia própria; não dependem de reproduzir a pilha privada da Palanti
 [arquitetura]: /home/nobelhenrique/Palantir/orison/engenharia/arquitetura.md
 [compatibilidade]:
   /home/nobelhenrique/Palantir/pesquisas/foundry-aip/relatorios/compatibilidade-elpis-ontology-aip-2026-11-27.md
-[base]: /home/nobelhenrique/Palantir/piloto/docs/base-e-deployment.md
-[api]: /home/nobelhenrique/Palantir/piloto/backend/api.py
+[base]: /home/nobelhenrique/Orison/Engenharia/piloto/docs/base-e-deployment.md
+[api]: /home/nobelhenrique/Orison/Engenharia/piloto/backend/api.py
 [aip]: https://www.palantir.com/docs/foundry/aip/overview
 [actions]: https://www.palantir.com/docs/foundry/action-types/overview
 [omcp]: https://www.palantir.com/docs/foundry/ontology-mcp/overview

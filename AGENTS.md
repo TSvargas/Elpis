@@ -30,7 +30,8 @@ roda o script e trata exceções; o operador decide o que é dele.
 ## Autoridade e Ontology
 
 A Ontology da Orison e dos clientes nasce em código a partir de
-`~/Palantir/piloto`; não há vault. Nas fontes Palantir, leia "OrisonOS" como
+`~/Orison/Engenharia/piloto`; não há vault. Nas fontes Palantir, leia "OrisonOS"
+como
 Ontology em código. A Ontology detém organizational knowledge/control authority;
 a Elpis detém executable asset/runtime authority, sem autoridade institucional
 por executar lógica. Future Bridge, Action substrate e Object Model: **NOT

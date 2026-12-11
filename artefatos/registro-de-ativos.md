@@ -882,7 +882,8 @@ próprio arquivo e em `python3 scripts/validar-ativos.py --listar`.
   `ciclo-de-vida` v3, biblioteca e navegação. Commands, espelhos e shims de
   compatibilidade Codex gerados pelas ferramentas existentes. Nenhum novo
   agente, workflow, domínio, MCP, permissão ou integração foi criado.
-- Origem: implementação independente em `~/Palantir/piloto/`, matriz R01–R16 e
+- Origem: implementação independente em `~/Orison/Engenharia/piloto/`, matriz
+  R01–R16 e
   QA datado. O ensaio de rota automática `real-evaluation-02` aprovou dois de
   quatro casos; respostas inválidas e timeout foram recusados. A rodada
   `qa/fechamento-2026-10-29/real-evaluation-03` aprovou quatro de quatro casos

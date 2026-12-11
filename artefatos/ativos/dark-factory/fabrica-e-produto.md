@@ -412,7 +412,7 @@ componentes, registry próprio, control plane Apollo-like ou aprendizado
 universal antes dessa prova. Nenhum repo remoto, pipeline ou deployment foi
 criado nesta pesquisa. [I e limite da rodada]
 
-[base]: /home/nobelhenrique/Palantir/piloto/docs/base-e-deployment.md
+[base]: /home/nobelhenrique/Orison/Engenharia/piloto/docs/base-e-deployment.md
 [learn]: /home/nobelhenrique/Palantir/orison/engenharia/aprendizado.md
 [promocao]:
   /home/nobelhenrique/Elpis/tasks/engenharia/ciclo-de-vida/testar-promocao.md

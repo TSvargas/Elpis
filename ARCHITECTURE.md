@@ -56,7 +56,7 @@ reforma é recuperável pela tag `base-pre-reforma`.
 
 A Orison Ontology atravessa Umbrella no sentido amplo de Data + Logic + Action +
 Security / Governance. A Ontology da Orison e dos clientes será construída em
-código, a partir do piloto em `~/Palantir/piloto` (decisão do Nobel,
+código, a partir do piloto em `~/Orison/Engenharia/piloto` (decisão do Nobel,
 09-11-2026); não há vault.
 
 A Ontology em código detém organizational knowledge/control authority e é o
@@ -666,7 +666,7 @@ apenas o necessário para a plataforma funcionar da melhor forma
 | Camada de criação  | Pronta, em `engenharia`: diretriz, `criar-*`, validador    |
 | Conversão Palantir | Gate A em 25-10-2026; DR-07 em 29-10-2026; Bloco II segue  |
 | Moldes             | 19-10-2026; cartões da DR-03 e moldes v3 em 21-10-2026     |
-| Ontology em código | Piloto em `~/Palantir/piloto`; física adiada (DC-GA-145)   |
+| Ontology em código | Piloto em `~/Orison/Engenharia/piloto`; física adiada (DC-GA-145)   |
 
 **Próximas fases:**
 
@@ -678,7 +678,8 @@ apenas o necessário para a plataforma funcionar da melhor forma
    grupo (decisão do Nobel em 24-10-2026). O Closure validou a conversão como
    uma arquitetura só (`artefatos/conversao/closure-check.md`) e deu o mapa
    mestre (`kb/conselho/constituicao/concepts/arquitetura-transversal.md`).
-2. Ontology em código, a partir do piloto em `~/Palantir/piloto` (decisão do
+2. Ontology em código, a partir do piloto em `~/Orison/Engenharia/piloto`
+   (decisão do
    Nobel, 09-11-2026), com o desenho físico da DC-GA-145.
 3. Bloco II, uma unidade por vez: a DR-07 entrou em 29-10-2026
    (`comercial/venda`, `revisor-comercial`) e a DR-09 em 30-10-2026

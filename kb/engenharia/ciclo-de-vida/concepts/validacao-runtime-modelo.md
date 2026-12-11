@@ -7,9 +7,9 @@
 > deployment de cliente ou segundo domínio operacional.
 >
 > **Fonte**: pedido de Nobel em 29-10-2026; matriz em
-> `~/Palantir/piloto/docs/cobertura.md`; critérios e resultados em
-> `~/Palantir/piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/`; diretriz
-> de criação da Elpis, seção Integração com sistemas externos.
+> `~/Orison/Engenharia/piloto/docs/cobertura.md`; critérios e resultados em
+> `~/Orison/Engenharia/piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/`;
+> diretriz de criação da Elpis, seção Integração com sistemas externos.
 >
 > **Validado em**: 29-10-2026, leitura das evidências e revisão documental.
 

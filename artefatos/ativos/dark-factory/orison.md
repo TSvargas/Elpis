@@ -197,5 +197,5 @@ implantação institucional já aconteceu. [N e I]
 [aprender]: /home/nobelhenrique/Palantir/orison/engenharia/aprendizado.md
 [capacidade]: /home/nobelhenrique/Palantir/orison/controladoria/capacidade.md
 [elpis]: /home/nobelhenrique/Elpis/ARCHITECTURE.md
-[retomada]: /home/nobelhenrique/Palantir/piloto/RETOMADA.md
-[service]: /home/nobelhenrique/Palantir/piloto/backend/service.py:568
+[retomada]: /home/nobelhenrique/Orison/Engenharia/piloto/RETOMADA.md
+[service]: /home/nobelhenrique/Orison/Engenharia/piloto/backend/service.py:568

@@ -3,7 +3,7 @@
 Atualizado em: 29-10-2026.
 
 Estado: inventário experimental, sem declaração de base pronta ou promoção
-shared. A implementação e seus resultados ficam em `~/Palantir/piloto`.
+shared. A implementação e seus resultados ficam em `~/Orison/Engenharia/piloto`.
 
 ## Como consultar
 
@@ -21,7 +21,7 @@ biblioteca ganha deltas quando esses fatos exigirem mudanças verificáveis.
 O fechamento desta rodada está no registro imutável
 `aprendizados/2026-10-29-piloto-runtime-modelo.json`, com hashes do relatório,
 suíte, ensaios positivos e negativos e teste da CLI. O relatório explicativo
-fica em `~/Palantir/piloto/docs/estado-piloto-2026-10-29.md`.
+fica em `~/Orison/Engenharia/piloto/docs/estado-piloto-2026-10-29.md`.
 
 ## Estado da rodada de IA
 
@@ -40,7 +40,8 @@ valida e executa a ferramenta de proposta. Aprovação e aplicação permanecem
 separadas. Isso não concede interatividade irrestrita com toda a Ontologia.
 
 O ensaio preservado em
-`~/Palantir/piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/` teve dois
+`~/Orison/Engenharia/piloto/qa/incremento-ia-2026-10-27/real-evaluation-02/`
+teve dois
 casos aprovados entre quatro, com ciclo causal posterior aprovado. Formato
 inválido e timeout foram recusados sem aplicar alterações. A rota automática
 variou o modelo resolvido. Não ocultar essa amostra ao registrar uma rodada
@@ -50,12 +51,13 @@ Correções motivadas pela revisão: restringir propostas aos objetos e revisõe
 capturados, revalidar todo o contexto antes de nova inferência e conter Futures
 pendentes mesmo após cancelamento na fila. O fechamento de 29-10-2026 registra
 89 testes backend e 32 subtestes aprovados em
-`~/Palantir/piloto/qa/fechamento-2026-10-29/backend-tests.txt`, com hashes do
+`~/Orison/Engenharia/piloto/qa/fechamento-2026-10-29/backend-tests.txt`, com
+hashes do
 código em `backend-manifest.json`. Há um aviso de depreciação do TestClient;
 sucesso da suíte não encerra os requisitos empresariais da matriz.
 
 O ensaio posterior, em
-`~/Palantir/piloto/qa/fechamento-2026-10-29/real-evaluation-03/summary.json`,
+`~/Orison/Engenharia/piloto/qa/fechamento-2026-10-29/real-evaluation-03/summary.json`,
 aprovou os quatro casos e o ciclo causal com agente `cli-v2`, modelo solicitado
 `kilo/nvidia/nemotron-3.5-super-vl:free`. Testou prioridade explícita, contexto
 vazio, instrução maliciosa em propriedade e repetição de prioridade. Depois
@@ -111,10 +113,11 @@ cliente nem substitui os gates de implantação da Elpis.
 ## Binding protótipo e integração futura
 
 A primeira ligação foi executada manualmente a partir do diretório Elpis:
-`~/Palantir/piloto/cli.py` chama a API HTTP loopback usada pela interface. Sete
+`~/Orison/Engenharia/piloto/cli.py` chama a API HTTP loopback usada pela
+interface. Sete
 comandos percorreram saúde, consulta, proposta, aprovação, aplicação, perda de
 resposta e reconciliação. O destino confirmou uma tentativa. A evidência está em
-`~/Palantir/piloto/qa/cli-from-elpis.json`, fixada pelo registro
+`~/Orison/Engenharia/piloto/qa/cli-from-elpis.json`, fixada pelo registro
 `aprendizados/2026-10-27-piloto-ciclo-causal.json`. A CLI não abre SQLite para
 contornar autoridade. Esse teste não instala a integração no runtime Elpis.
 

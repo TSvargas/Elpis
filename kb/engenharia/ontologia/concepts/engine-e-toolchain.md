@@ -85,7 +85,7 @@ Orison equivalente hoje (MC-03-007 e DC-GA-064 · ADIAR), gatilho em
 ### Ontology em código (11-2026)
 
 A Ontology da Orison e dos clientes será construída em código, sem vault, a
-partir do piloto em `~/Palantir/piloto` (decisão do Nobel, 09-11-2026).
+partir do piloto em `~/Orison/Engenharia/piloto` (decisão do Nobel, 09-11-2026).
 
 ---
 
