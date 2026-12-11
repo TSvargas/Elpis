@@ -225,8 +225,29 @@ Ponto de partida, em 11-12-2026: o `AGENTS.md` tem 10.428 bytes, 85% do teto de
 12 KiB; a cadeia sempre carregada do Claude está em 85% e a do Codex em 80% do
 teto de 24 KiB. A linha de base dos canários é a da F5 refeita sem memória do
 Codex. As memórias do Chief passaram ao limite de 40 linhas, com o índice
-enxuto, e a saúde voltou a P1 0. Frase de precedência, estrutura do `AGENTS.md`
-e limiar de sessão aguardam o cartão de 11-12-2026.
+enxuto, e a saúde voltou a P1 0.
+
+Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
+
+- 2A feita (`4b12fa6`): o `AGENTS.md` virou mapa, com 6.660 bytes (54% do teto);
+  as cadeias ficaram em 65% (Codex) e 70% (Claude). A conversão Palantir foi
+  para `artefatos/conversao/README.md`, o detalhe de tópicos para a diretriz de
+  criação, e o parágrafo de limites de KB saiu.
+- 3A feita (dotfiles `cb01490`): depois de cada compaction, o hook
+  `compact-estado` injeta HEAD, árvore, despachos vivos, workflows abertos, arc
+  e cartões; da segunda compaction em diante, recomenda sessão nova.
+- 1A em medição: canário `instrucao-vencida` (`e8bbee4`). Sem a frase, Sol
+  passou em 1 de 2 amostras e Terra em 0 de 2. As amostras com a frase faltam.
+- A rodada da 2A foi cortada pela quota do Codex: o runner seguia despachando e
+  a rodada de Terra contou quatro Workers mortos pela quota como falha. O
+  `handoff` agora recusa despacho forçado em motor esgotado (dotfiles
+  `84ee122`), e o runner conta Worker interrompido com motor esgotado como erro
+  (`c214f1e`). A 2A segue sem medida válida; a rodada volta depois do reset.
+- Ferramentas por projeto, no cartão de 11-12-2026: 1A e 2B, com ativação sob
+  demanda. No Claude, o plugin Databricks e os MCPs que o Chief não chama saem
+  das sessões da Elpis e voltam por pedido explícito; no Codex, o REA sai do
+  config global e só liga em despacho com `--mcp rea`. Databricks e os demais
+  serão abstraídos na Elpis.
 
 ### F4 — Interrupções
 
@@ -421,16 +442,16 @@ intervenções, devoluções e tokens; o restante nasce nas fases.
 
 ## Decisões do Founder no percurso
 
-| Fase | Decisão                                                            |
-| ---- | ------------------------------------------------------------------ |
-| F1   | Aprovar a ficha de saúde, no cartão do workflow                    |
-| CLI  | Ficha do `elpis` v1; fronteira do núcleo distribuível ao cliente   |
-| F4   | Ficha da matriz de falhas, no cartão do workflow                   |
-| F5   | Ficha dos canários, no cartão do workflow, depois da F4            |
-| F3   | Frase de precedência; estrutura do `AGENTS.md`; limiares de sessão |
-| F6   | Timers, hooks e mudanças no `dotfiles`                             |
-| F7   | Limiares numéricos e promoção da classe                            |
-| F8   | Classe seguinte; contratos e dados de cliente                      |
+| Fase | Decisão                                                          |
+| ---- | ---------------------------------------------------------------- |
+| F1   | Aprovar a ficha de saúde, no cartão do workflow                  |
+| CLI  | Ficha do `elpis` v1; fronteira do núcleo distribuível ao cliente |
+| F4   | Ficha da matriz de falhas, no cartão do workflow                 |
+| F5   | Ficha dos canários, no cartão do workflow, depois da F4          |
+| F3   | 1A, 2A e 3A; ferramentas 1A e 2B, sob demanda (11-12-2026)       |
+| F6   | Timers, hooks e mudanças no `dotfiles`                           |
+| F7   | Limiares numéricos e promoção da classe                          |
+| F8   | Classe seguinte; contratos e dados de cliente                    |
 
 ## Fora do programa por ora
 
