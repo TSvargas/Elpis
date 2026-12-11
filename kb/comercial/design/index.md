@@ -29,6 +29,10 @@ ficam em `sistemas/{id}/`. Em cada sistema, se o código
 guarda as cópias literais dos `DESIGN.md` para consulta local dos agentes e
 destila as regras transversais da Orison.
 
+Exceção à conversão Palantir, decidida pelo Nobel: esta KB não recebe DR-09 nem
+referências Palantir. A fonte é só o catálogo, e a versão de cada sistema vale
+pelo catálogo.
+
 As cópias se conferem e se atualizam por script a partir do `catalog.json`:
 
 ```bash

@@ -36,13 +36,12 @@ premissas:
     registros: []
   - id: regra-limites-kb
     componente: regra
-    onde: AGENTS.md, seção "Tópicos e convenções"
+    onde: artefatos/diretriz-de-criacao.md, seção KB; saiu do AGENTS.md pela decisão 2A da F3, em 11-12-2026
     falha_compensada: conceito ou padrão de KB acima do limite, lido pela metade
     testes: [limite-de-kb]
-    retirada: {arquivo: AGENTS.md, paragrafo_com: "Esses limites são obrigatórios"}
+    retirada: {arquivo: artefatos/diretriz-de-criacao.md, paragrafo_com: "modelo mental, o porquê (até 150 linhas)"}
     redundante_com:
       - "`limits` de kb/_index.yaml, aplicados pelo validar-ativos aos arquivos do índice"
-      - artefatos/diretriz-de-criacao.md, seção KB
     registros:
       - data: 2026-12-11
         motor: codex

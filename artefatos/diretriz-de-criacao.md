@@ -118,9 +118,11 @@ Quando a task não comporta o trabalho. Basta uma condição:
 - Troca de executor (agente A para agente B, Claude para Codex).
 - Atravessa dias: espera de aprendizado, contagem periódica, prazo de terceiro.
 
-Todo workflow tem DEFINE com Clarity Score de pelo menos 12/15. A nota não
-compensa gate ausente: todo step tem `gate` verificável e `on_fail`, e todo step
-que escreve fora da Elpis tem autorização explícita antes da primeira mutação.
+Workflow é declarativo e conduzido pelo agente dono. Todo workflow tem DEFINE,
+na pasta `define/` ao lado dele, com o mesmo id e ligado por `define_ref`, com
+Clarity Score de pelo menos 12/15. A nota não compensa gate ausente: todo step
+tem `gate` verificável e `on_fail`, e todo step que escreve fora da Elpis tem
+autorização explícita antes da primeira mutação.
 
 ## Dono: agente
 
@@ -141,6 +143,11 @@ define por contrato, ferramentas e contexto, nunca por analogia a cargo: a
 DC-GA-110 (DR-05) descarta agent classes espelhando FDE, Deployment Strategist
 ou Product, e só reabre quando uma função operacional estável exigir contract,
 tool e context próprios, independentemente do nome humano.
+
+Agentes ficam flat em `.claude/agents/{papel}.md`, com a persona inline;
+subpastas não são escaneadas. A integração consumida consta na seção
+"Integrações" do agente e em `integrations` da task; `mcp_servers` no
+frontmatter é ignorado.
 
 Todo agente declara o envelope de authority (moldes v3, 21-10-2026):
 legitimidade, execution principal, rights, scope, credencial e ceiling
@@ -210,8 +217,8 @@ A porta de entrada, gerada por `scripts/engenharia/sincronizar-commands.py`:
 | Agente   | `/agente:{papel}`      |
 | Workflow | `/wf:{processo}`       |
 
-Só agentes e workflows têm command. Tasks são citadas por path, sem command
-próprio. O command de agente embute a lista das tasks e dos workflows de que ele
+Só agentes e workflows têm command. Tasks são citadas por path completo,
+inclusive em `dependencies.tasks`, sem command próprio. O command de agente embute a lista das tasks e dos workflows de que ele
 é dono: chamado sem pedido, o agente apresenta essas capacidades, com path de
 task ou command de workflow. No mesmo passo,
 o gerador reescreve o índice de ativos do `README.md` (bloco entre os marcadores
@@ -318,7 +325,10 @@ outra filebase para a Elpis:
 - fontes que se contradizem não se arbitram em silêncio: as duas versões ficam
   anotadas e a decisão vai ao Nobel;
 - pesquisa e fonte externa informam, não autorizam: não liberam escrita nem
-  mudam regra sozinhas.
+  mudam regra sozinhas;
+- KB convertida de `~/Palantir` guarda a fonte Palantir; canon ratificado na
+  Ontology em código entra como referência separada, e o delta revisa a
+  destilação contra esse canon.
 
 Material de cliente e material estratégico da Orison não vão para Worker restrito (agy);
 quando a tarefa é elegível, entregue cópia mínima sem esses dados.
@@ -357,14 +367,19 @@ se ajusta pela falha observada.
 - Datas em DD-MM-AAAA (19-10-2026) no texto. Nome de arquivo, campo de máquina
   (frontmatter, índice YAML, JSON) e export ficam em AAAA-MM-DD, que ordena.
 - KB, task, workflow e script moram numa pasta de tópico de
-  `artefatos/topicos.yaml`, escolhida pela função do ativo no loop. Tópico não é
-  departamento: não define dono nem autoridade, e o id continua único na Elpis.
-  Departamento da Orison nunca aparece no path, no nome ou num campo.
-- Dentro do tópico, o subtópico separa por função e é pasta:
+  `artefatos/topicos.yaml`, escolhida pela função do ativo no loop do Gate A
+  (MAP-GA-CC-A). Tópico não é departamento: não define dono nem autoridade, não
+  substitui as quatro lentes (DC-GA-003), e o id continua único na Elpis.
+  Agentes e commands não têm tópico. Departamento da Orison nunca aparece no
+  path, no nome ou num campo; área de negócio fica no conteúdo. Tópico novo ou
+  renomeado é decisão do Nobel.
+- Dentro do tópico, o subtópico separa por função, no mesmo registro, e é pasta:
   `kb/{topico}/{subtopico}/`, `tasks/{topico}/{subtopico}/` e
-  `workflows/{topico}/{subtopico}/`. Subtópico nasce com a unidade que fixa a
-  fronteira dele (F-GA-02-18); antes disso o ativo fica na pasta do tópico.
-  Subtópico novo é decisão do Nobel.
+  `workflows/{topico}/{subtopico}/`. A pasta é a fonte, sem campo no
+  frontmatter; o id do domínio de KB é o do subtópico, e ids e commands não
+  mudam. Subtópico nasce com a unidade que fixa a fronteira dele (F-GA-02-18);
+  antes disso o ativo fica na pasta do tópico. Subtópico novo é decisão do
+  Nobel.
 
 ## Ciclo de vida
 

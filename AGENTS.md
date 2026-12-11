@@ -31,14 +31,13 @@ roda o script e trata exceções; o operador decide o que é dele.
 
 A Ontology da Orison e dos clientes nasce em código a partir de
 `~/Orison/Engenharia/piloto`; não há vault. Nas fontes Palantir, leia "OrisonOS"
-como
-Ontology em código. A Ontology detém organizational knowledge/control authority;
-a Elpis detém executable asset/runtime authority, sem autoridade institucional
-por executar lógica. Future Bridge, Action substrate e Object Model: **NOT
-IMPLEMENTED**. Function não concede mutation authority; Action será o boundary
-governado. Separe Agent identity de Execution Principal e Permission de Decision
-Authority. Direct writes de engineering autorizados passam por Git, diff,
-validators e ratificação humana quando exigida; não são Ontology Actions.
+como Ontology em código. A Ontology detém organizational knowledge/control
+authority; a Elpis detém executable asset/runtime authority, sem autoridade
+institucional por executar lógica. Future Bridge, Action substrate e Object
+Model: **NOT IMPLEMENTED**. Function não concede mutation authority; Action será
+o boundary governado. Separe Agent identity de Execution Principal e Permission
+de Decision Authority. Direct writes de engineering autorizados passam por Git,
+diff, validators e ratificação humana quando exigida; não são Ontology Actions.
 
 A Elpis é o subset sistemático do Field System (DC-GA-092). Nenhum agente ocupa
 access, meaning, authority ou adoption do cliente (DC-GA-097). Integração
@@ -77,98 +76,36 @@ Se criar ou alterar agente, rode também
 Depois do sincronizar, `node .codex/tools/convert-claude-commands.cjs` espelha
 os commands em `.codex/commands`; sem ele, o recibo acusa o espelho sem mudança.
 
-## Abstração de CLIs
-
-Organize capacidades pela função natural da Orison, sem agente por marca.
-Deployment técnico em `engenharia/deployment` usa Vercel e Netlify como
-adaptadores; não substitui `campo/implantacao`. Use `/wf:abstrair-cli`, do
-`arquiteto-ativos`: inventário, ficha aprovada, criação nativa e encerramento.
-Cada rodada atualiza a entrada do software e a fila em
-`artefatos/tech-stack.yaml`, o mapa de softwares por área. Dossiês ficam em
-`artefatos/temporarios/<id>/`; após incorporação e validação, a limpeza por
-manifesto é automática e autorizada. Não apague contratos, moldes, registros
-duráveis, dados de cliente ou material ainda em uso. Consulte a seção "Retenção
-de abstrações de CLI" de `artefatos/diretriz-de-criacao.md` ao encerrar.
+Software novo entra por `/wf:abstrair-cli`, organizado pela função natural da
+Orison, sem agente por marca. O mapa de softwares por área e a fila ficam em
+`artefatos/tech-stack.yaml`; a retenção dos dossiês segue a seção "Retenção de
+abstrações de CLI" da diretriz.
 
 ## Tópicos e convenções
 
 KBs, tasks, workflows e scripts vivem em tópico registrado em
-`artefatos/topicos.yaml`. Tópico agrupa por função no loop do Gate A
-(MAP-GA-CC-A); não é departamento, não concede autoridade, não define dono nem
-substitui as quatro lentes (DC-GA-003). Agentes e commands não têm tópico.
-Tópico novo ou renomeado é decisão do Nobel.
-
-Subtópico separa por função, no mesmo registro, como pasta em
-`kb/{topico}/{subtopico}/`, `tasks/{topico}/{subtopico}/` e
-`workflows/{topico}/{subtopico}/`. O id do domínio de KB é o do subtópico. A
-pasta é a fonte, sem campo no frontmatter; ids e commands não mudam. Subtópico
-nasce com a unidade que fixa sua fronteira (F-GA-02-18), por decisão do Nobel;
-até lá, o ativo fica na pasta do tópico.
+`artefatos/topicos.yaml`, com subtópico como pasta. Tópico agrupa por função no
+loop do Gate A; não é departamento nem concede autoridade. Tópico ou subtópico
+novo ou renomeado é decisão do Nobel. As regras de tópico, subtópico, agente,
+task, workflow e command estão em `artefatos/diretriz-de-criacao.md`.
 
 O `id` é o nome do arquivo sem extensão, único na Elpis inteira. Nenhum prefixo,
 pasta, namespace ou campo por departamento da Orison; área de negócio fica no
 conteúdo. Datas no texto usam DD-MM-AAAA; em nomes de arquivo e campos de
 máquina (frontmatter, YAML, JSON), AAAA-MM-DD.
 
-Agentes ficam flat em `.claude/agents/{papel}.md`; subpastas não são escaneadas.
-Persona fica inline no `.md`. Integração consumida consta na seção "Integrações"
-do agente e em `integrations` da task; `mcp_servers` no frontmatter é ignorado.
-Tasks usam path completo em `dependencies.tasks`, sem command próprio. Commands
-gerados só existem para agentes e workflows (`/agente:`, `/wf:`). DEFINE fica na
-pasta `define/` do workflow, com o mesmo id, ligado por `define_ref`. Workflows
-são declarativos, conduzidos por agente.
-
-Tasks e passos de workflow declaram `executor`: mecanismo, worker, chief ou
-human. Worker/chief exigem `perfil`: rapido, padrao, profundo ou macro.
-`mecanismo` aponta para script existente que resolve a unidade ou verifica seu
-gate. Critérios em `~/dotfiles/docs/execution-hierarchy.md`, seção "Chain of
-command por ativo de codebase".
-
-Scripts chamados por task usam `python3`, biblioteca padrão e `python3-yaml`.
-Skills vivem em `.claude/skills/{nome}/SKILL.md`, conforme agentskills.io.
-Moldes ficam em `artefatos/templates/`, `kb/_template/`, `tasks/_template/` e
-`workflows/template/`. Contratos de estado e handoffs ficam em
-`artefatos/contracts/WORKFLOW_CONTRACTS.yaml`; integrações MCP, CLI e API, em
+Onde fica cada coisa: agentes flat em `.claude/agents/{papel}.md` (subpastas não
+são escaneadas); skills em `.claude/skills/{nome}/SKILL.md`; moldes em
+`artefatos/templates/`, `kb/_template/`, `tasks/_template/` e
+`workflows/template/`; contratos de estado e handoffs em
+`artefatos/contracts/WORKFLOW_CONTRACTS.yaml`; integrações MCP, CLI e API em
 `artefatos/contracts/INTEGRATION_CONTRACTS.yaml`.
-
-Cada KB tem `index.md` como entrada, `quick-reference.md` com ≤ 100 linhas,
-`concepts/` com um arquivo por conceito de ≤ 150 linhas e `patterns/` com um
-arquivo por padrão de ≤ 200 linhas. Esses limites são obrigatórios.
 
 ## Conversão Palantir
 
-Converta `~/Palantir` uma unidade (DR ou Closure Check) por vez, na sequência do
-programa, pela camada de criação. A DR-08 fica adiada por decisão do Nobel: o
-gate B2G está distante; a fonte fica no Notion e em `~/Palantir` para conversão
-futura. A próxima unidade é DR-11, com cuidado adicional na ficha, construção e
-revisão. Mapa mestre:
-`kb/conselho/constituicao/concepts/arquitetura-transversal.md`.
-
-O Gate fechado governa: nenhum ID novo, reclassificação, lacuna preenchida por
-inferência ou pendência encerrada. Inconsistência vira observação sobre a
-origem. Cada unidade tem mapa em `artefatos/conversao/{unidade}.md`: uma linha
-por ID e handoff, destino na Elpis relativo à raiz e canon futuro na Ontology em
-código. Um ID pode ter vários destinos.
-
-Por unidade: ficha aprovada pelo Nobel, construção, cobertura por
-`tasks/engenharia/conversao/verificar-cobertura.md` com 0 erro, revisão
-adversarial de fidelidade pelo Codex, registro de ativos, commit e linha
-"Implementação na Elpis" em `~/Palantir/README.md`. Marque termos do Léxico
-(`~/Palantir/fontes/lexico/`) CANDIDATO ou NÃO TRADUZIDO onde aparecem;
-qualifique sempre `workflow`.
-
-A KB guarda a fonte Palantir; canon ratificado na Ontology em código entra como
-referência separada. Revise a destilação contra esse canon no delta. Só
-adjudicação que cita o ID encerra pendência recebida. O corpus é estratégico e
-não vai a Worker restrito. Mapas e ferramentas de conversão são intermediários:
-saem ao fim da conversão.
-
-Exceção decidida pelo Nobel: `comercial/design` tem como fonte os Design
-Systems do catálogo `~/Orison/Tatico/marketplace-design/catalog.json` (padrão
-institucional `orison`), com cada `DESIGN.md` copiado em
-`kb/comercial/design/references/systems/` e conferido por
-`scripts/comercial/sincronizar-design-system.py --todos`. Versões, só no
-catálogo. Não reintroduza ali DR-09 nem referências Palantir.
+A conversão de `~/Palantir` segue `artefatos/conversao/README.md`: sequência,
+próxima unidade, gate por unidade e exceções. O corpus é estratégico e não vai a
+Worker restrito.
 
 ## Segredos e runtimes
 
