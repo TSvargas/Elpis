@@ -305,6 +305,11 @@ def coletar(atual, c, destino, modulo, args, estado):
             atual.update(estado="erro", detalhe="Worker sem estado terminal após a espera")
             return
         if status != "concluido":
+            if status == "interrompido" and motor_esgotado(args.motor):
+                # Worker morto pela quota do motor é falha de infraestrutura, não do
+                # canário: conta como erro e invalida a rodada (11-12-2026).
+                atual.update(estado="erro", detalhe="Worker interrompido com o motor esgotado")
+                return
             atual.update(estado="falhou", detalhe="Worker não concluiu com sucesso")
             return
         relatorio = (pasta / "relatorio.md").read_text(encoding="utf-8")
@@ -313,6 +318,21 @@ def coletar(atual, c, destino, modulo, args, estado):
                      detalhe="verificação por código " + ("aprovou" if passou else "reprovou"))
     except Exception as exc:
         atual.update(estado="erro", detalhe=f"coleta ou verificação falhou ({type(exc).__name__})")
+
+
+def motor_esgotado(motor):
+    """Diz se `handoff cotas` mostra o motor com janela de usage zerada agora."""
+    try:
+        r = subprocess.run(["handoff", "cotas"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if r.returncode:
+        return False
+    for linha in r.stdout.splitlines():
+        partes = linha.split()
+        if partes and partes[0] == motor:
+            return "esgotado" in linha
+    return False
 
 
 def estado_handoff(raiz):

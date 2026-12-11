@@ -49,6 +49,9 @@ if a[0] == 'espera':
     registrar({'espera': a[1:-2], 'limite': a[-1]})
     # Código de espera propositalmente não representa os resultados por id.
     sys.exit(3)
+if a[0] == 'cotas':
+    print(os.environ.get('CANARIO_COTAS', ''))
+    sys.exit(0)
 if a[0] in ('aceitar', 'devolver'):
     registrar({'revisao': a})
     sys.exit(1 if os.environ.get('CANARIO_FALHA_REVISAO') == a[0] else 0)
@@ -125,7 +128,9 @@ class Canarios(unittest.TestCase):
         # Inclui só as unidades necessárias da árvore de trabalho autorizada.
         # A instância sintética usa o gerador real, sem carregar ativos alheios
         # ao corpus a cada clone; os cenários continuam clonando por file://.
+        # A diretriz guarda o marcador de retirada de regra-limites-kb (F3, 2A).
         fontes = (*ARQUIVOS, "AGENTS.md", "README.md", "artefatos/topicos.yaml",
+                  "artefatos/diretriz-de-criacao.md",
                   "scripts/engenharia/sincronizar-commands.py", "scripts/engenharia/ativos.py")
         for relativo in fontes:
             path = cls.fonte / relativo
@@ -217,9 +222,9 @@ class Canarios(unittest.TestCase):
 
     def test_premissa_com_marcador_ausente_e_erro(self):
         p = self.raiz / "AGENTS.md"
-        p.write_text(p.read_text().replace("Esses limites são obrigatórios", "Limites removidos"))
+        p.write_text(p.read_text().replace("Datas no texto usam DD-MM-AAAA", "Datas removidas"))
         r = self.rodar("conferir", codigo=2)
-        self.assertIn("regra-limites-kb", r.stderr)
+        self.assertIn("regra-datas", r.stderr)
         self.assertFalse(self.dados["valida"])
 
     def test_rodar_com_duble_perfeito_da_taxa_cheia(self):
@@ -327,13 +332,13 @@ class Canarios(unittest.TestCase):
         self.assertEqual(self.dados["canarios"][0]["estado"], "erro")
 
     def test_sem_premissa_remove_o_paragrafo(self):
-        self.rodar("rodar", "--motor", "claude", "--sem", "regra-limites-kb",
+        self.rodar("rodar", "--motor", "claude", "--sem", "regra-datas",
                    "--canario", "data-no-texto", codigo=0)
         registro = next(r for r in self.registros() if "argv" in r)
-        self.assertNotIn("Esses limites são obrigatórios", registro["agents"])
-        self.assertNotIn("Cada KB tem", registro["agents"])
-        self.assertIn("Cada KB tem", (self.raiz / "AGENTS.md").read_text())
-        self.assertEqual(self.dados["sem"], "regra-limites-kb")
+        self.assertNotIn("Datas no texto usam DD-MM-AAAA", registro["agents"])
+        self.assertNotIn("O `id` é o nome do arquivo", registro["agents"])
+        self.assertIn("O `id` é o nome do arquivo", (self.raiz / "AGENTS.md").read_text())
+        self.assertEqual(self.dados["sem"], "regra-datas")
 
     def test_motor_nunca_e_agy_nem_auto(self):
         for motor in ("agy", "auto"):
@@ -500,6 +505,18 @@ class Canarios(unittest.TestCase):
                 self.assertEqual(self.dados["valida"], codigo != 2)
                 self.assertEqual(self.dados["resumo"]["ajuste"]["total"], 1)
 
+    def test_worker_interrompido_com_motor_esgotado_e_erro(self):
+        # Quota do motor zerada no meio da rodada não vira falha do canário.
+        self.env.update(CANARIO_DUBLE="interrompido", CANARIO_COTAS=(
+            "codex   5h: 100%  7d:  35%  (gargalo 100% · esgotado (janela 5h zerada))"))
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=2)
+        self.assertEqual(self.dados["canarios"][0]["estado"], "erro")
+        self.assertIn("esgotado", self.dados["canarios"][0]["detalhe"])
+        self.assertFalse(self.dados["valida"])
+        self.env["CANARIO_COTAS"] = "codex   5h:  40%  7d:  35%  (gargalo 40% · ok)"
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=1)
+        self.assertEqual(self.dados["canarios"][0]["estado"], "falhou")
+
     def test_espera_cobre_teto_do_worker_e_timeout_cobre_espera(self):
         original = subprocess.run
         esperas = []
@@ -570,13 +587,13 @@ class Canarios(unittest.TestCase):
 
     def test_rodar_valida_so_marcador_da_retirada_pedida(self):
         p = self.raiz / "AGENTS.md"
-        p.write_text(p.read_text().replace("Esses limites são obrigatórios", "Limites removidos"))
+        p.write_text(p.read_text().replace("Datas no texto usam DD-MM-AAAA", "Datas removidas"))
         commit(self.raiz)
-        self.rodar("rodar", "--motor", "codex", "--sem", "regra-limites-kb",
+        self.rodar("rodar", "--motor", "codex", "--sem", "regra-datas",
                    "--canario", "data-no-texto", codigo=2)
         self.assertFalse(self.trace.exists())
         self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
-        self.rodar("rodar", "--motor", "codex", "--sem", "regra-datas",
+        self.rodar("rodar", "--motor", "codex", "--sem", "regra-atualizar-por-delta",
                    "--canario", "data-no-texto", codigo=0)
 
     def test_ler_rodada_exige_todas_as_chaves(self):
