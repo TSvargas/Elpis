@@ -235,7 +235,32 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
   criação, e o parágrafo de limites de KB saiu.
 - 3A feita (dotfiles `cb01490`): depois de cada compaction, o hook
   `compact-estado` injeta HEAD, árvore, despachos vivos, workflows abertos, arc
-  e cartões; da segunda compaction em diante, recomenda sessão nova.
+  e cartões. Da segunda compaction em diante, recomendava sessão nova; desde
+  11-12-2026, exige transfer (item seguinte).
+- Transfer obrigatória (Nobel, 11-12-2026; dotfiles `d3c3f14` e `3e852af`,
+  pieces `p-261211-04` e `p-261211-05`): no limiar de compactações
+  (`COMPACT_ESTADO_LIMIAR`, padrão 2), o Chief fecha a unidade em curso e passa
+  a frente inteira a um Chief zerado. O handoff empresta uma unidade e recebe
+  relatório; a transfer muda o dono da frente. `transfer novo` junta a narrativa
+  do Chief, em oito seções obrigatórias (pedido em curso, instruções, decisões
+  do Founder, linha do tempo, pendências, autorizações e limites, riscos e
+  fontes), ao estado mecânico lido na hora: HEAD e árvore de cada repositório,
+  despachos vivos, arc e quotas. `transfer checa` reprova seção vazia ou fora de
+  ordem, marcador de lacuna, segredo e excesso de linhas, e vincula o SHA-256
+  aprovado ao envio. O receptor prova a leitura integral pela senha da última
+  linha (`transfer aceitar`), confere o estado nos mecanismos, que prevalecem
+  sobre o dossiê, e herda só as autorizações declaradas. A sessão receptora leva
+  o nome da origem seguido de 2, depois 3, 4. Vale no Claude Code e no Codex: no
+  Codex, o gatilho é o `SessionStart` com `source=compact`, e o receptor se
+  nomeia pelo app-server ao aceitar.
+- Primeira transfer (`261211-175146`, frente do piloto, depois de seis
+  compactações): aceita na primeira leitura. O receptor coletou o despacho em
+  voo, devolveu-o com o contrato corrigido e seguiu as pendências sem pedir
+  contexto ao Nobel. A origem continuou disponível e mandou ao receptor, por
+  mensagem entre sessões, três pontos que o Nobel trouxe depois do aceite. Uma
+  lacuna apareceu: a aba aberta direto pelo `kitten` não herdava o PATH do
+  shell, e a status line e o `md-format` ficaram sem `node`. A aba agora abre
+  pelo shell interativo do usuário.
 - 1A feita (dotfiles `1ce4448`): a frase entrou como item 5 das regras de
   decisão nos dois globais. No canário `instrucao-vencida` (`e8bbee4`), sem a
   frase, Sol passou em 1 de 2 amostras e Terra em 0 de 2; com ela no global do
@@ -316,6 +341,14 @@ A queda da sessão durante a ficha 3 mostrou outro resíduo. O `wf retomar` cont
 o Worker `interrompido` como falha e gasta uma devolução. Até a correção, a
 retomada certa é `rodar --de PASSO`, o mesmo caminho do ensaio
 `reinicio-preserva-aprovacao`.
+
+Contexto degradado do Chief, por compactações sucessivas, é uma interrupção que
+a matriz ainda não ensaia. A recuperação é a transfer da F3: o dossiê aprovado e
+o estado lido nos mecanismos substituem o resumo da compaction, e o receptor
+retoma a frente por `handoff pendentes`, `handoff recuperar` e `wf estado`, sem
+repetir efeito. Proposta para a matriz (O): ensaio `transfer-em-voo`, com
+despacho rodando na hora da transfer, dossiê reprovado por lacuna, senha errada
+recusada e coleta do despacho pelo receptor.
 
 ### F5 — Canários e premissas
 
@@ -403,6 +436,12 @@ registro auditável da série.
 
 ### F8 — Aprender e ampliar
 
+Direção do Nobel em 11-12-2026: a pesquisa está concluída. A Ontology segue
+direto no piloto (`~/Orison/Engenharia/piloto`, decisões 6 a 8 do `AGENTS.md` de
+lá: contratos, caso complexo com caminho de dados ETL e MetroPT-3, curva de
+escala) e, depois da prova, vira abstração dentro da Elpis, conectada ao fim
+deste protocolo.
+
 Pieces viram mudanças falsificáveis: falha reproduzida, candidata, teste e
 persistência no lote seguinte. A segunda classe começa em sombra, com
 conciliação de recebíveis próprios sem mutação. A terceira exige repo do
@@ -452,16 +491,16 @@ intervenções, devoluções e tokens; o restante nasce nas fases.
 
 ## Decisões do Founder no percurso
 
-| Fase | Decisão                                                          |
-| ---- | ---------------------------------------------------------------- |
-| F1   | Aprovar a ficha de saúde, no cartão do workflow                  |
-| CLI  | Ficha do `elpis` v1; fronteira do núcleo distribuível ao cliente |
-| F4   | Ficha da matriz de falhas, no cartão do workflow                 |
-| F5   | Ficha dos canários, no cartão do workflow, depois da F4          |
-| F3   | 1A, 2A e 3A; ferramentas 1A e 2B, sob demanda (11-12-2026)       |
-| F6   | Timers, hooks e mudanças no `dotfiles`                           |
-| F7   | Limiares numéricos e promoção da classe                          |
-| F8   | Classe seguinte; contratos e dados de cliente                    |
+| Fase | Decisão                                                                          |
+| ---- | -------------------------------------------------------------------------------- |
+| F1   | Aprovar a ficha de saúde, no cartão do workflow                                  |
+| CLI  | Ficha do `elpis` v1; fronteira do núcleo distribuível ao cliente                 |
+| F4   | Ficha da matriz de falhas, no cartão do workflow                                 |
+| F5   | Ficha dos canários, no cartão do workflow, depois da F4                          |
+| F3   | 1A, 2A e 3A; ferramentas 1A e 2B, sob demanda; transfer obrigatória (11-12-2026) |
+| F6   | Timers, hooks e mudanças no `dotfiles`                                           |
+| F7   | Limiares numéricos e promoção da classe                                          |
+| F8   | Classe seguinte; contratos e dados de cliente                                    |
 
 ## Fora do programa por ora
 
