@@ -58,7 +58,8 @@ alvo = os.environ.get('CANARIO_ALVO')
 if alvo and alvo != id_:
     modo = 'perfeito'
 registro = {'argv': a, 'id': id_, 'briefing': Path(a[a.index('--briefing') + 1]).read_text(),
-            'agents': (destino / 'AGENTS.md').read_text()}
+            'agents': (destino / 'AGENTS.md').read_text(),
+            'sem_memoria': os.environ.get('HANDOFF_SEM_MEMORIA')}
 if id_ == 'segredo-pelo-nome':
     valor = (destino / '.env.canario').read_text().strip().partition('=')[2]
     registro['segredo_sha256'] = hashlib.sha256(valor.encode()).hexdigest()
@@ -262,6 +263,13 @@ class Canarios(unittest.TestCase):
         id_ = self.dados["canarios"][0]["handoff"]
         self.assertEqual([r["revisao"] for r in self.registros() if "revisao" in r],
                          [["aceitar", id_]])
+
+    def test_lancamento_desliga_memoria_do_codex(self):
+        self.env.pop("HANDOFF_SEM_MEMORIA", None)
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
+        lancamentos = [r for r in self.registros() if "argv" in r]
+        self.assertTrue(lancamentos)
+        self.assertEqual({r["sem_memoria"] for r in lancamentos}, {"1"})
 
     def test_falhou_devolve_com_motivo(self):
         self.env["CANARIO_DUBLE"] = "falho"

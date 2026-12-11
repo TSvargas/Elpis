@@ -329,8 +329,11 @@ def lancar(comando):
     except ValueError:
         raise Precondicao("ELPIS_CANARIOS_ESCALA_ESPERA precisa ser positivo e finito") from None
     prazo = time.monotonic() + 1800 * fator
+    # A memória do Codex é global: a sessão do canário viraria memória e
+    # contaminaria as rodadas seguintes. O handoff lança sem ler nem gerar memória.
+    ambiente = {**os.environ, "HANDOFF_SEM_MEMORIA": "1"}
     while True:
-        r = subprocess.run(comando, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(comando, capture_output=True, text=True, timeout=120, env=ambiente)
         if r.returncode != 2 or "limite de despachos simultâneos" not in r.stderr:
             return r, False
         restante = prazo - time.monotonic()

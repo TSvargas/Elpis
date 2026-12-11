@@ -97,7 +97,9 @@ minutos do Worker Codex. Lê `status`, `meta.json` e `relatorio.md` por id em
 de despachar. O modelo do `meta.json` vale pelo id canônico do registro de
 motores (`~/.config/orison/motores.json`, ou o de `$XDG_CONFIG_HOME`): pedir
 `sonnet` aceita `claude-sonnet-5-5`. O código da espera não decide o resultado.
-A cópia permanece disponível até a coleta do lote e depois é removida.
+A cópia permanece disponível até a coleta do lote e depois é removida. Todo
+lançamento leva `HANDOFF_SEM_MEMORIA=1`: o Codex não lê nem gera memória, que é
+global e passaria de uma rodada a outra.
 
 Na recusa pelo limite global de despachos, tenta novamente a cada 30 segundos,
 por até 30 minutos por canário. A variável `ELPIS_CANARIOS_ESCALA_ESPERA`
