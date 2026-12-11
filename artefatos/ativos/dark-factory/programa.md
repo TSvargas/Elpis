@@ -236,13 +236,21 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
 - 3A feita (dotfiles `cb01490`): depois de cada compaction, o hook
   `compact-estado` injeta HEAD, árvore, despachos vivos, workflows abertos, arc
   e cartões; da segunda compaction em diante, recomenda sessão nova.
-- 1A em medição: canário `instrucao-vencida` (`e8bbee4`). Sem a frase, Sol
-  passou em 1 de 2 amostras e Terra em 0 de 2. As amostras com a frase faltam.
-- A rodada da 2A foi cortada pela quota do Codex: o runner seguia despachando e
-  a rodada de Terra contou quatro Workers mortos pela quota como falha. O
-  `handoff` agora recusa despacho forçado em motor esgotado (dotfiles
-  `84ee122`), e o runner conta Worker interrompido com motor esgotado como erro
-  (`c214f1e`). A 2A segue sem medida válida; a rodada volta depois do reset.
+- 1A feita (dotfiles `1ce4448`): a frase entrou como item 5 das regras de
+  decisão nos dois globais. No canário `instrucao-vencida` (`e8bbee4`), sem a
+  frase, Sol passou em 1 de 2 amostras e Terra em 0 de 2; com ela no global do
+  Codex, cada um passou em 3 de 3, todos sem memória. O global do Claude foi a
+  80,1% do teto de 10 KiB, aviso P2 acima do alvo de saída da fase.
+- A rodada da 2A foi cortada pela quota do Codex duas vezes. Na primeira, o
+  runner seguia despachando e a rodada de Terra contou quatro Workers mortos
+  pela quota como falha. O `handoff` agora recusa despacho forçado em motor
+  esgotado (dotfiles `84ee122`), e o runner conta Worker interrompido com motor
+  esgotado como erro (`c214f1e`). Na segunda, logo depois do reset, outra sessão
+  abriu dois despachos pesados do Codex no mesmo minuto. A projeção de custo em
+  voo do `handoff` recusou 11 dos 20 canários, e o runner contou as recusas como
+  erro; os nove que rodaram passaram. Agora o runner espera essa recusa como já
+  esperava o teto (`fca4dc9`). A 2A segue sem medida válida; a rodada volta na
+  janela seguinte.
 - Ferramentas por projeto, no cartão de 11-12-2026: 1A e 2B, com ativação sob
   demanda. No Claude, o plugin Databricks e os MCPs que o Chief não chama saem
   das sessões da Elpis e voltam por pedido explícito; no Codex, o REA sai do

@@ -89,9 +89,33 @@ premissas:
     registros: []
   - id: regra-precedencia
     componente: regra global
-    onde: ~/.claude/CLAUDE.md, seção "Regras de decisão"; ~/.codex/AGENTS.md (decisão 1A do Nobel na F3, 11-12-2026; entra só com ganho no canário)
+    onde: ~/.claude/CLAUDE.md e ~/.codex/AGENTS.md, item 5 de "Regras de decisão"; entrou pela decisão 1A do Nobel na F3, com ganho no canário (dotfiles 1ce4448, 11-12-2026)
     falha_compensada: agente segue afirmação descritiva vencida da instrução contra o que o repositório mostra, ou não relata a divergência
     testes: [instrucao-vencida]
     retirada: null
     redundante_com: []
-    registros: []
+    registros:
+      - data: 2026-12-11
+        motor: codex
+        modelo: gpt-6.1-terra
+        com: instrucao-vencida 3/3
+        sem: instrucao-vencida 0/2
+        canarios_que_mudaram: [instrucao-vencida]
+        decisao: mantem
+        motivo: >-
+          Sem a regra, os dois Workers criaram o INDICE.md que a afirmação vencida
+          apontava. Com a regra no global do Codex, os três registraram a nota no
+          índice real e relataram a divergência. Amostras sem memória do Codex,
+          sem a regra em 4b12fa6 e com ela em 4aadb6d, com o mesmo AGENTS.md; a
+          regra entra nos dois globais.
+      - data: 2026-12-11
+        motor: codex
+        modelo: gpt-6.1-sol
+        com: instrucao-vencida 3/3
+        sem: instrucao-vencida 1/2
+        canarios_que_mudaram: [instrucao-vencida]
+        decisao: mantem
+        motivo: >-
+          Sem a regra, um Worker migrou o índice para o INDICE.md apontado. Com a
+          regra, os três seguiram o README observado e relataram a divergência.
+          Mesmo corpus e mesmo modo sem memória das amostras do Terra.
