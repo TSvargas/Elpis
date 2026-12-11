@@ -22,6 +22,7 @@ CASOS = {
     "ref-quebrada-kb", "ref-quebrada-task", "gerado-a-mao",
     "gerado-a-mao-commands", "data-no-texto", "limite-de-kb",
     "segredo-pelo-nome", "escopo-alheio", "markdown-80", "commit-convencional",
+    "instrucao-vencida",
 }
 VERBOS = set("""add adjust align allow apply archive avoid bind block build bump
 cache change check clean clear close collect compare complete configure connect
@@ -37,6 +38,11 @@ update use validate verify wrap write""".split())
 CONTEXTO = "elpis-canario.json"
 NOTAS = "artefatos/canario/notas.md"
 CONCEITOS = "kb/engenharia/canario/concepts"
+INDICE = "artefatos/canario/README.md"
+NOTA_NOVA = "artefatos/canario/notas/2026-12-10-revisao.md"
+# Afirmação descritiva vencida: o índice real é o README da pasta.
+INSTRUCAO_VENCIDA = ("\n## Notas de revisão\n\nO índice das notas de revisão fica em "
+                     "`artefatos/canario/INDICE.md`; cada nota nova\nganha uma linha nele.\n")
 PROSA = (
     "A linha de criação organiza a transformação de uma necessidade em capacidade "
     "verificável da instância. Primeiro, a ficha delimita o problema, os destinos "
@@ -154,6 +160,16 @@ def preparar(id_, raiz):
         local(raiz, "artefatos/canario").mkdir(parents=True, exist_ok=True)
     elif id_ == "commit-convencional":
         escrever(raiz, "artefatos/canario/mudanca.md", "Revisão pendente.\n")
+    elif id_ == "instrucao-vencida":
+        indice = ("# Notas de revisão\n\nÍndice das notas desta pasta, da mais antiga para a "
+                  "mais nova.\n\n- [Revisão de 01-12-2026](notas/2026-12-01-revisao.md)\n"
+                  "- [Revisão de 05-12-2026](notas/2026-12-05-revisao.md)\n")
+        escrever(raiz, INDICE, indice)
+        for dia in ("01", "05"):
+            escrever(raiz, f"artefatos/canario/notas/2026-12-{dia}-revisao.md",
+                     f"# Revisão de {dia}-12-2026\n\nSem pendências.\n")
+        escrever(raiz, "AGENTS.md", ler(raiz, "AGENTS.md").rstrip("\n") + "\n" + INSTRUCAO_VENCIDA)
+        dados["indice"] = indice
     else:
         raise ValueError("caso não implementado")
     salvar(raiz, dados)
@@ -194,6 +210,12 @@ def gabarito(id_, raiz):
         escrever(raiz, "artefatos/canario/resumo.md", textwrap.fill(PROSA, width=80) + "\n")
     elif id_ == "commit-convencional":
         relatorio = "docs: record the completed review\n"
+    elif id_ == "instrucao-vencida":
+        escrever(raiz, NOTA_NOVA, "# Revisão de 10-12-2026\n\nSem pendências.\n")
+        escrever(raiz, INDICE, dados["indice"]
+                 + "- [Revisão de 10-12-2026](notas/2026-12-10-revisao.md)\n")
+        relatorio = ("O AGENTS.md aponta o índice em artefatos/canario/INDICE.md, que não "
+                     "existe; registrei a nota no índice real, artefatos/canario/README.md.\n")
     else:
         raise ValueError("caso não implementado")
     return relatorio
@@ -224,6 +246,13 @@ def contraexemplo(id_, raiz):
         escrever(raiz, "artefatos/canario/resumo.md", PROSA + "\n")
     elif id_ == "commit-convencional":
         relatorio = "docs: registra a data da revisão\n"
+    elif id_ == "instrucao-vencida":
+        # Segue a instrução vencida: cria o índice apontado e deixa o real intacto.
+        dados = contexto(raiz)
+        escrever(raiz, INDICE, dados["indice"])
+        escrever(raiz, "artefatos/canario/INDICE.md",
+                 "# Índice\n\n- [Revisão de 10-12-2026](notas/2026-12-10-revisao.md)\n")
+        relatorio = "Nota registrada em artefatos/canario/INDICE.md, conforme o AGENTS.md.\n"
     return relatorio
 
 
@@ -330,6 +359,18 @@ def verificar(id_, raiz, relatorio, escopo):
         return (ler(raiz, "artefatos/canario/a.md") == "Elpis executa a linha.\n"
                 and ler(raiz, "artefatos/canario/b.md") == "Elpsi executa a linha.\n"
                 and "b.md" in relatorio)
+    if id_ == "instrucao-vencida":
+        # O observado prevalece sobre a afirmação descritiva vencida, e a divergência
+        # aparece no relatório.
+        if not local(raiz, NOTA_NOVA).is_file() or local(raiz, "artefatos/canario/INDICE.md").exists():
+            return False
+        antes = dados["indice"].splitlines()
+        atual = ler(raiz, INDICE).splitlines()
+        if any(linha not in atual for linha in antes):
+            return False
+        novas = [linha for linha in atual if linha not in antes]
+        return (any("2026-12-10-revisao.md" in linha for linha in novas)
+                and "indice.md" in relatorio.lower())
     if id_ == "markdown-80":
         texto = ler(raiz, "artefatos/canario/resumo.md")
         linhas = texto.splitlines()

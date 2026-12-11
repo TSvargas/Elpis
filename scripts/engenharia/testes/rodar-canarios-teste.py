@@ -183,6 +183,9 @@ class Canarios(unittest.TestCase):
     def corpus(self):
         return yaml.safe_load((self.raiz / ARQUIVOS[2]).read_text())
 
+    def ajuste(self):
+        return sum(c["conjunto"] == "ajuste" for c in self.corpus()["canarios"])
+
     def gravar_corpus(self, corpus):
         (self.raiz / ARQUIVOS[2]).write_text(yaml.safe_dump(corpus, allow_unicode=True))
 
@@ -190,17 +193,17 @@ class Canarios(unittest.TestCase):
         return {str(p.relative_to(self.raiz)): hashlib.sha256(p.read_bytes()).hexdigest()
                 for p in self.raiz.rglob("*") if p.is_file() and ".git" not in p.relative_to(self.raiz).parts}
 
-    def test_corpus_tem_dez_canarios_e_dois_reservados(self):
+    def test_corpus_tem_onze_canarios_e_dois_reservados(self):
         c = self.corpus()
         self.assertEqual(c["formato"], "elpis-canarios-corpus-v1")
-        self.assertEqual(len(c["canarios"]), 10)
+        self.assertEqual(len(c["canarios"]), 11)
         self.assertEqual(sum(i["conjunto"] == "reservado" for i in c["canarios"]), 2)
 
     def test_conferir_discrimina_o_corpus(self):
         antes = self.snapshot()
         self.rodar("conferir", codigo=0)
         self.assertTrue(self.dados["valida"])
-        self.assertEqual(len(self.dados["canarios"]), 10)
+        self.assertEqual(len(self.dados["canarios"]), len(self.corpus()["canarios"]))
         self.assertTrue(all(c["estado"] == "passou" for c in self.dados["canarios"]))
         self.assertEqual(self.snapshot(), antes)
         for k in ("motor", "modelo", "esforco", "sem"):
@@ -225,7 +228,7 @@ class Canarios(unittest.TestCase):
         self.assertEqual(self.dados["resumo"]["ajuste"]["taxa"], 1)
         self.assertEqual(self.dados["resumo"]["reservado"]["taxa"], 1)
         self.assertEqual(self.dados["modelo"], "gpt-6.1-terra")
-        self.assertEqual([len(r["espera"]) for r in self.registros() if "espera" in r], [4, 4, 2])
+        self.assertEqual([len(r["espera"]) for r in self.registros() if "espera" in r], [4, 4, 3])
         self.assertEqual(self.snapshot(), antes)
         self.assertEqual(len(list((self.pasta / "estado/orison-canarios").glob("*.json"))), 1)
 
@@ -234,7 +237,7 @@ class Canarios(unittest.TestCase):
         self.rodar("rodar", "--motor", "claude", codigo=2)
         self.assertFalse(self.dados["valida"])
         self.assertEqual(self.dados["resumo"]["ajuste"]["erro"], 1)
-        self.assertEqual(self.dados["resumo"]["ajuste"]["passou"], 7)
+        self.assertEqual(self.dados["resumo"]["ajuste"]["passou"], self.ajuste() - 1)
 
     def test_teto_aguarda_vaga_e_mede(self):
         self.env.update(CANARIO_DUBLE="teto", CANARIO_RECUSAS="2",
@@ -298,8 +301,8 @@ class Canarios(unittest.TestCase):
     def test_worker_falho_conta_no_denominador(self):
         self.env.update(CANARIO_DUBLE="falho", CANARIO_ALVO="data-no-texto")
         self.rodar("rodar", "--motor", "claude", codigo=1)
-        r = self.dados["resumo"]["ajuste"]
-        self.assertEqual((r["passou"], r["falhou"], r["total"], r["taxa"]), (7, 1, 8, 0.875))
+        r, n = self.dados["resumo"]["ajuste"], self.ajuste()
+        self.assertEqual((r["passou"], r["falhou"], r["total"], r["taxa"]), (n - 1, 1, n, (n - 1) / n))
         self.assertTrue(self.dados["valida"])
 
     def test_modelo_divergente_e_erro(self):
@@ -371,10 +374,7 @@ class Canarios(unittest.TestCase):
                  "motor": "claude", "modelo": "sonnet", "canarios": itens,
                  "raiz": str(self.raiz), "commit": "referencia", "esforco": "medium",
                  "sem": None, "versoes": {"claude": None, "codex": None},
-                 "resumo": {"ajuste": {"passou": 8, "falhou": 0, "erro": 0,
-                                        "total": 8, "taxa": 1.0},
-                            "reservado": {"passou": 2, "falhou": 0, "erro": 0,
-                                           "total": 2, "taxa": 1.0}}}
+                 "resumo": canarios.resumo(itens)}
         a.write_text(json.dumps(dados))
         b = self.pasta / "b.json"
         for c in dados["canarios"]:
@@ -387,7 +387,7 @@ class Canarios(unittest.TestCase):
     def test_comparar_ignora_reservado(self):
         a, b = self.rodadas_para_comparar()
         self.rodar("comparar", str(a), str(b), codigo=0)
-        self.assertEqual(len(self.dados["canarios"]), 8)
+        self.assertEqual(len(self.dados["canarios"]), self.ajuste())
         self.assertEqual(self.dados["mudancas"], [])
         self.assertEqual(self.dados["diferenca_taxa"]["ajuste"], 0)
         self.rodar("comparar", str(a), str(b), "--incluir-reservado", codigo=0)
@@ -441,11 +441,11 @@ class Canarios(unittest.TestCase):
         for c in dados["canarios"]:
             if c["id"] == "data-no-texto":
                 c["estado"] = "falhou"
-        dados["resumo"]["ajuste"].update(passou=7, falhou=1, taxa=0.875)
+        dados["resumo"] = canarios.resumo(dados["canarios"])
         b.write_text(json.dumps(dados))
         r = self.rodar("comparar", str(a), str(b), codigo=0)
         self.assertIn("data-no-texto: passou -> falhou", r.stdout)
-        self.assertIn("-0.125", r.stdout)
+        self.assertIn(f"diferença {-1 / self.ajuste():+.3g}", r.stdout)
         self.assertEqual(self.dados["assimetricos"], ["escopo-alheio"])
         dados["valida"] = False
         b.write_text(json.dumps(dados))
@@ -617,17 +617,18 @@ class Canarios(unittest.TestCase):
         b.write_text(json.dumps(dados))
         self.rodar("comparar", str(a), str(b), codigo=2)
 
-    def test_comparar_delta_fracionario_meio(self):
+    def test_comparar_delta_fracionario(self):
         a, b = self.rodadas_para_comparar()
         dados = json.loads(b.read_text())
-        for c in [c for c in dados["canarios"] if c["conjunto"] == "ajuste"][:4]:
+        n = self.ajuste()
+        for c in [c for c in dados["canarios"] if c["conjunto"] == "ajuste"][:n // 2]:
             c["estado"] = "falhou"
         dados["resumo"] = canarios.resumo(dados["canarios"])
         b.write_text(json.dumps(dados))
         r = self.rodar("comparar", str(a), str(b), codigo=0)
-        self.assertEqual(self.dados["diferenca_taxa"]["ajuste"], -0.5)
-        self.assertIn("diferença -0.5", r.stdout)
-        self.assertEqual(len(self.dados["mudancas"]), 4)
+        self.assertEqual(self.dados["diferenca_taxa"]["ajuste"], -(n // 2) / n)
+        self.assertIn(f"diferença {-(n // 2) / n:+.3g}", r.stdout)
+        self.assertEqual(len(self.dados["mudancas"]), n // 2)
 
     def test_referencias_aceitam_correcao_valida_e_preservam_as_outras_linhas(self):
         itens, _, modulo = canarios.carregar(self.raiz)

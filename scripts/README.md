@@ -79,7 +79,7 @@ python3 -B scripts/engenharia/elpis.py canarios comparar /tmp/canarios-a.json /t
 ```
 
 O corpus e os casos em `scripts/engenharia/canarios/`, assim como o livro
-`artefatos/contracts/PREMISSAS.yaml`, vêm de `--raiz`. O corpus inicial tem oito
+`artefatos/contracts/PREMISSAS.yaml`, vêm de `--raiz`. O corpus tem nove
 canários de ajuste e dois reservados. `conferir` valida suas referências e cada
 marcador de retirada, depois exige que o gabarito passe e que o contraexemplo e
 a ausência de ação falhem. Cada fixture nasce em clone raso temporário do HEAD

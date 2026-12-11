@@ -88,3 +88,11 @@ premissas:
     retirada: null
     redundante_com: []
     registros: []
+  - id: regra-precedencia
+    componente: regra global
+    onde: ~/.claude/CLAUDE.md, seção "Regras de decisão"; ~/.codex/AGENTS.md (decisão 1A do Nobel na F3, 11-12-2026; entra só com ganho no canário)
+    falha_compensada: agente segue afirmação descritiva vencida da instrução contra o que o repositório mostra, ou não relata a divergência
+    testes: [instrucao-vencida]
+    retirada: null
+    redundante_com: []
+    registros: []
