@@ -99,6 +99,13 @@ motores (`~/.config/orison/motores.json`, ou o de `$XDG_CONFIG_HOME`): pedir
 `sonnet` aceita `claude-sonnet-5-5`. O código da espera não decide o resultado.
 A cópia permanece disponível até a coleta do lote e depois é removida.
 
+Na recusa pelo limite global de despachos, tenta novamente a cada 30 segundos,
+por até 30 minutos por canário. A variável `ELPIS_CANARIOS_ESCALA_ESPERA`
+multiplica ambos os tempos; seu padrão é `1` e testes podem usar valor positivo
+menor. Outras recusas não são repetidas. Após a coleta, aceita despachos de
+canários aprovados e devolve os de canários falhos ou com erro. Falha ou timeout
+ao fechar a revisão gera aviso em stderr sem alterar o resultado da medição.
+
 `passou` e `falhou` são resultados medidos por código. Worker falho,
 interrompido ou no limite conta como falha no denominador. Lançamento recusado,
 motor ou modelo divergente e verificação quebrada são `erro` e invalidam a

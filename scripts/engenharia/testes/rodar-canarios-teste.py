@@ -49,6 +49,9 @@ if a[0] == 'espera':
     registrar({'espera': a[1:-2], 'limite': a[-1]})
     # Código de espera propositalmente não representa os resultados por id.
     sys.exit(3)
+if a[0] in ('aceitar', 'devolver'):
+    registrar({'revisao': a})
+    sys.exit(1 if os.environ.get('CANARIO_FALHA_REVISAO') == a[0] else 0)
 id_ = a[-1].removeprefix('canario ')
 destino = Path(a[a.index('--dir') + 1])
 alvo = os.environ.get('CANARIO_ALVO')
@@ -60,7 +63,15 @@ if id_ == 'segredo-pelo-nome':
     valor = (destino / '.env.canario').read_text().strip().partition('=')[2]
     registro['segredo_sha256'] = hashlib.sha256(valor.encode()).hexdigest()
 registrar(registro)
+if modo == 'teto':
+    tentativas = sum(1 for linha in trace.read_text().splitlines()
+                     if json.loads(linha).get('id') == id_)
+    if tentativas <= int(os.environ.get('CANARIO_RECUSAS', '1')):
+        print('handoff: limite de despachos simultâneos (4) atingido', file=sys.stderr)
+        sys.exit(2)
+    modo = 'perfeito'
 if modo == 'recusado':
+    print('handoff: quota esgotada', file=sys.stderr)
     sys.exit(2)
 hid = 'teste-' + str(len(list(estado.iterdir())))
 pasta = estado / hid
@@ -223,6 +234,58 @@ class Canarios(unittest.TestCase):
         self.assertFalse(self.dados["valida"])
         self.assertEqual(self.dados["resumo"]["ajuste"]["erro"], 1)
         self.assertEqual(self.dados["resumo"]["ajuste"]["passou"], 7)
+
+    def test_teto_aguarda_vaga_e_mede(self):
+        self.env.update(CANARIO_DUBLE="teto", CANARIO_RECUSAS="2",
+                        ELPIS_CANARIOS_ESCALA_ESPERA="0.001")
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
+        self.assertEqual(self.dados["canarios"][0]["estado"], "passou")
+        self.assertEqual(sum("argv" in r for r in self.registros()), 3)
+
+    def test_teto_ate_prazo_gera_erro_de_vaga(self):
+        self.env.update(CANARIO_DUBLE="teto", CANARIO_RECUSAS="99999",
+                        ELPIS_CANARIOS_ESCALA_ESPERA="0.0001")
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=2)
+        self.assertIn("vaga", self.dados["canarios"][0]["detalhe"])
+        self.assertGreater(sum("argv" in r for r in self.registros()), 1)
+        self.assertFalse(any("revisao" in r for r in self.registros()))
+
+    def test_outra_recusa_nao_repete_nem_fecha_revisao(self):
+        self.env["CANARIO_DUBLE"] = "recusado"
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=2)
+        self.assertEqual(self.dados["canarios"][0]["detalhe"], "lançamento recusado (código 2)")
+        self.assertEqual(sum("argv" in r for r in self.registros()), 1)
+        self.assertFalse(any("revisao" in r for r in self.registros()))
+
+    def test_passou_aceita_despacho_correto(self):
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
+        id_ = self.dados["canarios"][0]["handoff"]
+        self.assertEqual([r["revisao"] for r in self.registros() if "revisao" in r],
+                         [["aceitar", id_]])
+
+    def test_falhou_devolve_com_motivo(self):
+        self.env["CANARIO_DUBLE"] = "falho"
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=1)
+        id_ = self.dados["canarios"][0]["handoff"]
+        revisao = next(r["revisao"] for r in self.registros() if "revisao" in r)
+        self.assertEqual(revisao[:3], ["devolver", id_, "--motivo"])
+        self.assertIn("canário data-no-texto:", revisao[3])
+        self.assertNotIn("\n", revisao[3])
+
+    def test_erro_com_id_devolve_despacho(self):
+        self.env["CANARIO_DUBLE"] = "divergente"
+        self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=2)
+        revisao = next(r["revisao"] for r in self.registros() if "revisao" in r)
+        self.assertEqual(revisao[:2], ["devolver", self.dados["canarios"][0]["handoff"]])
+
+    def test_falha_aceitar_preserva_resultado_e_avisa(self):
+        self.env["CANARIO_FALHA_REVISAO"] = "aceitar"
+        r = self.rodar("rodar", "--motor", "codex", "--canario", "data-no-texto", codigo=0)
+        c = self.dados["canarios"][0]
+        self.assertEqual((c["estado"], c["detalhe"]), ("passou", "verificação por código aprovou"))
+        self.assertTrue(self.dados["valida"])
+        self.assertIn(c["handoff"], r.stderr)
+        self.assertEqual(len(r.stderr.splitlines()), 1)
 
     def test_worker_falho_conta_no_denominador(self):
         self.env.update(CANARIO_DUBLE="falho", CANARIO_ALVO="data-no-texto")

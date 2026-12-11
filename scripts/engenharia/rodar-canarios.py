@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -320,6 +321,44 @@ def estado_handoff(raiz):
                                or os.environ.get("DESPACHO_ESTADO") or base / "despacho"), raiz)
 
 
+def lancar(comando):
+    try:
+        fator = float(os.environ.get("ELPIS_CANARIOS_ESCALA_ESPERA", "1"))
+        if not math.isfinite(fator) or fator <= 0:
+            raise ValueError
+    except ValueError:
+        raise Precondicao("ELPIS_CANARIOS_ESCALA_ESPERA precisa ser positivo e finito") from None
+    prazo = time.monotonic() + 1800 * fator
+    while True:
+        r = subprocess.run(comando, capture_output=True, text=True, timeout=120)
+        if r.returncode != 2 or "limite de despachos simultâneos" not in r.stderr:
+            return r, False
+        restante = prazo - time.monotonic()
+        if restante <= 0:
+            return r, True
+        time.sleep(min(30 * fator, restante))
+        if time.monotonic() >= prazo:
+            return r, True
+
+
+def fechar_revisao(atual):
+    id_ = atual["handoff"]
+    if not id_:
+        return
+    if atual["estado"] == "passou":
+        comando = ["handoff", "aceitar", id_]
+    else:
+        motivo = " ".join(f"canário {atual['id']}: {atual['detalhe']}".split())[:240]
+        comando = ["handoff", "devolver", id_, "--motivo", motivo]
+    try:
+        r = subprocess.run(comando, capture_output=True, text=True, timeout=120)
+        if r.returncode == 0:
+            return
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    print(f"aviso: não foi possível fechar revisão do despacho {id_}", file=sys.stderr)
+
+
 def rodar(args, selecionados, modulo, premissas):
     resultados = []
     estado = estado_handoff(args.raiz)
@@ -341,9 +380,10 @@ def rodar(args, selecionados, modulo, premissas):
                     for path in c["escopo"]:
                         comando.extend(["--escopo", path])
                     comando.extend(["--briefing", str(arq), "canario " + c["id"]])
-                    r = subprocess.run(comando, capture_output=True, text=True, timeout=120)
+                    r, sem_vaga = lancar(comando)
                     if r.returncode:
-                        atual["detalhe"] = f"lançamento recusado (código {r.returncode})"
+                        atual["detalhe"] = ("lançamento sem vaga até o prazo" if sem_vaga else
+                                             f"lançamento recusado (código {r.returncode})")
                         continue
                     atual["handoff"] = id_despacho(r.stdout, r.stderr)
                     if any(p[0]["handoff"] == atual["handoff"] for p in pendentes):
@@ -360,6 +400,8 @@ def rodar(args, selecionados, modulo, premissas):
                     pass
                 for atual, c, destino in pendentes:
                     coletar(atual, c, destino, modulo, args, estado)
+            for atual in resultados[inicio:inicio + len(lote)]:
+                fechar_revisao(atual)
     return resultados
 
 

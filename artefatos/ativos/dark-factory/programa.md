@@ -325,12 +325,16 @@ As rodadas de saída (10 e 11-12-2026) rodaram todas no Codex, em lotes de três
   `erro` e a rodada inválida, como manda o contrato; a repetição usou
   `--lote 3`.
 
-Ficam três resíduos. O runner não espera vaga quando o `handoff` recusa pelo
-teto. Cada rodada deixa de oito a dez despachos em `pendente-revisao`, que
-escondem as entregas reais em `handoff pendentes`. E o Worker Codex consultou
-`~/.codex/memories/MEMORY.md` durante um canário: hoje a memória não traz nada
-dos canários, mas as sessões deles podem virar memória e contaminar rodadas
-futuras.
+Das rodadas saíram três resíduos; dois foram resolvidos no mesmo dia. Agora o
+runner espera vaga quando o `handoff` recusa pelo teto, em vez de invalidar a
+rodada. Ele também fecha a revisão de cada despacho medido: aceita o canário que
+passou e devolve o que falhou, com o detalhe. Os 85 despachos de canário antigos
+foram fechados do mesmo jeito, e `handoff pendentes` voltou a mostrar só
+entregas reais. O avaliador lacrado foi para a v3, porque seu dublê precisa
+aceitar essas chamadas. Segue aberto o terceiro resíduo: o Worker Codex
+consultou `~/.codex/memories/MEMORY.md` durante um canário. Hoje a memória não
+traz nada dos canários, mas as sessões deles podem virar memória e contaminar
+rodadas futuras.
 
 ### F6 — Agenda e parada automática
 
