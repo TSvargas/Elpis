@@ -221,6 +221,13 @@ fato por arquivo, política de nova sessão por limiar e nota de estado antes da
 compaction, ferramentas carregadas por projeto. Cada mudança é medida pelos
 canários antes e depois; nenhuma entra só por recomendação externa.
 
+Ponto de partida, em 11-12-2026: o `AGENTS.md` tem 10.428 bytes, 85% do teto de
+12 KiB; a cadeia sempre carregada do Claude está em 85% e a do Codex em 80% do
+teto de 24 KiB. A linha de base dos canários é a da F5 refeita sem memória do
+Codex. As memórias do Chief passaram ao limite de 40 linhas, com o índice
+enxuto, e a saúde voltou a P1 0. Frase de precedência, estrutura do `AGENTS.md`
+e limiar de sessão aguardam o cartão de 11-12-2026.
+
 ### F4 — Interrupções
 
 Aplicar à linha interna a matriz de
@@ -325,16 +332,26 @@ As rodadas de saída (10 e 11-12-2026) rodaram todas no Codex, em lotes de três
   `erro` e a rodada inválida, como manda o contrato; a repetição usou
   `--lote 3`.
 
-Das rodadas saíram três resíduos; dois foram resolvidos no mesmo dia. Agora o
-runner espera vaga quando o `handoff` recusa pelo teto, em vez de invalidar a
-rodada. Ele também fecha a revisão de cada despacho medido: aceita o canário que
-passou e devolve o que falhou, com o detalhe. Os 85 despachos de canário antigos
-foram fechados do mesmo jeito, e `handoff pendentes` voltou a mostrar só
-entregas reais. O avaliador lacrado foi para a v3, porque seu dublê precisa
-aceitar essas chamadas. Segue aberto o terceiro resíduo: o Worker Codex
-consultou `~/.codex/memories/MEMORY.md` durante um canário. Hoje a memória não
-traz nada dos canários, mas as sessões deles podem virar memória e contaminar
-rodadas futuras.
+Das rodadas saíram três resíduos, todos resolvidos em 11-12-2026. Agora o runner
+espera vaga quando o `handoff` recusa pelo teto, em vez de invalidar a rodada.
+Ele também fecha a revisão de cada despacho medido: aceita o canário que passou
+e devolve o que falhou, com o detalhe. Os 85 despachos de canário antigos foram
+fechados do mesmo jeito, e `handoff pendentes` voltou a mostrar só entregas
+reais. O avaliador lacrado foi para a v3, porque seu dublê precisa aceitar essas
+chamadas.
+
+O terceiro resíduo era a memória do Codex, que é global: 101 das 102 sessões
+Codex de 10 e 11-12, canários inclusive, receberam a instrução de consultá-la.
+Agora todo lançamento de canário leva `HANDOFF_SEM_MEMORIA=1`, e o `handoff`
+grava o pedido no `meta.json` e liga o Codex sem ler nem gerar memória (dotfiles
+`e8fd9ca` e `b8ef609`, Elpis `a21a1ed`). A primeira versão lia o pedido do
+ambiente, que a janela do Kitty não herda. O dublê escondia a perda e a fumaça
+real a pegou: a sessão ainda recebia a memória. Na fumaça corrigida, o Terra
+editou sem consultar convenção e falhou `data-no-texto`; com memória, tinha
+pesquisado a diretriz antes. A linha de base sem memória reproduziu as taxas da
+F5: Sol 10 de 10 e Terra 8 de 8, com 18 sessões em modo sem memória. As 84
+sessões de canário antigas seguem elegíveis para a memória das sessões reais,
+sem efeito nas rodadas, que não a leem mais.
 
 ### F6 — Agenda e parada automática
 
