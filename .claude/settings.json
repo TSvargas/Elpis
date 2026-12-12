@@ -29,5 +29,8 @@
       "ExitWorktree"
     ],
     "deny": []
+  },
+  "enabledPlugins": {
+    "databricks@claude-plugins-official": false
   }
 }

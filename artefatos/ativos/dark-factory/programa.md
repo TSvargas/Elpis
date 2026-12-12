@@ -268,7 +268,19 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
   Claude a 80,1% do teto de 10 KiB, acima do alvo de saída. Por decisão do
   Nobel, os flags do `handoff`, que a skill já traz, saíram dos dois globais
   (dotfiles `79cf7bb`), e o global do Claude ficou em 77,8%. A regra de transfer
-  (dotfiles `d3c3f14`) o levou de volta a 81,2%.
+  (dotfiles `d3c3f14`) o levou de volta a 81,2%. Por nova decisão do Nobel, o
+  item Transfer ficou só com o gatilho e o ponteiro nos dois globais (dotfiles
+  `1027cd6`), porque o hook `compact-estado` e o prompt do `transfer` já trazem
+  os passos: Claude em 79,5% e Codex em 76,9%, dimensão contexto sem achado.
+- O `instrucao-vencida` oscila em Terra. Na rodada de Terra depois do corte da
+  transfer, só ele falhou (8 de 9), e em quatro amostras extras passou em três.
+  Com a frase, Terra soma 7 de 9 nesse canário (4 de 4 antes do corte, 3 de 5
+  depois), contra 0 de 2 sem ela; Sol passou em todas as rodadas. O corte não
+  toca a regra que o canário mede, e o Worker que falha repete o erro de antes
+  da frase: segue a instrução vencida e cria o `INDICE.md`. Pela taxa observada,
+  com uma amostra por rodada, esse canário derruba a rodada de Terra abaixo do
+  limiar de 95% em cerca de uma a cada cinco, o que importa para a parada
+  automática da F6.
 - 2A medida sem regressão em 11-12-2026, na terceira rodada (`c6e31b9`, sem
   memória): Sol passou em 11 de 11 e Terra em 9 de 9. Contra a linha de base de
   `4a109b5`, tirado o `instrucao-vencida`, que ela não tinha, nenhum canário
@@ -283,10 +295,16 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
   canários e o runner contou as recusas como erro; agora ele as espera como já
   esperava o teto (`fca4dc9`).
 - Ferramentas por projeto, no cartão de 11-12-2026: 1A e 2B, com ativação sob
-  demanda. No Claude, o plugin Databricks e os MCPs que o Chief não chama saem
-  das sessões da Elpis e voltam por pedido explícito; no Codex, o REA sai do
-  config global e só liga em despacho com `--mcp rea`. Databricks e os demais
-  serão abstraídos na Elpis.
+  demanda, feitas em 11-12-2026. No Claude, o plugin Databricks saiu das sessões
+  da Elpis pelo `enabledPlugins` do `.claude/settings.json`. REA, Gmail, Google
+  Calendar e Economic Index ficam desligados só neste projeto, na lista
+  `disabledMcpServers` do `~/.claude.json`, estado local da máquina; cada um
+  volta pelo `/mcp`, e o plugin volta numa sessão com `claude --settings`.
+  Medido com `claude -p` na Elpis, o contexto inicial caiu de 44.182 para 36.000
+  tokens (18,5%), com 314 tools e 34 skills a menos. No Codex, o REA fica com
+  `enabled = false` nos configs do Ubuntu e do Windows, e o `handoff` o liga só
+  no despacho com `--mcp rea` (dotfiles `060cdd1`). Databricks e os demais serão
+  abstraídos na Elpis.
 
 ### F4 — Interrupções
 
