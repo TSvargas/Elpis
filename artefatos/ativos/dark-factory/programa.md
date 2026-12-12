@@ -267,17 +267,21 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
   Codex, cada um passou em 3 de 3, todos sem memória. A frase levou o global do
   Claude a 80,1% do teto de 10 KiB, acima do alvo de saída. Por decisão do
   Nobel, os flags do `handoff`, que a skill já traz, saíram dos dois globais
-  (dotfiles `79cf7bb`), e o global do Claude ficou em 77,8%.
-- A rodada da 2A foi cortada pela quota do Codex duas vezes. Na primeira, o
+  (dotfiles `79cf7bb`), e o global do Claude ficou em 77,8%. A regra de transfer
+  (dotfiles `d3c3f14`) o levou de volta a 81,2%.
+- 2A medida sem regressão em 11-12-2026, na terceira rodada (`c6e31b9`, sem
+  memória): Sol passou em 11 de 11 e Terra em 9 de 9. Contra a linha de base de
+  `4a109b5`, tirado o `instrucao-vencida`, que ela não tinha, nenhum canário
+  mudou. A rodada mediu, junto com o mapa, a frase da 1A, o corte do `handoff` e
+  a regra de transfer nos globais, e gastou 17% da janela de 5h do Codex em sete
+  minutos. As duas rodadas anteriores foram cortadas pela quota. Na primeira, o
   runner seguia despachando e a rodada de Terra contou quatro Workers mortos
-  pela quota como falha. O `handoff` agora recusa despacho forçado em motor
+  pela quota como falha: o `handoff` agora recusa despacho forçado em motor
   esgotado (dotfiles `84ee122`), e o runner conta Worker interrompido com motor
-  esgotado como erro (`c214f1e`). Na segunda, logo depois do reset, outra sessão
-  abriu dois despachos pesados do Codex no mesmo minuto. A projeção de custo em
-  voo do `handoff` recusou 11 dos 20 canários, e o runner contou as recusas como
-  erro; os nove que rodaram passaram. Agora o runner espera essa recusa como já
-  esperava o teto (`fca4dc9`). A 2A segue sem medida válida; a rodada volta na
-  janela seguinte.
+  esgotado como erro (`c214f1e`). Na segunda, outra sessão abriu despachos
+  pesados do Codex no mesmo reset, a projeção de custo em voo recusou 11 dos 20
+  canários e o runner contou as recusas como erro; agora ele as espera como já
+  esperava o teto (`fca4dc9`).
 - Ferramentas por projeto, no cartão de 11-12-2026: 1A e 2B, com ativação sob
   demanda. No Claude, o plugin Databricks e os MCPs que o Chief não chama saem
   das sessões da Elpis e voltam por pedido explícito; no Codex, o REA sai do
