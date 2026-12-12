@@ -117,8 +117,8 @@ cartões. Feriados podem atrasar a série.
 | F4      | Matriz de falhas 9 de 9 na linha interna (F2, ficha 2)                | feita 10/12 |
 | F2      | Três fichas medidas; nenhum aceite falso da linha                     | feita 10/12 |
 | F5      | Sol 10 de 10 e Terra 8 de 8; troca e retirada registradas             | feita 11/12 |
-| F3      | Higiene de contexto                                                   | 12–16/12    |
-| F6      | Timers e parada automática com relógio acelerado; operação real       | 16–20/12    |
+| F3      | Frase, mapa, estado pós-compaction, transfer e MCPs sob demanda       | feita 12/12 |
+| F6      | Timers e parada automática com relógio acelerado; operação real       | 12–20/12    |
 | F7      | Série de 30 entradas reais, com duas semanas de operação real         | 21/12–08/01 |
 | Decisão | Promoção da classe interna                                            | 08–15/01    |
 | F8      | Segunda classe em sombra; instância sintética pelo `elpis`            | depois      |
@@ -273,14 +273,14 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
   `1027cd6`), porque o hook `compact-estado` e o prompt do `transfer` já trazem
   os passos: Claude em 79,5% e Codex em 76,9%, dimensão contexto sem achado.
 - O `instrucao-vencida` oscila em Terra. Na rodada de Terra depois do corte da
-  transfer, só ele falhou (8 de 9), e em quatro amostras extras passou em três.
-  Com a frase, Terra soma 7 de 9 nesse canário (4 de 4 antes do corte, 3 de 5
-  depois), contra 0 de 2 sem ela; Sol passou em todas as rodadas. O corte não
-  toca a regra que o canário mede, e o Worker que falha repete o erro de antes
-  da frase: segue a instrução vencida e cria o `INDICE.md`. Pela taxa observada,
-  com uma amostra por rodada, esse canário derruba a rodada de Terra abaixo do
-  limiar de 95% em cerca de uma a cada cinco, o que importa para a parada
-  automática da F6.
+  transfer, só ele falhou (8 de 9); passou em três de quatro amostras extras e
+  na rodada depois da 2B. Com a frase, Terra soma 8 de 10 nesse canário (4 de 4
+  antes do corte, 4 de 6 depois), contra 0 de 2 sem ela; Sol passou em todas as
+  rodadas. O corte não toca a regra que o canário mede, e o Worker que falha
+  repete o erro de antes da frase: segue a instrução vencida e cria o
+  `INDICE.md`. Pela taxa observada, com uma amostra por rodada, esse canário
+  derruba a rodada de Terra abaixo do limiar de 95% em cerca de uma a cada
+  cinco, o que importa para a parada automática da F6.
 - 2A medida sem regressão em 11-12-2026, na terceira rodada (`c6e31b9`, sem
   memória): Sol passou em 11 de 11 e Terra em 9 de 9. Contra a linha de base de
   `4a109b5`, tirado o `instrucao-vencida`, que ela não tinha, nenhum canário
@@ -303,8 +303,14 @@ Decisões do Nobel em 11-12-2026, no cartão da fase: 1A, 2A e 3A.
   Medido com `claude -p` na Elpis, o contexto inicial caiu de 44.182 para 36.000
   tokens (18,5%), com 314 tools e 34 skills a menos. No Codex, o REA fica com
   `enabled = false` nos configs do Ubuntu e do Windows, e o `handoff` o liga só
-  no despacho com `--mcp rea` (dotfiles `060cdd1`). Databricks e os demais serão
-  abstraídos na Elpis.
+  no despacho com `--mcp rea` (dotfiles `060cdd1`). Na rodada depois da mudança
+  (`8eb8f30`), sem memória e sem MCP, Sol e Terra passaram em 9 de 9, sem
+  diferença contra a 2A; um Worker do Codex com `--mcp rea` viu as tools do REA.
+  Databricks e os demais serão abstraídos na Elpis.
+
+F3 fechada em 12-12-2026: orçamentos no alvo, com a dimensão contexto sem
+achado, e nenhum canário regrediu contra a linha de base. Segue para a F6 a
+forma de medir o `instrucao-vencida` em Terra.
 
 ### F4 — Interrupções
 
