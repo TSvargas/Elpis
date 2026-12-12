@@ -119,8 +119,10 @@ inválida. Com `--conjunto todos`, cada conjunto rodado precisa atingir o limiar
 `conferir` sai 0 somente quando todas as verificações discriminam.
 
 `rodar` usa ajuste por padrão; reservado exige `--conjunto reservado|todos` e
-tem resumo próprio. `comparar` exige os mesmos canários selecionados, mostra
-mudanças e diferença de taxa em fração, com sinal (por exemplo, `-0.5`).
+tem resumo próprio. `comparar` exige os mesmos canários selecionados; com
+`--comuns`, compara só os que as duas rodadas mediram e lista os demais como
+fora da comparação (campo `fora`), para linha de base anterior a canário novo.
+Mostra mudanças e diferença de taxa em fração, com sinal (por exemplo, `-0.5`).
 Confronta o conjunto de cada canário com o corpus atual; a premissa é comparada
 somente entre as duas rodadas. Ignora reservado sem `--incluir-reservado`;
 reservado nunca escolhe a versão. Com motores diferentes, sinaliza o canário

@@ -496,6 +496,12 @@ def comparar(args, dados, corpus):
                 raise Precondicao("canário ou conjunto incompatível com o corpus")
     mapas = [{c["id"]: c for c in r["canarios"] if args.incluir_reservado or c["conjunto"] == "ajuste"}
              for r in (a, b)]
+    if args.comuns:
+        # Corpus que cresceu entre as rodadas: compara só o que as duas mediram e
+        # lista o resto, em vez de filtrar a rodada nova à mão (11-12-2026).
+        comuns = mapas[0].keys() & mapas[1].keys()
+        dados["fora"] = sorted((mapas[0].keys() | mapas[1].keys()) - comuns)
+        mapas = [{k: v for k, v in m.items() if k in comuns} for m in mapas]
     if not mapas[0] or mapas[0].keys() != mapas[1].keys():
         raise Precondicao("rodadas com canários diferentes")
     for id_, c in mapas[0].items():
@@ -541,6 +547,7 @@ def parser_cli():
     modo.add_argument("a", type=Path)
     modo.add_argument("b", type=Path)
     modo.add_argument("--incluir-reservado", action="store_true")
+    modo.add_argument("--comuns", action="store_true")
     modo.add_argument("--json", type=Path)
     modo = modos.add_parser("gabarito")
     modo.add_argument("id")
@@ -619,6 +626,8 @@ def main(argv=None):
     for conjunto, r in dados["resumo"].items():
         if r["total"]:
             print(f"{conjunto}: {r['passou']}/{r['total']} (taxa {r['taxa']:.3g})")
+    for id_ in dados.get("fora", []):
+        print(f"fora da comparação: {id_}")
     for mudanca in dados.get("mudancas", []):
         print(mudanca)
     for conjunto, delta in dados.get("diferenca_taxa", {}).items():

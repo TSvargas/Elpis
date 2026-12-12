@@ -419,6 +419,24 @@ class Canarios(unittest.TestCase):
         self.assertEqual(self.dados["diferenca_taxa"]["reservado"], -1)
         self.assertIn("nunca escolhe", self.dados["escolha"])
 
+    def test_comuns_compara_so_o_que_as_duas_mediram(self):
+        a, b = self.rodadas_para_comparar()
+        dados = json.loads(a.read_text())
+        dados["canarios"] = [c for c in dados["canarios"] if c["id"] != "instrucao-vencida"]
+        dados["resumo"] = canarios.resumo(dados["canarios"])
+        a.write_text(json.dumps(dados))
+        self.rodar("comparar", str(a), str(b), codigo=2)
+        self.assertNotIn("fora", self.dados)
+        r = self.rodar("comparar", str(a), str(b), "--comuns", codigo=0)
+        self.assertEqual(self.dados["fora"], ["instrucao-vencida"])
+        self.assertEqual(len(self.dados["canarios"]), self.ajuste() - 1)
+        self.assertEqual(self.dados["mudancas"], [])
+        self.assertEqual(self.dados["diferenca_taxa"]["ajuste"], 0)
+        self.assertIn("fora da comparação: instrucao-vencida", r.stdout)
+        self.rodar("comparar", str(a), str(b), "--comuns", "--incluir-reservado", codigo=0)
+        self.assertEqual(self.dados["fora"], ["instrucao-vencida"])
+        self.assertEqual(len(self.dados["mudancas"]), 2)
+
     def test_mutantes_de_corpus_sao_recusados(self):
         original = self.corpus()
         for mutacao in ("repetido", "reservados", "premissa", "caso"):
