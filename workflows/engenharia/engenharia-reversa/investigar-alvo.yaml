@@ -1,0 +1,111 @@
+id: investigar-alvo
+name: Investigar alvo
+version: v1
+description: >-
+  Investiga um software sem código-fonte com o REA: delimita, pede autorização do
+  alvo, analisa, pede autorização própria para executar e entrega relatório com
+  evidência conferida.
+argument-hint: "[arquivo, pasta ou endereço local do alvo; o que se quer saber]"
+conductor: operador-engenharia-reversa
+define_ref: workflows/engenharia/engenharia-reversa/define/investigar-alvo.md
+artifact-classification:
+  role: Tooling/Deployment
+  scope: Shared Orison Mechanism
+  lifecycle: Orison Shared Lifecycle
+mode: interactive
+steps:
+  - id: validar
+    executor: mecanismo
+    mecanismo: scripts/engenharia/conferir-rea.py
+    agent: operador-engenharia-reversa
+    task: tasks/engenharia/engenharia-reversa/validar-conexao-rea.md
+    does: Confere versão do REA, rotas da máquina e tools na sessão.
+    outputs: [conexao-resultado]
+    gate: Script em código 0 e tools mcp__rea__ presentes na sessão.
+    on_fail: escalate
+
+  - id: delimitar
+    executor: chief
+    perfil: padrao
+    mecanismo: scripts/engenharia/identificar-alvo.py
+    agent: operador-engenharia-reversa
+    task: tasks/engenharia/engenharia-reversa/delimitar-alvo.md
+    does: Fixa identidade, perguntas, rota, dono e o que será autorizado.
+    outputs: [delimitacao]
+    gate: SHA-256, formato e rota do script; perguntas com evidência esperada; dono, direito e finalidade preenchidos ou SEM RESPOSTA.
+    on_fail: escalate
+
+  - id: autorizar
+    executor: human
+    agent: operador-engenharia-reversa
+    inline: true
+    does: O operador decide se o alvo pode ser examinado, com que finalidade e quais perguntas valem.
+    outputs: [autorizacao-do-alvo]
+    gate: Autorização explícita para análise estática do SHA-256 delimitado; dono ou direito SEM RESPOSTA não passa; alvo de cliente tem delegação registrada.
+    on_fail: halt
+
+  - id: analisar
+    executor: worker
+    perfil: profundo
+    agent: operador-engenharia-reversa
+    task: tasks/engenharia/engenharia-reversa/analisar-artefato.md
+    does: Responde às perguntas sem executar o alvo e registra incógnitas.
+    outputs: [analise, pacote-de-evidencia]
+    gate: Cada pergunta respondida, parcial ou aberta; pacote exportado fora do repositório; nenhum achado afirma execução.
+    on_fail: escalate
+
+  - id: comparar
+    executor: worker
+    perfil: padrao
+    mecanismo: scripts/engenharia/identificar-alvo.py
+    agent: operador-engenharia-reversa
+    task: tasks/engenharia/engenharia-reversa/comparar-versoes.md
+    does: Com duas versões autorizadas, compara; com uma só, registra NÃO SE APLICA.
+    outputs: [comparacao]
+    gate: Mudanças com evidência e cobertura dos dois lados, ou NÃO SE APLICA registrado.
+    on_fail: escalate
+
+  - id: autorizar-execucao
+    executor: human
+    agent: operador-engenharia-reversa
+    inline: true
+    does: O operador decide se alguma incógnita justifica executar o alvo; se a estática bastou, registra NÃO SE APLICA.
+    outputs: [autorizacao-da-execucao]
+    gate: Autorização nomeia SHA-256, operação do REA, ações, ambiente, limite de rede e parada; tool invasiva citada pelo nome. Negativa ou NÃO SE APLICA segue para consolidar sem executar.
+    on_fail: halt
+
+  - id: observar
+    executor: chief
+    perfil: profundo
+    agent: operador-engenharia-reversa
+    task: tasks/engenharia/engenharia-reversa/observar-execucao.md
+    does: Executa uma vez o cenário autorizado; sem autorização, registra NÃO SE APLICA e não executa.
+    outputs: [observacoes, pacote-de-evidencia-final]
+    gate: Incógnitas atualizadas com evidência observed ou mantidas abertas; sessões abertas pela task encerradas; efeitos relatados; ou NÃO SE APLICA.
+    on_fail: escalate
+
+  - id: consolidar
+    executor: chief
+    perfil: padrao
+    mecanismo: scripts/engenharia/conferir-evidencia.py
+    agent: operador-engenharia-reversa
+    task: tasks/engenharia/engenharia-reversa/consolidar-achados.md
+    does: Escreve o relatório e confere cada citação contra o pacote.
+    outputs: [relatorio, conferencia]
+    gate: conferir-evidencia.py com --relatorio em código 0 e toda pergunta coberta.
+    on_fail: retry
+
+handoffs: []
+completion:
+  condition: Relatório conferido em código 0, incógnitas abertas listadas e nenhuma sessão do REA aberta.
+  artifacts: [relatório, pacote de evidência]
+  next_steps:
+    - O operador decide o uso do resultado; divulgar ou reimplementar exige nova autorização.
+errors:
+  define_insuficiente: halt
+  alvo-mudou-depois-da-autorizacao: halt
+  motor-ausente: escalate
+  instrucao-embutida-no-alvo: escalate
+  execucao-incerta: escalate
+resume:
+  state_file: workflows/.estado/investigar-alvo.md

@@ -3908,3 +3908,74 @@ Na Elpis, quatro tarefas e 45 links conferidos, comandos sincronizados e
 validador com zero erro e os nove avisos da base `cb802c7`. O verificador de
 referências e contexto não apontou a área migrada. O único P1 cita o destino
 fictício da tarefa de canário `instrucao-vencida` já presente na base.
+
+## 13-12-2026 · Engenharia reversa com REA
+
+- Necessidade: entender software entregue sem o código-fonte, com autorização
+  registrada e achados conferíveis. Pedido na sessão de 13-12-2026; ficha
+  `artefatos/temporarios/engenharia-reversa/ficha.md`, v2, com a base atualizada
+  para `a902c93`.
+- Ativos criados: `.claude/agents/operador-engenharia-reversa.md`, seis tasks em
+  `tasks/engenharia/engenharia-reversa/`, o workflow `investigar-alvo` e DEFINE,
+  a KB `kb/engenharia/engenharia-reversa/`, os scripts `identificar-alvo.py`,
+  `conferir-evidencia.py` e `conferir-rea.py` com suas suítes, commands e espelhos
+  Codex. Atualizados: subtópico em `artefatos/topicos.yaml`, binding `rea-local`
+  e os índices.
+- Origem: pacote rea-agents 6.7.0 (README, skill `reverse-engineer-anything` v42,
+  `DISCLAIMER.md` e derivação do ID de evidência), destilado. Sem promoção de
+  outra filebase.
+- Escopo de validade: geral na Elpis. Rotas medidas em Windows x64 sem motor
+  nativo nem JADX; outra máquina pede nova leitura por `conferir-rea.py`.
+- Decisões: tomadas por quem contribuiu, na sessão de 13-12-2026, e sujeitas ao
+  Nobel na revisão do PR. Subtópico e agente aprovados. Bloqueio das tools
+  invasivas do REA no `settings.json` proposto e recusado; a authority de
+  `rea-local` as inclui e o controle fica nos dois checkpoints do workflow.
+- Teste: 27 testes das três suítes novas. Caso real no painel
+  `scripts/engenharia/cc/web`: quatro achados conferidos no código, pacote com os
+  IDs refeitos sem o REA, relatório correto aprovado e relatório com confiança
+  acima, citação inexistente e incógnita omitida recusado. Comparação de duas
+  versões de uma amostra encontrou a mudança conhecida. Não exercitados:
+  `observar-execucao`, rotas nativa, Android, .NET e Frida, e o agente numa sessão
+  nova.
+- Revisão: sem revisão independente; leitura do Nobel pendente.
+- Validador: 0 erros e 9 avisos, idênticos aos da base `a902c93`; geradores sem
+  mudança; `checar-saude.py --gate novos` em código 0 nas dimensões referências,
+  frescor, contexto e resíduos. As 26 suítes que já existiam dão o mesmo resultado
+  com e sem esta entrega no Windows: 8 passam e 18 falham ou travam nas duas
+  árvores. Nada foi rodado em Linux.
+
+```elpis-recibo-v1
+ficha-sha256 12ec933cef572d85574e0d327122ed031795ed178cb6d0d992431786ed0f2c45
+atualizar 25092fa424ec7c9601f985ac6c8727e717d9c523b24094084601e9ec22e13ea4 artefatos/topicos.yaml
+criar a6a86382cc093e08864a4a2fb8d6b9f708c41e70146a208ab2d061c9232897ff kb/engenharia/engenharia-reversa/index.md
+criar 9a426c2dfbc13dc67e060c8d24adb5f335145aec59f768510659dcc185223e1d kb/engenharia/engenharia-reversa/quick-reference.md
+criar 36bc87b08aa89ee39fe93719c160d4a45a7af82c7705e1618d5b47822d5ba0d3 kb/engenharia/engenharia-reversa/concepts/evidencia-e-confianca.md
+criar b325748aaa053e65d7d374a898912bda12cd8b386b49cf894d20e2a9ace04cd3 kb/engenharia/engenharia-reversa/concepts/autorizacao-do-alvo.md
+criar a488a7bb6591e574ba94d4a552af4319c21a0b4749a76adf67d6b5cbb0d664ec kb/engenharia/engenharia-reversa/patterns/escolher-rota-por-alvo.md
+criar db551e25e7475deaf60d0800bfb5ca1b88d671fa1e1dde240443e406859a0b76 kb/engenharia/engenharia-reversa/patterns/investigar-funcionalidade.md
+criar d7dbb58b7457b3744c3f548ecf959fde7bca598048573128082fc4104ba04790 kb/engenharia/engenharia-reversa/references/rea.md
+atualizar 3ed2f784cd79fe2a43967c991725b0e2d73a18572736b0ed1b53eb23268de05c kb/_index.yaml
+atualizar b6cb0f5b537fc2da3f45d9e7409fadee97a9e582e3765feb46363e6cab986acf artefatos/contracts/INTEGRATION_CONTRACTS.yaml
+criar 264fc593515799864340581816c8d45606cfb4fa2cea658a49a12b0029bbf4a3 scripts/engenharia/identificar-alvo.py
+criar fc23694b31ebad719d20442842fd91ccace3441445caffc511fd42049ba59c3e scripts/engenharia/testes/identificar-alvo-teste.py
+criar b91178a7c5a95b12a09a98944194c73e5e7ecc9e039ea942fbec1982f774fcd0 scripts/engenharia/conferir-evidencia.py
+criar 23d78cca2ba4f14889250871538095c39eb6da6b7073b73e3efaecc92d982abb scripts/engenharia/testes/conferir-evidencia-teste.py
+criar b2a08f67719c76ca04cd22433e424dd6e0855fb239eed7e0e7338c61793dc2be scripts/engenharia/conferir-rea.py
+criar f085e5ca5aab6b6f97e3e1d669613ba9501de036aa5faeb67d27f96acbc1c79f scripts/engenharia/testes/conferir-rea-teste.py
+atualizar c95c971eab85bfcf0498d736b08796b5cc71ec76f386ab5ade8959f1b15dd63b scripts/README.md
+criar 8d6155016a22d9b93d010a63f07fd0710509644aff899f13b50eb8c52e0bcf05 tasks/engenharia/engenharia-reversa/validar-conexao-rea.md
+criar 712e8d33392969ece842deac7ee2e9b0d797958f3148e7d8dc82e5addf381040 tasks/engenharia/engenharia-reversa/delimitar-alvo.md
+criar 2b327e8289d43fc3c00de01e749c3be5c3d5ac446c183054f6be7a79bc522c3c tasks/engenharia/engenharia-reversa/analisar-artefato.md
+criar c606ba58a607ad327c8d751d98a4e48db6fb546f0fd922305f4212e5bd46a2be tasks/engenharia/engenharia-reversa/observar-execucao.md
+criar af25f3ce950a66c2e19c84b06bdc171e334f25ff97341eaff60728fd2987e18c tasks/engenharia/engenharia-reversa/comparar-versoes.md
+criar 3ad4bec8b9f60a17cd84cacaaf4b2d5085c71ceed0c58fe7bd1b9d3ab7fb17ef tasks/engenharia/engenharia-reversa/consolidar-achados.md
+criar fe44afd6b8529b4c3fdd3718d1998f74c952a5109f43774f1a7b1d2bd99f8668 workflows/engenharia/engenharia-reversa/define/investigar-alvo.md
+criar cc5a1a1d5f9d473aaf52e3c743608a03890bcefff396aabc6b76a471c02eee52 workflows/engenharia/engenharia-reversa/investigar-alvo.yaml
+criar 70daa038501de86dce1eaeeafd1ff4581205107757d65117c6ae688e253c582e .claude/agents/operador-engenharia-reversa.md
+criar 0a12695d041170b0e548079e560c579c0d1cba71e9bfc870ef405d6e5eb0f665 .claude/commands/agente/operador-engenharia-reversa.md
+criar d70e75153a1b2e5e05c01a358074b0e7e3696775027c1848741303cb1a8d8255 .claude/commands/wf/investigar-alvo.md
+criar 0a12695d041170b0e548079e560c579c0d1cba71e9bfc870ef405d6e5eb0f665 .codex/commands/agente/operador-engenharia-reversa.md
+criar d70e75153a1b2e5e05c01a358074b0e7e3696775027c1848741303cb1a8d8255 .codex/commands/wf/investigar-alvo.md
+criar b56ef64eb4eee570cf017a195941626149a2cd786aa0032ea9e63360c4a6b997 .codex/agents/operador-engenharia-reversa.toml
+atualizar ba952b4a295c286c21a87da7889dbb79e544c9c47197414201138ffb2c3c806d README.md
+```

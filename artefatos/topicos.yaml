@@ -33,7 +33,7 @@
 # num lugar só e nenhuma subárea nasce por acidente. Owner do custo: o Nobel
 # decide os tópicos; o arquiteto-ativos mantém este arquivo e o validador.
 
-version: "1.21"
+version: "1.22"
 last_updated: "2026-12-13"
 
 topicos:
@@ -196,6 +196,10 @@ topicos:
         nome: Digital Twin e interfaces 3D
         escopo: "Escolha da vista espacial e dos elementos de uma decisão, identidade, validade, simulação reversível e comparação com 2D. Engenharia de cenas WebGL2, modelagem, materiais, luz, movimento, interação, desempenho e auditoria. A norma visual e os gates de evidência comercial ficam em comercial/design."
         fontes: ["Nobel, 09-12-2026 e 13-12-2026", "Marketplace de Design · tag 3d (446ecdb, cbe4026, a873351)"]
+      engenharia-reversa:
+        nome: Engenharia reversa
+        escopo: "Entender software entregue sem o código-fonte: identidade do alvo, análise estática de artefatos, observação de execução autorizada, comparação de versões e achados ligados a evidência. REA é adaptador, não domínio. Não cobre remoção de DRM, licença, autenticação ou outra proteção técnica, nem cópia de código protegido. Subtópico proposto por contribuição em 13-12-2026; a decisão é do Nobel."
+        fontes: ["Ficha engenharia-reversa v2, 13-12-2026", "rea-agents 6.7.0"]
 
   elpis:
     nome: Elpis

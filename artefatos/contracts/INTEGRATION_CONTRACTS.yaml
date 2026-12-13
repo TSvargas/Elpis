@@ -37,7 +37,7 @@
 # validador confere presença; não prova ownership. A classificação do binding
 # segue `tasks/engenharia/ciclo-de-vida/classificar-artifact.md`.
 
-version: v12
+version: v13
 
 # Formato por integração:
 #
@@ -1333,3 +1333,54 @@ integrations:
     method: >-
       /me compara ordem e única caixa atestadas, lista pastas e lê INBOX.
       O recibo sanitizado do claude tem três leituras.
+
+- id: rea-local
+  name: REA — engenharia reversa local
+  transport: mcp
+  tool_prefix: mcp__rea__
+  runtime: [claude]
+  identity: >-
+    Processo local do usuário da sessão, sem conta nem credencial: node com
+    rea-agents 6.7.0 instalado por npm global e registrado no Claude Code por
+    stdio.
+  scope: >-
+    Alvos locais ou em loopback nomeados e autorizados na task delimitar-alvo.
+    Inclui todas as tools do servidor, também Frida, GDB, Rizin, Cutter e ADB.
+    Sistema de cliente exige delegação registrada do cliente. Fora do escopo:
+    contornar DRM, licença, autenticação ou proteção técnica.
+  authority: >-
+    Decisão de quem contribuiu, na sessão de 13-12-2026 (ficha
+    engenharia-reversa v2), sujeita ao Nobel na revisão do PR: uso integral do
+    REA, sem bloqueio das tools invasivas. Executar um alvo exige a autorização
+    do passo autorizar-execucao ou das Pré-condições de observar-execucao, por
+    alvo e ação.
+  barrier: >-
+    Nenhuma barreira técnica. O settings.json do projeto roda em
+    bypassPermissions e não nega tool do REA; o controle é o gate humano do
+    workflow investigar-alvo e o envelope do operador-engenharia-reversa.
+  ceiling: DENTRO
+  ceiling_evidence: >-
+    Sem credencial externa. O processo alcança o que o usuário da sessão
+    alcança, e a delegação de 13-12-2026 cobre todas as tools do servidor. O
+    limite por alvo é de conduta, não técnico: bloquear as tools invasivas foi
+    proposto e recusado na mesma decisão.
+  validated: '2026-12-13'
+  system_owner: Projeto REA (github.com/morluto/rea, MIT) mantém o software; a instalação é local.
+  binding_steward: Orison, por arquiteto-ativos.
+  ownership_evidence: >-
+    package.json do rea-agents 6.7.0 com repositório e licença; decisão de
+    adoção na sessão de 13-12-2026.
+  validation: tasks/engenharia/engenharia-reversa/validar-conexao-rea.md
+  kb_domain: engenharia-reversa
+  artifact-classification:
+    role: Access/Integration
+    scope: External Binding
+    lifecycle: SEM RESPOSTA
+  connection-check:
+    result: VALIDADA
+    date: '2026-12-13'
+    method: >-
+      binary_session devolveu rea 6.7.0 em Windows x64;
+      analyze_javascript_application sobre scripts/engenharia/cc/web, com quatro
+      achados conferidos no código e pacote exportado com IDs reproduzidos.
+      Rotas de execução, nativa e Android não foram exercitadas.

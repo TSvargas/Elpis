@@ -131,6 +131,16 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `tasks/engenharia/digitaltwin/otimizar-motor-3d.md` — Otimizar motor 3D · Engenharia › Digital Twin e interfaces 3D
 - `tasks/engenharia/digitaltwin/auditar-interface-3d.md` — Auditar interface 3D · Engenharia › Digital Twin e interfaces 3D
 
+### Operador de engenharia reversa — `/agente:operador-engenharia-reversa`
+
+- `/wf:investigar-alvo` — Investigar alvo · Engenharia › Engenharia reversa
+- `tasks/engenharia/engenharia-reversa/validar-conexao-rea.md` — Validar conexão com o REA · Engenharia › Engenharia reversa · REA — engenharia reversa local
+- `tasks/engenharia/engenharia-reversa/delimitar-alvo.md` — Delimitar alvo · Engenharia › Engenharia reversa · REA — engenharia reversa local
+- `tasks/engenharia/engenharia-reversa/analisar-artefato.md` — Analisar artefato · Engenharia › Engenharia reversa · REA — engenharia reversa local
+- `tasks/engenharia/engenharia-reversa/observar-execucao.md` — Observar execução · Engenharia › Engenharia reversa · REA — engenharia reversa local
+- `tasks/engenharia/engenharia-reversa/comparar-versoes.md` — Comparar versões · Engenharia › Engenharia reversa · REA — engenharia reversa local
+- `tasks/engenharia/engenharia-reversa/consolidar-achados.md` — Consolidar achados · Engenharia › Engenharia reversa · REA — engenharia reversa local
+
 ### Operador de inbound — `/agente:operador-inbound`
 
 - `/wf:operacao-inbound` — Operação de inbound · Comercial › Inbound
@@ -253,6 +263,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/engenharia/deployment/` — Deployment técnico
 - `kb/engenharia/seguranca/` — Segurança
 - `kb/engenharia/digitaltwin/` — Digital Twin e interfaces 3D
+- `kb/engenharia/engenharia-reversa/` — Engenharia reversa
 
 ## Scripts
 
@@ -283,10 +294,13 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `scripts/engenharia/calcular-valor-plano.py` — Calcula cenários de plano sem rede, credenciais ou mutação.
 - `scripts/engenharia/checar-saude.py` — Checa a saúde da Elpis: estrutura, referências, frescor, contexto, memória e resíduos.
 - `scripts/engenharia/conferir-classificacao.py` — Confere a completude de um cartão preenchido de classificação de artifacts.
+- `scripts/engenharia/conferir-evidencia.py` — Confere um pacote de evidência do REA e o relatório que o cita.
 - `scripts/engenharia/conferir-lexico.py` — Lista suspeitas lexicais para triagem humana, sem alterar arquivos.
+- `scripts/engenharia/conferir-rea.py` — Confere a versão do REA e diz que rotas de análise funcionam nesta máquina.
 - `scripts/engenharia/conferir-recibo.py` — Confere a integridade atual das unidades no recibo de uma ficha.
 - `scripts/engenharia/elpis.py` — Comando único da Elpis: painel, saúde, validação, inventário, sincronização e diagnóstico.
 - `scripts/engenharia/ensaiar-falhas.py` — Ensaia a matriz de falhas da linha de criação numa cópia da instância.
+- `scripts/engenharia/identificar-alvo.py` — Identifica um alvo de engenharia reversa antes de qualquer ferramenta abri-lo.
 - `scripts/engenharia/limpar-artefatos-temporarios.py` — Encerra um dossiê temporário após conferir destinos, registro e gates.
 - `scripts/engenharia/registrar-aprendizado-piloto.py` — Registra aprendizado interno do piloto com proveniência conferida.
 - `scripts/engenharia/rodar-canarios.py` — Roda o corpus de canários da linha e mede troca de modelo e retirada de componente.

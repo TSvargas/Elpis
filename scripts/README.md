@@ -216,6 +216,41 @@ ficha original. Usado na reconciliação histórica de `classificar-ativo`. Some
 leitura, biblioteca padrão; retorna zero para integridade e não zero para
 divergência ou recibo inválido. Não prova aceite nem correção funcional.
 
+### Engenharia reversa
+
+Três mecanismos do `operador-engenharia-reversa`, só leitura e com saída JSON.
+Origem: ficha `engenharia-reversa` v2, de 13-12-2026.
+
+`scripts/engenharia/identificar-alvo.py ALVO` calcula SHA-256, formato,
+arquitetura e rota de análise antes de qualquer ferramenta abrir o alvo. Chamado
+por `delimitar-alvo` e `comparar-versoes`. Não executa nem extrai; em pasta, a
+identidade é um manifesto próprio, diferente do digest do REA. Códigos: 0
+reconhecido, 1 formato desconhecido, 2 alvo ausente, ilegível ou acima de
+`--limite-arquivos`.
+
+`scripts/engenharia/conferir-rea.py [--exigir ROTA ...]` abre o servidor MCP
+instalado, chama só `binary_session` e compara a versão com a do binding
+`rea-local`. Lista as rotas e diz qual motor falta. Chamado por
+`validar-conexao-rea`. Usa `yaml`; exige `node` e `rea` no PATH. Códigos: 0
+certo, 1 versão divergente ou rota exigida indisponível, 2 REA ausente ou sem
+resposta.
+
+`scripts/engenharia/conferir-evidencia.py PACOTE [--relatorio MD]` refaz o ID de
+cada registro do pacote exportado, confere vínculos e incógnitas e recusa achado
+que cita evidência inexistente ou declara confiança acima dela. Chamado por
+`consolidar-achados`. Prova integridade, não autoria nem interpretação. Códigos:
+0 íntegro, 1 divergência, 2 pacote ou relatório ilegível.
+
+```sh
+python3 scripts/engenharia/conferir-rea.py --exigir javascript
+python3 scripts/engenharia/identificar-alvo.py /tmp/app.asar
+python3 scripts/engenharia/conferir-evidencia.py /tmp/pacote.json --relatorio /tmp/relatorio.md
+```
+
+As suítes `identificar-alvo-teste.py`, `conferir-evidencia-teste.py` e
+`conferir-rea-teste.py`, em `scripts/engenharia/testes/`, montam alvos, pacotes e
+um servidor MCP falso em pasta temporária. Não chamam o REA real.
+
 ### Saúde do harness
 
 `scripts/engenharia/checar-saude.py` mede estrutura, referências, frescor,

@@ -947,6 +947,41 @@ domains:
         confidence: 0.95
     references: []
 
+  engenharia-reversa:
+    name: Engenharia reversa
+    description: "Entender software entregue sem o código-fonte: autorização do alvo, rota por formato, evidência e confiança, investigação de funcionalidade e o adaptador REA."
+    path: engenharia/engenharia-reversa
+    version: v1
+    primary_agent: operador-engenharia-reversa
+    validated: "2026-12-13"
+    source: "Pacote rea-agents 6.7.0 (README, skill reverse-engineer-anything v42 e DISCLAIMER.md); sessão real sobre scripts/engenharia/cc/web em 13-12-2026"
+    canon: pendente
+    artifact-classification:
+      role: Tooling/Deployment
+      scope: Shared Orison Mechanism
+      lifecycle: Orison Shared Lifecycle
+    entry_points:
+      index: index.md
+      quick_reference: quick-reference.md
+    concepts:
+      - name: evidencia-e-confianca
+        path: concepts/evidencia-e-confianca.md
+        confidence: 0.95
+      - name: autorizacao-do-alvo
+        path: concepts/autorizacao-do-alvo.md
+        confidence: 0.85
+    patterns:
+      - name: escolher-rota-por-alvo
+        path: patterns/escolher-rota-por-alvo.md
+        confidence: 0.90
+      - name: investigar-funcionalidade
+        path: patterns/investigar-funcionalidade.md
+        confidence: 0.85
+    references:
+      - name: rea
+        path: references/rea.md
+        confidence: 0.90
+
 # ─── Débito de KB (pending_domains) ───────────────────────────────────────────
 # Domínios declarados por um agente em kb_domains que AINDA NÃO existem como
 # domínio real acima. Cada entrada é uma dívida a resolver criando a KB.
