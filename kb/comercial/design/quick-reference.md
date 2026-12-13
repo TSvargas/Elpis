@@ -4,7 +4,7 @@
 > `orison`), `references/systems/cursor.md` (`v1.1.0`), `AGENTS.md` do hub e
 > regras da Orison.
 >
-> **Validado em**: 09-12-2026
+> **Validado em**: 13-12-2026 (ponte Digital Twin, `a873351`)
 
 ## Catálogo de sistemas (`~/Orison/Tatico/marketplace-design/`)
 
@@ -26,13 +26,14 @@ paletas.
 ## Marketplace: reusar antes de desenhar
 
 `marketplace` e `systems` estão no catálogo; `marketplace abrir` serve a tela.
-`marketplace buscar <termos>`; `marketplace mostrar <id>` ou `"Nome do produto"`. Ler
-`produto.md` (campos, limites, DS/versão); `exemplo.json` é MOCK. Instância fora do
-marketplace, no destino de quem conduz (DC-GA-145); sem dado: `SEM EVIDÊNCIA`,
-nunca analogia. Departamento só no conteúdo/etiqueta, nunca path ou campo
-departamental. Contrato: `AGENTS.md` do hub. `montar-peca` e
-`abstrair-ativo-de-design`: arquiteto; `testar-peca`: revisor. Produto novo fica
-`rascunho`; gates: `marketplace verificar --produtos`, `construir`, `verificar`.
+`marketplace buscar <termos>`; `marketplace mostrar <id>` ou
+`"Nome do produto"`. Ler `produto.md` (campos, limites, DS/versão);
+`exemplo.json` é MOCK. Instância fora do marketplace, no destino de quem conduz
+(DC-GA-145); sem dado: `SEM EVIDÊNCIA`, nunca analogia. Departamento só no
+conteúdo/etiqueta, nunca path ou campo departamental. Contrato: `AGENTS.md` do
+hub. `montar-peca` e `abstrair-ativo-de-design`: arquiteto; `testar-peca`:
+revisor. Produto novo fica `rascunho`; gates:
+`marketplace verificar --produtos`, `construir`, `verificar`.
 
 ## Norma institucional Orison numa página
 
@@ -84,11 +85,13 @@ popover não se movem. Feedback 120 ms, diálogo 200, gaveta 240, dados 300; F17
 inclui stream e caret. Nada de entrada de página nem cascata. Movimento reduzido
 torna tudo instantâneo, inclusive no JavaScript.
 
-## Gates e onde rodam
+## Gates, responsáveis e regras de bolso
 
-`revisor-design`: `testar-interface` (norma, semântica e operador), `testar-peca` (evidência/claim) e `testar-elemento-visual` (custo/reuso). `revisor-comercial`: `testar-mock`, `testar-fechamento`, `testar-viabilidade`. Telas 3D (`engenharia/design-3d`): `operador-design-3d` (`kb/engenharia/design-3d/`); uso comercial segue `patterns/usar-3d-em-pecas-e-demos.md`.
-
-## Regras de bolso
+`revisor-design`: `testar-interface` (norma, semântica e operador),
+`testar-peca` (evidência/claim) e `testar-elemento-visual` (custo/reuso).
+`revisor-comercial`: `testar-mock`, `testar-fechamento`, `testar-viabilidade`.
+Digital Twin e 3D usam `operador-design-3d`, `kb/engenharia/digitaltwin/` e
+`patterns/usar-3d-em-pecas-e-demos.md`.
 
 Cor de marca não classifica Action; estado e risco são eixos diferentes. Toda
 peça diz o estágio e o que não comprova, no mesmo lugar. Outcome só com

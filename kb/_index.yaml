@@ -12,7 +12,7 @@
 # modificado, ou arquivado. É a única fonte de verdade da estrutura da KB.
 
 version: "1.0"
-last_updated: "2026-12-09"
+last_updated: "2026-12-13"
 description: "Registry de domínios de Knowledge Base da Elpis / Orison"
 
 # ─── Limites de tamanho (FONTE ÚNICA DE VERDADE) ──────────────────────────────
@@ -681,10 +681,10 @@ domains:
     name: Design, apresentação e narrativa
     description: "Como a Orison se mostra, do logo à tela do operador e às superfícies de engenharia: a norma institucional vigente (Orison Design System, com a versão no catálogo de design, ~/Orison/Tatico/marketplace-design/catalog.json), o catálogo extensível de Design Systems abstraídos por superfície (incluindo cursor v1.1.0 para Terminais, CLI e Agentes de IA em references/systems/) e o Marketplace de Design (norma → produto → instância), com as regras transversais de evidência da Orison"
     path: comercial/design
-    version: v6
+    version: v7
     primary_agent: revisor-design
-    validated: "2026-12-09"
-    source: "Catálogo ~/Orison/Tatico/marketplace-design/catalog.json (2026-11-28 e 2026-12-09): orison 4.9.0 (logo v3, rodada 06 de 2026-11-27; F17 em 2026-11-27 e 2026-11-28) e DS cursor (Orison) 1.1.0 (v1.0.0 aprovada pelo Nobel após R01 em 2026-11-27; R02 de acentos em 2026-11-28), sincronizados por scripts/comercial/sincronizar-design-system.py; regras transversais de evidência e operador da Orison; ~/dotfiles/docs/theme.md; marketplace: AGENTS.md, catalog.json, scripts/marketplace.py e coleção tag 3d (commits 446ecdb e cbe4026 em 2026-12-09)"
+    validated: "2026-12-13"
+    source: "Catálogo ~/Orison/Tatico/marketplace-design/catalog.json (2026-11-28 e 2026-12-09): orison 4.9.0 (logo v3, rodada 06 de 2026-11-27; F17 em 2026-11-27 e 2026-11-28) e DS cursor (Orison) 1.1.0 (v1.0.0 aprovada pelo Nobel após R01 em 2026-11-27; R02 de acentos em 2026-11-28), sincronizados por scripts/comercial/sincronizar-design-system.py; regras transversais de evidência e operador da Orison; ~/dotfiles/docs/theme.md; marketplace: AGENTS.md, catalog.json, scripts/marketplace.py e coleção tag 3d (commits 446ecdb e cbe4026 em 2026-12-09, ponte Digital Twin em a873351 em 2026-12-13)"
     canon: pendente
     entry_points:
       index: index.md
@@ -903,14 +903,14 @@ domains:
       path: references/testsprite.md
       note: Rota primária de testes; V1 só lê metadados. Binding PENDENTE.
 
-  design-3d:
-    name: Design e interfaces 3D
-    description: "Engenharia de interfaces 3D WebGL2 zero-dependência integradas aos Design Systems da Orison (telas operacionais e adaptação comercial): modelagem procedural em 3 escalas, materiais em shader, movimentação, interatividade 2D↔3D, otimização GPU e auditoria visual headless."
-    path: engenharia/design-3d
-    version: v1
+  digitaltwin:
+    name: Digital Twin e interfaces 3D
+    description: "Decisão espacial, seleção de elementos, fontes e validade, simulação, contraprova 2D, modelagem procedural, materiais e luz, movimento, interação, otimização e auditoria WebGL2 em desktop e celular."
+    path: engenharia/digitaltwin
+    version: v2
     primary_agent: operador-design-3d
-    validated: "2026-12-09"
-    source: "Decisão do Nobel em 09-12-2026; coleção tag 3d em ~/Orison/Tatico/marketplace-design/ (commits 446ecdb e cbe4026: gemeo-digital-operacional, gestao-de-linhas-3d, diagnostico-estrutural-3d e microrrede-de-energia-3d); ponte comercial em kb/comercial/design/patterns/usar-3d-em-pecas-e-demos.md"
+    validated: "2026-12-13"
+    source: "Nobel em 09-12-2026 e 13-12-2026. Marketplace de Design em ~/Orison/Tatico/marketplace-design/, tag 3d, commits 446ecdb, cbe4026 e a873351. Estudo interno digital-twin-orison de 12-12-2026. Validade técnica em MOCK, sem resultado de campo."
     canon: pendente
     artifact-classification:
       role: Tooling/Deployment
@@ -920,6 +920,9 @@ domains:
       index: index.md
       quick_reference: quick-reference.md
     concepts:
+      - name: gemeo-digital-e-decisao
+        path: concepts/gemeo-digital-e-decisao.md
+        confidence: 0.90
       - name: arquitetura-3d-web
         path: concepts/arquitetura-3d-web.md
         confidence: 0.95
@@ -927,6 +930,12 @@ domains:
         path: concepts/modelagem-procedural-3d.md
         confidence: 0.95
     patterns:
+      - name: selecionar-elementos-do-cenario
+        path: patterns/selecionar-elementos-do-cenario.md
+        confidence: 0.90
+      - name: iluminacao-e-leitura-3d
+        path: patterns/iluminacao-e-leitura-3d.md
+        confidence: 0.95
       - name: modelagem-e-materiais-3d
         path: patterns/modelagem-e-materiais-3d.md
         confidence: 0.95

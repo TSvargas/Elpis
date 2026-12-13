@@ -1,33 +1,34 @@
 # Design, apresentação e narrativa
 
 > **Propósito**: como a Orison se mostra, do logo à tela do operador. Reúne a
-> norma visual vigente, o Orison Design System, conforme o catálogo de design (~/Orison/Tatico/marketplace-design/catalog.json), e as regras de como uma
+> norma visual vigente, o Orison Design System, conforme o catálogo de design
+> (~/Orison/Tatico/marketplace-design/catalog.json), e as regras de como uma
 > peça ou uma interface mostra decisões e evidência: marca separada de estado,
 > risco e evidência; estágio de evidência em toda peça; narrativa que abre pela
 > decisão do cliente; teste com operador no celular; design como custo de
 > adoption.
 >
-> **Fonte**: catálogo `~/Orison/Tatico/marketplace-design/` (`catalog.json`), com a
-> norma institucional padrão em `references/design-system.md` e
+> **Fonte**: catálogo `~/Orison/Tatico/marketplace-design/` (`catalog.json`),
+> com a norma institucional padrão em `references/design-system.md` e
 > `references/systems/orison.md` (`DESIGN.md` v4.9.0 de
-> `~/Orison/Tatico/marketplace-design/sistemas/orison/`, base aprovada em 06-11-2026, logo v3 em
-> 27-11-2026 e F17 em 27 e 28-11-2026) e os sistemas abstraídos por superfície
-> em `references/systems/` (`cursor.md` v1.1.0, aprovação da v1.0.0 após R01 em
-> 27-11-2026, acentos R02 em 28-11-2026). As regras de evidência, narrativa e
-> teste com operador são próprias da Orison e transversais a todo sistema. Canon
-> na Ontology em código: pendente.
+> `~/Orison/Tatico/marketplace-design/sistemas/orison/`, base aprovada em
+> 06-11-2026, logo v3 em 27-11-2026 e F17 em 27 e 28-11-2026) e os sistemas
+> abstraídos por superfície em `references/systems/` (`cursor.md` v1.1.0,
+> aprovação da v1.0.0 após R01 em 27-11-2026, acentos R02 em 28-11-2026). As
+> regras de evidência, narrativa e teste com operador são próprias da Orison e
+> transversais a todo sistema. Canon na Ontology em código: pendente.
 >
-> **Validado em**: 09-12-2026
+> **Validado em**: 13-12-2026 (ponte Digital Twin, `a873351`)
 
 ---
 
 ## Como esta KB se relaciona com os Design Systems
 
-O repositório `~/Orison/Tatico/marketplace-design/` é a fonte; os sistemas
-ficam em `sistemas/{id}/`. Em cada sistema, se o código
-(`src/tokens/tokens.css`) e o `DESIGN.md` divergirem, o código vence. Esta KB
-guarda as cópias literais dos `DESIGN.md` para consulta local dos agentes e
-destila as regras transversais da Orison.
+O repositório `~/Orison/Tatico/marketplace-design/` é a fonte; os sistemas ficam
+em `sistemas/{id}/`. Em cada sistema, se o código (`src/tokens/tokens.css`) e o
+`DESIGN.md` divergirem, o código vence. Esta KB guarda as cópias literais dos
+`DESIGN.md` para consulta local dos agentes e destila as regras transversais da
+Orison.
 
 Exceção à conversão Palantir, decidida pelo Nobel: esta KB não recebe DR-09 nem
 referências Palantir. A fonte é só o catálogo, e a versão de cada sistema vale
@@ -48,23 +49,24 @@ ou entrada de novo sistema segue `patterns/mudar-o-design-system.md`.
 ## Marketplace de peças prontas
 
 O catálogo registra `marketplace` e `systems`. A tela estática, servida por
-`marketplace abrir`, lê a API. `index.html` leva aos DS e aos produtos; o backend `marketplace` permite buscar sem navegar pela vitrine.
-Antes de desenhar peça nova, consultar `marketplace buscar <termos>` e
-`marketplace mostrar <id>` ou `marketplace mostrar "Nome do produto"`. O manifesto
-`produto.md` governa os campos e limites; o exemplo é MOCK, não dado da conta.
+`marketplace abrir`, lê a API. `index.html` leva aos DS e aos produtos; o
+backend `marketplace` permite buscar sem navegar pela vitrine. Antes de desenhar
+peça nova, consultar `marketplace buscar <termos>` e `marketplace mostrar <id>`
+ou `marketplace mostrar "Nome do produto"`. O manifesto `produto.md` governa os
+campos e limites; o exemplo é MOCK, não dado da conta.
 
-A ordem é norma do DS, produto da prateleira e instância. Copiar a pasta do produto
-para o destino indicado por quem conduz, fora do marketplace (DC-GA-145).
-Departamento só no conteúdo ou nas etiquetas do hub, nunca em path ou campo
-departamental. O contrato completo e os gates do marketplace estão no `AGENTS.md`
-do hub; a referência técnica fica em
+A ordem é norma do DS, produto da prateleira e instância. Copiar a pasta do
+produto para o destino indicado por quem conduz, fora do marketplace
+(DC-GA-145). Departamento só no conteúdo ou nas etiquetas do hub, nunca em path
+ou campo departamental. O contrato completo e os gates do marketplace estão no
+`AGENTS.md` do hub; a referência técnica fica em
 `kb/engenharia/arquitetura/references/consumir-design-systems.md`.
 
 `tasks/comercial/design/montar-peca.md`, do `arquiteto-ativos`, prepara a
 instância e a conferência de claims; o `revisor-design` recebe a entrega para o
 gate independente `testar-peca`. Sem dado, usar `SEM EVIDÊNCIA`, nunca analogia.
-Produto novo segue `tasks/elpis/criacao/abstrair-ativo-de-design.md`, também
-do `arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
+Produto novo segue `tasks/elpis/criacao/abstrair-ativo-de-design.md`, também do
+`arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
 
 ---
 
@@ -80,14 +82,14 @@ do `arquiteto-ativos`; fica `rascunho` até decisão do Nobel.
 | `concepts/estagio-de-evidencia.md` | Estágios, claims, outcome, demo honesta       |
 | `concepts/loop-visivel.md`         | Bancada, cadeia de estado, falha aberta       |
 | `concepts/operador-movel.md`       | Regras móveis do DS e teste com operador      |
-| `concepts/custo-de-design.md` | Custo de adoption, movimento, reuso |
-| `concepts/narrativa.md` | Decision-first, voz proporcional à prova |
+| `concepts/custo-de-design.md`      | Custo de adoption, movimento, reuso           |
+| `concepts/narrativa.md`            | Decision-first, voz proporcional à prova      |
 
 ### Padrões (< 200 linhas cada)
 
-| Arquivo | O que cobre |
-| --- | --- |
-| `patterns/mudar-o-design-system.md` | Mudança no DS vigente e registro no catálogo |
+| Arquivo                                | O que cobre                                                   |
+| -------------------------------------- | ------------------------------------------------------------- |
+| `patterns/mudar-o-design-system.md`    | Mudança no DS vigente e registro no catálogo                  |
 | `patterns/usar-3d-em-pecas-e-demos.md` | Adaptação comercial de telas 3D (demos, mocks, decks e sites) |
 
 ### Referências
@@ -119,12 +121,12 @@ no catálogo e abra só a seção correspondente em `references/systems/{id}.md`
 
 ## Uso por agente
 
-| Agente                | Arquivos primários               | Quando carrega         |
-| --------------------- | -------------------------------- | ---------------------- |
-| `revisor-design` | quick-reference, concept, cartão | Em cada task de design |
-| `operador-design-3d` | `patterns/usar-3d-em-pecas-e-demos.md` + `kb/engenharia/design-3d/` | Telas 3D operacionais e adaptação comercial |
-| `revisor-comercial` | `estagio-de-evidencia`, `usar-3d-em-pecas-e-demos` | Na `testar-mock` (2D e 3D) |
-| `revisor-implantacao` | `loop-visivel`, `operador-movel` | Em adoption e outcome |
+| Agente                | Arquivos primários                                                    | Quando carrega                              |
+| --------------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| `revisor-design`      | quick-reference, concept, cartão                                      | Em cada task de design                      |
+| `operador-design-3d`  | `patterns/usar-3d-em-pecas-e-demos.md` + `kb/engenharia/digitaltwin/` | Telas 3D operacionais e adaptação comercial |
+| `revisor-comercial`   | `estagio-de-evidencia`, `usar-3d-em-pecas-e-demos`                    | Na `testar-mock` (2D e 3D)                  |
+| `revisor-implantacao` | `loop-visivel`, `operador-movel`                                      | Em adoption e outcome                       |
 
 ---
 
@@ -151,9 +153,9 @@ no catálogo e abra só a seção correspondente em `references/systems/{id}.md`
 - **Logo v3:** `~/Orison/Tatico/logos/v3/`; "Orison" em Geist 500, caixa baixa
   com O maiúsculo; descritor "AI Engineering" em Geist 400 nos usos previstos.
 - **F17:** código, terminal, agentes, editor e documentação do cursor no design
-  original do Orison; decisões em `sistemas/orison/docs/fusao-palantir.md`. Inclui
-  unidades, seção Movimento, fontes OFL auto-hospedadas e vitrine autocontida
-  `dist/showcase.html`. Não muda o sistema padrão.
+  original do Orison; decisões em `sistemas/orison/docs/fusao-palantir.md`.
+  Inclui unidades, seção Movimento, fontes OFL auto-hospedadas e vitrine
+  autocontida `dist/showcase.html`. Não muda o sistema padrão.
 - **Skills:** consumidores de `DESIGN.md` devem receber o sistema e a versão
   escolhidos no catálogo, com a cópia conferida.
 - **Versão anterior:** a v3.0 (Cormorant, crimson como ação, Motion System com
@@ -164,9 +166,9 @@ no catálogo e abra só a seção correspondente em `references/systems/{id}.md`
 
 ## Dependências externas
 
-- `kb/engenharia/design-3d/` — engenharia de interfaces 3D WebGL2
-  zero-dependência (modelagem, materiais, movimentação, interatividade,
-  otimização e auditoria headless) sob o `operador-design-3d`.
+- `kb/engenharia/digitaltwin/` — Digital Twin e interfaces 3D sob o
+  `operador-design-3d`. Cobre decisão, validade, seleção de elementos,
+  modelagem, luz, movimento, interação, otimização e auditoria.
 - `kb/comercial/venda/` — mock neutro, paid-first, checkpoint de viabilidade e
   prova social.
 - `kb/engenharia/ontologia/` — Action Contract, risk tier, authority e

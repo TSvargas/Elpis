@@ -3853,3 +3853,58 @@ atualizar b7c54e68160039d44aabeb52ae3b7ff46dd035e18eb8abeafb45cbdc754603f1 scrip
 atualizar 7871a36682660d2801a73209e2d05cd3dc96e83087db5bbf6c9a0a93640394a8 scripts/README.md
 atualizar 82badb53ac9f4a0a8014dbb8decdad3e3674ebb39dfc706a481f1aa2a2565387 README.md
 ```
+
+## 13-12-2026 · Digital Twin e interfaces 3D
+
+Por decisão do Nobel, o subtópico de Engenharia passa de `design-3d` a
+`digitaltwin` em `artefatos/topicos.yaml` v1.21, `kb/_index.yaml` e nas
+árvores `kb/engenharia/digitaltwin/` e `tasks/engenharia/digitaltwin/`.
+Atualização da capacidade registrada em 09-12-2026. O comando
+`/agente:operador-design-3d` e os IDs das quatro tarefas permanecem estáveis.
+
+A KB `digitaltwin` v2 atualiza índice, referência rápida, arquitetura, forma,
+materiais, movimento, interação e auditoria. Entram em v1 o conceito
+`gemeo-digital-e-decisao` e os padrões `selecionar-elementos-do-cenario` e
+`iluminacao-e-leitura-3d`. A confiança é 0,90 para a decisão e o inventário,
+validados contra a fonte com teste de campo pendente, e 0,95 para a prática
+gráfica conferida em MOCK. A KB `design` v7 atualiza a ponte comercial, o
+índice e a referência rápida. A escolha do formato dos buffers, da sombra e
+da seleção passa a depender da cena e da medição.
+
+O agente `operador-design-3d` v2 referencia `projetar-cena-3d` v2,
+`construir-interface-3d` v3, `otimizar-motor-3d` v2 e
+`auditar-interface-3d` v2. Efeitos, executores e permissões preservados.
+README, comandos Claude e Codex e projeção Codex do agente regenerados.
+
+**Origem e validade.** A revisão `a873351` de
+`~/Orison/Tatico/marketplace-design/` amplia os exemplos de `446ecdb` e
+`cbe4026`. O estudo interno `digital-twin-orison` de 12-12-2026 fundamenta
+a hipótese de uso e o teste frente ao 2D. A decisão sobre nomes e escopo é
+do Nobel em 13-12-2026. No PG-GA-02-04, a função é projetar e verificar a
+representação. O contrato inclui identidade, validade e comparação. O
+envelope continua técnico. Dono e ciclo permanecem os da capacidade 3D.
+O título qualificado distingue a coleção demonstrativa de uma vista
+sincronizada com a conta. O cliente conserva significado e autoridade.
+
+**Promoção interna.** Na fase 1 de `testar-promocao` (PG-GA-02-02), a
+seleção de objetos e a leitura de restrições recorrem em 14 telas. Lista,
+cena e cálculo ligados ao mesmo ID são o invariante. Obra e logística
+hospitalar reutilizam a mecânica com relações diferentes. A prova local
+cobre execução sintética, sem comprovar segunda conta, ganho de adoção ou
+resultado. O `operador-design-3d` mantém o contrato técnico e a
+compatibilidade com apoio do `arquiteto-ativos` na Elpis. As revisões de
+design e comercial permanecem independentes. Classificação mantida em
+Tooling/Deployment × Shared Orison Mechanism × Orison Shared Lifecycle,
+com projeções de runtime em External Binding. Sem promoção a produto de
+domínio ou obrigação de implantação. Fases de campo e lifecycle pendentes
+de evidência própria.
+
+**Verificação.** Marketplace com 91 produtos íntegros e API e pontes em dia.
+No diagnóstico, 96 vistas em Chromium com SwiftShader, fluxos nos três níveis,
+gestos, redução de movimento, perda e restauração e fallback. No modelo de
+obra `R08`, `INT-014`, o teste confirmou bloqueio por vizinho na opção A e
+proposta reversível da opção B somente com referência válida e atual.
+Na Elpis, quatro tarefas e 45 links conferidos, comandos sincronizados e
+validador com zero erro e os nove avisos da base `cb802c7`. O verificador de
+referências e contexto não apontou a área migrada. O único P1 cita o destino
+fictício da tarefa de canário `instrucao-vencida` já presente na base.

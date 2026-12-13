@@ -126,10 +126,10 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 
 ### Operador de design 3D — `/agente:operador-design-3d`
 
-- `tasks/engenharia/design-3d/projetar-cena-3d.md` — Projetar cena 3D · Engenharia › Design e interfaces 3D
-- `tasks/engenharia/design-3d/construir-interface-3d.md` — Construir interface 3D · Engenharia › Design e interfaces 3D
-- `tasks/engenharia/design-3d/otimizar-motor-3d.md` — Otimizar motor 3D · Engenharia › Design e interfaces 3D
-- `tasks/engenharia/design-3d/auditar-interface-3d.md` — Auditar interface 3D · Engenharia › Design e interfaces 3D
+- `tasks/engenharia/digitaltwin/projetar-cena-3d.md` — Projetar cena 3D · Engenharia › Digital Twin e interfaces 3D
+- `tasks/engenharia/digitaltwin/construir-interface-3d.md` — Construir interface 3D · Engenharia › Digital Twin e interfaces 3D
+- `tasks/engenharia/digitaltwin/otimizar-motor-3d.md` — Otimizar motor 3D · Engenharia › Digital Twin e interfaces 3D
+- `tasks/engenharia/digitaltwin/auditar-interface-3d.md` — Auditar interface 3D · Engenharia › Digital Twin e interfaces 3D
 
 ### Operador de inbound — `/agente:operador-inbound`
 
@@ -252,7 +252,7 @@ sem pedido, ele se apresenta e lista as próprias capacidades.
 - `kb/engenharia/infraestrutura/` — Infraestrutura
 - `kb/engenharia/deployment/` — Deployment técnico
 - `kb/engenharia/seguranca/` — Segurança
-- `kb/engenharia/design-3d/` — Design e interfaces 3D
+- `kb/engenharia/digitaltwin/` — Digital Twin e interfaces 3D
 
 ## Scripts
 
